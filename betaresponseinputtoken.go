@@ -111,6 +111,8 @@ type BetaResponseInputTokenCountParams struct {
 	// An array of tools the model may call while generating a response. You can
 	// specify which tool to use by setting the `tool_choice` parameter.
 	Tools []BetaToolUnionParam `json:"tools,omitzero"`
+	// Selects the rendering policy used to count input tokens.
+	AccessPrograms BetaResponseInputTokenCountParamsAccessPrograms `json:"access_programs,omitzero"`
 	// A model-owned style preset to apply to this request. Omit this parameter to use
 	// the model's default style. Supported values may expand over time. Values must be
 	// at most 64 characters.
@@ -138,6 +140,34 @@ func (r BetaResponseInputTokenCountParams) MarshalJSON() (data []byte, err error
 }
 func (r *BetaResponseInputTokenCountParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+// Selects the rendering policy used to count input tokens.
+type BetaResponseInputTokenCountParamsAccessPrograms struct {
+	// The Cyber mode whose rendering policy is used to count input tokens. Supported
+	// values are `standard`, `daybreak_blue`, and `daybreak_red`. If omitted, counting
+	// uses Standard and does not automatically select a Daybreak mode from the model
+	// or workspace access. Selecting a mode for counting does not authorize generation
+	// or grant access to that mode. A generation request independently applies its
+	// model and access requirements.
+	//
+	// Any of "standard", "daybreak_blue", "daybreak_red".
+	Cyber string `json:"cyber,omitzero"`
+	paramObj
+}
+
+func (r BetaResponseInputTokenCountParamsAccessPrograms) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseInputTokenCountParamsAccessPrograms
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseInputTokenCountParamsAccessPrograms) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaResponseInputTokenCountParamsAccessPrograms](
+		"cyber", "standard", "daybreak_blue", "daybreak_red",
+	)
 }
 
 // Only one field can be non-zero.

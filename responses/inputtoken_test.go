@@ -30,6 +30,9 @@ func TestInputTokenCountWithOptionalParams(t *testing.T) {
 		option.WithAdminAPIKey("My Admin API Key"),
 	)
 	_, err := client.Responses.InputTokens.Count(context.TODO(), responses.InputTokenCountParams{
+		AccessPrograms: responses.InputTokenCountParamsAccessPrograms{
+			Cyber: "standard",
+		},
 		Conversation: responses.InputTokenCountParamsConversationUnion{
 			OfString: openai.String("string"),
 		},
