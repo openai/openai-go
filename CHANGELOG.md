@@ -4,6 +4,58 @@
 
 * Applications using Microsoft Entra ID must declare the Azure Identity version they require. The SDK no longer pins `azidentity v1.14.1`. See the [migration guide](MIGRATION.md#go-v4-breaking-change-azure-identity-version-selection).
 
+## [3.108.0](https://github.com/openai/openai-go/compare/v3.107.0...v3.108.0) (2026-11-26)
+
+
+### Features
+
+* **api:** add conversation safety identifiers ([#1302](https://github.com/openai/openai-go/issues/1302)) ([2e115ac](https://github.com/openai/openai-go/commit/2e115ac210b95e346a7c671ab43641d19366946a))
+* **api:** add response compaction safety metadata ([#1297](https://github.com/openai/openai-go/issues/1297)) ([31b04a5](https://github.com/openai/openai-go/commit/31b04a56681e10efb9a46d83bcd6430dfae557d2))
+
+
+### Bug Fixes
+
+* **api:** correct metadata documentation ([#1301](https://github.com/openai/openai-go/issues/1301)) ([ef3f526](https://github.com/openai/openai-go/commit/ef3f526362f26524899c2eb27f3f0aa31a4ea1ea))
+* **api:** document metadata querying support ([#1300](https://github.com/openai/openai-go/issues/1300)) ([888de71](https://github.com/openai/openai-go/commit/888de71bc42d7e68bbedd8a5421c771fb51517dc))
+* **api:** document the increased agent tool configuration limit ([#1306](https://github.com/openai/openai-go/issues/1306)) ([55f3f78](https://github.com/openai/openai-go/commit/55f3f788173738598a2e80b3438ff5ae5d5fb9cc))
+* **api:** express fixed schema values with const ([#1305](https://github.com/openai/openai-go/issues/1305)) ([429a67b](https://github.com/openai/openai-go/commit/429a67baac9004b64aa67b0d586aa8612a5aafef))
+* **api:** represent assistant event discriminators as constants ([#1303](https://github.com/openai/openai-go/issues/1303)) ([ad647f6](https://github.com/openai/openai-go/commit/ad647f631df317800b8076e94748eb6fc7eff250))
+* **api:** use const for fixed OpenAPI schema values ([#1304](https://github.com/openai/openai-go/issues/1304)) ([93d82c8](https://github.com/openai/openai-go/commit/93d82c891ba9d4a86b0777e02cddbf8c727377e6))
+
+
+### Chores
+
+* **api:** correct metadata documentation ([#1298](https://github.com/openai/openai-go/issues/1298)) ([5955b06](https://github.com/openai/openai-go/commit/5955b0651da5d0369cb573beee14c575f24db34f))
+
+## [3.107.0](https://github.com/openai/openai-go/compare/v3.106.0...v3.107.0) (2026-11-24)
+
+
+### Features
+
+* **api:** add healthcare model IDs for Responses ([#1294](https://github.com/openai/openai-go/issues/1294)) ([2bac9a9](https://github.com/openai/openai-go/commit/2bac9a921e5c3335cbac2d2e050d427f9e14d468))
+
+## [3.106.0](https://github.com/openai/openai-go/compare/v3.105.0...v3.106.0) (2026-11-22)
+
+
+### Features
+
+* **api:** add agent session spending controls ([#1289](https://github.com/openai/openai-go/issues/1289)) ([29c2c82](https://github.com/openai/openai-go/commit/29c2c82c3282b75818bd0e1c3d449b38921ec238))
+* **api:** add spend limit notification settings ([#1287](https://github.com/openai/openai-go/issues/1287)) ([34bdddb](https://github.com/openai/openai-go/commit/34bdddb850628926a698740290cabb0839f4a8a9))
+
+## [3.105.0](https://github.com/openai/openai-go/compare/v3.104.0...v3.105.0) (2026-11-19)
+
+
+### Features
+
+* **api:** support Live WebRTC standby ([#1284](https://github.com/openai/openai-go/issues/1284)) ([fcbeddb](https://github.com/openai/openai-go/commit/fcbeddb47021389b70e141442104e3995225edce))
+
+## [3.104.0](https://github.com/openai/openai-go/compare/v3.103.0...v3.104.0) (2026-11-19)
+
+
+### Features
+
+* **api:** add gpt-live-1.1 to Live model choices ([#1282](https://github.com/openai/openai-go/issues/1282)) ([c548658](https://github.com/openai/openai-go/commit/c54865857ce1dcc4a491e1d0f610850003c674db))
+
 ## [3.103.0](https://github.com/openai/openai-go/compare/v3.102.0...v3.103.0) (2026-11-18)
 
 
