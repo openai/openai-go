@@ -1501,6 +1501,9 @@ type AgentSession struct {
 	Usage TokenUsage `json:"usage" api:"required"`
 	// The IDs of vaults made available to the session.
 	VaultIDs []string `json:"vault_ids" api:"required"`
+	// Access programs explicitly selected for this session. Omitted when the session
+	// uses the model default.
+	AccessPrograms AgentSessionAccessPrograms `json:"access_programs"`
 	// Default prompt cache lifetime for turns in this session, when configured.
 	PromptCacheOptions AgentSessionPromptCacheOptions `json:"prompt_cache_options" api:"nullable"`
 	// Review applied to eligible actions in this session. Omitted when review is none
@@ -1523,6 +1526,7 @@ type AgentSession struct {
 		Status             respjson.Field
 		Usage              respjson.Field
 		VaultIDs           respjson.Field
+		AccessPrograms     respjson.Field
 		PromptCacheOptions respjson.Field
 		Review             respjson.Field
 		ExtraFields        map[string]respjson.Field
@@ -2091,6 +2095,27 @@ const (
 	AgentSessionStatusFailed         AgentSessionStatus = "failed"
 	AgentSessionStatusBudgetReached  AgentSessionStatus = "budget_reached"
 )
+
+// Access programs explicitly selected for this session. Omitted when the session
+// uses the model default.
+type AgentSessionAccessPrograms struct {
+	// The cyber access program explicitly selected for this session.
+	//
+	// Any of "standard", "daybreak_blue", "daybreak_red".
+	Cyber string `json:"cyber" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Cyber       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentSessionAccessPrograms) RawJSON() string { return r.JSON.raw }
+func (r *AgentSessionAccessPrograms) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
 
 // Default prompt cache lifetime for turns in this session, when configured.
 type AgentSessionPromptCacheOptions struct {
