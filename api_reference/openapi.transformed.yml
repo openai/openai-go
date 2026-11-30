@@ -84180,6 +84180,15 @@ components:
       - prompt
       title: Create video remix request
       description: Parameters for remixing an existing generated video.
+    TokenCountAccessProgramsParam:
+      properties:
+        cyber:
+          $ref: '#/components/schemas/CyberAccessProgramEnum'
+          description: The Cyber mode whose rendering policy is used to count input tokens. Supported values are `standard`, `daybreak_blue`, and `daybreak_red`. If omitted, counting uses Standard and does not automatically select a Daybreak mode from the model or workspace access. Selecting a mode for counting does not authorize generation or grant access to that mode. A generation request independently applies its model and access requirements.
+      additionalProperties: false
+      type: object
+      required: []
+      description: Selects the rendering policy used to count input tokens.
     TruncationEnum:
       type: string
       enum:
@@ -84199,6 +84208,9 @@ components:
           - type: string
             description: Model ID used to generate the response, like `gpt-4o` or `o3`. OpenAI offers a wide range of models with different capabilities, performance characteristics, and price points. Refer to the [model guide](https://developers.openai.com/api/docs/models) to browse and compare available models.
           - type: 'null'
+        access_programs:
+          $ref: '#/components/schemas/TokenCountAccessProgramsParam'
+          description: Selects the rendering policy used to count input tokens.
         input:
           anyOf:
           - description: Text, image, or file inputs to the model, used to generate a response
@@ -100877,6 +100889,9 @@ components:
           - type: string
             description: Model ID used to generate the response, like `gpt-4o` or `o3`. OpenAI offers a wide range of models with different capabilities, performance characteristics, and price points. Refer to the [model guide](https://developers.openai.com/api/docs/models) to browse and compare available models.
           - type: 'null'
+        access_programs:
+          $ref: '#/components/schemas/BetaTokenCountAccessProgramsParam'
+          description: Selects the rendering policy used to count input tokens.
         input:
           anyOf:
           - description: Text, image, or file inputs to the model, used to generate a response
@@ -106283,6 +106298,21 @@ components:
       required:
       - role
       - content
+    BetaTokenCountAccessProgramsParam:
+      properties:
+        cyber:
+          $ref: '#/components/schemas/BetaCyberAccessProgramEnum'
+          description: The Cyber mode whose rendering policy is used to count input tokens. Supported values are `standard`, `daybreak_blue`, and `daybreak_red`. If omitted, counting uses Standard and does not automatically select a Daybreak mode from the model or workspace access. Selecting a mode for counting does not authorize generation or grant access to that mode. A generation request independently applies its model and access requirements.
+      additionalProperties: false
+      type: object
+      required: []
+      description: Selects the rendering policy used to count input tokens.
+    BetaCyberAccessProgramEnum:
+      type: string
+      enum:
+      - standard
+      - daybreak_blue
+      - daybreak_red
     BetaCompactResponseMethodPublicBody:
       properties:
         model:
@@ -108728,12 +108758,6 @@ components:
       type: object
       required:
       - cyber
-    BetaCyberAccessProgramEnum:
-      type: string
-      enum:
-      - standard
-      - daybreak_blue
-      - daybreak_red
     BetaServiceTierResponses:
       anyOf:
       - type: string
