@@ -61,6 +61,56 @@ messages with the model you select. You can also set
 `ChatCompletionNewParams.Model` from a string variable.
 [API model deprecations](https://developers.openai.com/api/docs/deprecations)
 
+## Assistants and Threads in v4
+
+The Assistants API shut down on August 26, 2026. Go v4 removes
+`client.Beta.Assistants`, `client.Beta.Threads`, Messages, Runs, Run Steps,
+and their dedicated types and helpers. Code that references them no longer
+compiles. ChatKit threads, Files, and Vector Stores remain available.
+
+**Before** — start a thread and a run with a saved assistant in v3.
+
+```go
+run, err := client.Beta.Threads.NewAndRun(ctx, openai.BetaThreadNewAndRunParams{
+    AssistantID: assistantID,
+    Thread: openai.BetaThreadNewAndRunParamsThread{
+        Messages: []openai.BetaThreadNewAndRunParamsThreadMessage{{
+            Role: "user",
+            Content: openai.BetaThreadNewAndRunParamsThreadMessageContentUnion{
+                OfString: openai.String("Summarize my notes."),
+            },
+        }},
+    },
+})
+```
+
+**After** — create a conversation and send the first turn with Responses.
+
+```go
+conversation, err := client.Conversations.New(ctx, conversations.ConversationNewParams{})
+if err != nil {
+    return err
+}
+response, err := client.Responses.New(ctx, responses.ResponseNewParams{
+    Model:        model,
+    Instructions: openai.String(instructions),
+    Conversation: responses.ResponseNewParamsConversationUnion{
+        OfString: openai.String(conversation.ID),
+    },
+    Input: responses.ResponseNewParamsInputUnion{
+        OfString: openai.String("Summarize my notes."),
+    },
+})
+```
+
+Import the SDK's `conversations` and `responses` packages. Supply the model,
+instructions, and any tools you previously configured on the assistant.
+Reuse `conversation.ID` for later turns. After checking `err`, read
+`response.OutputText()` for text or inspect `response.Output` for tool calls.
+For streaming, use `client.Responses.NewStreaming`. See the
+[Assistants migration guide](https://developers.openai.com/api/docs/assistants/migration)
+for tool handling and conversation history.
+
 ## Go v4 removes the Videos API
 
 The Sora API shut down on September 24, 2026. Remove the video-generation feature
