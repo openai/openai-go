@@ -236,16 +236,22 @@ type CompactedResponse struct {
 	// tokens.
 	Usage ResponseUsage          `json:"usage" api:"required"`
 	Image CompactedResponseImage `json:"image"`
+	// A stable identifier that was used for safety monitoring and abuse detection.
+	SafetyIdentifier string `json:"safety_identifier" api:"nullable"`
+	// The service tier used for compaction, when reported.
+	ServiceTier string `json:"service_tier"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		ID          respjson.Field
-		CreatedAt   respjson.Field
-		Object      respjson.Field
-		Output      respjson.Field
-		Usage       respjson.Field
-		Image       respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		ID               respjson.Field
+		CreatedAt        respjson.Field
+		Object           respjson.Field
+		Output           respjson.Field
+		Usage            respjson.Field
+		Image            respjson.Field
+		SafetyIdentifier respjson.Field
+		ServiceTier      respjson.Field
+		ExtraFields      map[string]respjson.Field
+		raw              string
 	} `json:"-"`
 }
 
@@ -1300,7 +1306,10 @@ type ContainerAuto struct {
 	MemoryLimit ContainerAutoMemoryLimit `json:"memory_limit" api:"nullable"`
 	// Network access policy for the container.
 	NetworkPolicy ContainerAutoNetworkPolicyUnion `json:"network_policy"`
-	// An optional list of skills referenced by id or inline data.
+	// An optional list of skills referenced by id or inline data. Across all inline
+	// skills in this list, decoded ZIP data must total at most 50 MiB and Base64 text
+	// must total at most 70,254,592 characters, including line breaks. Skill
+	// references do not count toward these limits.
 	Skills []ContainerAutoSkillUnion `json:"skills"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -1490,7 +1499,10 @@ type ContainerAutoParam struct {
 	FileIDs []string `json:"file_ids,omitzero"`
 	// Network access policy for the container.
 	NetworkPolicy ContainerAutoNetworkPolicyUnionParam `json:"network_policy,omitzero"`
-	// An optional list of skills referenced by id or inline data.
+	// An optional list of skills referenced by id or inline data. Across all inline
+	// skills in this list, decoded ZIP data must total at most 50 MiB and Base64 text
+	// must total at most 70,254,592 characters, including line breaks. Skill
+	// references do not count toward these limits.
 	Skills []ContainerAutoSkillUnionParam `json:"skills,omitzero"`
 	// Automatically creates a container for this request
 	//
@@ -3602,15 +3614,14 @@ type Response struct {
 	// swap out system (or developer) messages in new responses.
 	Instructions ResponseInstructionsUnion `json:"instructions" api:"required"`
 	// Set of 16 key-value pairs that can be attached to an object. This can be useful
-	// for storing additional information about the object in a structured format, and
-	// querying for objects via API or the dashboard.
+	// for storing additional information about the object in a structured format.
 	//
 	// Keys are strings with a maximum length of 64 characters. Values are strings with
 	// a maximum length of 512 characters.
 	Metadata shared.Metadata `json:"metadata" api:"required"`
-	// Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide
-	// range of models with different capabilities, performance characteristics, and
-	// price points. Refer to the
+	// Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+	// wide range of models with different capabilities, performance characteristics,
+	// and price points. Refer to the
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
 	Model shared.ResponsesModel `json:"model" api:"required"`
@@ -29879,8 +29890,7 @@ type ResponsesClientEventResponseCreateParam struct {
 	// response completes.
 	Conversation ResponsesClientEventResponseCreateConversationUnionParam `json:"conversation,omitzero"`
 	// Set of 16 key-value pairs that can be attached to an object. This can be useful
-	// for storing additional information about the object in a structured format, and
-	// querying for objects via API or the dashboard.
+	// for storing additional information about the object in a structured format.
 	//
 	// Keys are strings with a maximum length of 64 characters. Values are strings with
 	// a maximum length of 512 characters.
@@ -29975,9 +29985,9 @@ type ResponsesClientEventResponseCreateParam struct {
 	//   - [Conversation state](https://developers.openai.com/api/docs/guides/conversation-state)
 	//   - [Function calling](https://developers.openai.com/api/docs/guides/function-calling)
 	Input ResponsesClientEventResponseCreateInputUnionParam `json:"input,omitzero"`
-	// Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide
-	// range of models with different capabilities, performance characteristics, and
-	// price points. Refer to the
+	// Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+	// wide range of models with different capabilities, performance characteristics,
+	// and price points. Refer to the
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
 	Model shared.ResponsesModel `json:"model,omitzero"`
@@ -37312,8 +37322,7 @@ type ResponseNewParams struct {
 	//     in the zero data retention program).
 	Include []ResponseIncludable `json:"include,omitzero"`
 	// Set of 16 key-value pairs that can be attached to an object. This can be useful
-	// for storing additional information about the object in a structured format, and
-	// querying for objects via API or the dashboard.
+	// for storing additional information about the object in a structured format.
 	//
 	// Keys are strings with a maximum length of 64 characters. Values are strings with
 	// a maximum length of 512 characters.
@@ -37404,9 +37413,9 @@ type ResponseNewParams struct {
 	//   - [Conversation state](https://developers.openai.com/api/docs/guides/conversation-state)
 	//   - [Function calling](https://developers.openai.com/api/docs/guides/function-calling)
 	Input ResponseNewParamsInputUnion `json:"input,omitzero"`
-	// Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide
-	// range of models with different capabilities, performance characteristics, and
-	// price points. Refer to the
+	// Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+	// wide range of models with different capabilities, performance characteristics,
+	// and price points. Refer to the
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
 	Model shared.ResponsesModel `json:"model,omitzero"`
@@ -37969,9 +37978,9 @@ func (r ResponseGetParams) URLQuery() (v url.Values, err error) {
 }
 
 type ResponseCompactParams struct {
-	// Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide
-	// range of models with different capabilities, performance characteristics, and
-	// price points. Refer to the
+	// Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+	// wide range of models with different capabilities, performance characteristics,
+	// and price points. Refer to the
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
 	Model ResponseCompactParamsModel `json:"model,omitzero" api:"required"`
@@ -37987,6 +37996,8 @@ type ResponseCompactParams struct {
 	PreviousResponseID param.Opt[string] `json:"previous_response_id,omitzero"`
 	// A key to use when reading from or writing to the prompt cache.
 	PromptCacheKey param.Opt[string] `json:"prompt_cache_key,omitzero"`
+	// A stable identifier used for safety monitoring and abuse detection.
+	SafetyIdentifier param.Opt[string] `json:"safety_identifier,omitzero"`
 	// Text, image, or file inputs to the model, used to generate a response
 	Input ResponseCompactParamsInputUnion `json:"input,omitzero"`
 	// Options for prompt caching. Supported for `gpt-5.6` and later models. By
@@ -38035,9 +38046,9 @@ func (r *ResponseCompactParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide
-// range of models with different capabilities, performance characteristics, and
-// price points. Refer to the
+// Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+// wide range of models with different capabilities, performance characteristics,
+// and price points. Refer to the
 // [model guide](https://developers.openai.com/api/docs/models) to browse and
 // compare available models.
 type ResponseCompactParamsModel string
@@ -38417,6 +38428,10 @@ const (
 	ResponseCompactParamsModelGPTRosalindResearch   ResponseCompactParamsModel = "gpt-rosalind-research"
 	ResponseCompactParamsModelGPT6Rosalind          ResponseCompactParamsModel = "gpt-6-rosalind"
 	ResponseCompactParamsModelGPT6_2AstraLaw        ResponseCompactParamsModel = "gpt-6.2-astra-law"
+	ResponseCompactParamsModelGPT6AstraHealthcare   ResponseCompactParamsModel = "gpt-6-astra-healthcare"
+	ResponseCompactParamsModelGPT6_1SolHealthcare   ResponseCompactParamsModel = "gpt-6.1-sol-healthcare"
+	ResponseCompactParamsModelGPT6_2AstraHealthcare ResponseCompactParamsModel = "gpt-6.2-astra-healthcare"
+	ResponseCompactParamsModelGPT6_2SolHealthcare   ResponseCompactParamsModel = "gpt-6.2-sol-healthcare"
 )
 
 // Request level image options.

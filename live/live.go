@@ -7082,6 +7082,11 @@ type MediaSessionConfigParam struct {
 	// A stable identifier for your end user, used for safety monitoring and abuse
 	// detection.
 	SafetyIdentifier param.Opt[string] `json:"safety_identifier,omitzero"`
+	// Whole seconds of inactivity after which a Live WebRTC or SIP session with a
+	// speech wake policy pauses inference. The connection and conversation history are
+	// retained. Omit to keep inference active after the first wake until the session
+	// ends.
+	IdleTimeoutS param.Opt[int64] `json:"idle_timeout_s,omitzero"`
 	// Whether to store the session for later forking and recording download. Defaults
 	// to false for new sessions.
 	Store param.Opt[bool] `json:"store,omitzero"`
@@ -7104,6 +7109,8 @@ type MediaSessionConfigParam struct {
 	// configuration, send a list to replace it, or send an empty list to disable
 	// triggers.
 	Triggers []DecisionTriggerParam `json:"triggers,omitzero"`
+	// Starts inference when microphone speech is detected.
+	WakePolicy MediaSessionConfigWakePolicyParam `json:"wake_policy,omitzero"`
 	paramObj
 }
 
@@ -7120,7 +7127,8 @@ func (r *MediaSessionConfigParam) UnmarshalJSON(data []byte) error {
 type MediaSessionConfigModel = string
 
 const (
-	MediaSessionConfigModelGPTLive1 MediaSessionConfigModel = "gpt-live-1"
+	MediaSessionConfigModelGPTLive1   MediaSessionConfigModel = "gpt-live-1"
+	MediaSessionConfigModelGPTLive1_1 MediaSessionConfigModel = "gpt-live-1.1"
 )
 
 // Startup audio configuration. WebRTC and SIP negotiate their audio format on the
@@ -7289,6 +7297,29 @@ func (r MediaSessionConfigDelegationDecisionsParam) MarshalJSON() (data []byte, 
 	return param.MarshalObject(r, (*shadow)(&r))
 }
 func (r *MediaSessionConfigDelegationDecisionsParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Starts inference when microphone speech is detected.
+//
+// The property Type is required.
+type MediaSessionConfigWakePolicyParam struct {
+	// The speech detection threshold for the first wake and each later wake, from 0 to
+	// 1 inclusive. Defaults to 0.5. Higher values require stronger evidence of speech.
+	// This setting is independent of active turn detection.
+	VadThreshold param.Opt[float64] `json:"vad_threshold,omitzero"`
+	// The wake policy type, always `speech`.
+	//
+	// This field can be elided, and will marshal its zero value as "speech".
+	Type constant.Speech `json:"type" default:"speech"`
+	paramObj
+}
+
+func (r MediaSessionConfigWakePolicyParam) MarshalJSON() (data []byte, err error) {
+	type shadow MediaSessionConfigWakePolicyParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *MediaSessionConfigWakePolicyParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -8837,7 +8868,10 @@ type ResponsesDelegationConfigToolShellEnvironmentContainerAuto struct {
 	MemoryLimit string `json:"memory_limit" api:"nullable"`
 	// Network access policy for the container.
 	NetworkPolicy ResponsesDelegationConfigToolShellEnvironmentContainerAutoNetworkPolicyUnion `json:"network_policy" api:"nullable"`
-	// An optional list of skills referenced by id or inline data.
+	// An optional list of skills referenced by id or inline data. Across all inline
+	// skills in this list, decoded ZIP data must total at most 50 MiB and Base64 text
+	// must total at most 70,254,592 characters, including line breaks. Skill
+	// references do not count toward these limits.
 	Skills []ResponsesDelegationConfigToolShellEnvironmentContainerAutoSkillUnion `json:"skills" api:"nullable"`
 	// Automatically creates a container for this request
 	Type constant.ContainerAuto `json:"type" default:"container_auto"`
@@ -10673,7 +10707,10 @@ type ResponsesDelegationConfigToolShellEnvironmentContainerAutoParam struct {
 	MemoryLimit string `json:"memory_limit,omitzero"`
 	// Network access policy for the container.
 	NetworkPolicy ResponsesDelegationConfigToolShellEnvironmentContainerAutoNetworkPolicyUnionParam `json:"network_policy,omitzero"`
-	// An optional list of skills referenced by id or inline data.
+	// An optional list of skills referenced by id or inline data. Across all inline
+	// skills in this list, decoded ZIP data must total at most 50 MiB and Base64 text
+	// must total at most 70,254,592 characters, including line breaks. Skill
+	// references do not count toward these limits.
 	Skills []ResponsesDelegationConfigToolShellEnvironmentContainerAutoSkillUnionParam `json:"skills,omitzero"`
 	// Automatically creates a container for this request
 	//
@@ -12506,7 +12543,10 @@ type ResponsesDelegationUpdateConfigToolShellEnvironmentContainerAutoParam struc
 	MemoryLimit string `json:"memory_limit,omitzero"`
 	// Network access policy for the container.
 	NetworkPolicy ResponsesDelegationUpdateConfigToolShellEnvironmentContainerAutoNetworkPolicyUnionParam `json:"network_policy,omitzero"`
-	// An optional list of skills referenced by id or inline data.
+	// An optional list of skills referenced by id or inline data. Across all inline
+	// skills in this list, decoded ZIP data must total at most 50 MiB and Base64 text
+	// must total at most 70,254,592 characters, including line breaks. Skill
+	// references do not count toward these limits.
 	Skills []ResponsesDelegationUpdateConfigToolShellEnvironmentContainerAutoSkillUnionParam `json:"skills,omitzero"`
 	// Automatically creates a container for this request
 	//
@@ -13931,7 +13971,8 @@ func (r *SessionConfigParam) UnmarshalJSON(data []byte) error {
 type SessionConfigModel = string
 
 const (
-	SessionConfigModelGPTLive1 SessionConfigModel = "gpt-live-1"
+	SessionConfigModelGPTLive1   SessionConfigModel = "gpt-live-1"
+	SessionConfigModelGPTLive1_1 SessionConfigModel = "gpt-live-1.1"
 )
 
 // Startup audio configuration. Only primary WebSockets accept audio.format; WebRTC
@@ -14194,7 +14235,8 @@ func (r *SessionResource) UnmarshalJSON(data []byte) error {
 type SessionResourceModel = string
 
 const (
-	SessionResourceModelGPTLive1 SessionResourceModel = "gpt-live-1"
+	SessionResourceModelGPTLive1   SessionResourceModel = "gpt-live-1"
+	SessionResourceModelGPTLive1_1 SessionResourceModel = "gpt-live-1.1"
 )
 
 // Startup audio configuration. Only primary WebSockets accept audio.format; WebRTC
@@ -14686,17 +14728,25 @@ func (r *SessionUpdatedEvent) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Cumulative audio duration for a Live session. Values are totals for the session,
-// not increments to sum across usage events.
+// Cumulative billable duration for a Live session. Eligible WebRTC sessions also
+// report the active and paused breakdown. Do not sum values across usage events.
 type SessionUsage struct {
-	// The cumulative Live audio duration in seconds. Do not sum this value across
-	// usage events.
+	// The cumulative billable duration in whole seconds. When present, the active and
+	// paused breakdown adds up to this total.
 	Seconds float64 `json:"seconds" api:"required"`
+	// The remaining billable seconds attributed to active audio and any unused prepaid
+	// duration.
+	ActiveSeconds int64 `json:"active_seconds"`
+	// Billable time attributed to paused inference at the configured rate, rounded
+	// down to whole seconds.
+	PausedSeconds int64 `json:"paused_seconds"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Seconds     respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		Seconds       respjson.Field
+		ActiveSeconds respjson.Field
+		PausedSeconds respjson.Field
+		ExtraFields   map[string]respjson.Field
+		raw           string
 	} `json:"-"`
 }
 
