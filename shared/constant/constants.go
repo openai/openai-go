@@ -39,6 +39,7 @@ type AgentSession string                                      // Always "agent.s
 type AgentSessionActionRequired string                        // Always "agent.session.action_required"
 type AgentSessionArtifact string                              // Always "agent.session.artifact"
 type AgentSessionArtifactDeleted string                       // Always "agent.session.artifact.deleted"
+type AgentSessionBudgetReached string                         // Always "agent.session.budget_reached"
 type AgentSessionCreated string                               // Always "agent.session.created"
 type AgentSessionDeleted string                               // Always "agent.session.deleted"
 type AgentSessionEnvironmentConnected string                  // Always "agent.session.environment.connected"
@@ -510,6 +511,8 @@ type SessionOutputAudioFixturePlay string                     // Always "session
 type SessionOutputAudioFixturePlayed string                   // Always "session.output_audio.fixture.played"
 type SessionOutputAudioFixturePlaying string                  // Always "session.output_audio.fixture.playing"
 type SessionOutputTranscriptDelta string                      // Always "session.output_transcript.delta"
+type SessionPaused string                                     // Always "session.paused"
+type SessionResumed string                                    // Always "session.resumed"
 type SessionStart string                                      // Always "session.start"
 type SessionStarted string                                    // Always "session.started"
 type SessionThinkingAppend string                             // Always "session.thinking.append"
@@ -526,6 +529,7 @@ type SkillReference string                                    // Always "skill_r
 type SkillDeleted string                                      // Always "skill.deleted"
 type SkillVersion string                                      // Always "skill.version"
 type SkillVersionDeleted string                               // Always "skill.version.deleted"
+type Speech string                                            // Always "speech"
 type Static string                                            // Always "static"
 type StaticBearer string                                      // Always "static_bearer"
 type Stdio string                                             // Always "stdio"
@@ -658,6 +662,9 @@ func (c AgentSessionActionRequired) Default() AgentSessionActionRequired {
 func (c AgentSessionArtifact) Default() AgentSessionArtifact { return "agent.session.artifact" }
 func (c AgentSessionArtifactDeleted) Default() AgentSessionArtifactDeleted {
 	return "agent.session.artifact.deleted"
+}
+func (c AgentSessionBudgetReached) Default() AgentSessionBudgetReached {
+	return "agent.session.budget_reached"
 }
 func (c AgentSessionCreated) Default() AgentSessionCreated { return "agent.session.created" }
 func (c AgentSessionDeleted) Default() AgentSessionDeleted { return "agent.session.deleted" }
@@ -1462,6 +1469,8 @@ func (c SessionOutputAudioFixturePlaying) Default() SessionOutputAudioFixturePla
 func (c SessionOutputTranscriptDelta) Default() SessionOutputTranscriptDelta {
 	return "session.output_transcript.delta"
 }
+func (c SessionPaused) Default() SessionPaused                 { return "session.paused" }
+func (c SessionResumed) Default() SessionResumed               { return "session.resumed" }
 func (c SessionStart) Default() SessionStart                   { return "session.start" }
 func (c SessionStarted) Default() SessionStarted               { return "session.started" }
 func (c SessionThinkingAppend) Default() SessionThinkingAppend { return "session.thinking.append" }
@@ -1480,6 +1489,7 @@ func (c SkillReference) Default() SkillReference                 { return "skill
 func (c SkillDeleted) Default() SkillDeleted                     { return "skill.deleted" }
 func (c SkillVersion) Default() SkillVersion                     { return "skill.version" }
 func (c SkillVersionDeleted) Default() SkillVersionDeleted       { return "skill.version.deleted" }
+func (c Speech) Default() Speech                                 { return "speech" }
 func (c Static) Default() Static                                 { return "static" }
 func (c StaticBearer) Default() StaticBearer                     { return "static_bearer" }
 func (c Stdio) Default() Stdio                                   { return "stdio" }
@@ -1615,6 +1625,7 @@ func (c AgentSession) MarshalJSON() ([]byte, error)                        { ret
 func (c AgentSessionActionRequired) MarshalJSON() ([]byte, error)          { return marshalString(c) }
 func (c AgentSessionArtifact) MarshalJSON() ([]byte, error)                { return marshalString(c) }
 func (c AgentSessionArtifactDeleted) MarshalJSON() ([]byte, error)         { return marshalString(c) }
+func (c AgentSessionBudgetReached) MarshalJSON() ([]byte, error)           { return marshalString(c) }
 func (c AgentSessionCreated) MarshalJSON() ([]byte, error)                 { return marshalString(c) }
 func (c AgentSessionDeleted) MarshalJSON() ([]byte, error)                 { return marshalString(c) }
 func (c AgentSessionEnvironmentConnected) MarshalJSON() ([]byte, error)    { return marshalString(c) }
@@ -2128,6 +2139,8 @@ func (c SessionOutputAudioFixturePlay) MarshalJSON() ([]byte, error)       { ret
 func (c SessionOutputAudioFixturePlayed) MarshalJSON() ([]byte, error)     { return marshalString(c) }
 func (c SessionOutputAudioFixturePlaying) MarshalJSON() ([]byte, error)    { return marshalString(c) }
 func (c SessionOutputTranscriptDelta) MarshalJSON() ([]byte, error)        { return marshalString(c) }
+func (c SessionPaused) MarshalJSON() ([]byte, error)                       { return marshalString(c) }
+func (c SessionResumed) MarshalJSON() ([]byte, error)                      { return marshalString(c) }
 func (c SessionStart) MarshalJSON() ([]byte, error)                        { return marshalString(c) }
 func (c SessionStarted) MarshalJSON() ([]byte, error)                      { return marshalString(c) }
 func (c SessionThinkingAppend) MarshalJSON() ([]byte, error)               { return marshalString(c) }
@@ -2144,6 +2157,7 @@ func (c SkillReference) MarshalJSON() ([]byte, error)                      { ret
 func (c SkillDeleted) MarshalJSON() ([]byte, error)                        { return marshalString(c) }
 func (c SkillVersion) MarshalJSON() ([]byte, error)                        { return marshalString(c) }
 func (c SkillVersionDeleted) MarshalJSON() ([]byte, error)                 { return marshalString(c) }
+func (c Speech) MarshalJSON() ([]byte, error)                              { return marshalString(c) }
 func (c Static) MarshalJSON() ([]byte, error)                              { return marshalString(c) }
 func (c StaticBearer) MarshalJSON() ([]byte, error)                        { return marshalString(c) }
 func (c Stdio) MarshalJSON() ([]byte, error)                               { return marshalString(c) }
