@@ -295,7 +295,7 @@
     },
     "api.md": {
       "mode": "100644",
-      "sha256": "664448056599272c561fd7ca3b7f64719792d5029a09eb28896edd52b3ccffa9"
+      "sha256": "ae013879a0b280d17169d46ec6df1e74768e3594bb4616f6461e50c47886f1f6"
     },
     "audio.go": {
       "mode": "100644",
@@ -351,7 +351,7 @@
     },
     "beta.go": {
       "mode": "100644",
-      "sha256": "72e6bcfd39f69515db20b30ee5738496ac5332254990826cddaf540307f4a3f7"
+      "sha256": "7533d22f13af45251e6a3944123b64801237d2de9e664218efeb810c25cd358e"
     },
     "beta_responses_websocket.go": {
       "mode": "100644",
@@ -513,14 +513,6 @@
       "mode": "100644",
       "sha256": "1a5d57a0b454458c1e437e98254fed98547db1ca78846b0b87c95a4e0c03954c"
     },
-    "betaassistant.go": {
-      "mode": "100644",
-      "sha256": "fff2289b533797b93b6db1dff89d090f3036a225229e6622a10de49a7fae5075"
-    },
-    "betaassistant_test.go": {
-      "mode": "100644",
-      "sha256": "692441a5ed6b5332b3852c86463ec098935415f106eb262951729ff41d755ac7"
-    },
     "betachatkit.go": {
       "mode": "100644",
       "sha256": "f4dccd5c80b6c6dbb0a9101cc2c0606b37ec42bfb5e3b8370eb441aa2b1b98b6"
@@ -564,38 +556,6 @@
     "betaresponseinputtoken_test.go": {
       "mode": "100644",
       "sha256": "8c516f80e4757c36c2adf5833454de8a969e283b342a8f147a3b5158e4a49836"
-    },
-    "betathread.go": {
-      "mode": "100644",
-      "sha256": "4de1ae6c80798a2a493fd5ea4328e0f3fe23bd06d302418112beb4944a269986"
-    },
-    "betathread_test.go": {
-      "mode": "100644",
-      "sha256": "5e8279ac6c72489a6413c9a4b0b45979cfcfa941445101354979f6e1921d22e2"
-    },
-    "betathreadmessage.go": {
-      "mode": "100644",
-      "sha256": "43e46f9b6c709d517188e512fdf0a239fef93bc4e8e9899eaeb998b423dfe1c1"
-    },
-    "betathreadmessage_test.go": {
-      "mode": "100644",
-      "sha256": "1a5eed4c3e47051100c9907cbefe56148f17eb61e8b024cbc45765ae187a10a6"
-    },
-    "betathreadrun.go": {
-      "mode": "100644",
-      "sha256": "9106ec365689f67edf53b3a0ea3808804d4b483702bb12c0e5276f7ac6d965ac"
-    },
-    "betathreadrun_test.go": {
-      "mode": "100644",
-      "sha256": "135a126445fddc3c772d4f7af356b78694bb877cd51ced1b27988a1fac0049c1"
-    },
-    "betathreadrunstep.go": {
-      "mode": "100644",
-      "sha256": "de4e17fc93425806f88e6ff8195df1772e89caddcef066685b62d8f20b21ec16"
-    },
-    "betathreadrunstep_test.go": {
-      "mode": "100644",
-      "sha256": "c2bde5e9e552ff18077dc7cb4c53ccda5776c0717fcd53dd8f89ef3505c76479"
     },
     "chat.go": {
       "mode": "100644",
@@ -1003,7 +963,7 @@
     },
     "shared/constant/constants.go": {
       "mode": "100644",
-      "sha256": "7aaf28ae4a008ac53bf4d07c8b110788996ebb2e413c89e842120e868aa342f3"
+      "sha256": "f04d758037180927bd581820524c39649ae20c6c98df046e97e929c5fb2858e6"
     },
     "shared/shared.go": {
       "mode": "100644",
