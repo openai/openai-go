@@ -4550,7 +4550,12 @@ type BetaResponse struct {
 	// Cannot be used in conjunction with `conversation`.
 	PreviousResponseID string `json:"previous_response_id" api:"nullable"`
 	// Reference to a prompt template and its variables.
-	// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+	//
+	// This field is deprecated in favor of
+	// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+	// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
+	//
+	// Deprecated: deprecated
 	Prompt BetaResponsePrompt `json:"prompt" api:"nullable"`
 	// Prompt cache diagnostics requested for this response.
 	PromptCacheDiagnostics BetaResponsePromptCacheDiagnosticsUnion `json:"prompt_cache_diagnostics"`
@@ -28739,7 +28744,10 @@ func (r *BetaResponseOutputTextAnnotationAddedEventAgent) UnmarshalJSON(data []b
 }
 
 // Reference to a prompt template and its variables.
-// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+//
+// This field is deprecated in favor of
+// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
 type BetaResponsePrompt struct {
 	// The unique identifier of the prompt template to use.
 	ID string `json:"id" api:"required"`
@@ -28867,7 +28875,10 @@ func (r *BetaResponsePromptVariableUnionPromptCacheBreakpoint) UnmarshalJSON(dat
 }
 
 // Reference to a prompt template and its variables.
-// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+//
+// This field is deprecated in favor of
+// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
 //
 // The property ID is required.
 type BetaResponsePromptParam struct {
@@ -36622,7 +36633,12 @@ type BetaResponsesClientEventResponseCreateParam struct {
 	// Configuration for server-hosted multi-agent execution.
 	MultiAgent BetaResponsesClientEventResponseCreateMultiAgentParam `json:"multi_agent,omitzero"`
 	// Reference to a prompt template and its variables.
-	// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+	//
+	// This field is deprecated in favor of
+	// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+	// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
+	//
+	// Deprecated: deprecated
 	Prompt BetaResponsePromptParam `json:"prompt,omitzero"`
 	// Deprecated. Use `prompt_cache_options.ttl` instead.
 	//
@@ -45073,7 +45089,10 @@ type BetaResponseNewParams struct {
 	// Configuration for server-hosted multi-agent execution.
 	MultiAgent BetaResponseNewParamsMultiAgent `json:"multi_agent,omitzero"`
 	// Reference to a prompt template and its variables.
-	// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+	//
+	// This field is deprecated in favor of
+	// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+	// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
 	Prompt BetaResponsePromptParam `json:"prompt,omitzero"`
 	// Deprecated. Use `prompt_cache_options.ttl` instead.
 	//
