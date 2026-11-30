@@ -363,7 +363,7 @@
     },
     "betaagent.go": {
       "mode": "100644",
-      "sha256": "426a9e4f097ecad3166bd2f5448259a25754359070bf2a2d4f408ed6ae586fb4"
+      "sha256": "7cfc49386885ef544c94ffbf8e6afcbc8e6a8bffee966fa8d2cafc65b7df7454"
     },
     "betaagent_test.go": {
       "mode": "100644",
@@ -411,11 +411,11 @@
     },
     "betaagentsession.go": {
       "mode": "100644",
-      "sha256": "5ebea7027d089ca4fae9ca784c70ef4b5f329c78d2d79e4916c1bdeae61021cb"
+      "sha256": "5e7839306084e7953b1ea134df585a7e57d89bceec72f3118e40cd7e1c6d58ee"
     },
     "betaagentsession_test.go": {
       "mode": "100644",
-      "sha256": "a01addaa9fd3864785ed6a14e070c1ee5999406f70f9f0db7efaf3a960d88c2c"
+      "sha256": "01e114f6d09216a1ae76f2c4056e7c17b636b03e5f43569def7e071b322f96d0"
     },
     "betaagentsessionartifact.go": {
       "mode": "100644",
