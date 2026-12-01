@@ -68,11 +68,11 @@ func TestEmbeddingResponseDecoding(t *testing.T) {
 				t.Errorf("forwarded embedding shape changed: %s; want %s", encodedResponse, tc.raw)
 			}
 			got := response.Data[0]
-			if !slices.Equal(got.Embedding.OfEmbeddingEmbeddingArray, tc.value) || got.Embedding.OfString != tc.encoded {
+			if !slices.Equal(got.Embedding.OfFloatArray, tc.value) || got.Embedding.OfString != tc.encoded {
 				t.Errorf("embedding union = %#v; want floats %v or encoded %q", got.Embedding, tc.value, tc.encoded)
 			}
 			if tc.value != nil {
-				if !slices.Equal(got.Embedding.AsEmbeddingEmbeddingArray(), tc.value) || !got.Embedding.JSON.OfEmbeddingEmbeddingArray.Valid() {
+				if !slices.Equal(got.Embedding.AsFloatArray(), tc.value) || !got.Embedding.JSON.OfFloatArray.Valid() {
 					t.Fatal("float variant did not preserve its values")
 				}
 			} else if got.Embedding.AsString() != tc.encoded || !got.Embedding.JSON.OfString.Valid() {
@@ -94,14 +94,14 @@ func TestEmbeddingUnionMarshalCurrentValue(t *testing.T) {
 		want   string
 	}{
 		{"null", `null`, nil, `null`},
-		{"modified array", `[1]`, func(u *openai.EmbeddingEmbeddingUnion) { u.OfEmbeddingEmbeddingArray[0] = 2 }, `[2]`},
+		{"modified array", `[1]`, func(u *openai.EmbeddingEmbeddingUnion) { u.OfFloatArray[0] = 2 }, `[2]`},
 		{"modified string", `"old"`, func(u *openai.EmbeddingEmbeddingUnion) { u.OfString = "new" }, `"new"`},
 		{"cleared string", `"old"`, func(u *openai.EmbeddingEmbeddingUnion) { u.OfString = "" }, `""`},
-		{"string replaced by array", `"old"`, func(u *openai.EmbeddingEmbeddingUnion) { u.OfString = ""; u.OfEmbeddingEmbeddingArray = []float64{2} }, `[2]`},
-		{"array replaced by string", `[1]`, func(u *openai.EmbeddingEmbeddingUnion) { u.OfEmbeddingEmbeddingArray = nil; u.OfString = "new" }, `"new"`},
-		{"string replaced by empty array", `"old"`, func(u *openai.EmbeddingEmbeddingUnion) { u.OfString = ""; u.OfEmbeddingEmbeddingArray = []float64{} }, `[]`},
-		{"constructed array", "", func(u *openai.EmbeddingEmbeddingUnion) { u.OfEmbeddingEmbeddingArray = []float64{3} }, `[3]`},
-		{"constructed empty array", "", func(u *openai.EmbeddingEmbeddingUnion) { u.OfEmbeddingEmbeddingArray = []float64{} }, `[]`},
+		{"string replaced by array", `"old"`, func(u *openai.EmbeddingEmbeddingUnion) { u.OfString = ""; u.OfFloatArray = []float64{2} }, `[2]`},
+		{"array replaced by string", `[1]`, func(u *openai.EmbeddingEmbeddingUnion) { u.OfFloatArray = nil; u.OfString = "new" }, `"new"`},
+		{"string replaced by empty array", `"old"`, func(u *openai.EmbeddingEmbeddingUnion) { u.OfString = ""; u.OfFloatArray = []float64{} }, `[]`},
+		{"constructed array", "", func(u *openai.EmbeddingEmbeddingUnion) { u.OfFloatArray = []float64{3} }, `[3]`},
+		{"constructed empty array", "", func(u *openai.EmbeddingEmbeddingUnion) { u.OfFloatArray = []float64{} }, `[]`},
 		{"constructed string", "", func(u *openai.EmbeddingEmbeddingUnion) { u.OfString = "value" }, `"value"`},
 		{"zero value", "", nil, `null`},
 	}

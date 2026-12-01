@@ -43908,6 +43908,7 @@ components:
             items:
               type: number
               format: float
+            x-stainless-variantName: float_array
           - type: string
             contentEncoding: base64
         object:

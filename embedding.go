@@ -127,20 +127,20 @@ func (r *Embedding) UnmarshalJSON(data []byte) error {
 // Use the methods beginning with 'As' to cast the union to one of its variants.
 //
 // If the underlying value is not a json object, one of the following properties
-// will be valid: OfEmbeddingEmbeddingArray OfString]
+// will be valid: OfFloatArray OfString]
 type EmbeddingEmbeddingUnion struct {
 	// This field will be present if the value is a [[]float64] instead of an object.
-	OfEmbeddingEmbeddingArray []float64 `json:",inline"`
+	OfFloatArray []float64 `json:",inline"`
 	// This field will be present if the value is a [string] instead of an object.
 	OfString string `json:",inline"`
 	JSON     struct {
-		OfEmbeddingEmbeddingArray respjson.Field
-		OfString                  respjson.Field
-		raw                       string
+		OfFloatArray respjson.Field
+		OfString     respjson.Field
+		raw          string
 	} `json:"-"`
 }
 
-func (u EmbeddingEmbeddingUnion) AsEmbeddingEmbeddingArray() (v []float64) {
+func (u EmbeddingEmbeddingUnion) AsFloatArray() (v []float64) {
 	_ = apijson.UnmarshalRoot([]byte(u.JSON.raw), &v)
 	return
 }
@@ -155,14 +155,14 @@ func (u EmbeddingEmbeddingUnion) RawJSON() string { return u.JSON.raw }
 
 // MarshalJSON preserves the array or string representation of the response value.
 func (u EmbeddingEmbeddingUnion) MarshalJSON() ([]byte, error) {
-	if u.OfEmbeddingEmbeddingArray != nil {
-		return shimjson.Marshal(u.OfEmbeddingEmbeddingArray)
+	if u.OfFloatArray != nil {
+		return shimjson.Marshal(u.OfFloatArray)
 	}
 	if u.OfString != "" {
 		return shimjson.Marshal(u.OfString)
 	}
-	if u.JSON.OfEmbeddingEmbeddingArray.Valid() {
-		return shimjson.Marshal(u.OfEmbeddingEmbeddingArray)
+	if u.JSON.OfFloatArray.Valid() {
+		return shimjson.Marshal(u.OfFloatArray)
 	}
 	if u.JSON.OfString.Valid() {
 		return shimjson.Marshal(u.OfString)
