@@ -5,8 +5,8 @@ existing session, and a fork of a stored session. Each provides typed `Send` and
 `Recv` methods, plus `SendRaw` and `RecvRaw` for JSON bytes.
 
 These snippets assume a configured `client`, a bounded `ctx`, and an accessible
-`model`. Import `github.com/openai/openai-go/v3/live`; the primary example also
-uses `errors`, and the sideband example uses `github.com/openai/openai-go/v3/option`.
+`model`. Import `github.com/openai/openai-go/v4/live`; the primary example also
+uses `errors`, and the sideband example uses `github.com/openai/openai-go/v4/option`.
 `handleEvent` is application code that consumes typed Live events.
 
 ## Start and finish a primary session

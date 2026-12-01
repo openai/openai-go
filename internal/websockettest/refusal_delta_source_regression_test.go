@@ -2,7 +2,7 @@ package websockettest
 
 import (
 	"encoding/json"
-	"github.com/openai/openai-go/v3/responses"
+	"github.com/openai/openai-go/v4/responses"
 	"testing"
 )
 

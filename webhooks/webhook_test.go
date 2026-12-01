@@ -11,10 +11,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/shared/constant"
-	"github.com/openai/openai-go/v3/webhooks"
+	"github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/shared/constant"
+	"github.com/openai/openai-go/v4/webhooks"
 )
 
 // Standardized test constants (matches TypeScript implementation)
