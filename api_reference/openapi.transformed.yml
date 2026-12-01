@@ -5066,7 +5066,6 @@ paths:
             }
   /evals:
     get:
-      deprecated: true
       operationId: listEvals
       tags:
       - Evals
@@ -5076,6 +5075,7 @@ paths:
 
         Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30, 2026.
         [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
+      deprecated: true
       parameters:
       - name: after
         in: query
@@ -5217,7 +5217,6 @@ paths:
               "has_more": true
             }
     post:
-      deprecated: true
       operationId: createEval
       tags:
       - Evals
@@ -5229,6 +5228,7 @@ paths:
 
         Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30, 2026.
         [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
+      deprecated: true
       requestBody:
         required: true
         content:
@@ -5410,7 +5410,6 @@ paths:
             }
   /evals/{eval_id}:
     get:
-      deprecated: true
       operationId: getEval
       tags:
       - Evals
@@ -5420,6 +5419,7 @@ paths:
 
         Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30, 2026.
         [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
+      deprecated: true
       parameters:
       - name: eval_id
         in: path
@@ -5509,7 +5509,6 @@ paths:
               "metadata": {}
             }
     post:
-      deprecated: true
       operationId: updateEval
       tags:
       - Evals
@@ -5519,6 +5518,7 @@ paths:
 
         Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30, 2026.
         [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
+      deprecated: true
       parameters:
       - name: eval_id
         in: path
@@ -5638,7 +5638,6 @@ paths:
               "metadata": {"description": "Updated description"}
             }
     delete:
-      deprecated: true
       operationId: deleteEval
       tags:
       - Evals
@@ -5648,6 +5647,7 @@ paths:
 
         Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30, 2026.
         [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
+      deprecated: true
       parameters:
       - name: eval_id
         in: path
@@ -5719,7 +5719,6 @@ paths:
             }
   /evals/{eval_id}/runs:
     get:
-      deprecated: true
       operationId: getEvalRuns
       tags:
       - Evals
@@ -5729,6 +5728,7 @@ paths:
 
         Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30, 2026.
         [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
+      deprecated: true
       parameters:
       - name: eval_id
         in: path
@@ -5894,7 +5894,6 @@ paths:
               "has_more": true
             }
     post:
-      deprecated: true
       operationId: createEvalRun
       tags:
       - Evals
@@ -5904,6 +5903,7 @@ paths:
 
         Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30, 2026.
         [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
+      deprecated: true
       parameters:
       - in: path
         name: eval_id
@@ -6099,7 +6099,6 @@ paths:
             }
   /evals/{eval_id}/runs/{run_id}:
     get:
-      deprecated: true
       operationId: getEvalRun
       tags:
       - Evals
@@ -6109,6 +6108,7 @@ paths:
 
         Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30, 2026.
         [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
+      deprecated: true
       parameters:
       - name: eval_id
         in: path
@@ -6316,7 +6316,6 @@ paths:
               "metadata": {}
             }
     delete:
-      deprecated: true
       operationId: deleteEvalRun
       tags:
       - Evals
@@ -6326,6 +6325,7 @@ paths:
 
         Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30, 2026.
         [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
+      deprecated: true
       parameters:
       - name: eval_id
         in: path
@@ -6407,7 +6407,6 @@ paths:
             }
   /evals/{eval_id}/runs/{run_id}/cancel:
     post:
-      deprecated: true
       operationId: cancelEvalRun
       tags:
       - Evals
@@ -6417,6 +6416,7 @@ paths:
 
         Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30, 2026.
         [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
+      deprecated: true
       parameters:
       - name: eval_id
         in: path
@@ -6614,7 +6614,6 @@ paths:
             }
   /evals/{eval_id}/runs/{run_id}/output_items:
     get:
-      deprecated: true
       operationId: getEvalRunOutputItems
       tags:
       - Evals
@@ -6624,6 +6623,7 @@ paths:
 
         Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30, 2026.
         [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
+      deprecated: true
       parameters:
       - name: eval_id
         in: path
@@ -6792,7 +6792,6 @@ paths:
             }
   /evals/{eval_id}/runs/{run_id}/output_items/{output_item_id}:
     get:
-      deprecated: true
       operationId: getEvalRunOutputItem
       tags:
       - Evals
@@ -6802,6 +6801,7 @@ paths:
 
         Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30, 2026.
         [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
+      deprecated: true
       parameters:
       - name: eval_id
         in: path
