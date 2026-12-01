@@ -52870,6 +52870,8 @@ components:
           description: Caller phone number in E.164 format to use in the SIP From header.
           pattern: ^\+[1-9][0-9]{1,14}$
           example: '+14155550100'
+        audio_codec_preferences:
+          $ref: '#/components/schemas/LiveSIPAudioCodecPreferences'
       required:
       - provider_url
       - auth
@@ -81038,6 +81040,38 @@ components:
       type: integer
       minimum: 5
       maximum: 60
+    LiveSIPAudioCodecPreferences:
+      type: array
+      description: |-
+        Audio codec profiles to offer to the SIP provider, most preferred first. Names are case-insensitive and each profile may appear only once. Omit this field to offer all profiles in the order shown.
+
+        - `opus` offers Opus as `opus/48000/2` (48 kHz RTP clock, 2 channels).
+        - `PCMU` offers G.711 μ-law as `PCMU/8000` (8 kHz RTP clock, 1 channel).
+        - `PCMA` offers G.711 A-law as `PCMA/8000` (8 kHz RTP clock, 1 channel).
+        - `AMR-WB` offers octet-aligned AMR-WB, mode 2 at 12.65 kbit/s as `AMR-WB/16000` (16 kHz RTP clock, 1 channel). SDP format parameters are `max-red=0;mode-change-capability=2;mode-set=2;octet-align=1`.
+      minItems: 1
+      uniqueItems: true
+      items:
+        type: string
+        pattern: ^([oO][pP][uU][sS]|[pP][cC][mM][uU]|[pP][cC][mM][aA]|[aA][mM][rR]-[wW][bB])$
+        not:
+          pattern: \s
+      not:
+        anyOf:
+        - contains:
+            pattern: ^[oO][pP][uU][sS]$
+          minContains: 2
+        - contains:
+            pattern: ^[pP][cC][mM][uU]$
+          minContains: 2
+        - contains:
+            pattern: ^[pP][cC][mM][aA]$
+          minContains: 2
+        - contains:
+            pattern: ^[aA][mM][rR]-[wW][bB]$
+          minContains: 2
+      example:
+      - PCMU
     session:
       type: object
       description: The newly created Live session. Use its ID for session controls and sideband connections.
