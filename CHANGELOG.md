@@ -4,6 +4,19 @@
 
 * Applications using Microsoft Entra ID must declare the Azure Identity version they require. The SDK no longer pins `azidentity v1.14.1`. See the [migration guide](MIGRATION.md#go-v4-breaking-change-azure-identity-version-selection).
 
+## [3.109.0](https://github.com/openai/openai-go/compare/v3.108.0...v3.109.0) (2026-11-30)
+
+
+### Features
+
+* **api:** add access programs to agent sessions ([#1315](https://github.com/openai/openai-go/issues/1315)) ([0fb0d6e](https://github.com/openai/openai-go/commit/0fb0d6e83e73844b0cf98a7cacaefe7f4d700a2a))
+* **api:** add access programs to input token counts ([#1317](https://github.com/openai/openai-go/issues/1317)) ([daaffed](https://github.com/openai/openai-go/commit/daaffed6edebc38cb4e579bd77184d871636ed01))
+
+
+### Bug Fixes
+
+* **api:** mark saved prompt references as deprecated ([#1320](https://github.com/openai/openai-go/issues/1320)) ([08dd5dc](https://github.com/openai/openai-go/commit/08dd5dcb65585626d8763a28e4bbd15a0b0334fe))
+
 ## [3.108.0](https://github.com/openai/openai-go/compare/v3.107.0...v3.108.0) (2026-11-26)
 
 
