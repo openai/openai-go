@@ -36,7 +36,7 @@ updates:
     # The local replace directives make this version a placeholder rather than
     # an independently maintained dependency.
     ignore:
-      - dependency-name: "github.com/openai/openai-go/v3"
+      - dependency-name: "github.com/openai/openai-go/v4"
 
   - package-ecosystem: gomod
     directory: /v3/vertex
