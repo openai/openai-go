@@ -22,7 +22,7 @@ func main() {
 			openai.UserMessage(question),
 		},
 		Seed:  openai.Int(0),
-		Model: openai.ChatModelGPT5_2,
+		Model: openai.ChatModelGPT6_2Sol,
 	}
 
 	completion, err := client.Chat.Completions.New(ctx, params)
