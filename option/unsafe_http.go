@@ -1,6 +1,6 @@
 package option
 
-import "github.com/openai/openai-go/v3/internal/requestconfig"
+import "github.com/openai/openai-go/v4/internal/requestconfig"
 
 // WithUnsafeAllowHTTP permits OpenAI credentials over plaintext HTTP only to
 // localhost or a literal loopback IP address. Use it only for local development.

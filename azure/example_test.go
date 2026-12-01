@@ -2,8 +2,8 @@ package azure_test
 
 import (
 	"github.com/Azure/azure-sdk-for-go/sdk/azcore"
-	"github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/azure"
+	"github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/azure"
 )
 
 func Example_authentication() {

@@ -1,6 +1,19 @@
 # OpenAI Go Migration Guide
 
-<a href="https://pkg.go.dev/github.com/openai/openai-go/v3"><img src="https://pkg.go.dev/badge/github.com/openai/openai-go.svg" alt="Go Reference"></a>
+<a href="https://pkg.go.dev/github.com/openai/openai-go/v4"><img src="https://pkg.go.dev/badge/github.com/openai/openai-go.svg" alt="Go Reference"></a>
+
+## Update the module path
+
+Install Go v4 and change imports of the root SDK and its packages from
+`github.com/openai/openai-go/v3` to `github.com/openai/openai-go/v4`.
+
+```sh
+go get github.com/openai/openai-go/v4@v4.0.0
+go mod tidy
+```
+
+The separately versioned Vertex module still uses
+`github.com/openai/openai-go/v3/vertex`.
 
 ## Float and encoded embeddings in v4
 

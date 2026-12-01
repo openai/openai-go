@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"strings"
 
-	"github.com/openai/openai-go/v3/internal/requestconfig"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
 )
 
 // WorkloadIdentityMiddleware passes an authenticated copy of req to next.
