@@ -23,7 +23,7 @@ func main() {
 			openai.UserMessage(question),
 		},
 		Seed:  openai.Int(0),
-		Model: openai.ChatModelGPT5_2,
+		Model: openai.ChatModelGPT6_2Sol,
 	})
 	defer func() { _ = stream.Close() }()
 
