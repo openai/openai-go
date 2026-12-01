@@ -1,5 +1,11 @@
-// The mutual-tls command demonstrates native Go mutual TLS configuration with
-// option.WithHTTPClient.
+// List models using a client certificate and mutual TLS.
+//
+// Usage (from this directory; requires Go 1.26 or later):
+// Set OPENAI_API_KEY, OPENAI_MTLS_CERT, and OPENAI_MTLS_KEY for an enrolled certificate.
+//
+//	go run .
+//
+// See README.md for setup, expected output, and live tests.
 package main
 
 import (
@@ -20,7 +26,9 @@ import (
 const responseHeaderTimeout = 10 * time.Minute
 
 func main() {
-	if err := run(context.Background()); err != nil {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+	defer cancel()
+	if err := run(ctx); err != nil {
 		slog.Error("mutual TLS example failed", "err", errutil.Message(err))
 		os.Exit(1)
 	}
@@ -32,8 +40,8 @@ func run(ctx context.Context) error {
 	// every required intermediate. Otherwise, the leaf must be signed directly
 	// by an active uploaded certificate.
 	certificate, err := tls.LoadX509KeyPair(
-		"/secrets/openai/client-chain.pem",
-		"/secrets/openai/client.key",
+		os.Getenv("OPENAI_MTLS_CERT"),
+		os.Getenv("OPENAI_MTLS_KEY"),
 	)
 	if err != nil {
 		return fmt.Errorf("load client certificate: %w", err)
@@ -44,6 +52,7 @@ func run(ctx context.Context) error {
 		return fmt.Errorf("configure mutual TLS HTTP client: %w", err)
 	}
 
+	defer httpClient.CloseIdleConnections()
 	client := openai.NewClient(
 		option.WithBaseURL("https://mtls.api.openai.com/v1"),
 		option.WithHTTPClient(httpClient),
