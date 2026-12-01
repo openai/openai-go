@@ -663,7 +663,7 @@
     },
     "embedding.go": {
       "mode": "100644",
-      "sha256": "8ebbb69d24631fe2473348082c3291e3a661ca5cd819fc11a025cc70a339690d"
+      "sha256": "be7bd13d3f5427787421303b1d7701df4b973093d7978c8f2cb53b7ba32703cb"
     },
     "embedding_test.go": {
       "mode": "100644",

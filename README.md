@@ -77,7 +77,7 @@ func main() {
 
 	resp, err := client.Responses.New(ctx, responses.ResponseNewParams{
 		Input: responses.ResponseNewParamsInputUnion{OfString: openai.String(question)},
-		Model: openai.ChatModelGPT5_2,
+		Model: openai.ChatModelGPT6_2Sol,
 	})
 
 	if err != nil {
@@ -93,7 +93,7 @@ func main() {
 
 ```go
 response, err := client.Responses.New(ctx, responses.ResponseNewParams{
-	Model: openai.ChatModelGPT5_2,
+	Model: openai.ChatModelGPT6_2Sol,
 	Input: responses.ResponseNewParamsInputUnion{
 		OfString: openai.String("What is the capital of France?"),
 	},
@@ -105,7 +105,7 @@ fmt.Println("First response:", response.OutputText())
 
 // Use PreviousResponseID to continue the conversation
 response, err = client.Responses.New(ctx, responses.ResponseNewParams{
-	Model:              openai.ChatModelGPT5_2,
+	Model:              openai.ChatModelGPT6_2Sol,
 	PreviousResponseID: openai.String(response.ID),
 	Input: responses.ResponseNewParamsInputUnion{
 		OfString: openai.String("And what is the population of that city?"),
@@ -129,7 +129,7 @@ if err != nil {
 fmt.Println("Created conversation:", conv.ID)
 
 response, err := client.Responses.New(ctx, responses.ResponseNewParams{
-	Model: openai.ChatModelGPT5_2,
+	Model: openai.ChatModelGPT6_2Sol,
 	Input: responses.ResponseNewParamsInputUnion{
 		OfString: openai.String("Hello! Remember that my favorite color is blue."),
 	},
@@ -146,7 +146,7 @@ fmt.Println("First response:", response.OutputText())
 
 // Continue the conversation
 response, err = client.Responses.New(ctx, responses.ResponseNewParams{
-	Model: openai.ChatModelGPT5_2,
+	Model: openai.ChatModelGPT6_2Sol,
 	Input: responses.ResponseNewParamsInputUnion{
 		OfString: openai.String("What is my favorite color?"),
 	},
@@ -177,7 +177,7 @@ fmt.Println("Conversation has", len(items.Data), "items")
 ctx := context.Background()
 
 stream := client.Responses.NewStreaming(ctx, responses.ResponseNewParams{
-	Model: openai.ChatModelGPT5_2,
+	Model: openai.ChatModelGPT6_2Sol,
 	Input: responses.ResponseNewParamsInputUnion{
 		OfString: openai.String("Write a haiku about programming"),
 	},
@@ -205,7 +205,7 @@ if stream.Err() != nil {
 ctx := context.Background()
 
 params := responses.ResponseNewParams{
-	Model: openai.ChatModelGPT5_2,
+	Model: openai.ChatModelGPT6_2Sol,
 	Input: responses.ResponseNewParamsInputUnion{
 		OfString: openai.String("What is the weather in New York City?"),
 	},
@@ -244,7 +244,7 @@ for _, item := range response.Output {
 
 			// Continue conversation with function result
 			response, _ = client.Responses.New(ctx, responses.ResponseNewParams{
-				Model:              openai.ChatModelGPT5_2,
+				Model:              openai.ChatModelGPT6_2Sol,
 				PreviousResponseID: openai.String(response.ID),
 				Input: responses.ResponseNewParamsInputUnion{
 					OfInputItemList: []responses.ResponseInputItemUnionParam{{
@@ -369,7 +369,7 @@ func main() {
 	}
 
 	response, err := client.Responses.New(ctx, responses.ResponseNewParams{
-		Model: openai.ChatModelGPT5_2,
+		Model: openai.ChatModelGPT6_2Sol,
 		Input: responses.ResponseNewParamsInputUnion{
 			OfString: openai.String("What computer ran the first neural network?"),
 		},
@@ -518,7 +518,7 @@ input := responses.ResponseInputParam{
     responses.ResponseInputItemParamOfMessage("Explain the result.", responses.EasyInputMessageRoleUser),
 }
 err := connection.Create(ctx, responses.ResponsesClientEventResponseCreateParam{
-    Model: openai.ChatModelGPT5_2,
+    Model: openai.ChatModelGPT6_2Sol,
     PreviousResponseID: openai.String(previous.ID),
     Input: responses.ResponsesClientEventResponseCreateInputUnionParam{OfResponse: &input},
 })
@@ -548,7 +548,7 @@ fork, err := connection.Lane("fork")
 if err != nil { return err }
 defer fork.Close()
 if err := connection.Create(ctx, responses.ResponsesClientEventResponseCreateParam{
-    Model: openai.ChatModelGPT5_2, Store: openai.Bool(false),
+    Model: openai.ChatModelGPT6_2Sol, Store: openai.Bool(false),
     StreamID: openai.String("fork"), PreviousResponseID: openai.String(previous.ID),
     Input: responses.ResponsesClientEventResponseCreateInputUnionParam{OfString: openai.String("Explore another approach.")},
 }); err != nil { return err }
@@ -585,7 +585,7 @@ for _, item := range compacted.Output {
     input = append(input, param.Override[responses.ResponseInputItemUnionParam](json.RawMessage(item.RawJSON())))
 }
 err := connection.Create(ctx, responses.ResponsesClientEventResponseCreateParam{
-    Model: openai.ChatModelGPT5_2,
+    Model: openai.ChatModelGPT6_2Sol,
     Input: responses.ResponsesClientEventResponseCreateInputUnionParam{OfResponse: &input},
 })
 ```
@@ -656,37 +656,6 @@ Opening the connection does not start the session. Send `session.start` and wait
 for `session.started` before sending application commands. See the
 [Live guide](live/README.md) for a complete start-and-finish example, sideband
 connections, and stored-session forks.
-
-### Chat Completions API
-
-The previous standard (supported indefinitely) for generating text is the [Chat Completions API](https://platform.openai.com/docs/api-reference/chat). You can use that API to generate text from the model with the code below.
-
-```go
-package main
-
-import (
-	"context"
-
-	"github.com/openai/openai-go/v4"
-)
-
-func main() {
-	client := openai.NewClient()
-
-	chatCompletion, err := client.Chat.Completions.New(context.TODO(), openai.ChatCompletionNewParams{
-		Messages: []openai.ChatCompletionMessageParamUnion{
-			openai.DeveloperMessage("You are a coding assistant that talks like a pirate."),
-			openai.UserMessage("How do I check if a slice is empty in Go?"),
-		},
-		Model: openai.ChatModelGPT5_2,
-	})
-	if err != nil {
-		panic(err)
-	}
-
-	println(chatCompletion.Choices[0].Message.Content)
-}
-```
 
 ### Request fields
 
@@ -996,7 +965,7 @@ defer cancel()
 client.Responses.New(
 	ctx,
 	responses.ResponseNewParams{
-		Model: openai.ChatModelGPT5_2,
+		Model: openai.ChatModelGPT6_2Sol,
 		Input: responses.ResponseNewParamsInputUnion{
 			OfString: openai.String("How can I list all files in a directory using Python?"),
 		},
@@ -1255,7 +1224,7 @@ client := openai.NewClient(
 client.Responses.New(
 	context.TODO(),
 	responses.ResponseNewParams{
-		Model: openai.ChatModelGPT5_2,
+		Model: openai.ChatModelGPT6_2Sol,
 		Input: responses.ResponseNewParamsInputUnion{
 			OfString: openai.String("How can I get the name of the current day in JavaScript?"),
 		},
@@ -1275,7 +1244,7 @@ var httpResp *http.Response
 response, err := client.Responses.New(
 	context.TODO(),
 	responses.ResponseNewParams{
-		Model: openai.ChatModelGPT5_2,
+		Model: openai.ChatModelGPT6_2Sol,
 		Input: responses.ResponseNewParamsInputUnion{
 			OfString: openai.String("Say this is a test"),
 		},

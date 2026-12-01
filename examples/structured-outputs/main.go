@@ -58,7 +58,7 @@ func GenerateSchema[T any]() (map[string]any, error) {
 
 func historicalComputerParams(question string, schema map[string]any) responses.ResponseNewParams {
 	return responses.ResponseNewParams{
-		Model: openai.ChatModelGPT5_2,
+		Model: openai.ChatModelGPT6_2Sol,
 		Input: responses.ResponseNewParamsInputUnion{
 			OfString: openai.String(question),
 		},

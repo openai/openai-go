@@ -21,7 +21,7 @@ The separately versioned Vertex module still uses
 Select the variant that matches the requested encoding.
 
 ```go
-vector := result.Data[0].Embedding.OfEmbeddingEmbeddingArray
+vector := result.Data[0].Embedding.OfFloatArray
 encoded := result.Data[0].Embedding.OfString
 ```
 
