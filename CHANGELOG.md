@@ -1,5 +1,22 @@
 # Changelog
 
+## [3.111.0](https://github.com/openai/openai-go/compare/v3.110.0...v3.111.0) (2026-12-01)
+
+
+### Features
+
+* **api:** add health alert rules and notification retrieval ([#1334](https://github.com/openai/openai-go/issues/1334)) ([33d0584](https://github.com/openai/openai-go/commit/33d05843224daf809523cef046cdf432cca9beca))
+
+
+### Build System
+
+* **deps:** bump actions/create-github-app-token from 3.3.0 to 3.4.0 ([#1311](https://github.com/openai/openai-go/issues/1311)) ([c6e7645](https://github.com/openai/openai-go/commit/c6e76450f97be8707702951bb41ec060e3853c92))
+* **deps:** bump actions/setup-go from 7.0.0 to 7.1.0 ([#1310](https://github.com/openai/openai-go/issues/1310)) ([bf6817a](https://github.com/openai/openai-go/commit/bf6817aaba05dacc4e82871571a56e4e96badec8))
+* **deps:** bump github.com/aws/aws-sdk-go-v2/config in / ([#1263](https://github.com/openai/openai-go/issues/1263)) ([a33fe76](https://github.com/openai/openai-go/commit/a33fe769bdd65e0e1b1892f5c3f0b3308f561610))
+* **deps:** bump github.com/tidwall/gjson in / ([#1291](https://github.com/openai/openai-go/issues/1291)) ([a660b12](https://github.com/openai/openai-go/commit/a660b12b5943110ffb20ec5e4c65cfee7a6a6b3a))
+* **deps:** bump openai/codex-action from 1.13 to 1.14 ([#1308](https://github.com/openai/openai-go/issues/1308)) ([b1737bd](https://github.com/openai/openai-go/commit/b1737bd2d2de0fbf22ff7c958d07f0681e348265))
+* **deps:** bump the codeql group with 2 updates ([#1309](https://github.com/openai/openai-go/issues/1309)) ([feaa493](https://github.com/openai/openai-go/commit/feaa493555b2f87c362375475c309bdf7b229cc2))
+
 ## [3.110.0](https://github.com/openai/openai-go/compare/v3.109.0...v3.110.0) (2026-12-01)
 
 
