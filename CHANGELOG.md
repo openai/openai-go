@@ -1,5 +1,28 @@
 # Changelog
 
+## [3.110.0](https://github.com/openai/openai-go/compare/v3.109.0...v3.110.0) (2026-12-01)
+
+
+### Features
+
+* **api:** document Live SIP audio codec preferences ([#1336](https://github.com/openai/openai-go/issues/1336)) ([f624315](https://github.com/openai/openai-go/commit/f624315b9ada49ce85f8dc5cf02e009e0b618e3e))
+* **examples:** make examples runnable and add live program tests ([#1332](https://github.com/openai/openai-go/issues/1332)) ([c26b328](https://github.com/openai/openai-go/commit/c26b328cc7b61a9d1ec0f7c85bd1d1a9bb2d5b34))
+
+
+### Bug Fixes
+
+* **api:** clarify access-program token-counting docs ([#1321](https://github.com/openai/openai-go/issues/1321)) ([3afa787](https://github.com/openai/openai-go/commit/3afa787e4a0a59ace94607662cc93c58df03761c))
+
+
+### Chores
+
+* **api:** preserve Evals deprecation annotations ([#1333](https://github.com/openai/openai-go/issues/1333)) ([04aa4e2](https://github.com/openai/openai-go/commit/04aa4e2b040764279743d02385947d6e488b2e6e))
+
+
+### Documentation
+
+* use GPT-6.2 Sol in SDK examples ([#1322](https://github.com/openai/openai-go/issues/1322)) ([6aa2761](https://github.com/openai/openai-go/commit/6aa2761fa5d576e4cdd829f387d6a8282b9a36e3))
+
 ## [3.109.0](https://github.com/openai/openai-go/compare/v3.108.0...v3.109.0) (2026-11-30)
 
 
