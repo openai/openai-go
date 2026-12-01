@@ -5055,12 +5055,7 @@ type RealtimeResponseCreateParams struct {
 	// a maximum length of 512 characters.
 	Metadata shared.Metadata `json:"metadata,omitzero"`
 	// Reference to a prompt template and its variables.
-	//
-	// This field is deprecated in favor of
-	// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
-	// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
-	//
-	// Deprecated: deprecated
+	// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
 	Prompt responses.ResponsePromptParam `json:"prompt,omitzero"`
 	// Configuration for audio input and output.
 	Audio RealtimeResponseCreateAudioOutputParam `json:"audio,omitzero"`
@@ -6413,12 +6408,7 @@ type RealtimeSessionCreateRequest struct {
 	// reasoning Realtime models such as `gpt-realtime-2`.
 	ParallelToolCalls bool `json:"parallel_tool_calls"`
 	// Reference to a prompt template and its variables.
-	//
-	// This field is deprecated in favor of
-	// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
-	// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
-	//
-	// Deprecated: deprecated
+	// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
 	Prompt responses.ResponsePrompt `json:"prompt" api:"nullable"`
 	// Configuration for reasoning-capable Realtime models such as `gpt-realtime-2`.
 	Reasoning RealtimeReasoning `json:"reasoning"`
@@ -6591,12 +6581,7 @@ type RealtimeSessionCreateRequestParam struct {
 	// reasoning Realtime models such as `gpt-realtime-2`.
 	ParallelToolCalls param.Opt[bool] `json:"parallel_tool_calls,omitzero"`
 	// Reference to a prompt template and its variables.
-	//
-	// This field is deprecated in favor of
-	// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
-	// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
-	//
-	// Deprecated: deprecated
+	// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
 	Prompt responses.ResponsePromptParam `json:"prompt,omitzero"`
 	// Realtime API can write session traces to the
 	// [Traces Dashboard](https://platform.openai.com/logs?api=traces). Set to null to
