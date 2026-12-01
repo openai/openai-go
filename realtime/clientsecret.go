@@ -104,7 +104,12 @@ type RealtimeSessionCreateResponse struct {
 	// Any of "text", "audio".
 	OutputModalities []string `json:"output_modalities"`
 	// Reference to a prompt template and its variables.
-	// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+	//
+	// This field is deprecated in favor of
+	// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+	// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
+	//
+	// Deprecated: deprecated
 	Prompt responses.ResponsePrompt `json:"prompt" api:"nullable"`
 	// Configuration for reasoning-capable Realtime models such as `gpt-realtime-2`.
 	Reasoning RealtimeReasoning `json:"reasoning"`

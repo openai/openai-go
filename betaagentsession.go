@@ -199,6 +199,9 @@ type BetaAgentSessionNewParams struct {
 	SpendControl BetaAgentSessionNewParamsSpendControl `json:"spend_control,omitzero"`
 	// The IDs of vaults made available to the session.
 	VaultIDs []string `json:"vault_ids,omitzero"`
+	// Cyber access program for all turns in this session. Omit to use the model
+	// default.
+	AccessPrograms BetaAgentSessionNewParamsAccessPrograms `json:"access_programs,omitzero"`
 	// Agent configuration. With `agent_id`, supplied fields override the saved agent
 	// for this session. Without `agent_id`, `model` is required.
 	Agent BetaAgentSessionNewParamsAgent `json:"agent,omitzero"`
@@ -217,6 +220,31 @@ func (r BetaAgentSessionNewParams) MarshalJSON() (data []byte, err error) {
 }
 func (r *BetaAgentSessionNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+// Cyber access program for all turns in this session. Omit to use the model
+// default.
+type BetaAgentSessionNewParamsAccessPrograms struct {
+	// Selects a cyber access program compatible with the model. Daybreak requires
+	// access to the selected tier. Omit to use the model default.
+	//
+	// Any of "standard", "daybreak_blue", "daybreak_red".
+	Cyber string `json:"cyber,omitzero"`
+	paramObj
+}
+
+func (r BetaAgentSessionNewParamsAccessPrograms) MarshalJSON() (data []byte, err error) {
+	type shadow BetaAgentSessionNewParamsAccessPrograms
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaAgentSessionNewParamsAccessPrograms) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaAgentSessionNewParamsAccessPrograms](
+		"cyber", "standard", "daybreak_blue", "daybreak_red",
+	)
 }
 
 // Agent configuration. With `agent_id`, supplied fields override the saved agent
@@ -383,6 +411,8 @@ func (r *BetaAgentSessionNewParamsStreamOptions) UnmarshalJSON(data []byte) erro
 }
 
 type BetaAgentSessionUpdateParams struct {
+	// Cyber program for subsequent turns. Send null to restore the model default.
+	AccessPrograms BetaAgentSessionUpdateParamsAccessPrograms `json:"access_programs,omitzero"`
 	// Replaces all metadata. Omit to leave unchanged, or pass null or {} to clear it.
 	// Up to 16 string key-value pairs, with keys up to 64 and values up to 512
 	// characters.
@@ -411,6 +441,24 @@ func (r BetaAgentSessionUpdateParams) MarshalJSON() (data []byte, err error) {
 	return param.MarshalObject(r, (*shadow)(&r))
 }
 func (r *BetaAgentSessionUpdateParams) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Cyber program for subsequent turns. Send null to restore the model default.
+type BetaAgentSessionUpdateParamsAccessPrograms struct {
+	// Cyber access program for subsequent turns. Omit to keep the current selection or
+	// send null to restore the model default.
+	//
+	// Any of "standard", "daybreak_blue", "daybreak_red".
+	Cyber param.Opt[string] `json:"cyber,omitzero"`
+	paramObj
+}
+
+func (r BetaAgentSessionUpdateParamsAccessPrograms) MarshalJSON() (data []byte, err error) {
+	type shadow BetaAgentSessionUpdateParamsAccessPrograms
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaAgentSessionUpdateParamsAccessPrograms) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
