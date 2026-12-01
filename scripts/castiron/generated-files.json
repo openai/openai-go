@@ -559,7 +559,7 @@
     },
     "betaresponseinputtoken.go": {
       "mode": "100644",
-      "sha256": "07c1c90c71971843c193d28fdf09f77c573643019561ba18fe3299c2f85ed51a"
+      "sha256": "7139d831d246cde0951a897dc914c10a34d86d0dc32e2ec3e05f01814d27a95a"
     },
     "betaresponseinputtoken_test.go": {
       "mode": "100644",
@@ -955,7 +955,7 @@
     },
     "responses/inputtoken.go": {
       "mode": "100644",
-      "sha256": "437448d520c1b20677961f82ff1ef39006c3a7a3887739f34812c0323ab66a3e"
+      "sha256": "7f7c74ab0eced9be32a226ac269d0aecb6f5f7b0a9fa3b4a657063c6d36d6909"
     },
     "responses/inputtoken_test.go": {
       "mode": "100644",
