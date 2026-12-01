@@ -1,3 +1,11 @@
+// Decode a structured Responses final answer into a Go value.
+//
+// Usage (from this directory; requires Go 1.26 or later):
+// Set OPENAI_API_KEY.
+//
+//	go run .
+//
+// See README.md for setup, expected output, and live tests.
 package main
 
 import (
@@ -5,6 +13,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/invopop/jsonschema"
 	"github.com/openai/openai-go/examples/internal/errutil"
@@ -116,12 +125,13 @@ func historicalComputerFromResponse(response *responses.Response) (*HistoricalCo
 
 func main() {
 	client := openai.NewClient()
-	ctx := context.Background()
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+	defer cancel()
 
 	question := "What computer ran the first neural network?"
 
-	print("> ")
-	println(question)
+	fmt.Print("> ")
+	fmt.Println(question)
 
 	schema, err := GenerateSchema[HistoricalComputer]()
 	if err != nil {
