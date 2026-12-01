@@ -33,11 +33,6 @@ TEST_PATHS=(
 	betaresponseinputtoken_test.go
 	betachatkitsession_test.go
 	betachatkitthread_test.go
-	betaassistant_test.go
-	betathread_test.go
-	betathreadrun_test.go
-	betathreadrunstep_test.go
-	betathreadmessage_test.go
 	batch_test.go
 	upload_test.go
 	uploadpart_test.go
@@ -98,6 +93,23 @@ if grep -Fxq 'module github.com/openai/openai-go/v4' go.mod &&
     migrate_v4_fixtures=true
 else
     TEST_PATHS+=(video_test.go)
+fi
+
+# Go next removes these five services together. Keep their historical
+# callers on stable and when any part of the old API remains.
+assistants=(betaassistant betathread betathreadmessage betathreadrun betathreadrunstep)
+check_assistants=true
+if [[ ${GITHUB_BASE_REF:-} == next ]] || "$migrate_v4_fixtures"; then
+    check_assistants=false
+    for service in "${assistants[@]}"; do
+        if [[ -f "$service.go" || -f "${service}_test.go" ]]; then
+            check_assistants=true
+            break
+        fi
+    done
+fi
+if "$check_assistants"; then
+    TEST_PATHS+=("${assistants[@]/%/_test.go}")
 fi
 
 # Use a candidate fixture only when it matches the historical fixture after
