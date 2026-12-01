@@ -31,6 +31,9 @@ func TestBetaAgentSessionNewWithOptionalParams(t *testing.T) {
 		Environment: openai.EnvironmentParamUnion{
 			OfParamNone: &openai.EnvironmentParamNone{},
 		},
+		AccessPrograms: openai.BetaAgentSessionNewParamsAccessPrograms{
+			Cyber: "standard",
+		},
 		Agent: openai.BetaAgentSessionNewParamsAgent{
 			Compaction: openai.BetaAgentSessionNewParamsAgentCompaction{
 				Async: openai.Bool(true),
@@ -137,6 +140,9 @@ func TestBetaAgentSessionUpdateWithOptionalParams(t *testing.T) {
 		context.TODO(),
 		"session_id",
 		openai.BetaAgentSessionUpdateParams{
+			AccessPrograms: openai.BetaAgentSessionUpdateParamsAccessPrograms{
+				Cyber: openai.String("standard"),
+			},
 			Agent: openai.BetaAgentSessionUpdateParamsAgent{
 				Model: openai.String("model"),
 				Reasoning: openai.BetaAgentSessionUpdateParamsAgentReasoning{

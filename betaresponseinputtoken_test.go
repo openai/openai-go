@@ -28,6 +28,9 @@ func TestBetaResponseInputTokenCountWithOptionalParams(t *testing.T) {
 		option.WithAdminAPIKey("My Admin API Key"),
 	)
 	_, err := client.Beta.Responses.InputTokens.Count(context.TODO(), openai.BetaResponseInputTokenCountParams{
+		AccessPrograms: openai.BetaResponseInputTokenCountParamsAccessPrograms{
+			Cyber: "standard",
+		},
 		Conversation: openai.BetaResponseInputTokenCountParamsConversationUnion{
 			OfString: openai.String("string"),
 		},

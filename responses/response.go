@@ -3703,7 +3703,12 @@ type Response struct {
 	// Cannot be used in conjunction with `conversation`.
 	PreviousResponseID string `json:"previous_response_id" api:"nullable"`
 	// Reference to a prompt template and its variables.
-	// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+	//
+	// This field is deprecated in favor of
+	// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+	// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
+	//
+	// Deprecated: deprecated
 	Prompt ResponsePrompt `json:"prompt" api:"nullable"`
 	// Prompt cache diagnostics requested for this response.
 	PromptCacheDiagnostics ResponsePromptCacheDiagnosticsUnion `json:"prompt_cache_diagnostics"`
@@ -22782,7 +22787,10 @@ func (r *ResponseOutputTextAnnotationAddedEventAnnotationFilePath) UnmarshalJSON
 }
 
 // Reference to a prompt template and its variables.
-// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+//
+// This field is deprecated in favor of
+// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
 type ResponsePrompt struct {
 	// The unique identifier of the prompt template to use.
 	ID string `json:"id" api:"required"`
@@ -22908,7 +22916,10 @@ func (r *ResponsePromptVariableUnionPromptCacheBreakpoint) UnmarshalJSON(data []
 }
 
 // Reference to a prompt template and its variables.
-// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+//
+// This field is deprecated in favor of
+// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
 //
 // The property ID is required.
 type ResponsePromptParam struct {
@@ -29898,7 +29909,12 @@ type ResponsesClientEventResponseCreateParam struct {
 	// Configuration for running moderation on the input and output of this response.
 	Moderation ResponsesClientEventResponseCreateModerationParam `json:"moderation,omitzero"`
 	// Reference to a prompt template and its variables.
-	// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+	//
+	// This field is deprecated in favor of
+	// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+	// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
+	//
+	// Deprecated: deprecated
 	Prompt ResponsePromptParam `json:"prompt,omitzero"`
 	// Deprecated. Use `prompt_cache_options.ttl` instead.
 	//
@@ -37330,7 +37346,10 @@ type ResponseNewParams struct {
 	// Configuration for running moderation on the input and output of this response.
 	Moderation ResponseNewParamsModeration `json:"moderation,omitzero"`
 	// Reference to a prompt template and its variables.
-	// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+	//
+	// This field is deprecated in favor of
+	// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+	// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
 	Prompt ResponsePromptParam `json:"prompt,omitzero"`
 	// Deprecated. Use `prompt_cache_options.ttl` instead.
 	//
