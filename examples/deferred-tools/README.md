@@ -1,5 +1,37 @@
 # Deferred function tools
 
+Discover a deferred catalog tool, execute it locally, and submit its output for a final answer.
+
+## Run
+
+Requires Go 1.26 or later and this repository checkout (shared `examples/go.mod`).
+
+Set `OPENAI_API_KEY` in your environment using your usual secret manager. Uses `gpt-6.2-sol` and server-side tool search. The catalog contains only synthetic item A123.
+
+From the repository root:
+
+```sh
+cd examples/deferred-tools
+go run .
+```
+
+## Expected result
+
+A tool-executed marker and an answer containing the blue notebook and seven units. The program fails if discovery produces no function call.
+
+## Test
+
+Run `go test .` for offline checks. For a live test (incurs API charges):
+
+```sh
+OPENAI_LIVE_EXAMPLES=deferred-tools go test .. -run '^TestLiveExamples$/deferred-tools$' -count=1 -v -timeout=10m
+```
+
+See the [examples guide](../README.md#validation) for live-test configuration and cleanup.
+
+## API recipes
+
+
 Set `DeferLoading: openai.Bool(true)` on a function definition and include a
 `tool_search` tool so the model can discover it when needed. Both APIs already
 support this option in Go. Explicit `openai.Bool(false)` sends `false`; leaving

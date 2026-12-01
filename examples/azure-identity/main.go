@@ -1,3 +1,11 @@
+// Generate text with Azure OpenAI and Microsoft Entra ID.
+//
+// Sign in to Azure and set AZURE_OPENAI_ENDPOINT and AZURE_OPENAI_DEPLOYMENT.
+// From this directory, run:
+//
+//	go run .
+//
+// See README.md for setup, expected output, and the live test.
 package main
 
 import (
