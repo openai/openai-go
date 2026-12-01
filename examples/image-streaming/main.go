@@ -1,3 +1,11 @@
+// Stream partial and completed PNG images to the current directory.
+//
+// Usage (from this directory; requires Go 1.26 or later):
+// Set OPENAI_API_KEY with image model access. Overwrites final_image.png and partial_*.png.
+//
+//	go run .
+//
+// See README.md for setup, expected output, and live tests.
 package main
 
 import (
@@ -6,6 +14,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"time"
 
 	"github.com/openai/openai-go/examples/internal/errutil"
 	"github.com/openai/openai-go/v4"
@@ -13,12 +22,13 @@ import (
 
 func main() {
 	client := openai.NewClient()
-	ctx := context.Background()
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+	defer cancel()
 
 	fmt.Println("Starting image streaming example...")
 
 	stream := client.Images.GenerateStreaming(ctx, openai.ImageGenerateParams{
-		Model:         openai.ImageModelGPTImage2_5Sunburst,
+		Model:         openai.ImageModel("gpt-image-2.6-flare"),
 		Prompt:        "A cute baby sea otter",
 		N:             openai.Int(1),
 		Size:          openai.ImageGenerateParamsSize1024x1024,
@@ -69,7 +79,7 @@ func saveBase64Image(b64Data, filename string) error {
 		return fmt.Errorf("failed to decode base64: %w", err)
 	}
 
-	if err := os.WriteFile(filename, imageData, 0644); err != nil {
+	if err := os.WriteFile(filename, imageData, 0600); err != nil {
 		return fmt.Errorf("failed to write file: %w", err)
 	}
 
