@@ -35,6 +35,8 @@ go get -u 'github.com/openai/openai-go/v4@v4.0.0'
 
 <!-- x-release-please-end -->
 
+Upgrading from v3? Read the [v4 migration guide](docs/MIGRATION_4.0.0.md).
+
 ## Requirements
 
 This version requires Go 1.26 or later. Use the latest patch release of Go
@@ -1776,7 +1778,7 @@ For Microsoft Entra ID, add Azure Identity to your application's module. Use the
 version your application supports. The following command keeps the previous minimum.
 
 ```sh
-go get github.com/Azure/azure-sdk-for-go/sdk/azidentity@v1.14.1
+go get github.com/Azure/azure-sdk-for-go/sdk/azidentity@v1.15.0
 ```
 
 To run the [Azure Identity example](examples/azure-identity/main.go), sign in with
