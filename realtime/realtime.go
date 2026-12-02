@@ -1846,7 +1846,7 @@ type RealtimeAudioConfigInput struct {
 	// it is sent to VAD and the model. Filtering the audio can improve VAD and turn
 	// detection accuracy (reducing false positives) and model performance by improving
 	// perception of the input audio.
-	NoiseReduction RealtimeAudioConfigInputNoiseReduction `json:"noise_reduction"`
+	NoiseReduction RealtimeAudioConfigInputNoiseReduction `json:"noise_reduction" api:"nullable"`
 	// Configuration for input audio transcription, defaults to off and can be set to
 	// `null` to turn off once on. Input audio transcription is not native to the
 	// model, since the model consumes audio directly. Transcription runs
@@ -1933,6 +1933,13 @@ func (r *RealtimeAudioConfigInputNoiseReduction) UnmarshalJSON(data []byte) erro
 }
 
 type RealtimeAudioConfigInputParam struct {
+	// When you supply a `noise_reduction` object, you must set `type` to `near_field`
+	// or `far_field`. Set `noise_reduction` to `null` to turn off input audio noise
+	// reduction. Noise reduction filters audio added to the input audio buffer before
+	// it is sent to VAD and the model. Filtering the audio can improve VAD and turn
+	// detection accuracy (reducing false positives) and model performance by improving
+	// perception of the input audio.
+	NoiseReduction RealtimeAudioConfigInputNoiseReductionParam `json:"noise_reduction,omitzero"`
 	// Configuration for turn detection, ether Server VAD or Semantic VAD. This can be
 	// set to `null` to turn off, in which case the client must manually trigger model
 	// response.
@@ -1952,13 +1959,6 @@ type RealtimeAudioConfigInputParam struct {
 	TurnDetection RealtimeAudioInputTurnDetectionUnionParam `json:"turn_detection,omitzero"`
 	// The format of the input audio.
 	Format RealtimeAudioFormatsUnionParam `json:"format,omitzero"`
-	// When you supply a `noise_reduction` object, you must set `type` to `near_field`
-	// or `far_field`. Set `noise_reduction` to `null` to turn off input audio noise
-	// reduction. Noise reduction filters audio added to the input audio buffer before
-	// it is sent to VAD and the model. Filtering the audio can improve VAD and turn
-	// detection accuracy (reducing false positives) and model performance by improving
-	// perception of the input audio.
-	NoiseReduction RealtimeAudioConfigInputNoiseReductionParam `json:"noise_reduction,omitzero"`
 	// Configuration for input audio transcription, defaults to off and can be set to
 	// `null` to turn off once on. Input audio transcription is not native to the
 	// model, since the model consumes audio directly. Transcription runs
@@ -7631,7 +7631,7 @@ type RealtimeTranscriptionSessionAudioInput struct {
 	// sent to VAD and the model. Filtering the audio can improve VAD and turn
 	// detection accuracy (reducing false positives) and model performance by improving
 	// perception of the input audio.
-	NoiseReduction RealtimeTranscriptionSessionAudioInputNoiseReduction `json:"noise_reduction"`
+	NoiseReduction RealtimeTranscriptionSessionAudioInputNoiseReduction `json:"noise_reduction" api:"nullable"`
 	// Configuration for input audio transcription, defaults to off and can be set to
 	// `null` to turn off once on. Input audio transcription is not native to the
 	// model, since the model consumes audio directly. Transcription runs
@@ -7717,6 +7717,12 @@ func (r *RealtimeTranscriptionSessionAudioInputNoiseReduction) UnmarshalJSON(dat
 }
 
 type RealtimeTranscriptionSessionAudioInputParam struct {
+	// Configuration for input audio noise reduction. This can be set to `null` to turn
+	// off. Noise reduction filters audio added to the input audio buffer before it is
+	// sent to VAD and the model. Filtering the audio can improve VAD and turn
+	// detection accuracy (reducing false positives) and model performance by improving
+	// perception of the input audio.
+	NoiseReduction RealtimeTranscriptionSessionAudioInputNoiseReductionParam `json:"noise_reduction,omitzero"`
 	// Configuration for turn detection, ether Server VAD or Semantic VAD. This can be
 	// set to `null` to turn off, in which case the client must manually trigger model
 	// response.
@@ -7736,12 +7742,6 @@ type RealtimeTranscriptionSessionAudioInputParam struct {
 	TurnDetection RealtimeTranscriptionSessionAudioInputTurnDetectionUnionParam `json:"turn_detection,omitzero"`
 	// The PCM audio format. Only a 24kHz sample rate is supported.
 	Format RealtimeAudioFormatsUnionParam `json:"format,omitzero"`
-	// Configuration for input audio noise reduction. This can be set to `null` to turn
-	// off. Noise reduction filters audio added to the input audio buffer before it is
-	// sent to VAD and the model. Filtering the audio can improve VAD and turn
-	// detection accuracy (reducing false positives) and model performance by improving
-	// perception of the input audio.
-	NoiseReduction RealtimeTranscriptionSessionAudioInputNoiseReductionParam `json:"noise_reduction,omitzero"`
 	// Configuration for input audio transcription, defaults to off and can be set to
 	// `null` to turn off once on. Input audio transcription is not native to the
 	// model, since the model consumes audio directly. Transcription runs
