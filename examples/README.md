@@ -10,6 +10,7 @@ expected results, and live-test commands are documented in each folder.
 
 - [File transcription](audio-transcriptions/README.md): Upload a local recording with `gpt-transcribe` and print its transcript.
 - [Azure OpenAI Responses](azure/README.md): Call an Azure OpenAI deployment using Azure credentials.
+- [Azure OpenAI with Microsoft Entra ID](azure-identity/README.md): Authenticate to an Azure OpenAI deployment using Azure Identity.
 - [Amazon Bedrock Mantle](bedrock/README.md): Call Responses through the Bedrock Mantle provider.
 - [Amazon Bedrock Runtime](bedrock-runtime/README.md): Call Responses through Bedrock Runtime.
 - [Beta Agents with a local tool](beta-agents/README.md): Create a session, execute a local synthetic catalog lookup, print the answer, and delete the completed session.
@@ -45,7 +46,8 @@ Set `OPENAI_API_KEY` for OpenAI examples. Unset `OPENAI_BASE_URL`,
 `OPENAI_CUSTOM_HEADERS`, and `OPENAI_ADMIN_KEY` for standard public-API runs.
 Azure uses sample defaults with command-line overrides; the live harness reads
 AZURE_OPENAI_ENDPOINT, AZURE_OPENAI_API_VERSION, and AZURE_OPENAI_DEPLOYMENT
-and passes them as flags. Bedrock and mTLS need separate setup; see their READMEs. Transcription
+and passes them as flags. The Azure Identity example uses its own sign-in setup.
+Bedrock and mTLS also need separate setup. See each program's README. Transcription
 requires a non-sensitive recording at `OPENAI_EXAMPLE_AUDIO_PATH` and an expected
 phrase in `OPENAI_EXAMPLE_TRANSCRIPT`. The vector-store test supplies its own
 synthetic file and the program deletes uploaded files and its vector store.

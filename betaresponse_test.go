@@ -8,9 +8,9 @@ import (
 	"os"
 	"testing"
 
-	"github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/internal/testutil"
-	"github.com/openai/openai-go/v3/option"
+	"github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/internal/testutil"
+	"github.com/openai/openai-go/v4/option"
 )
 
 func TestBetaResponseNewWithOptionalParams(t *testing.T) {
@@ -69,7 +69,7 @@ func TestBetaResponseNewWithOptionalParams(t *testing.T) {
 			},
 		},
 		MultiAgent: openai.BetaResponseNewParamsMultiAgent{
-			Enabled:                true,
+			Enabled:                openai.Bool(true),
 			MaxConcurrentSubagents: openai.Int(1),
 		},
 		ParallelToolCalls:  openai.Bool(true),

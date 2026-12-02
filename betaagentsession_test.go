@@ -8,9 +8,9 @@ import (
 	"os"
 	"testing"
 
-	"github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/internal/testutil"
-	"github.com/openai/openai-go/v3/option"
+	"github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/internal/testutil"
+	"github.com/openai/openai-go/v4/option"
 )
 
 func TestBetaAgentSessionNewWithOptionalParams(t *testing.T) {
@@ -44,7 +44,7 @@ func TestBetaAgentSessionNewWithOptionalParams(t *testing.T) {
 			Instructions: openai.String("instructions"),
 			Model:        openai.String("model"),
 			MultiAgent: openai.MultiAgentConfigParam{
-				Enabled:                true,
+				Enabled:                openai.Bool(true),
 				MaxConcurrentSubagents: openai.Int(1),
 			},
 			Reasoning: openai.AgentReasoningParam{

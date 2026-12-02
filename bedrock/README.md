@@ -15,7 +15,7 @@ Runtime hostnames use the correct suffix for the selected AWS partition. Canonic
 import (
 	"context"
 
-	"github.com/openai/openai-go/v3/bedrock"
+	"github.com/openai/openai-go/v4/bedrock"
 )
 
 client, err := bedrock.NewClient(context.Background(), bedrock.Config{

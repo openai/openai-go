@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	openai "github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/pagination"
+	openai "github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/pagination"
 )
 
 func TestHealthAlertRuleEmptyContinuation(t *testing.T) {
@@ -41,7 +41,7 @@ func TestHealthAlertRuleEmptyContinuation(t *testing.T) {
 		}
 	}))
 	defer server.Close()
-	client := openai.NewClient(option.WithBaseURL(server.URL), option.WithAdminAPIKey("test"))
+	client := openai.NewClient(option.WithBaseURL(server.URL), option.WithUnsafeAllowHTTP(), option.WithAdminAPIKey("test"))
 	iter := client.Admin.Organization.Health.AlertRules.ListAutoPaging(context.Background(), openai.AdminOrganizationHealthAlertRuleListParams{Enabled: openai.Bool(true)})
 	for _, id := range []string{"first", "second"} {
 		if !iter.Next() || iter.Current().ID != id {
@@ -61,7 +61,7 @@ func TestHealthAlertRuleRepeatedEmptyContinuation(t *testing.T) {
 		}
 	}))
 	defer server.Close()
-	client := openai.NewClient(option.WithBaseURL(server.URL), option.WithAdminAPIKey("test"))
+	client := openai.NewClient(option.WithBaseURL(server.URL), option.WithUnsafeAllowHTTP(), option.WithAdminAPIKey("test"))
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	iter := client.Admin.Organization.Health.AlertRules.ListAutoPaging(ctx, openai.AdminOrganizationHealthAlertRuleListParams{})
@@ -82,7 +82,7 @@ func TestHealthAlertRuleRepeatedPopulatedContinuation(t *testing.T) {
 		}
 	}))
 	defer server.Close()
-	client := openai.NewClient(option.WithBaseURL(server.URL), option.WithAdminAPIKey("test"))
+	client := openai.NewClient(option.WithBaseURL(server.URL), option.WithUnsafeAllowHTTP(), option.WithAdminAPIKey("test"))
 	iter := client.Admin.Organization.Health.AlertRules.ListAutoPaging(context.Background(), openai.AdminOrganizationHealthAlertRuleListParams{})
 	if !iter.Next() || iter.Current().ID != "first" {
 		t.Fatalf("expected first item: %v", iter.Err())
@@ -108,7 +108,7 @@ func TestHealthAlertRuleConsecutiveEmptyPages(t *testing.T) {
 				}
 			}))
 			defer server.Close()
-			client := openai.NewClient(option.WithBaseURL(server.URL), option.WithAdminAPIKey("test"))
+			client := openai.NewClient(option.WithBaseURL(server.URL), option.WithUnsafeAllowHTTP(), option.WithAdminAPIKey("test"))
 			iter := client.Admin.Organization.Health.AlertRules.ListAutoPaging(context.Background(), openai.AdminOrganizationHealthAlertRuleListParams{})
 			if gap == 101 {
 				if iter.Next() || iter.Err() == nil || requests.Load() != 101 {
@@ -148,7 +148,7 @@ func TestHealthAlertRuleLongTraversal(t *testing.T) {
 		}
 	}))
 	defer server.Close()
-	client := openai.NewClient(option.WithBaseURL(server.URL), option.WithAdminAPIKey("test"))
+	client := openai.NewClient(option.WithBaseURL(server.URL), option.WithUnsafeAllowHTTP(), option.WithAdminAPIKey("test"))
 	iter := client.Admin.Organization.Health.AlertRules.ListAutoPaging(context.Background(), openai.AdminOrganizationHealthAlertRuleListParams{})
 	for i := 0; i < pages; i++ {
 		if !iter.Next() || iter.Current().ID != fmt.Sprintf("rule-%d", i) {

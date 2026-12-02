@@ -8,11 +8,11 @@ import (
 	"net/http"
 	"slices"
 
-	"github.com/openai/openai-go/v3/internal/apijson"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/packages/respjson"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/packages/respjson"
 )
 
 // Manage fine-tuning jobs to tailor a model to your specific training data.
@@ -191,7 +191,7 @@ type FineTuningAlphaGraderValidateResponseGraderUnion struct {
 	// This field is from variant [MultiGrader].
 	CalculateOutput string `json:"calculate_output"`
 	// This field is from variant [MultiGrader].
-	Graders MultiGraderGradersUnion `json:"graders"`
+	Graders map[string]MultiGraderGraderUnion `json:"graders"`
 	JSON    struct {
 		Input            respjson.Field
 		Name             respjson.Field
@@ -382,9 +382,9 @@ func (u FineTuningAlphaGraderRunParamsGraderUnion) GetCalculateOutput() *string 
 }
 
 // Returns a pointer to the underlying variant's property, if present.
-func (u FineTuningAlphaGraderRunParamsGraderUnion) GetGraders() *MultiGraderGradersUnionParam {
+func (u FineTuningAlphaGraderRunParamsGraderUnion) GetGraders() map[string]MultiGraderGraderUnionParam {
 	if vt := u.OfMulti; vt != nil {
-		return &vt.Graders
+		return vt.Graders
 	}
 	return nil
 }
@@ -571,9 +571,9 @@ func (u FineTuningAlphaGraderValidateParamsGraderUnion) GetCalculateOutput() *st
 }
 
 // Returns a pointer to the underlying variant's property, if present.
-func (u FineTuningAlphaGraderValidateParamsGraderUnion) GetGraders() *MultiGraderGradersUnionParam {
+func (u FineTuningAlphaGraderValidateParamsGraderUnion) GetGraders() map[string]MultiGraderGraderUnionParam {
 	if vt := u.OfMultiGrader; vt != nil {
-		return &vt.Graders
+		return vt.Graders
 	}
 	return nil
 }

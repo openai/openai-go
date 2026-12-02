@@ -17,7 +17,7 @@ import (
 // Every runnable directory must have an entry here and a README. Live tests
 // execute the built program, rather than making a separate SDK request.
 var exampleNames = []string{
-	"audio-transcriptions", "azure", "bedrock", "bedrock-runtime", "beta-agents",
+	"audio-transcriptions", "azure", "azure-identity", "bedrock", "bedrock-runtime", "beta-agents",
 	"deferred-tools", "image-generation", "image-streaming", "mutual-tls",
 	"responses", "responses-streaming", "responses-websocket", "structured-outputs",
 	"vectorstorefilebatch",
@@ -130,6 +130,8 @@ func TestLiveExamples(t *testing.T) {
 			switch name {
 			case "azure":
 				required = []string{"AZURE_OPENAI_API_KEY", "AZURE_OPENAI_ENDPOINT", "AZURE_OPENAI_API_VERSION", "AZURE_OPENAI_DEPLOYMENT"}
+			case "azure-identity":
+				required = []string{"AZURE_OPENAI_ENDPOINT", "AZURE_OPENAI_DEPLOYMENT"}
 			case "bedrock", "bedrock-runtime":
 				required = []string{"AWS_REGION", "BEDROCK_MODEL"}
 			case "mutual-tls":

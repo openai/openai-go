@@ -11,7 +11,7 @@ import (
 	"time"
 
 	wire "github.com/coder/websocket"
-	"github.com/openai/openai-go/v3/responses"
+	"github.com/openai/openai-go/v4/responses"
 )
 
 // These fixtures match Ruby's final-item collector. Missing/null output cases

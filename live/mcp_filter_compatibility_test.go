@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/openai/openai-go/v3/live"
+	"github.com/openai/openai-go/v4/live"
 )
 
 func TestMCPFilterPresence(t *testing.T) {

@@ -8,9 +8,9 @@ import (
 	"sync/atomic"
 	"testing"
 
-	openai "github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/param"
+	openai "github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/param"
 )
 
 func TestHealthAlertRuleVersionedWrites(t *testing.T) {
@@ -37,7 +37,7 @@ func TestHealthAlertRuleVersionedWrites(t *testing.T) {
 					w.WriteHeader(409)
 				}))
 				defer server.Close()
-				client := openai.NewClient(option.WithBaseURL(server.URL), option.WithAdminAPIKey("test"))
+				client := openai.NewClient(option.WithBaseURL(server.URL), option.WithUnsafeAllowHTTP(), option.WithAdminAPIKey("test"))
 				ctx := context.Background()
 				for _, want := range []int32{1, 3} {
 					calls.Store(0)
