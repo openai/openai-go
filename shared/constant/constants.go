@@ -201,6 +201,7 @@ type EncryptedContent string                                  // Always "encrypt
 type EnvironmentConnection string                             // Always "environment_connection"
 type EnvironmentVariable string                               // Always "environment_variable"
 type Error string                                             // Always "error"
+type ErrorRate string                                         // Always "error_rate"
 type EvalRunCanceled string                                   // Always "eval.run.canceled"
 type EvalRunFailed string                                     // Always "eval.run.failed"
 type EvalRunSucceeded string                                  // Always "eval.run.succeeded"
@@ -232,6 +233,10 @@ type GroupDeleted string                                      // Always "group.d
 type GroupRole string                                         // Always "group.role"
 type GroupUser string                                         // Always "group.user"
 type GroupUserDeleted string                                  // Always "group.user.deleted"
+type HealthAlertRule string                                   // Always "health.alert_rule"
+type HealthAlertRuleDeleted string                            // Always "health.alert_rule.deleted"
+type HealthAlertResolved string                               // Always "health.alert.resolved"
+type HealthAlertTriggered string                              // Always "health.alert.triggered"
 type HTTP string                                              // Always "http"
 type HTTPError string                                         // Always "http_error"
 type Image string                                             // Always "image"
@@ -377,9 +382,11 @@ type ProjectSpendAlert string                                 // Always "project
 type ProjectSpendAlertDeleted string                          // Always "project.spend_alert.deleted"
 type ProjectSpendLimit string                                 // Always "project.spend_limit"
 type ProjectSpendLimitDeleted string                          // Always "project.spend_limit.deleted"
+type PromptCacheHitRate string                                // Always "prompt_cache_hit_rate"
 type ProtocolError string                                     // Always "protocol_error"
 type Python string                                            // Always "python"
 type QuotedText string                                        // Always "quoted_text"
+type RateLimitUtilization string                              // Always "rate_limit_utilization"
 type RateLimitsUpdated string                                 // Always "rate_limits.updated"
 type Realtime string                                          // Always "realtime"
 type RealtimeCallIncoming string                              // Always "realtime.call.incoming"
@@ -488,6 +495,7 @@ type SemanticVad string                                       // Always "semanti
 type SendSubagentInputCall string                             // Always "send_subagent_input_call"
 type ServerVad string                                         // Always "server_vad"
 type ServiceAccountDefault string                             // Always "service_account_default"
+type ServiceTierFallbackRate string                           // Always "service_tier_fallback_rate"
 type SessionClose string                                      // Always "session.close"
 type SessionClosed string                                     // Always "session.closed"
 type SessionCommentaryAppend string                           // Always "session.commentary.append"
@@ -883,6 +891,7 @@ func (c EncryptedContent) Default() EncryptedContent             { return "encry
 func (c EnvironmentConnection) Default() EnvironmentConnection   { return "environment_connection" }
 func (c EnvironmentVariable) Default() EnvironmentVariable       { return "environment_variable" }
 func (c Error) Default() Error                                   { return "error" }
+func (c ErrorRate) Default() ErrorRate                           { return "error_rate" }
 func (c EvalRunCanceled) Default() EvalRunCanceled               { return "eval.run.canceled" }
 func (c EvalRunFailed) Default() EvalRunFailed                   { return "eval.run.failed" }
 func (c EvalRunSucceeded) Default() EvalRunSucceeded             { return "eval.run.succeeded" }
@@ -916,6 +925,10 @@ func (c GroupDeleted) Default() GroupDeleted                     { return "group
 func (c GroupRole) Default() GroupRole                           { return "group.role" }
 func (c GroupUser) Default() GroupUser                           { return "group.user" }
 func (c GroupUserDeleted) Default() GroupUserDeleted             { return "group.user.deleted" }
+func (c HealthAlertRule) Default() HealthAlertRule               { return "health.alert_rule" }
+func (c HealthAlertRuleDeleted) Default() HealthAlertRuleDeleted { return "health.alert_rule.deleted" }
+func (c HealthAlertResolved) Default() HealthAlertResolved       { return "health.alert.resolved" }
+func (c HealthAlertTriggered) Default() HealthAlertTriggered     { return "health.alert.triggered" }
 func (c HTTP) Default() HTTP                                     { return "http" }
 func (c HTTPError) Default() HTTPError                           { return "http_error" }
 func (c Image) Default() Image                                   { return "image" }
@@ -1171,9 +1184,11 @@ func (c ProjectSpendLimit) Default() ProjectSpendLimit { return "project.spend_l
 func (c ProjectSpendLimitDeleted) Default() ProjectSpendLimitDeleted {
 	return "project.spend_limit.deleted"
 }
+func (c PromptCacheHitRate) Default() PromptCacheHitRate     { return "prompt_cache_hit_rate" }
 func (c ProtocolError) Default() ProtocolError               { return "protocol_error" }
 func (c Python) Default() Python                             { return "python" }
 func (c QuotedText) Default() QuotedText                     { return "quoted_text" }
+func (c RateLimitUtilization) Default() RateLimitUtilization { return "rate_limit_utilization" }
 func (c RateLimitsUpdated) Default() RateLimitsUpdated       { return "rate_limits.updated" }
 func (c Realtime) Default() Realtime                         { return "realtime" }
 func (c RealtimeCallIncoming) Default() RealtimeCallIncoming { return "realtime.call.incoming" }
@@ -1382,8 +1397,11 @@ func (c SemanticVad) Default() SemanticVad                     { return "semanti
 func (c SendSubagentInputCall) Default() SendSubagentInputCall { return "send_subagent_input_call" }
 func (c ServerVad) Default() ServerVad                         { return "server_vad" }
 func (c ServiceAccountDefault) Default() ServiceAccountDefault { return "service_account_default" }
-func (c SessionClose) Default() SessionClose                   { return "session.close" }
-func (c SessionClosed) Default() SessionClosed                 { return "session.closed" }
+func (c ServiceTierFallbackRate) Default() ServiceTierFallbackRate {
+	return "service_tier_fallback_rate"
+}
+func (c SessionClose) Default() SessionClose   { return "session.close" }
+func (c SessionClosed) Default() SessionClosed { return "session.closed" }
 func (c SessionCommentaryAppend) Default() SessionCommentaryAppend {
 	return "session.commentary.append"
 }
@@ -1731,6 +1749,7 @@ func (c EncryptedContent) MarshalJSON() ([]byte, error)                    { ret
 func (c EnvironmentConnection) MarshalJSON() ([]byte, error)               { return marshalString(c) }
 func (c EnvironmentVariable) MarshalJSON() ([]byte, error)                 { return marshalString(c) }
 func (c Error) MarshalJSON() ([]byte, error)                               { return marshalString(c) }
+func (c ErrorRate) MarshalJSON() ([]byte, error)                           { return marshalString(c) }
 func (c EvalRunCanceled) MarshalJSON() ([]byte, error)                     { return marshalString(c) }
 func (c EvalRunFailed) MarshalJSON() ([]byte, error)                       { return marshalString(c) }
 func (c EvalRunSucceeded) MarshalJSON() ([]byte, error)                    { return marshalString(c) }
@@ -1762,6 +1781,10 @@ func (c GroupDeleted) MarshalJSON() ([]byte, error)                        { ret
 func (c GroupRole) MarshalJSON() ([]byte, error)                           { return marshalString(c) }
 func (c GroupUser) MarshalJSON() ([]byte, error)                           { return marshalString(c) }
 func (c GroupUserDeleted) MarshalJSON() ([]byte, error)                    { return marshalString(c) }
+func (c HealthAlertRule) MarshalJSON() ([]byte, error)                     { return marshalString(c) }
+func (c HealthAlertRuleDeleted) MarshalJSON() ([]byte, error)              { return marshalString(c) }
+func (c HealthAlertResolved) MarshalJSON() ([]byte, error)                 { return marshalString(c) }
+func (c HealthAlertTriggered) MarshalJSON() ([]byte, error)                { return marshalString(c) }
 func (c HTTP) MarshalJSON() ([]byte, error)                                { return marshalString(c) }
 func (c HTTPError) MarshalJSON() ([]byte, error)                           { return marshalString(c) }
 func (c Image) MarshalJSON() ([]byte, error)                               { return marshalString(c) }
@@ -1925,9 +1948,11 @@ func (c ProjectSpendAlert) MarshalJSON() ([]byte, error)                     { r
 func (c ProjectSpendAlertDeleted) MarshalJSON() ([]byte, error)              { return marshalString(c) }
 func (c ProjectSpendLimit) MarshalJSON() ([]byte, error)                     { return marshalString(c) }
 func (c ProjectSpendLimitDeleted) MarshalJSON() ([]byte, error)              { return marshalString(c) }
+func (c PromptCacheHitRate) MarshalJSON() ([]byte, error)                    { return marshalString(c) }
 func (c ProtocolError) MarshalJSON() ([]byte, error)                         { return marshalString(c) }
 func (c Python) MarshalJSON() ([]byte, error)                                { return marshalString(c) }
 func (c QuotedText) MarshalJSON() ([]byte, error)                            { return marshalString(c) }
+func (c RateLimitUtilization) MarshalJSON() ([]byte, error)                  { return marshalString(c) }
 func (c RateLimitsUpdated) MarshalJSON() ([]byte, error)                     { return marshalString(c) }
 func (c Realtime) MarshalJSON() ([]byte, error)                              { return marshalString(c) }
 func (c RealtimeCallIncoming) MarshalJSON() ([]byte, error)                  { return marshalString(c) }
@@ -2040,6 +2065,7 @@ func (c SemanticVad) MarshalJSON() ([]byte, error)                         { ret
 func (c SendSubagentInputCall) MarshalJSON() ([]byte, error)               { return marshalString(c) }
 func (c ServerVad) MarshalJSON() ([]byte, error)                           { return marshalString(c) }
 func (c ServiceAccountDefault) MarshalJSON() ([]byte, error)               { return marshalString(c) }
+func (c ServiceTierFallbackRate) MarshalJSON() ([]byte, error)             { return marshalString(c) }
 func (c SessionClose) MarshalJSON() ([]byte, error)                        { return marshalString(c) }
 func (c SessionClosed) MarshalJSON() ([]byte, error)                       { return marshalString(c) }
 func (c SessionCommentaryAppend) MarshalJSON() ([]byte, error)             { return marshalString(c) }

@@ -6,6 +6,19 @@ import (
 	"reflect"
 )
 
+// Present marks an optional parameter struct as supplied even if its fields
+// are all zero. For example, to disable both health alert channels on update:
+//
+//	params.Notifications = param.Present(openai.AdminOrganizationHealthAlertRuleUpdateParamsNotifications{})
+//
+// The fields still serialize normally and can be edited after calling Present.
+func Present[T ParamStruct, PtrT InferPtr[T]](value T) T {
+	if _, overridden := value.Overrides(); !overridden && value.extraFields() == nil {
+		PtrT(&value).setMetadata(metadataExtraFields(nil))
+	}
+	return value
+}
+
 // NullStruct is used to set a struct to the JSON value null.
 // Check for null structs with [IsNull].
 //

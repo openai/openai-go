@@ -31,6 +31,7 @@ type AdminOrganizationService struct {
 	Certificates              AdminOrganizationCertificateService
 	Projects                  AdminOrganizationProjectService
 	ExternalKeys              AdminOrganizationExternalKeyService
+	Health                    AdminOrganizationHealthService
 }
 
 // NewAdminOrganizationService generates a new service that applies the given
@@ -54,5 +55,6 @@ func NewAdminOrganizationService(opts ...option.RequestOption) (r AdminOrganizat
 	r.Certificates = NewAdminOrganizationCertificateService(opts...)
 	r.Projects = NewAdminOrganizationProjectService(opts...)
 	r.ExternalKeys = NewAdminOrganizationExternalKeyService(opts...)
+	r.Health = NewAdminOrganizationHealthService(opts...)
 	return
 }
