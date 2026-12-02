@@ -1,9 +1,37 @@
 # Changelog
 
-## Unreleased Go v4 breaking changes
+## [4.0.0](https://github.com/openai/openai-go/compare/v3.111.0...v4.0.0) (2026-12-02)
 
-* See the [Go SDK v4 migration guide](docs/MIGRATION_4.0.0.md) for upgrade instructions and breaking changes.
-* Applications using Microsoft Entra ID must declare the Azure Identity version they require. The last v3 release required `azidentity v1.15.0`. See [Azure Identity](docs/MIGRATION_4.0.0.md#azure-identity).
+OpenAI Go v4 introduces breaking changes to SDK types, authentication, and several APIs.
+
+See the [v4 migration guide](https://github.com/openai/openai-go/blob/v4.0.0/docs/MIGRATION_4.0.0.md) for upgrade instructions and before/after examples.
+
+### Upgrading
+
+Install v4:
+
+```sh
+go get github.com/openai/openai-go/v4@v4.0.0
+```
+
+Update imports from `/v3` to `/v4`. The separate Vertex module continues using `/v3`.
+
+### Breaking changes
+
+- **Removed APIs:** Remove retired Assistants, Beta Threads, and Videos APIs and retired model constants.
+- **Embeddings:** Support float arrays and base64-encoded strings.
+- **Graders:** Use named entries in MultiGrader.
+- **Live API:** Update delegation tool choices and Decisions types.
+- **Responses:** Include retained input messages in compaction output.
+- **Requests:** Correct serialization of optional booleans and required objects.
+- **Headers:** Allow per-call options to override typed headers.
+- **Authentication:** Require HTTPS for authenticated remote requests and isolate workload identity token caches.
+- **Webhooks:** Require at least 24 bytes for legacy raw signing keys.
+- **Azure:** Applications using Microsoft Entra ID must manage their Azure Identity dependency.
+
+### Bug fixes
+
+- Allow nullable Realtime noise reduction configuration. ([#1338](https://github.com/openai/openai-go/pull/1338))
 
 ## [3.111.0](https://github.com/openai/openai-go/compare/v3.110.0...v3.111.0) (2026-12-01)
 
