@@ -5,6 +5,27 @@
 * See the [Go SDK v4 migration guide](docs/MIGRATION_4.0.0.md) for upgrade instructions and breaking changes.
 * Applications using Microsoft Entra ID must declare the Azure Identity version they require. The last v3 release required `azidentity v1.15.0`. See [Azure Identity](docs/MIGRATION_4.0.0.md#azure-identity).
 
+## [4.0.0](https://github.com/openai/openai-go/compare/v3.111.0...v4.0.0) (2026-12-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* **api:** Update root SDK imports to github.com/openai/openai-go/v4. See the [Go v4 migration guide](https://github.com/openai/openai-go/blob/v4.0.0/MIGRATION.md) for code examples.
+
+### Features
+
+* **api:** release the Go SDK v4 API ([#1281](https://github.com/openai/openai-go/issues/1281)) ([01b19e9](https://github.com/openai/openai-go/commit/01b19e932bf9a6afdfd264a6999fb07ca6a6d500))
+
+
+### Bug Fixes
+
+* **api:** mark Realtime noise reduction as nullable ([#1338](https://github.com/openai/openai-go/issues/1338)) ([3ebc8d7](https://github.com/openai/openai-go/commit/3ebc8d744baf391ebcc592c65811c827d55bde9d))
+
+
+### Documentation
+
+* add versioned Go v4 migration guide ([#1345](https://github.com/openai/openai-go/issues/1345)) ([c006d21](https://github.com/openai/openai-go/commit/c006d21e25c06cbbf555c089b7e997c0e3fe86d2))
+
 ## [3.111.0](https://github.com/openai/openai-go/compare/v3.110.0...v3.111.0) (2026-12-01)
 
 
