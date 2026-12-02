@@ -2,7 +2,8 @@
 
 ## Unreleased Go v4 breaking changes
 
-* Applications using Microsoft Entra ID must declare the Azure Identity version they require. The SDK no longer pins `azidentity v1.14.1`. See the [migration guide](MIGRATION.md#go-v4-breaking-change-azure-identity-version-selection).
+* See the [Go SDK v4 migration guide](docs/MIGRATION_4.0.0.md) for upgrade instructions and breaking changes.
+* Applications using Microsoft Entra ID must declare the Azure Identity version they require. The last v3 release required `azidentity v1.15.0`. See [Azure Identity](docs/MIGRATION_4.0.0.md#azure-identity).
 
 ## [3.111.0](https://github.com/openai/openai-go/compare/v3.110.0...v3.111.0) (2026-12-01)
 
