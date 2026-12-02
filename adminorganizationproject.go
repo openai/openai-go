@@ -40,6 +40,7 @@ type AdminOrganizationProjectService struct {
 	SpendLimit            AdminOrganizationProjectSpendLimitService
 	SpendAlerts           AdminOrganizationProjectSpendAlertService
 	Certificates          AdminOrganizationProjectCertificateService
+	Health                AdminOrganizationProjectHealthService
 }
 
 // NewAdminOrganizationProjectService generates a new service that applies the
@@ -61,6 +62,7 @@ func NewAdminOrganizationProjectService(opts ...option.RequestOption) (r AdminOr
 	r.SpendLimit = NewAdminOrganizationProjectSpendLimitService(opts...)
 	r.SpendAlerts = NewAdminOrganizationProjectSpendAlertService(opts...)
 	r.Certificates = NewAdminOrganizationProjectCertificateService(opts...)
+	r.Health = NewAdminOrganizationProjectHealthService(opts...)
 	return
 }
 
