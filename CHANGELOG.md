@@ -1,5 +1,17 @@
 # Changelog
 
+## [4.1.0](https://github.com/openai/openai-go/compare/v4.0.0...v4.1.0) (2026-12-03)
+
+
+### Features
+
+* **api:** support monthly spend limits on project API keys ([#1349](https://github.com/openai/openai-go/issues/1349)) ([6c12355](https://github.com/openai/openai-go/commit/6c1235532c14d2817cf0d95e86ce58d34859c0b4))
+
+
+### Chores
+
+* **api:** preserve Go v4 compatibility ([#1346](https://github.com/openai/openai-go/issues/1346)) ([3d28303](https://github.com/openai/openai-go/commit/3d283033acb13fc2c0a4d87eaaf5d083e44f9833))
+
 ## [4.0.0](https://github.com/openai/openai-go/compare/v3.111.0...v4.0.0) (2026-12-02)
 
 OpenAI Go v4 introduces breaking changes to SDK types, authentication, and several APIs.
