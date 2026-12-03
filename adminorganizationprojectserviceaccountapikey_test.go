@@ -35,6 +35,9 @@ func TestAdminOrganizationProjectServiceAccountAPIKeyNewWithOptionalParams(t *te
 			ExpiresInSeconds: openai.Int(1),
 			Name:             openai.String("name"),
 			Scopes:           []string{"string"},
+			SpendLimit: openai.AdminOrganizationProjectServiceAccountAPIKeyNewParamsSpendLimit{
+				ThresholdAmount: 1,
+			},
 		},
 	)
 	if err != nil {
