@@ -62,6 +62,9 @@ func TestAdminOrganizationProjectAPIKeyUpdateWithOptionalParams(t *testing.T) {
 		openai.AdminOrganizationProjectAPIKeyUpdateParams{
 			ExpiresInSeconds: 1,
 			Scopes:           []string{"api.all.read"},
+			SpendLimit: openai.AdminOrganizationProjectAPIKeyUpdateParamsSpendLimit{
+				ThresholdAmount: 1,
+			},
 		},
 	)
 	if err != nil {

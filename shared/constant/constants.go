@@ -18,6 +18,7 @@ func ValueOf[T Constant[T]]() T {
 	return t.Default()
 }
 
+type Usd string                                               // Always "USD"
 type Active string                                            // Always "active"
 type AdditionalTools string                                   // Always "additional_tools"
 type Agent string                                             // Always "agent"
@@ -301,6 +302,7 @@ type Message string                                           // Always "message
 type Model string                                             // Always "model"
 type ModerationResult string                                  // Always "moderation_result"
 type ModerationResults string                                 // Always "moderation_results"
+type Month string                                             // Always "month"
 type Move string                                              // Always "move"
 type Multi string                                             // Always "multi"
 type MultiAgentCall string                                    // Always "multi_agent_call"
@@ -600,6 +602,7 @@ type WebhookEndpointDeleted string                            // Always "webhook
 type WebhookEndpointTest string                               // Always "webhook_endpoint.test"
 type Webrtc string                                            // Always "webrtc"
 
+func (c Usd) Default() Usd                                       { return "USD" }
 func (c Active) Default() Active                                 { return "active" }
 func (c AdditionalTools) Default() AdditionalTools               { return "additional_tools" }
 func (c Agent) Default() Agent                                   { return "agent" }
@@ -1009,6 +1012,7 @@ func (c Message) Default() Message                               { return "messa
 func (c Model) Default() Model                                   { return "model" }
 func (c ModerationResult) Default() ModerationResult             { return "moderation_result" }
 func (c ModerationResults) Default() ModerationResults           { return "moderation_results" }
+func (c Month) Default() Month                                   { return "month" }
 func (c Move) Default() Move                                     { return "move" }
 func (c Multi) Default() Multi                                   { return "multi" }
 func (c MultiAgentCall) Default() MultiAgentCall                 { return "multi_agent_call" }
@@ -1544,6 +1548,7 @@ func (c WebhookEndpointDeleted) Default() WebhookEndpointDeleted { return "webho
 func (c WebhookEndpointTest) Default() WebhookEndpointTest       { return "webhook_endpoint.test" }
 func (c Webrtc) Default() Webrtc                                 { return "webrtc" }
 
+func (c Usd) MarshalJSON() ([]byte, error)                             { return marshalString(c) }
 func (c Active) MarshalJSON() ([]byte, error)                          { return marshalString(c) }
 func (c AdditionalTools) MarshalJSON() ([]byte, error)                 { return marshalString(c) }
 func (c Agent) MarshalJSON() ([]byte, error)                           { return marshalString(c) }
@@ -1849,6 +1854,7 @@ func (c Message) MarshalJSON() ([]byte, error)                             { ret
 func (c Model) MarshalJSON() ([]byte, error)                               { return marshalString(c) }
 func (c ModerationResult) MarshalJSON() ([]byte, error)                    { return marshalString(c) }
 func (c ModerationResults) MarshalJSON() ([]byte, error)                   { return marshalString(c) }
+func (c Month) MarshalJSON() ([]byte, error)                               { return marshalString(c) }
 func (c Move) MarshalJSON() ([]byte, error)                                { return marshalString(c) }
 func (c Multi) MarshalJSON() ([]byte, error)                               { return marshalString(c) }
 func (c MultiAgentCall) MarshalJSON() ([]byte, error)                      { return marshalString(c) }

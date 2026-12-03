@@ -34,6 +34,9 @@ func TestAdminOrganizationProjectServiceAccountNewWithOptionalParams(t *testing.
 			Name:                     "name",
 			CreateServiceAccountOnly: openai.Bool(true),
 			ExpiresInSeconds:         openai.Int(1),
+			SpendLimit: openai.AdminOrganizationProjectServiceAccountNewParamsSpendLimit{
+				ThresholdAmount: 1,
+			},
 		},
 	)
 	if err != nil {

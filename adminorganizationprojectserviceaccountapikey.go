@@ -91,6 +91,8 @@ type AdminOrganizationProjectServiceAccountAPIKeyNewParams struct {
 	ExpiresInSeconds param.Opt[int64] `json:"expires_in_seconds,omitzero"`
 	// API key name.
 	Name param.Opt[string] `json:"name,omitzero"`
+	// The monthly hard spend limit for the new API key.
+	SpendLimit AdminOrganizationProjectServiceAccountAPIKeyNewParamsSpendLimit `json:"spend_limit,omitzero"`
 	// API key scopes.
 	Scopes []string `json:"scopes,omitzero"`
 	paramObj
@@ -101,5 +103,31 @@ func (r AdminOrganizationProjectServiceAccountAPIKeyNewParams) MarshalJSON() (da
 	return param.MarshalObject(r, (*shadow)(&r))
 }
 func (r *AdminOrganizationProjectServiceAccountAPIKeyNewParams) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The monthly hard spend limit for the new API key.
+//
+// The properties Currency, Interval, ThresholdAmount are required.
+type AdminOrganizationProjectServiceAccountAPIKeyNewParamsSpendLimit struct {
+	// The monthly hard spend limit amount, in USD cents.
+	ThresholdAmount int64 `json:"threshold_amount" api:"required"`
+	// The currency for the threshold amount. Currently, only `USD` is supported.
+	//
+	// This field can be elided, and will marshal its zero value as "USD".
+	Currency constant.Usd `json:"currency" default:"USD"`
+	// The time interval for evaluating spend against the threshold. Currently, only
+	// `month` is supported.
+	//
+	// This field can be elided, and will marshal its zero value as "month".
+	Interval constant.Month `json:"interval" default:"month"`
+	paramObj
+}
+
+func (r AdminOrganizationProjectServiceAccountAPIKeyNewParamsSpendLimit) MarshalJSON() (data []byte, err error) {
+	type shadow AdminOrganizationProjectServiceAccountAPIKeyNewParamsSpendLimit
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *AdminOrganizationProjectServiceAccountAPIKeyNewParamsSpendLimit) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }

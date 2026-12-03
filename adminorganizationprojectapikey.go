@@ -55,12 +55,12 @@ func (r *AdminOrganizationProjectAPIKeyService) Get(ctx context.Context, project
 	return res, err
 }
 
-// Updates the scopes and/or expiration of an existing API key in the project,
-// including a service-account-owned key. Requires permission to write project API
-// keys.
+// Updates the scopes, expiration, or monthly hard spend limit of an existing
+// project API key, including keys owned by service accounts. Requires permission
+// to write project API keys.
 //
-// Provide at least one of `scopes` or `expires_in_seconds`. Omitted fields stay
-// unchanged; neither field accepts `null`. Both changes are saved together.
+// Provide at least one of `scopes`, `expires_in_seconds`, or `spend_limit`.
+// Omitted fields stay unchanged. Set `spend_limit` to `null` to remove the limit.
 //
 // `scopes` replaces the key's scope restrictions using the same scope identifiers
 // as the dashboard. An empty array means All permissions, subject to the owner's
@@ -300,6 +300,9 @@ type AdminOrganizationProjectAPIKeyUpdateParams struct {
 	// Retrying resets the expiry relative to the new request. Omit to keep the current
 	// expiration.
 	ExpiresInSeconds int64 `json:"expires_in_seconds,omitzero"`
+	// The monthly hard spend limit for this API key. Set to `null` to remove the
+	// limit.
+	SpendLimit AdminOrganizationProjectAPIKeyUpdateParamsSpendLimit `json:"spend_limit,omitzero"`
 	// Replace the API key scope restrictions. Omit to leave scopes unchanged. An empty
 	// array removes key restrictions (All permissions), subject to the owner's
 	// effective permissions. Use ["api.all.read"] for read-only access. Scopes do not
@@ -313,6 +316,33 @@ func (r AdminOrganizationProjectAPIKeyUpdateParams) MarshalJSON() (data []byte, 
 	return param.MarshalObject(r, (*shadow)(&r))
 }
 func (r *AdminOrganizationProjectAPIKeyUpdateParams) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The monthly hard spend limit for this API key. Set to `null` to remove the
+// limit.
+//
+// The properties Currency, Interval, ThresholdAmount are required.
+type AdminOrganizationProjectAPIKeyUpdateParamsSpendLimit struct {
+	// The monthly hard spend limit amount, in USD cents.
+	ThresholdAmount int64 `json:"threshold_amount" api:"required"`
+	// The currency for the threshold amount. Currently, only `USD` is supported.
+	//
+	// This field can be elided, and will marshal its zero value as "USD".
+	Currency constant.Usd `json:"currency" default:"USD"`
+	// The time interval for evaluating spend against the threshold. Currently, only
+	// `month` is supported.
+	//
+	// This field can be elided, and will marshal its zero value as "month".
+	Interval constant.Month `json:"interval" default:"month"`
+	paramObj
+}
+
+func (r AdminOrganizationProjectAPIKeyUpdateParamsSpendLimit) MarshalJSON() (data []byte, err error) {
+	type shadow AdminOrganizationProjectAPIKeyUpdateParamsSpendLimit
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *AdminOrganizationProjectAPIKeyUpdateParamsSpendLimit) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
