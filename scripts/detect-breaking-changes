@@ -39,6 +39,8 @@ TEST_PATHS=(
 	adminorganizationauditlog_test.go
 	adminorganizationadminapikey_test.go
 	adminorganizationusage_test.go
+	response_compatibility_test.go
+	responses/compacted_response_compatibility_test.go
 	adminorganizationinvite_test.go
 	adminorganizationuser_test.go
 	adminorganizationuserrole_test.go
@@ -112,6 +114,31 @@ if "$check_assistants"; then
     TEST_PATHS+=("${assistants[@]/%/_test.go}")
 fi
 
+comparison=$(mktemp -d)
+trap 'rm -rf -- "$comparison"' EXIT
+
+# Historical tests can discard a result whose public type has changed.
+# Compare public declarations with the exact base using its pinned tool.
+if ! "$migrate_v4_fixtures"; then
+    export GOWORK=off
+    git archive --format=tar -o "$comparison/base.tar" "$1"
+    mkdir "$comparison/base"
+    tar -xf "$comparison/base.tar" -C "$comparison/base"
+    module=$(cd "$comparison/base" && go list -m -f '{{.Path}}')
+    if [[ "$(go list -m -f '{{.Path}}')" != "$module" ]]; then
+        echo "The SDK module path changed. Review the major-version migration." >&2
+        exit 1
+    fi
+    apidiff=$(cd "$comparison/base/tools" && go tool -n apidiff)
+    (cd "$comparison/base" && "$apidiff" -m -w "$comparison/base.api" "$module")
+    "$apidiff" -m -incompatible "$comparison/base.api" "$module" > "$comparison/breaks"
+    if [[ -s "$comparison/breaks" ]]; then
+        echo "Incompatible changes to the public Go SDK:" >&2
+        cat "$comparison/breaks" >&2
+        exit 1
+    fi
+fi
+
 # Use a candidate fixture only when it matches the historical fixture after
 # the approved Enabled substitutions and the import migration.
 migrate_enabled_fixture() {
@@ -131,8 +158,7 @@ migrate_enabled_fixture() {
 }
 
 # Restore only paths present at the baseline so missing files remain untouched.
-historical_paths=$(mktemp)
-trap 'rm -f "$historical_paths"' EXIT
+historical_paths="$comparison/historical-paths"
 git ls-tree -r -z --name-only "$1" -- "${TEST_PATHS[@]}" > "$historical_paths"
 if [[ -s "$historical_paths" ]]; then
     git --literal-pathspecs checkout "$1" --pathspec-from-file="$historical_paths" --pathspec-file-nul
