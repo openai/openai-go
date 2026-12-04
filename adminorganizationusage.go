@@ -3872,9 +3872,7 @@ type AdminOrganizationUsageCostsResponseDataResultUnion struct {
 	APISource    string `json:"api_source"`
 	// This field is from variant
 	// [AdminOrganizationUsageCostsResponseDataResultOrganizationUsageCompletionsResult].
-	Batch bool `json:"batch"`
-	// This field is from variant
-	// [AdminOrganizationUsageCostsResponseDataResultOrganizationUsageCompletionsResult].
+	Batch            bool   `json:"batch"`
 	CompletionWindow string `json:"completion_window"`
 	// This field is from variant
 	// [AdminOrganizationUsageCostsResponseDataResultOrganizationUsageCompletionsResult].
@@ -3964,7 +3962,10 @@ type AdminOrganizationUsageCostsResponseDataResultUnion struct {
 	// This field is from variant
 	// [AdminOrganizationUsageCostsResponseDataResultOrganizationCostsResult].
 	QuantityUnit CostQuantityUnit `json:"quantity_unit"`
-	JSON         struct {
+	// This field is from variant
+	// [AdminOrganizationUsageCostsResponseDataResultOrganizationCostsResult].
+	TokenType string `json:"token_type"`
+	JSON      struct {
 		InputTokens              respjson.Field
 		NumModelRequests         respjson.Field
 		Object                   respjson.Field
@@ -4005,6 +4006,7 @@ type AdminOrganizationUsageCostsResponseDataResultUnion struct {
 		LineItem                 respjson.Field
 		Quantity                 respjson.Field
 		QuantityUnit             respjson.Field
+		TokenType                respjson.Field
 		raw                      string
 	} `json:"-"`
 }
@@ -4633,9 +4635,20 @@ type AdminOrganizationUsageCostsResponseDataResultOrganizationCostsResult struct
 	//
 	// Any of "agents_api", "unlabeled".
 	APISource string `json:"api_source" api:"nullable"`
+	// The background completion window for this result. When group_by includes
+	// completion_window, the value is 2h, 8h, or unlabeled if the window is unknown or
+	// does not apply. Otherwise, the value is null.
+	//
+	// Any of "2h", "8h", "unlabeled".
+	CompletionWindow string `json:"completion_window" api:"nullable"`
 	// When `group_by=line_item`, this field provides the line item of the grouped
 	// costs result.
 	LineItem string `json:"line_item" api:"nullable"`
+	// The model associated with the billed product, including purchased capacity. This
+	// may differ from the model ID used in a request, including fine-tuned model IDs.
+	// Null when line_item is null or a model association is unavailable or not
+	// applicable.
+	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// costs result.
 	ProjectID string `json:"project_id" api:"nullable"`
@@ -4645,22 +4658,32 @@ type AdminOrganizationUsageCostsResponseDataResultOrganizationCostsResult struct
 	// The unit of the `quantity` value. If no single supported unit applies to the
 	// result, this field is `null`.
 	QuantityUnit CostQuantityUnit `json:"quantity_unit" api:"nullable"`
+	// The billed token category: `input`, `output`, `input_cached`,
+	// `input_cache_write_30m`, `input_cache_write_12h`, or `total`. For inference
+	// charges, `input` excludes separately billed cache reads and writes. For Scale
+	// Tier purchases, these categories describe purchased capacity. Null when
+	// line_item is null or when the category is unknown or inapplicable. Additional
+	// values may be introduced in the future.
+	TokenType string `json:"token_type" api:"nullable"`
 	// When `group_by=user_id`, this field provides the user ID of the grouped costs
 	// result.
 	UserID string `json:"user_id" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Object       respjson.Field
-		Amount       respjson.Field
-		APIKeyID     respjson.Field
-		APISource    respjson.Field
-		LineItem     respjson.Field
-		ProjectID    respjson.Field
-		Quantity     respjson.Field
-		QuantityUnit respjson.Field
-		UserID       respjson.Field
-		ExtraFields  map[string]respjson.Field
-		raw          string
+		Object           respjson.Field
+		Amount           respjson.Field
+		APIKeyID         respjson.Field
+		APISource        respjson.Field
+		CompletionWindow respjson.Field
+		LineItem         respjson.Field
+		Model            respjson.Field
+		ProjectID        respjson.Field
+		Quantity         respjson.Field
+		QuantityUnit     respjson.Field
+		TokenType        respjson.Field
+		UserID           respjson.Field
+		ExtraFields      map[string]respjson.Field
+		raw              string
 	} `json:"-"`
 }
 

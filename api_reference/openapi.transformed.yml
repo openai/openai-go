@@ -10953,7 +10953,8 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UsageResponse'
+                allOf:
+                - $ref: '#/components/schemas/CostsResponseWithDimensions'
         '400':
           description: The request parameters are invalid or the requested operation cannot be performed.
           content:
