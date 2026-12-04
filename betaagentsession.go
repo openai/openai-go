@@ -157,8 +157,9 @@ func (r *BetaAgentSessionService) ListAutoPaging(ctx context.Context, query Beta
 
 // Removes a managed agent session from the public API and returns a deletion
 // confirmation. If backend execution has ended, deletion can cancel a still-open
-// public turn and abandon unpublished outputs. Running execution must be cancelled
-// first. Physical cleanup may continue asynchronously. See
+// public turn and abandon unpublished outputs. Deletion may stop an active turn.
+// If an active turn prevents deletion, cancel it or wait for it to finish, then
+// retry. Physical cleanup may continue asynchronously. See
 // [managing sessions](https://developers.openai.com/api/docs/guides/agents-api/sessions/manage).
 func (r *BetaAgentSessionService) Delete(ctx context.Context, sessionID string, opts ...option.RequestOption) (res *AgentSessionDeleted, err error) {
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
@@ -255,8 +256,7 @@ type BetaAgentSessionNewParamsAgent struct {
 	Instructions param.Opt[string] `json:"instructions,omitzero"`
 	// The model to use for the agent. The requested model name is preserved.
 	Model param.Opt[string] `json:"model,omitzero"`
-	// Context compaction settings. Omit to keep the current settings. A supplied
-	// object replaces the settings; null or an empty object uses blocking compaction.
+	// Context compaction settings.
 	Compaction BetaAgentSessionNewParamsAgentCompaction `json:"compaction,omitzero"`
 	// The service tier used for model requests.
 	//
@@ -293,12 +293,9 @@ func init() {
 	)
 }
 
-// Context compaction settings. Omit to keep the current settings. A supplied
-// object replaces the settings; null or an empty object uses blocking compaction.
+// Context compaction settings.
 type BetaAgentSessionNewParamsAgentCompaction struct {
-	// Whether to compact context in the background. Omission or null defaults to
-	// false. Set to true to enable background compaction. Background compaction may
-	// increase token usage.
+	// Accepted for compatibility and ignored. Context compaction is always blocking.
 	Async param.Opt[bool] `json:"async,omitzero"`
 	paramObj
 }

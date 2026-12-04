@@ -9498,6 +9498,7 @@ paths:
       x-oaiMeta:
         group: models
         examples:
+        - title: Retrieve a model
           request:
             curl: |
               curl https://api.openai.com/v1/models/gpt-6.2-astra \
@@ -9529,11 +9530,24 @@ paths:
                   apiKey: Environment.GetEnvironmentVariable("OPENAI_API_KEY")
               );
 
-              ClientResult<OpenAIModel> model = client.GetModel("babbage-002");
+              ClientResult<OpenAIModel> model = client.GetModel("gpt-6.2-astra");
               Console.WriteLine(model.Value.Id);
           response: |
             {
               "id": "gpt-6.2-astra",
+              "object": "model",
+              "created": 1686935002,
+              "owned_by": "openai",
+              "shutdown_date": null
+            }
+        - title: Before shutdown (historical example)
+          request:
+            curl: |
+              curl https://api.openai.com/v1/models/gpt-4o-2024-05-13 \
+                -H "Authorization: Bearer $OPENAI_API_KEY"
+          response: |
+            {
+              "id": "gpt-4o-2024-05-13",
               "object": "model",
               "created": 1686935002,
               "owned_by": "openai",
@@ -10907,7 +10921,7 @@ paths:
             type: string
       - name: group_by
         in: query
-        description: Group the costs by the specified fields. Supported fields include `project_id`, `user_id`, `line_item`, `api_key_id`, and `api_source`. Support for combining `user_id` with `project_id` grouping or the `project_ids` filter depends on the organization and requested time range. Unsupported combinations return HTTP 400. When grouped by `api_source`, results use `agents_api` for attributed Agents API activity and `unlabeled` for all other activity. Without source grouping, `api_source` is null.
+        description: Group the costs by the specified fields. Supported fields include `project_id`, `user_id`, `line_item`, `api_key_id`, `api_source`, and `completion_window`. Support for combining `user_id` with `project_id` grouping or the `project_ids` filter depends on the organization and requested time range. Unsupported combinations return HTTP 400. When grouped by `api_source`, results use `agents_api` for attributed Agents API activity and `unlabeled` for all other activity. Without source grouping, `api_source` is null. When grouped by `completion_window`, results use `2h`, `8h`, or `unlabeled` when no known or applicable window is available. Without window grouping, `completion_window` is null. Unlabeled does not imply Standard traffic. The field may be omitted when completion-window reporting is unavailable. Batch's 24h window and legacy Flex scheduling are not included. Existing line item names and exact-name filters are unchanged. Keep the same grouping and filters when following `next_page`.
         required: false
         schema:
           type: array
@@ -10919,6 +10933,7 @@ paths:
             - line_item
             - api_key_id
             - api_source
+            - completion_window
       - name: limit
         in: query
         description: |
@@ -10956,6 +10971,7 @@ paths:
       x-oaiMeta:
         group: usage-costs
         examples:
+        - title: Total costs
           request:
             curl: |
               curl "https://api.openai.com/v1/organization/costs?start_time=1730419200&limit=1" \
@@ -10977,10 +10993,47 @@ paths:
                                     "currency": "usd"
                                 },
                                 "line_item": null,
+                                "model": null,
+                                "token_type": null,
                                 "project_id": null,
                                 "api_key_id": null,
                                 "quantity": null,
                                 "quantity_unit": null
+                            }
+                        ]
+                    }
+                ],
+                "has_more": false,
+                "next_page": null
+            }
+        - title: Costs by line item
+          request:
+            curl: |
+              curl "https://api.openai.com/v1/organization/costs?start_time=1730419200&limit=1&group_by=line_item" \
+                -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
+                -H "Content-Type: application/json"
+          response: |
+            {
+                "object": "page",
+                "data": [
+                    {
+                        "object": "bucket",
+                        "start_time": 1730419200,
+                        "end_time": 1730505600,
+                        "results": [
+                            {
+                                "object": "organization.costs.result",
+                                "amount": {
+                                    "value": 0.06,
+                                    "currency": "usd"
+                                },
+                                "line_item": "gpt-6.2-astra, input_tokens",
+                                "model": "gpt-6.2-astra",
+                                "token_type": "input",
+                                "project_id": null,
+                                "api_key_id": null,
+                                "quantity": 10000,
+                                "quantity_unit": "tokens"
                             }
                         ]
                     }
@@ -12662,7 +12715,17 @@ paths:
       security:
       - AdminApiKeyAuth: []
       summary: List project API keys
-      description: Returns a list of API keys in the project.
+      description: |
+        Returns a list of API keys in the project. Use `status` to list active,
+        inactive, or all retained keys. Inactive keys include expired, disabled,
+        and revoked keys. Omitting `status` preserves the existing results and
+        ordering, which can include expired keys.
+
+        Status-filtered lists may take time to reflect changes, including revocations.
+        Keep filters unchanged between pages; each page is a separate read. To check
+        a known key's current retained metadata, use the retrieve endpoint with
+        `include_disabled=true`. Keys whose owner or redacted value is no longer
+        retained are omitted.
       operationId: list-project-api-keys
       tags:
       - Projects
@@ -12691,7 +12754,7 @@ paths:
       - name: owner_project_access
         in: query
         description: |
-          Filter API keys by whether the owner currently has effective access to the project. Use `active` for owners with access, `inactive` for owners without access, or `any` for all enabled project API keys. If omitted, the endpoint applies its existing membership-based visibility rules, which may exclude some enabled keys.
+          Filter API keys by whether the owner currently has effective access to the project. Use `active` for owners with access, `inactive` for owners without access, or `any` to include retained keys whose owners have lost access. This filter is independent of the key's `status`. If omitted, the endpoint applies its existing membership-based visibility rules.
         required: false
         schema:
           type: string
@@ -12699,6 +12762,13 @@ paths:
           - active
           - inactive
           - any
+      - name: status
+        in: query
+        description: |
+          Filter by the credential's status, independently of its owner's project access. Use `active` for enabled, unexpired keys, `inactive` for expired, disabled, or revoked keys, or `all` for both. If omitted, existing results and ordering are preserved, which can include expired keys.
+        required: false
+        schema:
+          $ref: '#/components/schemas/ProjectApiKeyStatusFilter'
       responses:
         '200':
           description: Project API keys listed successfully.
@@ -12707,7 +12777,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/ProjectApiKeyListResponse'
         '400':
-          description: The listing parameters are invalid or the project is archived.
+          description: |
+            The listing parameters are invalid, the project is archived, or `status=inactive` or `status=all` was requested when history listing is not available for the organization.
           content:
             application/json:
               schema:
@@ -12733,9 +12804,10 @@ paths:
       x-oaiMeta:
         group: administration
         examples:
+        - title: List project keys
           request:
             curl: |
-              curl https://api.openai.com/v1/organization/projects/proj_abc/api_keys?after=key_abc&limit=20&owner_project_access=any \
+              curl "https://api.openai.com/v1/organization/projects/proj_abc/api_keys?limit=20&owner_project_access=any" \
                 -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
                 -H "Content-Type: application/json"
           response: |
@@ -12747,6 +12819,9 @@ paths:
                         "redacted_value": "sk-abc...def",
                         "name": "My API Key",
                         "created_at": 1711471533,
+                        "status": "active",
+                        "deleted_at": null,
+                        "expires_at": null,
                         "last_used_at": 1711471534,
                         "id": "key_abc",
                         "owner_project_access": "active",
@@ -12763,7 +12838,44 @@ paths:
                     }
                 ],
                 "first_id": "key_abc",
-                "last_id": "key_xyz",
+                "last_id": "key_abc",
+                "has_more": false
+            }
+        - title: List inactive keys
+          request:
+            curl: |
+              curl "https://api.openai.com/v1/organization/projects/proj_abc/api_keys?status=inactive&limit=20&owner_project_access=any" \
+                -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
+                -H "Content-Type: application/json"
+          response: |
+            {
+                "object": "list",
+                "data": [
+                    {
+                        "object": "organization.project.api_key",
+                        "redacted_value": "sk-abc...def",
+                        "name": "Revoked API Key",
+                        "created_at": 1711471533,
+                        "status": "inactive",
+                        "deleted_at": 1711557933,
+                        "expires_at": null,
+                        "last_used_at": 1711471534,
+                        "id": "key_revoked",
+                        "owner_project_access": "active",
+                        "owner": {
+                            "type": "user",
+                            "user": {
+                                "id": "user_abc",
+                                "name": "First Last",
+                                "email": "user@example.com",
+                                "role": "owner",
+                                "created_at": 1711471533
+                            }
+                        }
+                    }
+                ],
+                "first_id": "key_revoked",
+                "last_id": "key_revoked",
                 "has_more": false
             }
   /organization/projects/{project_id}/api_keys/{api_key_id}:
@@ -12771,7 +12883,14 @@ paths:
       security:
       - AdminApiKeyAuth: []
       summary: Retrieve project API key
-      description: Retrieves an API key in the project.
+      description: |
+        Retrieves an API key's current retained metadata in the project.
+
+        Set `include_disabled=true` to retrieve disabled or revoked keys, or active
+        keys whose owners have lost project access. Revoked keys return
+        `status: "inactive"`. Without this option, existing not-found responses are
+        preserved. Keys whose owner or redacted value is no longer retained return
+        `404` even when `include_disabled=true`.
       operationId: retrieve-project-api-key
       tags:
       - Projects
@@ -12796,7 +12915,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ProjectApiKey'
         '400':
-          description: The project is archived.
+          description: The query parameters are invalid or the project is archived.
           content:
             application/json:
               schema:
@@ -12808,7 +12927,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/PermissionErrorResponse'
         '404':
-          description: The project or API key was not found.
+          description: |
+            The project or API key was not found, the key is not visible with the requested options, or its owner or redacted value is no longer retained.
           content:
             application/json:
               schema:
@@ -12822,9 +12942,10 @@ paths:
       x-oaiMeta:
         group: administration
         examples:
+        - title: Retrieve a key
           request:
             curl: |
-              curl https://api.openai.com/v1/organization/projects/proj_abc/api_keys/key_abc \
+              curl "https://api.openai.com/v1/organization/projects/proj_abc/api_keys/key_abc" \
                 -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
                 -H "Content-Type: application/json"
           response: |
@@ -12833,8 +12954,40 @@ paths:
                 "redacted_value": "sk-abc...def",
                 "name": "My API Key",
                 "created_at": 1711471533,
+                "status": "active",
+                "deleted_at": null,
+                "expires_at": null,
                 "last_used_at": 1711471534,
                 "id": "key_abc",
+                "owner_project_access": "active",
+                "owner": {
+                    "type": "user",
+                    "user": {
+                        "id": "user_abc",
+                        "name": "First Last",
+                        "email": "user@example.com",
+                        "role": "owner",
+                        "created_at": 1711471533
+                    }
+                }
+            }
+        - title: Retrieve a revoked key
+          request:
+            curl: |
+              curl "https://api.openai.com/v1/organization/projects/proj_abc/api_keys/key_revoked?include_disabled=true" \
+                -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
+                -H "Content-Type: application/json"
+          response: |
+            {
+                "object": "organization.project.api_key",
+                "redacted_value": "sk-abc...def",
+                "name": "Revoked API Key",
+                "created_at": 1711471533,
+                "status": "inactive",
+                "deleted_at": 1711557933,
+                "expires_at": null,
+                "last_used_at": 1711471534,
+                "id": "key_revoked",
                 "owner_project_access": "active",
                 "owner": {
                     "type": "user",
@@ -13013,6 +13166,8 @@ paths:
                 "redacted_value": "sk-abc...def",
                 "name": "My API Key",
                 "created_at": 1711471533,
+                "status": "active",
+                "deleted_at": null,
                 "expires_at": 1711557933,
                 "last_used_at": null,
                 "id": "key_abc",
@@ -16685,7 +16840,7 @@ paths:
           type: boolean
       - name: group_by
         in: query
-        description: Group the usage data by the specified fields. Support fields include `project_id`, `user_id`, `api_key_id`, `model`, `batch`, `service_tier`, `api_source` or any combination of them. When grouped by `api_source`, results use `agents_api` for attributed Agents API activity and `unlabeled` for all other activity. Without source grouping, `api_source` is null.
+        description: Group the usage data by the specified fields. Support fields include `project_id`, `user_id`, `api_key_id`, `model`, `batch`, `service_tier`, `api_source`, `completion_window` or any combination of them. When grouped by `api_source`, results use `agents_api` for attributed Agents API activity and `unlabeled` for all other activity. Without source grouping, `api_source` is null. When grouped by `completion_window`, results use `2h`, `8h`, or `unlabeled` when no known or applicable window is available. Without window grouping, `completion_window` is null. Unlabeled does not imply Standard traffic. The field may be omitted when completion-window reporting is unavailable. Completion window is separate from `service_tier`; Batch's 24h window and legacy Flex scheduling are not included. Keep the same grouping and filters when following `next_page`.
         required: false
         schema:
           type: array
@@ -16699,6 +16854,7 @@ paths:
             - batch
             - service_tier
             - api_source
+            - completion_window
       - name: limit
         in: query
         description: |
@@ -32259,7 +32415,7 @@ paths:
     post:
       operationId: createAgentEnvironmentFile
       summary: Write an agent environment file
-      description: Copies inline bytes or a Files API file into a connected execution environment, replacing an existing regular file at the same path. Upload between turns and wait for success before starting the next turn. See [environment files](https://developers.openai.com/api/docs/guides/agents-api/environments/files).
+      description: Writes inline bytes or a Files API file, replacing an existing regular file at the same path. Uploading wakes a suspended session-owned sandbox that supports restore. Early in that restore, uploads can return success once their files are durably saved. Later uploads wait for the sandbox to connect. Upload between turns and wait for all uploads to succeed before sending input. The next turn waits for all accepted files to be installed. If installation fails after a successful upload, the session fails and its error identifies the file. See [environment files](https://developers.openai.com/api/docs/guides/agents-api/environments/files).
       tags:
       - Agents
       parameters:
@@ -32278,7 +32434,7 @@ paths:
               $ref: '#/components/schemas/HostedEnvironmentFileParam'
       responses:
         '201':
-          description: The written live environment file.
+          description: The file accepted for this environment.
           content:
             application/json:
               schema:
@@ -34158,7 +34314,7 @@ paths:
     delete:
       operationId: deleteAgentSession
       summary: Delete an agent session
-      description: Removes a managed agent session from the public API and returns a deletion confirmation. If backend execution has ended, deletion can cancel a still-open public turn and abandon unpublished outputs. Running execution must be cancelled first. Physical cleanup may continue asynchronously. See [managing sessions](https://developers.openai.com/api/docs/guides/agents-api/sessions/manage).
+      description: Removes a managed agent session from the public API and returns a deletion confirmation. If backend execution has ended, deletion can cancel a still-open public turn and abandon unpublished outputs. Deletion may stop an active turn. If an active turn prevents deletion, cancel it or wait for it to finish, then retry. Physical cleanup may continue asynchronously. See [managing sessions](https://developers.openai.com/api/docs/guides/agents-api/sessions/manage).
       tags:
       - Agents
       parameters:
@@ -50676,7 +50832,7 @@ components:
         name: The model object
         example: |
           {
-            "id": "gpt-6.2-astra",
+            "id": "gpt-4o-2024-05-13",
             "object": "model",
             "created": 1686935002,
             "owned_by": "openai",
@@ -51595,6 +51751,19 @@ components:
       type: object
       description: Represents an individual API key in a project.
       properties:
+        owner:
+          type: object
+          properties:
+            type:
+              type: string
+              enum:
+              - user
+              - service_account
+              description: '`user` or `service_account`'
+            user:
+              $ref: '#/components/schemas/ProjectApiKeyOwnerUser'
+            service_account:
+              $ref: '#/components/schemas/ProjectApiKeyOwnerServiceAccount'
         object:
           type: string
           const: organization.project.api_key
@@ -51609,6 +51778,10 @@ components:
           type: integer
           format: unixtime
           description: The Unix timestamp (in seconds) of when the API key was created
+        status:
+          $ref: '#/components/schemas/ProjectApiKeyStatus'
+        deleted_at:
+          $ref: '#/components/schemas/deleted_at'
         expires_at:
           anyOf:
           - type: integer
@@ -51630,24 +51803,12 @@ components:
           - active
           - inactive
           description: Whether the API key's owner currently has effective access to the project.
-        owner:
-          type: object
-          properties:
-            type:
-              type: string
-              enum:
-              - user
-              - service_account
-              description: '`user` or `service_account`'
-            user:
-              $ref: '#/components/schemas/ProjectApiKeyOwnerUser'
-            service_account:
-              $ref: '#/components/schemas/ProjectApiKeyOwnerServiceAccount'
       required:
       - object
       - redacted_value
       - name
       - created_at
+      - status
       - last_used_at
       - id
       - owner_project_access
@@ -51660,7 +51821,9 @@ components:
               "redacted_value": "sk-abc...def",
               "name": "My API Key",
               "created_at": 1711471533,
-              "expires_at": 1714063533,
+              "status": "active",
+              "deleted_at": null,
+              "expires_at": null,
               "last_used_at": 1711471534,
               "id": "key_abc",
               "owner_project_access": "active",
@@ -52227,6 +52390,8 @@ components:
     ProjectServiceAccountApiKey:
       type: object
       properties:
+        id:
+          type: string
         object:
           type: string
           const: organization.project.service_account.api_key
@@ -52244,8 +52409,6 @@ components:
             format: unixtime
           - type: 'null'
           description: The Unix timestamp (in seconds) when the API key expires, or null if it does not expire.
-        id:
-          type: string
       required:
       - object
       - value
@@ -52255,6 +52418,8 @@ components:
     ProjectServiceAccountCreateRequest:
       type: object
       properties:
+        spend_limit:
+          $ref: '#/components/schemas/properties-spend_limit'
         name:
           type: string
           description: The name of the service account being created.
@@ -52270,8 +52435,6 @@ components:
             maximum: 31536000
           - type: 'null'
           description: Number of seconds until the initial API key expires. If omitted or null, the key does not expire unless the effective organization or project policy requires an expiration. When a policy sets a maximum lifetime, this value must be provided and must not exceed that limit. A non-null value cannot be used when `create_service_account_only` is true.
-        spend_limit:
-          $ref: '#/components/schemas/properties-spend_limit'
       required:
       - name
     ProjectServiceAccountCreateResponse:
@@ -60439,16 +60602,19 @@ components:
                 transcription:
                   $ref: '#/components/schemas/AudioTranscription'
                 noise_reduction:
-                  type: object
+                  type:
+                  - object
+                  - 'null'
+                  default: null
+                  description: |
+                    Configuration for input audio noise reduction. This can be set to `null` to turn off.
+                    Noise reduction filters audio added to the input audio buffer before it is sent to VAD and the model.
+                    Filtering the audio can improve VAD and turn detection accuracy (reducing false positives) and model performance by improving perception of the input audio.
                   properties:
                     type:
                       $ref: '#/components/schemas/NoiseReductionType'
                     strength:
                       $ref: '#/components/schemas/RealtimeNoiseReductionStrength'
-                  description: |
-                    Configuration for input audio noise reduction. This can be set to `null` to turn off.
-                    Noise reduction filters audio added to the input audio buffer before it is sent to VAD and the model.
-                    Filtering the audio can improve VAD and turn detection accuracy (reducing false positives) and model performance by improving perception of the input audio.
                 turn_detection:
                   $ref: '#/components/schemas/RealtimeTurnDetection'
             output:
@@ -60832,7 +60998,9 @@ components:
                 transcription:
                   $ref: '#/components/schemas/AudioTranscription'
                 noise_reduction:
-                  type: object
+                  type:
+                  - object
+                  - 'null'
                   description: |
                     Configuration for input audio noise reduction.
                   properties:
@@ -68945,6 +69113,8 @@ components:
       type: object
       description: The aggregated completions usage details of the specific time bucket.
       properties:
+        completion_window:
+          $ref: '#/components/schemas/completion_window'
         api_source:
           description: When grouped by `api_source`, `agents_api` identifies attributed Agents API activity and `unlabeled` includes all records without published source attribution, including historical and unknown origins. Unlabeled does not imply direct API usage. Without source grouping, this field is null.
           anyOf:
@@ -69071,7 +69241,8 @@ components:
               "api_key_id": "key_abc",
               "model": "gpt-6.2-astra",
               "batch": false,
-              "service_tier": "default"
+              "service_tier": "default",
+              "completion_window": null
           }
     UsageEmbeddingsResult:
       type: object
@@ -77897,6 +78068,11 @@ components:
       - required:
         - spend_limit
       properties:
+        spend_limit:
+          anyOf:
+          - $ref: '#/components/schemas/UpdateProjectKeySpendLimitParams'
+            description: The monthly hard spend limit for this API key. Set to `null` to remove the limit.
+          - type: 'null'
         expires_in_seconds:
           type: integer
           maximum: 31536000
@@ -77908,11 +78084,6 @@ components:
             type: string
           type: array
           description: Replace the API key scope restrictions. Omit to leave scopes unchanged. An empty array removes key restrictions (All permissions), subject to the owner's effective permissions. Use ["api.all.read"] for read-only access. Scopes do not change the owner's roles or grant administrative permissions.
-        spend_limit:
-          anyOf:
-          - $ref: '#/components/schemas/UpdateProjectKeySpendLimitParams'
-            description: The monthly hard spend limit for this API key. Set to `null` to remove the limit.
-          - type: 'null'
       type: object
       required: []
     SpecificProgrammaticToolCallingParam:
@@ -80187,6 +80358,9 @@ components:
       description: The service account API key create request payload.
     ServiceAccountApiKeyBody:
       properties:
+        id:
+          type: string
+          description: The identifier of the API key.
         object:
           type: string
           enum:
@@ -80210,9 +80384,6 @@ components:
             format: unixtime
             description: The Unix timestamp (in seconds) when the API key expires, or null if it does not expire.
           - type: 'null'
-        id:
-          type: string
-          description: The identifier of the API key.
       type: object
       required:
       - object
@@ -83834,7 +84005,7 @@ components:
       properties:
         async:
           type: boolean
-          description: Whether context is compacted in the background. Defaults to false.
+          description: Always false. Context compaction is blocking.
       required:
       - async
       additionalProperties: false
@@ -84902,7 +85073,7 @@ components:
           type:
           - boolean
           - 'null'
-          description: Whether to compact context in the background. Omission or null defaults to false. Set to true to enable background compaction. Background compaction may increase token usage.
+          description: Accepted for compatibility and ignored. Context compaction is always blocking.
       additionalProperties: false
       description: Settings for compacting the agent's context.
     AgentToolConfigParamFunction:
@@ -85366,7 +85537,7 @@ components:
           anyOf:
           - $ref: '#/components/schemas/CompactionParam'
           - type: 'null'
-          description: Context compaction settings. Omit to keep the current settings. A supplied object replaces the settings; null or an empty object uses blocking compaction.
+          description: Context compaction settings.
         tools:
           type:
           - array
@@ -86791,7 +86962,7 @@ components:
       - path
       - size_bytes
       additionalProperties: false
-      description: A live file in an execution environment.
+      description: A file accepted for or present in an execution environment.
     EnvironmentFileListResource:
       type: object
       properties:
@@ -86891,6 +87062,11 @@ components:
     SubagentResource:
       type: object
       properties:
+        usage:
+          anyOf:
+          - $ref: '#/components/schemas/TokenUsageResource'
+          - type: 'null'
+          description: Best-effort token usage across this subagent's own turns, including turns after a resume. On list and retrieve, null means a subtotal is unavailable. Nested subagents have their own subtotals. Session usage already includes these tokens.
         id:
           type: string
           minLength: 0
@@ -88418,7 +88594,7 @@ components:
           anyOf:
           - $ref: '#/components/schemas/TokenUsageResource'
           - type: 'null'
-          description: Best-effort token usage for the turn, or null if unknown. Recorded usage may change.
+          description: Best-effort token usage for the turn, or null if unknown. A root turn includes usage from subagent turns attributed to it. A subagent turn reports its own usage. Recorded usage may change.
       required:
       - id
       - object
@@ -89336,7 +89512,7 @@ components:
           anyOf:
           - $ref: '#/components/schemas/CompactionParam'
           - type: 'null'
-          description: Context compaction settings. Omission or null uses blocking compaction.
+          description: Context compaction settings.
       required:
       - model
       additionalProperties: false
@@ -89384,7 +89560,7 @@ components:
           anyOf:
           - $ref: '#/components/schemas/CompactionParam'
           - type: 'null'
-          description: Context compaction settings. Omit to keep the current settings. A supplied object replaces the settings; null or an empty object uses blocking compaction.
+          description: Context compaction settings.
         metadata:
           type:
           - object
@@ -89800,7 +89976,7 @@ components:
           - integer
           - 'null'
           minimum: 0
-          description: Best-effort recorded spend floored to whole USD cents, or null when unavailable.
+          description: Best-effort recorded spend for the session, including its subagents, floored to whole USD cents. Null when unavailable.
       required:
       - limit
       - consumed
@@ -90353,7 +90529,7 @@ components:
           anyOf:
           - $ref: '#/components/schemas/TokenUsageResource'
           - type: 'null'
-          description: Best-effort token usage for the session, or null if unknown. Recorded usage may change.
+          description: Best-effort token usage for the session, including its subagents, or null if unknown. Recorded usage may change.
       required:
       - spend_control
       - metadata
@@ -111616,6 +111792,299 @@ components:
         x-stainless-naming:
           java:
             variant_constructor: Parts
+    ReportedCompletionWindow:
+      type: string
+      enum:
+      - 2h
+      - 8h
+      - unlabeled
+    OrganizationCostAmountModel:
+      properties:
+        value:
+          type: number
+        currency:
+          type: string
+      type: object
+      required:
+      - value
+      - currency
+    OrganizationCostQuantityUnit:
+      anyOf:
+      - type: string
+      - type: string
+        enum:
+        - tokens
+        - 1000_tokens
+        - duration_seconds
+        - duration_minutes
+        - duration_hours
+        - gibibyte_hours
+        - images
+        - characters
+    PublicOrganizationCostResultModel:
+      type: object
+      properties:
+        completion_window:
+          anyOf:
+          - description: The background completion window for this result. When group_by includes completion_window, the value is 2h, 8h, or unlabeled if the window is unknown or does not apply. Otherwise, the value is null.
+            $ref: '#/components/schemas/ReportedCompletionWindow'
+          - type: 'null'
+        api_source:
+          anyOf:
+          - description: API source (agents_api or unlabeled) when grouped by api_source; otherwise null. Unlabeled includes records without published source attribution.
+            type: string
+          - type: 'null'
+        object:
+          default: organization.costs.result
+          x-stainless-const: true
+          type: string
+          enum:
+          - organization.costs.result
+        amount:
+          $ref: '#/components/schemas/OrganizationCostAmountModel'
+        line_item:
+          anyOf:
+          - type: string
+          - type: 'null'
+        model:
+          anyOf:
+          - description: The model associated with the billed product, including purchased capacity. This may differ from the model ID used in a request, including fine-tuned model IDs. Null when line_item is null or a model association is unavailable or not applicable.
+            type: string
+          - type: 'null'
+        token_type:
+          anyOf:
+          - description: 'The billed token category: `input`, `output`, `input_cached`, `input_cache_write_30m`, `input_cache_write_12h`, or `total`. For inference charges, `input` excludes separately billed cache reads and writes. For Scale Tier purchases, these categories describe purchased capacity. Null when line_item is null or when the category is unknown or inapplicable. Additional values may be introduced in the future.'
+            type: string
+          - type: 'null'
+        project_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+        user_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+        api_key_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+        quantity:
+          anyOf:
+          - type: number
+          - type: 'null'
+        quantity_unit:
+          anyOf:
+          - $ref: '#/components/schemas/OrganizationCostQuantityUnit'
+          - type: 'null'
+      required:
+      - object
+      - amount
+      - line_item
+      - project_id
+    PublicOrganizationCostBucketModel:
+      properties:
+        object:
+          type: string
+          enum:
+          - bucket
+          default: bucket
+          x-stainless-const: true
+        start_time:
+          type: integer
+        end_time:
+          type: integer
+        results:
+          items:
+            $ref: '#/components/schemas/PublicOrganizationCostResultModel'
+          type: array
+      type: object
+      required:
+      - object
+      - start_time
+      - end_time
+      - results
+    PublicOrganizationCostsResource:
+      properties:
+        object:
+          type: string
+          enum:
+          - page
+          default: page
+          x-stainless-const: true
+        data:
+          items:
+            $ref: '#/components/schemas/PublicOrganizationCostBucketModel'
+          type: array
+        has_more:
+          type: boolean
+        next_page:
+          anyOf:
+          - type: string
+          - type: 'null'
+      type: object
+      required:
+      - object
+      - data
+      - has_more
+      - next_page
+    ProjectApiKeyStatusFilter:
+      type: string
+      enum:
+      - active
+      - inactive
+      - all
+    ProjectApiKeyStatus:
+      type: string
+      enum:
+      - active
+      - inactive
+    deleted_at:
+      anyOf:
+      - type: integer
+        format: unixtime
+        description: The Unix timestamp (in seconds) when the key was revoked, or null if unavailable.
+      - type: 'null'
+    completion_window:
+      anyOf:
+      - description: The background completion window for this result. When group_by includes completion_window, the value is 2h, 8h, or unlabeled if the window is unknown or does not apply. Otherwise, the value is null.
+        $ref: '#/components/schemas/ReportedCompletionWindow'
+      - type: 'null'
+    CostsResultWithDimensions:
+      type: object
+      description: The aggregated costs details of the specific time bucket.
+      properties:
+        api_source:
+          description: When grouped by `api_source`, `agents_api` identifies attributed Agents API activity and `unlabeled` includes all records without published source attribution, including historical and unknown origins. Unlabeled does not imply direct API usage. Without source grouping, this field is null.
+          anyOf:
+          - type: string
+            enum:
+            - agents_api
+            - unlabeled
+          - type: 'null'
+        object:
+          type: string
+          const: organization.costs.result
+        amount:
+          type: object
+          description: The monetary value in its associated currency.
+          properties:
+            value:
+              type: number
+              description: The numeric value of the cost.
+            currency:
+              type: string
+              description: Lowercase ISO-4217 currency e.g. "usd"
+        line_item:
+          anyOf:
+          - type: string
+            description: When `group_by=line_item`, this field provides the line item of the grouped costs result.
+          - type: 'null'
+        project_id:
+          anyOf:
+          - type: string
+            description: When `group_by=project_id`, this field provides the project ID of the grouped costs result.
+          - type: 'null'
+        user_id:
+          anyOf:
+          - type: string
+            description: When `group_by=user_id`, this field provides the user ID of the grouped costs result.
+          - type: 'null'
+        api_key_id:
+          anyOf:
+          - type: string
+            description: When `group_by=api_key_id`, this field provides the API Key ID of the grouped costs result.
+          - type: 'null'
+        quantity:
+          anyOf:
+          - type: number
+            description: When `group_by=line_item`, this field provides the quantity of the grouped costs result.
+          - type: 'null'
+        quantity_unit:
+          $ref: '#/components/schemas/CostsResult/properties/quantity_unit'
+        model:
+          anyOf:
+          - description: The model associated with the billed product, including purchased capacity. This may differ from the model ID used in a request, including fine-tuned model IDs. Null when line_item is null or a model association is unavailable or not applicable.
+            type: string
+          - type: 'null'
+        token_type:
+          anyOf:
+          - description: 'The billed token category: `input`, `output`, `input_cached`, `input_cache_write_30m`, `input_cache_write_12h`, or `total`. For inference charges, `input` excludes separately billed cache reads and writes. For Scale Tier purchases, these categories describe purchased capacity. Null when line_item is null or when the category is unknown or inapplicable. Additional values may be introduced in the future.'
+            type: string
+          - type: 'null'
+        completion_window:
+          anyOf:
+          - description: The background completion window for this result. When group_by includes completion_window, the value is 2h, 8h, or unlabeled if the window is unknown or does not apply. Otherwise, the value is null.
+            $ref: '#/components/schemas/ReportedCompletionWindow'
+          - type: 'null'
+      required:
+      - object
+      x-oaiMeta:
+        name: Costs object
+        example: |
+          {
+              "object": "organization.costs.result",
+              "amount": {
+                "value": 0.06,
+                "currency": "usd"
+              },
+              "line_item": "gpt-6.2-astra, input_tokens",
+              "project_id": "proj_abc",
+              "quantity": 10000,
+              "quantity_unit": "tokens"
+          }
+    CostsTimeBucketWithDimensions:
+      type: object
+      properties:
+        object:
+          type: string
+          const: bucket
+        start_time:
+          type: integer
+        end_time:
+          type: integer
+        results:
+          type: array
+          items:
+            discriminator:
+              propertyName: object
+            anyOf:
+            - $ref: '#/components/schemas/UsageCompletionsResult'
+            - $ref: '#/components/schemas/UsageEmbeddingsResult'
+            - $ref: '#/components/schemas/UsageModerationsResult'
+            - $ref: '#/components/schemas/UsageImagesResult'
+            - $ref: '#/components/schemas/UsageAudioSpeechesResult'
+            - $ref: '#/components/schemas/UsageAudioTranscriptionsResult'
+            - $ref: '#/components/schemas/UsageVectorStoresResult'
+            - $ref: '#/components/schemas/UsageCodeInterpreterSessionsResult'
+            - $ref: '#/components/schemas/UsageFileSearchCallsResult'
+            - $ref: '#/components/schemas/UsageWebSearchCallsResult'
+            - $ref: '#/components/schemas/CostsResultWithDimensions'
+      required:
+      - object
+      - start_time
+      - end_time
+      - results
+    CostsResponseWithDimensions:
+      type: object
+      properties:
+        object:
+          type: string
+          const: page
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/CostsTimeBucketWithDimensions'
+        has_more:
+          type: boolean
+        next_page:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - object
+      - data
+      - has_more
+      - next_page
   responses:
     TooManyRequests:
       description: The request was rejected because a rate limit was exceeded.
@@ -112109,6 +112578,12 @@ x-oaiMeta:
       path: <auto>
     - type: object
       key: WebhookResponseIncomplete
+      path: <auto>
+    - type: object
+      key: WebhookHealthAlertTriggered
+      path: <auto>
+    - type: object
+      key: WebhookHealthAlertResolved
       path: <auto>
     - type: object
       key: WebhookBatchCompleted

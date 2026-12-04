@@ -2117,14 +2117,14 @@ func (r *SafetyWarningIssuedWebhookEventData) UnmarshalJSON(data []byte) error {
 // [BatchFailedWebhookEvent], [EvalRunCanceledWebhookEvent],
 // [EvalRunFailedWebhookEvent], [EvalRunSucceededWebhookEvent],
 // [FineTuningJobCancelledWebhookEvent], [FineTuningJobFailedWebhookEvent],
-// [FineTuningJobSucceededWebhookEvent], [LiveCallIncomingWebhookEvent],
+// [FineTuningJobSucceededWebhookEvent], [HealthAlertResolvedWebhookEvent],
+// [HealthAlertTriggeredWebhookEvent], [LiveCallIncomingWebhookEvent],
 // [LiveTransportConnectedWebhookEvent], [LiveTransportIncomingWebhookEvent],
 // [RealtimeCallIncomingWebhookEvent], [ResponseCancelledWebhookEvent],
 // [ResponseCompletedWebhookEvent], [ResponseFailedWebhookEvent],
 // [ResponseIncompleteWebhookEvent], [SafetyAlertCreatedWebhookEvent],
 // [SafetyDeactivationIssuedWebhookEvent], [SafetyOrgAlertCreatedWebhookEvent],
-// [SafetyWarningIssuedWebhookEvent], [HealthAlertResolvedWebhookEvent],
-// [HealthAlertTriggeredWebhookEvent].
+// [SafetyWarningIssuedWebhookEvent].
 //
 // Use the [UnwrapWebhookEventUnion.AsAny] method to switch on the variant.
 //
@@ -2144,14 +2144,14 @@ type UnwrapWebhookEventUnion struct {
 	// [EvalRunCanceledWebhookEventData], [EvalRunFailedWebhookEventData],
 	// [EvalRunSucceededWebhookEventData], [FineTuningJobCancelledWebhookEventData],
 	// [FineTuningJobFailedWebhookEventData], [FineTuningJobSucceededWebhookEventData],
+	// [HealthAlertResolvedWebhookEventData], [HealthAlertTriggeredWebhookEventData],
 	// [LiveCallIncomingWebhookEventData], [LiveTransportConnectedWebhookEventData],
 	// [LiveTransportIncomingWebhookEventData], [RealtimeCallIncomingWebhookEventData],
 	// [ResponseCancelledWebhookEventData], [ResponseCompletedWebhookEventData],
 	// [ResponseFailedWebhookEventData], [ResponseIncompleteWebhookEventData],
 	// [SafetyAlertCreatedWebhookEventData],
 	// [SafetyDeactivationIssuedWebhookEventData],
-	// [SafetyOrgAlertCreatedWebhookEventData], [SafetyWarningIssuedWebhookEventData],
-	// [HealthAlertResolvedWebhookEventData], [HealthAlertTriggeredWebhookEventData]
+	// [SafetyOrgAlertCreatedWebhookEventData], [SafetyWarningIssuedWebhookEventData]
 	Data UnwrapWebhookEventUnionData `json:"data"`
 	// Any of "agent.environment.expired", "agent.environment.failed",
 	// "agent.environment.ready", "agent.environment.suspended",
@@ -2160,12 +2160,12 @@ type UnwrapWebhookEventUnion struct {
 	// "batch.cancelled", "batch.completed", "batch.expired", "batch.failed",
 	// "eval.run.canceled", "eval.run.failed", "eval.run.succeeded",
 	// "fine_tuning.job.cancelled", "fine_tuning.job.failed",
-	// "fine_tuning.job.succeeded", "live.call.incoming", "live.transport.connected",
-	// "live.transport.incoming", "realtime.call.incoming", "response.cancelled",
-	// "response.completed", "response.failed", "response.incomplete",
-	// "safety.alert.created", "safety.deactivation_issued",
-	// "safety.org_alert.created", "safety.warning_issued", "health.alert.resolved",
-	// "health.alert.triggered".
+	// "fine_tuning.job.succeeded", "health.alert.resolved", "health.alert.triggered",
+	// "live.call.incoming", "live.transport.connected", "live.transport.incoming",
+	// "realtime.call.incoming", "response.cancelled", "response.completed",
+	// "response.failed", "response.incomplete", "safety.alert.created",
+	// "safety.deactivation_issued", "safety.org_alert.created",
+	// "safety.warning_issued".
 	Type   string `json:"type"`
 	Object string `json:"object"`
 	JSON   struct {
@@ -2204,6 +2204,8 @@ func (EvalRunSucceededWebhookEvent) implUnwrapWebhookEventUnion()           {}
 func (FineTuningJobCancelledWebhookEvent) implUnwrapWebhookEventUnion()     {}
 func (FineTuningJobFailedWebhookEvent) implUnwrapWebhookEventUnion()        {}
 func (FineTuningJobSucceededWebhookEvent) implUnwrapWebhookEventUnion()     {}
+func (HealthAlertResolvedWebhookEvent) implUnwrapWebhookEventUnion()        {}
+func (HealthAlertTriggeredWebhookEvent) implUnwrapWebhookEventUnion()       {}
 func (LiveCallIncomingWebhookEvent) implUnwrapWebhookEventUnion()           {}
 func (LiveTransportConnectedWebhookEvent) implUnwrapWebhookEventUnion()     {}
 func (LiveTransportIncomingWebhookEvent) implUnwrapWebhookEventUnion()      {}
@@ -2216,8 +2218,6 @@ func (SafetyAlertCreatedWebhookEvent) implUnwrapWebhookEventUnion()         {}
 func (SafetyDeactivationIssuedWebhookEvent) implUnwrapWebhookEventUnion()   {}
 func (SafetyOrgAlertCreatedWebhookEvent) implUnwrapWebhookEventUnion()      {}
 func (SafetyWarningIssuedWebhookEvent) implUnwrapWebhookEventUnion()        {}
-func (HealthAlertResolvedWebhookEvent) implUnwrapWebhookEventUnion()        {}
-func (HealthAlertTriggeredWebhookEvent) implUnwrapWebhookEventUnion()       {}
 
 // Use the following switch statement to find the correct variant
 //
@@ -2241,6 +2241,8 @@ func (HealthAlertTriggeredWebhookEvent) implUnwrapWebhookEventUnion()       {}
 //	case webhooks.FineTuningJobCancelledWebhookEvent:
 //	case webhooks.FineTuningJobFailedWebhookEvent:
 //	case webhooks.FineTuningJobSucceededWebhookEvent:
+//	case webhooks.HealthAlertResolvedWebhookEvent:
+//	case webhooks.HealthAlertTriggeredWebhookEvent:
 //	case webhooks.LiveCallIncomingWebhookEvent:
 //	case webhooks.LiveTransportConnectedWebhookEvent:
 //	case webhooks.LiveTransportIncomingWebhookEvent:
@@ -2253,8 +2255,6 @@ func (HealthAlertTriggeredWebhookEvent) implUnwrapWebhookEventUnion()       {}
 //	case webhooks.SafetyDeactivationIssuedWebhookEvent:
 //	case webhooks.SafetyOrgAlertCreatedWebhookEvent:
 //	case webhooks.SafetyWarningIssuedWebhookEvent:
-//	case webhooks.HealthAlertResolvedWebhookEvent:
-//	case webhooks.HealthAlertTriggeredWebhookEvent:
 //	default:
 //	  fmt.Errorf("no variant present")
 //	}
@@ -2298,6 +2298,10 @@ func (u UnwrapWebhookEventUnion) AsAny() anyUnwrapWebhookEvent {
 		return u.AsFineTuningJobFailed()
 	case "fine_tuning.job.succeeded":
 		return u.AsFineTuningJobSucceeded()
+	case "health.alert.resolved":
+		return u.AsHealthAlertResolved()
+	case "health.alert.triggered":
+		return u.AsHealthAlertTriggered()
 	case "live.call.incoming":
 		return u.AsLiveCallIncoming()
 	case "live.transport.connected":
@@ -2322,10 +2326,6 @@ func (u UnwrapWebhookEventUnion) AsAny() anyUnwrapWebhookEvent {
 		return u.AsSafetyOrgAlertCreated()
 	case "safety.warning_issued":
 		return u.AsSafetyWarningIssued()
-	case "health.alert.resolved":
-		return u.AsHealthAlertResolved()
-	case "health.alert.triggered":
-		return u.AsHealthAlertTriggered()
 	}
 	return nil
 }
@@ -2425,6 +2425,16 @@ func (u UnwrapWebhookEventUnion) AsFineTuningJobSucceeded() (v FineTuningJobSucc
 	return
 }
 
+func (u UnwrapWebhookEventUnion) AsHealthAlertResolved() (v HealthAlertResolvedWebhookEvent) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u UnwrapWebhookEventUnion) AsHealthAlertTriggered() (v HealthAlertTriggeredWebhookEvent) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
 func (u UnwrapWebhookEventUnion) AsLiveCallIncoming() (v LiveCallIncomingWebhookEvent) {
 	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
@@ -2481,16 +2491,6 @@ func (u UnwrapWebhookEventUnion) AsSafetyOrgAlertCreated() (v SafetyOrgAlertCrea
 }
 
 func (u UnwrapWebhookEventUnion) AsSafetyWarningIssued() (v SafetyWarningIssuedWebhookEvent) {
-	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
-	return
-}
-
-func (u UnwrapWebhookEventUnion) AsHealthAlertResolved() (v HealthAlertResolvedWebhookEvent) {
-	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
-	return
-}
-
-func (u UnwrapWebhookEventUnion) AsHealthAlertTriggered() (v HealthAlertTriggeredWebhookEvent) {
 	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }

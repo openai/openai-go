@@ -294,7 +294,7 @@ const (
 
 // The effective context compaction settings.
 type AutomationAgentConfigCompaction struct {
-	// Whether context is compacted in the background. Defaults to false.
+	// Always false. Context compaction is blocking.
 	Async bool `json:"async" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -1438,8 +1438,7 @@ type AutomationTargetParamNewSessionAgent struct {
 	Instructions param.Opt[string] `json:"instructions,omitzero"`
 	// The model to use for the agent. The requested model name is preserved.
 	Model param.Opt[string] `json:"model,omitzero"`
-	// Context compaction settings. Omit to keep the current settings. A supplied
-	// object replaces the settings; null or an empty object uses blocking compaction.
+	// Context compaction settings.
 	Compaction AutomationTargetParamNewSessionAgentCompaction `json:"compaction,omitzero"`
 	// The service tier used for model requests.
 	//
@@ -1476,12 +1475,9 @@ func init() {
 	)
 }
 
-// Context compaction settings. Omit to keep the current settings. A supplied
-// object replaces the settings; null or an empty object uses blocking compaction.
+// Context compaction settings.
 type AutomationTargetParamNewSessionAgentCompaction struct {
-	// Whether to compact context in the background. Omission or null defaults to
-	// false. Set to true to enable background compaction. Background compaction may
-	// increase token usage.
+	// Accepted for compatibility and ignored. Context compaction is always blocking.
 	Async param.Opt[bool] `json:"async,omitzero"`
 	paramObj
 }

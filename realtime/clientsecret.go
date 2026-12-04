@@ -201,7 +201,7 @@ type RealtimeSessionCreateResponseAudioInput struct {
 	// sent to VAD and the model. Filtering the audio can improve VAD and turn
 	// detection accuracy (reducing false positives) and model performance by improving
 	// perception of the input audio.
-	NoiseReduction RealtimeSessionCreateResponseAudioInputNoiseReduction `json:"noise_reduction"`
+	NoiseReduction RealtimeSessionCreateResponseAudioInputNoiseReduction `json:"noise_reduction" api:"nullable"`
 	Transcription  AudioTranscription                                    `json:"transcription"`
 	// Configuration for turn detection, ether Server VAD or Semantic VAD. This can be
 	// set to `null` to turn off, in which case the client must manually trigger model
@@ -1112,7 +1112,7 @@ type RealtimeTranscriptionSessionCreateResponseAudioInput struct {
 	// The PCM audio format. Only a 24kHz sample rate is supported.
 	Format RealtimeAudioFormatsUnion `json:"format"`
 	// Configuration for input audio noise reduction.
-	NoiseReduction RealtimeTranscriptionSessionCreateResponseAudioInputNoiseReduction `json:"noise_reduction"`
+	NoiseReduction RealtimeTranscriptionSessionCreateResponseAudioInputNoiseReduction `json:"noise_reduction" api:"nullable"`
 	Transcription  AudioTranscription                                                 `json:"transcription"`
 	// Configuration for turn detection. Can be set to `null` to turn off. Server VAD
 	// means that the model will detect the start and end of speech based on audio
