@@ -244,6 +244,9 @@ type AdminOrganizationUsageAudioSpeechesResponseDataResultUnion struct {
 	Batch bool `json:"batch"`
 	// This field is from variant
 	// [AdminOrganizationUsageAudioSpeechesResponseDataResultOrganizationUsageCompletionsResult].
+	CompletionWindow string `json:"completion_window"`
+	// This field is from variant
+	// [AdminOrganizationUsageAudioSpeechesResponseDataResultOrganizationUsageCompletionsResult].
 	InputAudioTokens int64 `json:"input_audio_tokens"`
 	// This field is from variant
 	// [AdminOrganizationUsageAudioSpeechesResponseDataResultOrganizationUsageCompletionsResult].
@@ -338,6 +341,7 @@ type AdminOrganizationUsageAudioSpeechesResponseDataResultUnion struct {
 		APIKeyID                 respjson.Field
 		APISource                respjson.Field
 		Batch                    respjson.Field
+		CompletionWindow         respjson.Field
 		InputAudioTokens         respjson.Field
 		InputCacheWrite12hTokens respjson.Field
 		InputCacheWrite30mTokens respjson.Field
@@ -540,6 +544,8 @@ type AdminOrganizationUsageAudioSpeechesResponseDataResultOrganizationUsageCompl
 	// When `group_by=batch`, this field tells whether the grouped usage result is
 	// batch or not.
 	Batch bool `json:"batch" api:"nullable"`
+	// Any of "2h", "8h", "unlabeled".
+	CompletionWindow string `json:"completion_window" api:"nullable"`
 	// The aggregated number of uncached audio input tokens used.
 	InputAudioTokens int64 `json:"input_audio_tokens"`
 	// The aggregated number of input tokens written to the cache with a 12-hour
@@ -595,6 +601,7 @@ type AdminOrganizationUsageAudioSpeechesResponseDataResultOrganizationUsageCompl
 		APIKeyID                 respjson.Field
 		APISource                respjson.Field
 		Batch                    respjson.Field
+		CompletionWindow         respjson.Field
 		InputAudioTokens         respjson.Field
 		InputCacheWrite12hTokens respjson.Field
 		InputCacheWrite30mTokens respjson.Field
@@ -1144,6 +1151,9 @@ type AdminOrganizationUsageAudioTranscriptionsResponseDataResultUnion struct {
 	Batch bool `json:"batch"`
 	// This field is from variant
 	// [AdminOrganizationUsageAudioTranscriptionsResponseDataResultOrganizationUsageCompletionsResult].
+	CompletionWindow string `json:"completion_window"`
+	// This field is from variant
+	// [AdminOrganizationUsageAudioTranscriptionsResponseDataResultOrganizationUsageCompletionsResult].
 	InputAudioTokens int64 `json:"input_audio_tokens"`
 	// This field is from variant
 	// [AdminOrganizationUsageAudioTranscriptionsResponseDataResultOrganizationUsageCompletionsResult].
@@ -1238,6 +1248,7 @@ type AdminOrganizationUsageAudioTranscriptionsResponseDataResultUnion struct {
 		APIKeyID                 respjson.Field
 		APISource                respjson.Field
 		Batch                    respjson.Field
+		CompletionWindow         respjson.Field
 		InputAudioTokens         respjson.Field
 		InputCacheWrite12hTokens respjson.Field
 		InputCacheWrite30mTokens respjson.Field
@@ -1441,6 +1452,8 @@ type AdminOrganizationUsageAudioTranscriptionsResponseDataResultOrganizationUsag
 	// When `group_by=batch`, this field tells whether the grouped usage result is
 	// batch or not.
 	Batch bool `json:"batch" api:"nullable"`
+	// Any of "2h", "8h", "unlabeled".
+	CompletionWindow string `json:"completion_window" api:"nullable"`
 	// The aggregated number of uncached audio input tokens used.
 	InputAudioTokens int64 `json:"input_audio_tokens"`
 	// The aggregated number of input tokens written to the cache with a 12-hour
@@ -1496,6 +1509,7 @@ type AdminOrganizationUsageAudioTranscriptionsResponseDataResultOrganizationUsag
 		APIKeyID                 respjson.Field
 		APISource                respjson.Field
 		Batch                    respjson.Field
+		CompletionWindow         respjson.Field
 		InputAudioTokens         respjson.Field
 		InputCacheWrite12hTokens respjson.Field
 		InputCacheWrite30mTokens respjson.Field
@@ -2048,6 +2062,9 @@ type AdminOrganizationUsageCodeInterpreterSessionsResponseDataResultUnion struct
 	Batch bool `json:"batch"`
 	// This field is from variant
 	// [AdminOrganizationUsageCodeInterpreterSessionsResponseDataResultOrganizationUsageCompletionsResult].
+	CompletionWindow string `json:"completion_window"`
+	// This field is from variant
+	// [AdminOrganizationUsageCodeInterpreterSessionsResponseDataResultOrganizationUsageCompletionsResult].
 	InputAudioTokens int64 `json:"input_audio_tokens"`
 	// This field is from variant
 	// [AdminOrganizationUsageCodeInterpreterSessionsResponseDataResultOrganizationUsageCompletionsResult].
@@ -2142,6 +2159,7 @@ type AdminOrganizationUsageCodeInterpreterSessionsResponseDataResultUnion struct
 		APIKeyID                 respjson.Field
 		APISource                respjson.Field
 		Batch                    respjson.Field
+		CompletionWindow         respjson.Field
 		InputAudioTokens         respjson.Field
 		InputCacheWrite12hTokens respjson.Field
 		InputCacheWrite30mTokens respjson.Field
@@ -2345,6 +2363,8 @@ type AdminOrganizationUsageCodeInterpreterSessionsResponseDataResultOrganization
 	// When `group_by=batch`, this field tells whether the grouped usage result is
 	// batch or not.
 	Batch bool `json:"batch" api:"nullable"`
+	// Any of "2h", "8h", "unlabeled".
+	CompletionWindow string `json:"completion_window" api:"nullable"`
 	// The aggregated number of uncached audio input tokens used.
 	InputAudioTokens int64 `json:"input_audio_tokens"`
 	// The aggregated number of input tokens written to the cache with a 12-hour
@@ -2400,6 +2420,7 @@ type AdminOrganizationUsageCodeInterpreterSessionsResponseDataResultOrganization
 		APIKeyID                 respjson.Field
 		APISource                respjson.Field
 		Batch                    respjson.Field
+		CompletionWindow         respjson.Field
 		InputAudioTokens         respjson.Field
 		InputCacheWrite12hTokens respjson.Field
 		InputCacheWrite30mTokens respjson.Field
@@ -2949,6 +2970,9 @@ type AdminOrganizationUsageCompletionsResponseDataResultUnion struct {
 	Batch bool `json:"batch"`
 	// This field is from variant
 	// [AdminOrganizationUsageCompletionsResponseDataResultOrganizationUsageCompletionsResult].
+	CompletionWindow string `json:"completion_window"`
+	// This field is from variant
+	// [AdminOrganizationUsageCompletionsResponseDataResultOrganizationUsageCompletionsResult].
 	InputAudioTokens int64 `json:"input_audio_tokens"`
 	// This field is from variant
 	// [AdminOrganizationUsageCompletionsResponseDataResultOrganizationUsageCompletionsResult].
@@ -3043,6 +3067,7 @@ type AdminOrganizationUsageCompletionsResponseDataResultUnion struct {
 		APIKeyID                 respjson.Field
 		APISource                respjson.Field
 		Batch                    respjson.Field
+		CompletionWindow         respjson.Field
 		InputAudioTokens         respjson.Field
 		InputCacheWrite12hTokens respjson.Field
 		InputCacheWrite30mTokens respjson.Field
@@ -3243,6 +3268,8 @@ type AdminOrganizationUsageCompletionsResponseDataResultOrganizationUsageComplet
 	// When `group_by=batch`, this field tells whether the grouped usage result is
 	// batch or not.
 	Batch bool `json:"batch" api:"nullable"`
+	// Any of "2h", "8h", "unlabeled".
+	CompletionWindow string `json:"completion_window" api:"nullable"`
 	// The aggregated number of uncached audio input tokens used.
 	InputAudioTokens int64 `json:"input_audio_tokens"`
 	// The aggregated number of input tokens written to the cache with a 12-hour
@@ -3298,6 +3325,7 @@ type AdminOrganizationUsageCompletionsResponseDataResultOrganizationUsageComplet
 		APIKeyID                 respjson.Field
 		APISource                respjson.Field
 		Batch                    respjson.Field
+		CompletionWindow         respjson.Field
 		InputAudioTokens         respjson.Field
 		InputCacheWrite12hTokens respjson.Field
 		InputCacheWrite30mTokens respjson.Field
@@ -3844,7 +3872,8 @@ type AdminOrganizationUsageCostsResponseDataResultUnion struct {
 	APISource    string `json:"api_source"`
 	// This field is from variant
 	// [AdminOrganizationUsageCostsResponseDataResultOrganizationUsageCompletionsResult].
-	Batch bool `json:"batch"`
+	Batch            bool   `json:"batch"`
+	CompletionWindow string `json:"completion_window"`
 	// This field is from variant
 	// [AdminOrganizationUsageCostsResponseDataResultOrganizationUsageCompletionsResult].
 	InputAudioTokens int64 `json:"input_audio_tokens"`
@@ -3933,7 +3962,10 @@ type AdminOrganizationUsageCostsResponseDataResultUnion struct {
 	// This field is from variant
 	// [AdminOrganizationUsageCostsResponseDataResultOrganizationCostsResult].
 	QuantityUnit CostQuantityUnit `json:"quantity_unit"`
-	JSON         struct {
+	// This field is from variant
+	// [AdminOrganizationUsageCostsResponseDataResultOrganizationCostsResult].
+	TokenType string `json:"token_type"`
+	JSON      struct {
 		InputTokens              respjson.Field
 		NumModelRequests         respjson.Field
 		Object                   respjson.Field
@@ -3941,6 +3973,7 @@ type AdminOrganizationUsageCostsResponseDataResultUnion struct {
 		APIKeyID                 respjson.Field
 		APISource                respjson.Field
 		Batch                    respjson.Field
+		CompletionWindow         respjson.Field
 		InputAudioTokens         respjson.Field
 		InputCacheWrite12hTokens respjson.Field
 		InputCacheWrite30mTokens respjson.Field
@@ -3973,6 +4006,7 @@ type AdminOrganizationUsageCostsResponseDataResultUnion struct {
 		LineItem                 respjson.Field
 		Quantity                 respjson.Field
 		QuantityUnit             respjson.Field
+		TokenType                respjson.Field
 		raw                      string
 	} `json:"-"`
 }
@@ -4140,6 +4174,8 @@ type AdminOrganizationUsageCostsResponseDataResultOrganizationUsageCompletionsRe
 	// When `group_by=batch`, this field tells whether the grouped usage result is
 	// batch or not.
 	Batch bool `json:"batch" api:"nullable"`
+	// Any of "2h", "8h", "unlabeled".
+	CompletionWindow string `json:"completion_window" api:"nullable"`
 	// The aggregated number of uncached audio input tokens used.
 	InputAudioTokens int64 `json:"input_audio_tokens"`
 	// The aggregated number of input tokens written to the cache with a 12-hour
@@ -4195,6 +4231,7 @@ type AdminOrganizationUsageCostsResponseDataResultOrganizationUsageCompletionsRe
 		APIKeyID                 respjson.Field
 		APISource                respjson.Field
 		Batch                    respjson.Field
+		CompletionWindow         respjson.Field
 		InputAudioTokens         respjson.Field
 		InputCacheWrite12hTokens respjson.Field
 		InputCacheWrite30mTokens respjson.Field
@@ -4598,9 +4635,20 @@ type AdminOrganizationUsageCostsResponseDataResultOrganizationCostsResult struct
 	//
 	// Any of "agents_api", "unlabeled".
 	APISource string `json:"api_source" api:"nullable"`
+	// The background completion window for this result. When group_by includes
+	// completion_window, the value is 2h, 8h, or unlabeled if the window is unknown or
+	// does not apply. Otherwise, the value is null.
+	//
+	// Any of "2h", "8h", "unlabeled".
+	CompletionWindow string `json:"completion_window" api:"nullable"`
 	// When `group_by=line_item`, this field provides the line item of the grouped
 	// costs result.
 	LineItem string `json:"line_item" api:"nullable"`
+	// The model associated with the billed product, including purchased capacity. This
+	// may differ from the model ID used in a request, including fine-tuned model IDs.
+	// Null when line_item is null or a model association is unavailable or not
+	// applicable.
+	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// costs result.
 	ProjectID string `json:"project_id" api:"nullable"`
@@ -4610,22 +4658,32 @@ type AdminOrganizationUsageCostsResponseDataResultOrganizationCostsResult struct
 	// The unit of the `quantity` value. If no single supported unit applies to the
 	// result, this field is `null`.
 	QuantityUnit CostQuantityUnit `json:"quantity_unit" api:"nullable"`
+	// The billed token category: `input`, `output`, `input_cached`,
+	// `input_cache_write_30m`, `input_cache_write_12h`, or `total`. For inference
+	// charges, `input` excludes separately billed cache reads and writes. For Scale
+	// Tier purchases, these categories describe purchased capacity. Null when
+	// line_item is null or when the category is unknown or inapplicable. Additional
+	// values may be introduced in the future.
+	TokenType string `json:"token_type" api:"nullable"`
 	// When `group_by=user_id`, this field provides the user ID of the grouped costs
 	// result.
 	UserID string `json:"user_id" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Object       respjson.Field
-		Amount       respjson.Field
-		APIKeyID     respjson.Field
-		APISource    respjson.Field
-		LineItem     respjson.Field
-		ProjectID    respjson.Field
-		Quantity     respjson.Field
-		QuantityUnit respjson.Field
-		UserID       respjson.Field
-		ExtraFields  map[string]respjson.Field
-		raw          string
+		Object           respjson.Field
+		Amount           respjson.Field
+		APIKeyID         respjson.Field
+		APISource        respjson.Field
+		CompletionWindow respjson.Field
+		LineItem         respjson.Field
+		Model            respjson.Field
+		ProjectID        respjson.Field
+		Quantity         respjson.Field
+		QuantityUnit     respjson.Field
+		TokenType        respjson.Field
+		UserID           respjson.Field
+		ExtraFields      map[string]respjson.Field
+		raw              string
 	} `json:"-"`
 }
 
@@ -4898,6 +4956,9 @@ type AdminOrganizationUsageEmbeddingsResponseDataResultUnion struct {
 	Batch bool `json:"batch"`
 	// This field is from variant
 	// [AdminOrganizationUsageEmbeddingsResponseDataResultOrganizationUsageCompletionsResult].
+	CompletionWindow string `json:"completion_window"`
+	// This field is from variant
+	// [AdminOrganizationUsageEmbeddingsResponseDataResultOrganizationUsageCompletionsResult].
 	InputAudioTokens int64 `json:"input_audio_tokens"`
 	// This field is from variant
 	// [AdminOrganizationUsageEmbeddingsResponseDataResultOrganizationUsageCompletionsResult].
@@ -4992,6 +5053,7 @@ type AdminOrganizationUsageEmbeddingsResponseDataResultUnion struct {
 		APIKeyID                 respjson.Field
 		APISource                respjson.Field
 		Batch                    respjson.Field
+		CompletionWindow         respjson.Field
 		InputAudioTokens         respjson.Field
 		InputCacheWrite12hTokens respjson.Field
 		InputCacheWrite30mTokens respjson.Field
@@ -5192,6 +5254,8 @@ type AdminOrganizationUsageEmbeddingsResponseDataResultOrganizationUsageCompleti
 	// When `group_by=batch`, this field tells whether the grouped usage result is
 	// batch or not.
 	Batch bool `json:"batch" api:"nullable"`
+	// Any of "2h", "8h", "unlabeled".
+	CompletionWindow string `json:"completion_window" api:"nullable"`
 	// The aggregated number of uncached audio input tokens used.
 	InputAudioTokens int64 `json:"input_audio_tokens"`
 	// The aggregated number of input tokens written to the cache with a 12-hour
@@ -5247,6 +5311,7 @@ type AdminOrganizationUsageEmbeddingsResponseDataResultOrganizationUsageCompleti
 		APIKeyID                 respjson.Field
 		APISource                respjson.Field
 		Batch                    respjson.Field
+		CompletionWindow         respjson.Field
 		InputAudioTokens         respjson.Field
 		InputCacheWrite12hTokens respjson.Field
 		InputCacheWrite30mTokens respjson.Field
@@ -5796,6 +5861,9 @@ type AdminOrganizationUsageFileSearchCallsResponseDataResultUnion struct {
 	Batch bool `json:"batch"`
 	// This field is from variant
 	// [AdminOrganizationUsageFileSearchCallsResponseDataResultOrganizationUsageCompletionsResult].
+	CompletionWindow string `json:"completion_window"`
+	// This field is from variant
+	// [AdminOrganizationUsageFileSearchCallsResponseDataResultOrganizationUsageCompletionsResult].
 	InputAudioTokens int64 `json:"input_audio_tokens"`
 	// This field is from variant
 	// [AdminOrganizationUsageFileSearchCallsResponseDataResultOrganizationUsageCompletionsResult].
@@ -5890,6 +5958,7 @@ type AdminOrganizationUsageFileSearchCallsResponseDataResultUnion struct {
 		APIKeyID                 respjson.Field
 		APISource                respjson.Field
 		Batch                    respjson.Field
+		CompletionWindow         respjson.Field
 		InputAudioTokens         respjson.Field
 		InputCacheWrite12hTokens respjson.Field
 		InputCacheWrite30mTokens respjson.Field
@@ -6092,6 +6161,8 @@ type AdminOrganizationUsageFileSearchCallsResponseDataResultOrganizationUsageCom
 	// When `group_by=batch`, this field tells whether the grouped usage result is
 	// batch or not.
 	Batch bool `json:"batch" api:"nullable"`
+	// Any of "2h", "8h", "unlabeled".
+	CompletionWindow string `json:"completion_window" api:"nullable"`
 	// The aggregated number of uncached audio input tokens used.
 	InputAudioTokens int64 `json:"input_audio_tokens"`
 	// The aggregated number of input tokens written to the cache with a 12-hour
@@ -6147,6 +6218,7 @@ type AdminOrganizationUsageFileSearchCallsResponseDataResultOrganizationUsageCom
 		APIKeyID                 respjson.Field
 		APISource                respjson.Field
 		Batch                    respjson.Field
+		CompletionWindow         respjson.Field
 		InputAudioTokens         respjson.Field
 		InputCacheWrite12hTokens respjson.Field
 		InputCacheWrite30mTokens respjson.Field
@@ -6696,6 +6768,9 @@ type AdminOrganizationUsageImagesResponseDataResultUnion struct {
 	Batch bool `json:"batch"`
 	// This field is from variant
 	// [AdminOrganizationUsageImagesResponseDataResultOrganizationUsageCompletionsResult].
+	CompletionWindow string `json:"completion_window"`
+	// This field is from variant
+	// [AdminOrganizationUsageImagesResponseDataResultOrganizationUsageCompletionsResult].
 	InputAudioTokens int64 `json:"input_audio_tokens"`
 	// This field is from variant
 	// [AdminOrganizationUsageImagesResponseDataResultOrganizationUsageCompletionsResult].
@@ -6790,6 +6865,7 @@ type AdminOrganizationUsageImagesResponseDataResultUnion struct {
 		APIKeyID                 respjson.Field
 		APISource                respjson.Field
 		Batch                    respjson.Field
+		CompletionWindow         respjson.Field
 		InputAudioTokens         respjson.Field
 		InputCacheWrite12hTokens respjson.Field
 		InputCacheWrite30mTokens respjson.Field
@@ -6989,6 +7065,8 @@ type AdminOrganizationUsageImagesResponseDataResultOrganizationUsageCompletionsR
 	// When `group_by=batch`, this field tells whether the grouped usage result is
 	// batch or not.
 	Batch bool `json:"batch" api:"nullable"`
+	// Any of "2h", "8h", "unlabeled".
+	CompletionWindow string `json:"completion_window" api:"nullable"`
 	// The aggregated number of uncached audio input tokens used.
 	InputAudioTokens int64 `json:"input_audio_tokens"`
 	// The aggregated number of input tokens written to the cache with a 12-hour
@@ -7044,6 +7122,7 @@ type AdminOrganizationUsageImagesResponseDataResultOrganizationUsageCompletionsR
 		APIKeyID                 respjson.Field
 		APISource                respjson.Field
 		Batch                    respjson.Field
+		CompletionWindow         respjson.Field
 		InputAudioTokens         respjson.Field
 		InputCacheWrite12hTokens respjson.Field
 		InputCacheWrite30mTokens respjson.Field
@@ -7593,6 +7672,9 @@ type AdminOrganizationUsageModerationsResponseDataResultUnion struct {
 	Batch bool `json:"batch"`
 	// This field is from variant
 	// [AdminOrganizationUsageModerationsResponseDataResultOrganizationUsageCompletionsResult].
+	CompletionWindow string `json:"completion_window"`
+	// This field is from variant
+	// [AdminOrganizationUsageModerationsResponseDataResultOrganizationUsageCompletionsResult].
 	InputAudioTokens int64 `json:"input_audio_tokens"`
 	// This field is from variant
 	// [AdminOrganizationUsageModerationsResponseDataResultOrganizationUsageCompletionsResult].
@@ -7687,6 +7769,7 @@ type AdminOrganizationUsageModerationsResponseDataResultUnion struct {
 		APIKeyID                 respjson.Field
 		APISource                respjson.Field
 		Batch                    respjson.Field
+		CompletionWindow         respjson.Field
 		InputAudioTokens         respjson.Field
 		InputCacheWrite12hTokens respjson.Field
 		InputCacheWrite30mTokens respjson.Field
@@ -7887,6 +7970,8 @@ type AdminOrganizationUsageModerationsResponseDataResultOrganizationUsageComplet
 	// When `group_by=batch`, this field tells whether the grouped usage result is
 	// batch or not.
 	Batch bool `json:"batch" api:"nullable"`
+	// Any of "2h", "8h", "unlabeled".
+	CompletionWindow string `json:"completion_window" api:"nullable"`
 	// The aggregated number of uncached audio input tokens used.
 	InputAudioTokens int64 `json:"input_audio_tokens"`
 	// The aggregated number of input tokens written to the cache with a 12-hour
@@ -7942,6 +8027,7 @@ type AdminOrganizationUsageModerationsResponseDataResultOrganizationUsageComplet
 		APIKeyID                 respjson.Field
 		APISource                respjson.Field
 		Batch                    respjson.Field
+		CompletionWindow         respjson.Field
 		InputAudioTokens         respjson.Field
 		InputCacheWrite12hTokens respjson.Field
 		InputCacheWrite30mTokens respjson.Field
@@ -8491,6 +8577,9 @@ type AdminOrganizationUsageVectorStoresResponseDataResultUnion struct {
 	Batch bool `json:"batch"`
 	// This field is from variant
 	// [AdminOrganizationUsageVectorStoresResponseDataResultOrganizationUsageCompletionsResult].
+	CompletionWindow string `json:"completion_window"`
+	// This field is from variant
+	// [AdminOrganizationUsageVectorStoresResponseDataResultOrganizationUsageCompletionsResult].
 	InputAudioTokens int64 `json:"input_audio_tokens"`
 	// This field is from variant
 	// [AdminOrganizationUsageVectorStoresResponseDataResultOrganizationUsageCompletionsResult].
@@ -8585,6 +8674,7 @@ type AdminOrganizationUsageVectorStoresResponseDataResultUnion struct {
 		APIKeyID                 respjson.Field
 		APISource                respjson.Field
 		Batch                    respjson.Field
+		CompletionWindow         respjson.Field
 		InputAudioTokens         respjson.Field
 		InputCacheWrite12hTokens respjson.Field
 		InputCacheWrite30mTokens respjson.Field
@@ -8787,6 +8877,8 @@ type AdminOrganizationUsageVectorStoresResponseDataResultOrganizationUsageComple
 	// When `group_by=batch`, this field tells whether the grouped usage result is
 	// batch or not.
 	Batch bool `json:"batch" api:"nullable"`
+	// Any of "2h", "8h", "unlabeled".
+	CompletionWindow string `json:"completion_window" api:"nullable"`
 	// The aggregated number of uncached audio input tokens used.
 	InputAudioTokens int64 `json:"input_audio_tokens"`
 	// The aggregated number of input tokens written to the cache with a 12-hour
@@ -8842,6 +8934,7 @@ type AdminOrganizationUsageVectorStoresResponseDataResultOrganizationUsageComple
 		APIKeyID                 respjson.Field
 		APISource                respjson.Field
 		Batch                    respjson.Field
+		CompletionWindow         respjson.Field
 		InputAudioTokens         respjson.Field
 		InputCacheWrite12hTokens respjson.Field
 		InputCacheWrite30mTokens respjson.Field
@@ -9391,6 +9484,9 @@ type AdminOrganizationUsageWebSearchCallsResponseDataResultUnion struct {
 	Batch bool `json:"batch"`
 	// This field is from variant
 	// [AdminOrganizationUsageWebSearchCallsResponseDataResultOrganizationUsageCompletionsResult].
+	CompletionWindow string `json:"completion_window"`
+	// This field is from variant
+	// [AdminOrganizationUsageWebSearchCallsResponseDataResultOrganizationUsageCompletionsResult].
 	InputAudioTokens int64 `json:"input_audio_tokens"`
 	// This field is from variant
 	// [AdminOrganizationUsageWebSearchCallsResponseDataResultOrganizationUsageCompletionsResult].
@@ -9485,6 +9581,7 @@ type AdminOrganizationUsageWebSearchCallsResponseDataResultUnion struct {
 		APIKeyID                 respjson.Field
 		APISource                respjson.Field
 		Batch                    respjson.Field
+		CompletionWindow         respjson.Field
 		InputAudioTokens         respjson.Field
 		InputCacheWrite12hTokens respjson.Field
 		InputCacheWrite30mTokens respjson.Field
@@ -9687,6 +9784,8 @@ type AdminOrganizationUsageWebSearchCallsResponseDataResultOrganizationUsageComp
 	// When `group_by=batch`, this field tells whether the grouped usage result is
 	// batch or not.
 	Batch bool `json:"batch" api:"nullable"`
+	// Any of "2h", "8h", "unlabeled".
+	CompletionWindow string `json:"completion_window" api:"nullable"`
 	// The aggregated number of uncached audio input tokens used.
 	InputAudioTokens int64 `json:"input_audio_tokens"`
 	// The aggregated number of input tokens written to the cache with a 12-hour
@@ -9742,6 +9841,7 @@ type AdminOrganizationUsageWebSearchCallsResponseDataResultOrganizationUsageComp
 		APIKeyID                 respjson.Field
 		APISource                respjson.Field
 		Batch                    respjson.Field
+		CompletionWindow         respjson.Field
 		InputAudioTokens         respjson.Field
 		InputCacheWrite12hTokens respjson.Field
 		InputCacheWrite30mTokens respjson.Field
@@ -10389,12 +10489,19 @@ type AdminOrganizationUsageCompletionsParams struct {
 	BucketWidth AdminOrganizationUsageCompletionsParamsBucketWidth `query:"bucket_width,omitzero" json:"-"`
 	// Group the usage data by the specified fields. Support fields include
 	// `project_id`, `user_id`, `api_key_id`, `model`, `batch`, `service_tier`,
-	// `api_source` or any combination of them. When grouped by `api_source`, results
-	// use `agents_api` for attributed Agents API activity and `unlabeled` for all
-	// other activity. Without source grouping, `api_source` is null.
+	// `api_source`, `completion_window` or any combination of them. When grouped by
+	// `api_source`, results use `agents_api` for attributed Agents API activity and
+	// `unlabeled` for all other activity. Without source grouping, `api_source` is
+	// null. When grouped by `completion_window`, results use `2h`, `8h`, or
+	// `unlabeled` when no known or applicable window is available. Without window
+	// grouping, `completion_window` is null. Unlabeled does not imply Standard
+	// traffic. The field may be omitted when completion-window reporting is
+	// unavailable. Completion window is separate from `service_tier`; Batch's 24h
+	// window and legacy Flex scheduling are not included. Keep the same grouping and
+	// filters when following `next_page`.
 	//
 	// Any of "project_id", "user_id", "api_key_id", "model", "batch", "service_tier",
-	// "api_source".
+	// "api_source", "completion_window".
 	GroupBy []string `query:"group_by,omitzero" json:"-"`
 	// Return only usage for these models.
 	Models []string `query:"models,omitzero" json:"-"`
@@ -10443,14 +10550,21 @@ type AdminOrganizationUsageCostsParams struct {
 	// Any of "1d".
 	BucketWidth AdminOrganizationUsageCostsParamsBucketWidth `query:"bucket_width,omitzero" json:"-"`
 	// Group the costs by the specified fields. Supported fields include `project_id`,
-	// `user_id`, `line_item`, `api_key_id`, and `api_source`. Support for combining
-	// `user_id` with `project_id` grouping or the `project_ids` filter depends on the
-	// organization and requested time range. Unsupported combinations return HTTP 400.
-	// When grouped by `api_source`, results use `agents_api` for attributed Agents API
-	// activity and `unlabeled` for all other activity. Without source grouping,
-	// `api_source` is null.
+	// `user_id`, `line_item`, `api_key_id`, `api_source`, and `completion_window`.
+	// Support for combining `user_id` with `project_id` grouping or the `project_ids`
+	// filter depends on the organization and requested time range. Unsupported
+	// combinations return HTTP 400. When grouped by `api_source`, results use
+	// `agents_api` for attributed Agents API activity and `unlabeled` for all other
+	// activity. Without source grouping, `api_source` is null. When grouped by
+	// `completion_window`, results use `2h`, `8h`, or `unlabeled` when no known or
+	// applicable window is available. Without window grouping, `completion_window` is
+	// null. Unlabeled does not imply Standard traffic. The field may be omitted when
+	// completion-window reporting is unavailable. Batch's 24h window and legacy Flex
+	// scheduling are not included. Existing line item names and exact-name filters are
+	// unchanged. Keep the same grouping and filters when following `next_page`.
 	//
-	// Any of "project_id", "user_id", "line_item", "api_key_id", "api_source".
+	// Any of "project_id", "user_id", "line_item", "api_key_id", "api_source",
+	// "completion_window".
 	GroupBy []string `query:"group_by,omitzero" json:"-"`
 	// Return only costs for these exact line item names. Each value must match the
 	// complete `line_item` value, for example `gpt-6.2-astra, input_tokens`.

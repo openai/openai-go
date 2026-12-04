@@ -208,7 +208,7 @@ const (
 
 // The effective context compaction settings.
 type AgentCompaction struct {
-	// Whether context is compacted in the background. Defaults to false.
+	// Always false. Context compaction is blocking.
 	Async bool `json:"async" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -1496,8 +1496,8 @@ type AgentSession struct {
 	//
 	// Any of "idle", "in_progress", "requires_action", "failed", "budget_reached".
 	Status AgentSessionStatus `json:"status" api:"required"`
-	// Best-effort token usage for the session, or null if unknown. Recorded usage may
-	// change.
+	// Best-effort token usage for the session, including its subagents, or null if
+	// unknown. Recorded usage may change.
 	Usage TokenUsage `json:"usage" api:"required"`
 	// The IDs of vaults made available to the session.
 	VaultIDs []string `json:"vault_ids" api:"required"`
@@ -1593,7 +1593,7 @@ func (r *AgentSessionAgent) UnmarshalJSON(data []byte) error {
 
 // The effective context compaction settings.
 type AgentSessionAgentCompaction struct {
-	// Whether context is compacted in the background. Defaults to false.
+	// Always false. Context compaction is blocking.
 	Async bool `json:"async" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -2066,7 +2066,8 @@ func (r *AgentSessionRequiredActionEnvironmentConnection) UnmarshalJSON(data []b
 // Spending limit and best-effort consumption, in USD cents. The limit is null for
 // an unlimited session. Consumption is null when unavailable.
 type AgentSessionSpendControl struct {
-	// Best-effort recorded spend floored to whole USD cents, or null when unavailable.
+	// Best-effort recorded spend for the session, including its subagents, floored to
+	// whole USD cents. Null when unavailable.
 	Consumed int64 `json:"consumed" api:"required"`
 	// The configured positive limit in USD cents, or null when unlimited.
 	Limit int64 `json:"limit" api:"required"`
@@ -9447,6 +9448,10 @@ type Subagent struct {
 	//
 	// Any of "active", "closed".
 	Status SubagentStatus `json:"status" api:"required"`
+	// Best-effort token usage across this subagent's own turns, including turns after
+	// a resume. On list and retrieve, null means a subtotal is unavailable. Nested
+	// subagents have their own subtotals. Session usage already includes these tokens.
+	Usage TokenUsage `json:"usage" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID            respjson.Field
@@ -9458,6 +9463,7 @@ type Subagent struct {
 		ParentAgentID respjson.Field
 		SessionID     respjson.Field
 		Status        respjson.Field
+		Usage         respjson.Field
 		ExtraFields   map[string]respjson.Field
 		raw           string
 	} `json:"-"`
@@ -9948,7 +9954,7 @@ type BetaAgentNewParams struct {
 	Instructions param.Opt[string] `json:"instructions,omitzero"`
 	// A human-readable name for the agent. Omission or null leaves the agent unnamed.
 	Name param.Opt[string] `json:"name,omitzero"`
-	// Context compaction settings. Omission or null uses blocking compaction.
+	// Context compaction settings.
 	Compaction BetaAgentNewParamsCompaction `json:"compaction,omitzero"`
 	// Up to 16 string key-value pairs, with keys up to 64 and values up to 512
 	// characters. Omission or null defaults to an empty map.
@@ -9981,11 +9987,9 @@ func (r *BetaAgentNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Context compaction settings. Omission or null uses blocking compaction.
+// Context compaction settings.
 type BetaAgentNewParamsCompaction struct {
-	// Whether to compact context in the background. Omission or null defaults to
-	// false. Set to true to enable background compaction. Background compaction may
-	// increase token usage.
+	// Accepted for compatibility and ignored. Context compaction is always blocking.
 	Async param.Opt[bool] `json:"async,omitzero"`
 	paramObj
 }
@@ -10033,8 +10037,7 @@ type BetaAgentUpdateParams struct {
 	Name param.Opt[string] `json:"name,omitzero"`
 	// The model to use for the agent. The requested model name is preserved.
 	Model param.Opt[string] `json:"model,omitzero"`
-	// Context compaction settings. Omit to keep the current settings. A supplied
-	// object replaces the settings; null or an empty object uses blocking compaction.
+	// Context compaction settings.
 	Compaction BetaAgentUpdateParamsCompaction `json:"compaction,omitzero"`
 	// Replaces all metadata. Omit to leave unchanged, or pass null or {} to clear it.
 	// Up to 16 string key-value pairs, with keys up to 64 and values up to 512
@@ -10068,12 +10071,9 @@ func (r *BetaAgentUpdateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Context compaction settings. Omit to keep the current settings. A supplied
-// object replaces the settings; null or an empty object uses blocking compaction.
+// Context compaction settings.
 type BetaAgentUpdateParamsCompaction struct {
-	// Whether to compact context in the background. Omission or null defaults to
-	// false. Set to true to enable background compaction. Background compaction may
-	// increase token usage.
+	// Accepted for compatibility and ignored. Context compaction is always blocking.
 	Async param.Opt[bool] `json:"async,omitzero"`
 	paramObj
 }

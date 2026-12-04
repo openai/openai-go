@@ -97,6 +97,7 @@ func TestAdminOrganizationProjectAPIKeyListWithOptionalParams(t *testing.T) {
 			After:              openai.String("after"),
 			Limit:              openai.Int(0),
 			OwnerProjectAccess: openai.AdminOrganizationProjectAPIKeyListParamsOwnerProjectAccessActive,
+			Status:             openai.AdminOrganizationProjectAPIKeyListParamsStatusActive,
 		},
 	)
 	if err != nil {
