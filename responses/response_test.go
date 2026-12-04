@@ -98,7 +98,10 @@ func TestResponseNewWithOptionalParams(t *testing.T) {
 		},
 		SafetyIdentifier: openai.String("safety-identifier-1234"),
 		ServiceTier:      responses.ResponseNewParamsServiceTierAuto,
-		Store:            openai.Bool(true),
+		StorageRouting: responses.ResponseNewParamsStorageRouting{
+			RoutingKey: openai.String("x"),
+		},
+		Store: openai.Bool(true),
 		StreamOptions: responses.ResponseNewParamsStreamOptions{
 			IncludeObfuscation: openai.Bool(true),
 		},

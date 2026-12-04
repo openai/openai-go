@@ -19,7 +19,7 @@
     },
     "adminorganizationauditlog.go": {
       "mode": "100644",
-      "sha256": "521747998cf977aaad0e935c676101e89e1c99d47fa4bb3eef21fc7297f00315"
+      "sha256": "6569ba2272200f20738fbcbd8cf1b54dc2889ee6f1779d106da1e603f14a1097"
     },
     "adminorganizationauditlog_test.go": {
       "mode": "100644",
@@ -51,11 +51,11 @@
     },
     "adminorganizationexternalstorage.go": {
       "mode": "100644",
-      "sha256": "989d3c327b84765055a6f52c87e511fda3a7d359f42480ae45d77b4300487250"
+      "sha256": "81a68fd88077e3f9cfec0be18d2b745ab493244002e6e23937e620ffd893a500"
     },
     "adminorganizationexternalstorage_test.go": {
       "mode": "100644",
-      "sha256": "aa9d1eb965e0b43477bbb13d96588d4912e4894f05df9b47c07ef1644b7ec3ad"
+      "sha256": "924b7ff23b777bd7fc04d1947473034036a78faa64aebae56f33989d714acb09"
     },
     "adminorganizationgroup.go": {
       "mode": "100644",
@@ -335,7 +335,7 @@
     },
     "api.md": {
       "mode": "100644",
-      "sha256": "5d7cf48990c2044dec52b2a83904d3f1eac6e9bb8ae898732aa7bc0a5ed3df7d"
+      "sha256": "14a673b28ea58da809cbe945d3a47353bb8407f948d77f637eec4cb6cd8fb6ba"
     },
     "audio.go": {
       "mode": "100644",
@@ -575,11 +575,11 @@
     },
     "betaresponse.go": {
       "mode": "100644",
-      "sha256": "394a83f053955bc1f77ad49d64e1c5d2dcf1e6be9cea15246329289fdc88119d"
+      "sha256": "497d3f24718276a8663c0a1a6e94c98ecd48bfa37392528d894b109c9f3072dd"
     },
     "betaresponse_test.go": {
       "mode": "100644",
-      "sha256": "5a0d4f1de7a54509cf94c5bc35fa64cde96edbfc4eb9380ecbc88f9f30a29e54"
+      "sha256": "898c57225bcf427daab471687f794d949de14a5be4808de5a645904134052ac8"
     },
     "betaresponseinputitem.go": {
       "mode": "100644",
@@ -963,11 +963,11 @@
     },
     "responses/response.go": {
       "mode": "100644",
-      "sha256": "388f47a996a0268873bacb64482ba7f0ff8987239e5c2bd0fe7b1f60cf79f2c3"
+      "sha256": "7b905c64270dbd61a40246b47455c9ae23cde699c5f70bfbef8f132ca20f7aac"
     },
     "responses/response_test.go": {
       "mode": "100644",
-      "sha256": "948eabf13dfc73b01575bd083623730a5fe2fb65dbb72be0e05a030e17bde1bc"
+      "sha256": "e282887a9a0a3825b065fd5d516771364f2d18c6d19e4bac5a549c7ef265999b"
     },
     "responses/responses_websocket.go": {
       "mode": "100644",
@@ -1003,7 +1003,7 @@
     },
     "shared/constant/constants.go": {
       "mode": "100644",
-      "sha256": "d24427980e35780d2904f43f4ec001ffba10ab9e8a7589a78662558ffde73a5c"
+      "sha256": "79ef9be892d219519f29b24f95ef378bf3439b836d2467df28e0e8a03bf7072b"
     },
     "shared/shared.go": {
       "mode": "100644",
