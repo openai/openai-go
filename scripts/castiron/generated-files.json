@@ -347,7 +347,7 @@
     },
     "api.md": {
       "mode": "100644",
-      "sha256": "18f777d1e4e299f5b042a15d40f0179f3acfd6c0c9fb6e61e41515bb31db88b8"
+      "sha256": "b0eb20ddeb66933435a1d41a952489897cbf0ea2e1fa8b909f9c31f712bf8f16"
     },
     "audio.go": {
       "mode": "100644",
@@ -415,7 +415,7 @@
     },
     "betaagent.go": {
       "mode": "100644",
-      "sha256": "2daa9273f8c7f069c0012c17f7e180db0548eeb6a70ae79b0102533dc5b73878"
+      "sha256": "016001b7fcf3c6000f3b474281948ab540e59d25d69d878664666f3985895af2"
     },
     "betaagent_test.go": {
       "mode": "100644",
@@ -460,6 +460,38 @@
     "betaagentenvironmenttemplate_test.go": {
       "mode": "100644",
       "sha256": "9e6e7de1b6a127bca2df940a22f51fa8b3a5f85a3ffcda4086fd42b5fb241813"
+    },
+    "betaagenthistorystore.go": {
+      "mode": "100644",
+      "sha256": "d31fe0274070cea0130f81a4e3a08f681973b6853bf9dc439c1253357d0d449b"
+    },
+    "betaagenthistorystore_test.go": {
+      "mode": "100644",
+      "sha256": "3fa609536ae58c16212192cd3d9810b115ce1550569c253208b640a1d7571910"
+    },
+    "betaagenthistorystoresession.go": {
+      "mode": "100644",
+      "sha256": "0b2baf61781357b14000ef194d6d5de144cbaae589ad18ea092230afe88f9cc1"
+    },
+    "betaagenthistorystoresession_test.go": {
+      "mode": "100644",
+      "sha256": "66dac10ea9733425a0a78e893d2933b42d79468d5ef8e364efee18a614971bff"
+    },
+    "betaagentmemorystore.go": {
+      "mode": "100644",
+      "sha256": "047a32fb99ed3acf88bdc954b45c856fcf0e6b7ec7448d7ffec3480125470c90"
+    },
+    "betaagentmemorystore_test.go": {
+      "mode": "100644",
+      "sha256": "b8c524b4574d68efddcb9fc86d5676ecfe3ee005ec9e8e2f7ce30e96dd06cf90"
+    },
+    "betaagentmemorystorenote.go": {
+      "mode": "100644",
+      "sha256": "7a3a44c638b86a02c1594f3d5a7692a3ab4d603ae40a5448ba5888524f9276e0"
+    },
+    "betaagentmemorystorenote_test.go": {
+      "mode": "100644",
+      "sha256": "c236f0fb43f8738f1a9f906a73c774534efbc077e2594a8cc3f9d4912f2e117a"
     },
     "betaagentsession.go": {
       "mode": "100644",
@@ -1015,7 +1047,7 @@
     },
     "shared/constant/constants.go": {
       "mode": "100644",
-      "sha256": "a905aed172e1bc038075f77081829191070ce7317ca7436210476fb1480a9509"
+      "sha256": "f2ffc109490556e3ce0818d1d70066cda3549ea044e34522e1a498e609f41d5b"
     },
     "shared/shared.go": {
       "mode": "100644",

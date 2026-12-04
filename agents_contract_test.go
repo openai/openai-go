@@ -27,6 +27,13 @@ func TestAgentsIDListPaginationPreservesFilters(t *testing.T) {
 			},
 		},
 		{
+			"memory notes", "/agents/memory_stores/mem_test/notes", url.Values{"limit": {"1"}},
+			func(c openai.Client) ([]string, error) {
+				notes := c.Beta.Agents.MemoryStores.Notes.ListAutoPaging(context.Background(), "mem_test", openai.BetaAgentMemoryStoreNoteListParams{Limit: openai.Int(1)})
+				return collectAgentIDs(notes, func(v openai.MemoryNoteMetadata) string { return v.ID })
+			},
+		},
+		{
 			"vaults", "/vaults", url.Values{"limit": {"1"}, "status": {"archived"}},
 			func(c openai.Client) ([]string, error) {
 				return collectAgentIDs(c.Beta.Agents.Vaults.ListAutoPaging(context.Background(), openai.BetaAgentVaultListParams{Limit: openai.Int(1), Status: openai.VaultStatusFilterUnionParam{OfStatus: openai.Opt(openai.VaultStatusArchived)}}), func(v openai.Vault) string { return v.ID })
@@ -119,4 +126,85 @@ func collectAgentIDs[T any](pager interface {
 		ids = append(ids, id(pager.Current()))
 	}
 	return ids, pager.Err()
+}
+
+func TestAgentsStoreResponses(t *testing.T) {
+	const first = `{"object":"page","data":[],"next":"resume","has_more":true}`
+	const stores = `{"object":"page","next":null,"has_more":false,"data":[
+		{"id":"a","created_at":1,"name":"Research","metadata":{"topic":"biology"}},
+		{"id":"b","created_at":2,"name":null,"metadata":null}]}`
+	const tools = `[{"type":"memory","store_id":"mem","memory_store_id":"mem","instructions":"Keep notes"},{"type":"history","store_id":"hist"}]`
+	const unset = `[{"type":"memory","store_id":null,"instructions":null},{"type":"history","store_id":null}]`
+	const cleared = `[{"type":"memory","store_id":null,"memory_store_id":null,"instructions":null},{"type":"history","store_id":null}]`
+	responses := map[string]string{
+		"/agents/memory_stores":                            first,
+		"/agents/memory_stores?page=resume":                stores,
+		"/agents/history_stores":                           first,
+		"/agents/history_stores?page=resume":               stores,
+		"/agents":                                          `{"data":[{"tools":` + tools + `},{"tools":` + cleared + `}]}`,
+		"/agents/history_stores/hist/sessions":             first,
+		"/agents/history_stores/hist/sessions?page=resume": `{"data":[{"agent":{"tools":` + tools + `}},{"agent":{"tools":` + unset + `}}],"next":null,"has_more":false}`,
+	}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, ok := responses[r.URL.RequestURI()]
+		if r.Method != http.MethodGet || !ok {
+			t.Errorf("unexpected request: %s %s", r.Method, r.URL.RequestURI())
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		if _, err := w.Write([]byte(body)); err != nil {
+			t.Error(err)
+		}
+	}))
+	defer server.Close()
+	client := openai.NewClient(option.WithAPIKey("test-key"), option.WithUnsafeAllowHTTP(), option.WithBaseURL(server.URL), option.WithMaxRetries(0))
+	agents := client.Beta.Agents
+
+	memory := agents.MemoryStores.ListAutoPaging(t.Context(), openai.BetaAgentMemoryStoreListParams{})
+	if !memory.Next() || memory.Current().Name != "Research" || memory.Current().Metadata["topic"] != "biology" {
+		t.Fatalf("expected named memory store, got %+v (%v)", memory.Current(), memory.Err())
+	}
+	if !memory.Next() || memory.Current().JSON.Name.Valid() || memory.Current().JSON.Metadata.Valid() {
+		t.Fatalf("expected null memory store fields, got %+v (%v)", memory.Current(), memory.Err())
+	}
+	history := agents.HistoryStores.ListAutoPaging(t.Context(), openai.BetaAgentHistoryStoreListParams{})
+	if !history.Next() || history.Current().Name != "Research" || history.Current().Metadata["topic"] != "biology" {
+		t.Fatalf("expected named history store, got %+v (%v)", history.Current(), history.Err())
+	}
+	if !history.Next() || history.Current().JSON.Name.Valid() || history.Current().JSON.Metadata.Valid() {
+		t.Fatalf("expected null history store fields, got %+v (%v)", history.Current(), history.Err())
+	}
+
+	saved, err := agents.List(t.Context(), openai.BetaAgentListParams{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	sessions := agents.HistoryStores.Sessions.ListAutoPaging(t.Context(), "hist", openai.BetaAgentHistoryStoreSessionListParams{})
+	for i, agent := range saved.Data {
+		if !sessions.Next() {
+			t.Fatalf("missing session %d: %v", i, sessions.Err())
+		}
+		persisted, session := agent.Tools, sessions.Current().Agent.Tools
+		if len(persisted) != 2 || len(session) != 2 {
+			t.Fatal("expected memory and history tools on the agent and session")
+		}
+		if i == 0 {
+			if persisted[0].AsMemory().StoreID != "mem" || persisted[0].MemoryStoreID != "mem" ||
+				persisted[0].AsMemory().Instructions != "Keep notes" || persisted[1].AsHistory().StoreID != "hist" {
+				t.Errorf("unexpected agent tools: %+v", persisted)
+			}
+			if session[0].AsMemory().StoreID != "mem" || session[0].MemoryStoreID != "mem" ||
+				session[0].AsMemory().Instructions != "Keep notes" || session[1].AsHistory().StoreID != "hist" {
+				t.Errorf("unexpected session tools: %+v", session)
+			}
+		} else if persisted[0].JSON.MemoryStoreID.Raw() != "null" || session[0].JSON.MemoryStoreID.Raw() != "" ||
+			persisted[0].JSON.StoreID.Valid() || persisted[0].JSON.Instructions.Valid() || persisted[1].JSON.StoreID.Valid() ||
+			session[0].JSON.StoreID.Valid() || session[0].JSON.Instructions.Valid() || session[1].JSON.StoreID.Valid() {
+			t.Error("null tool fields should be unset")
+		}
+	}
+	if len(saved.Data) != 2 || sessions.Next() || sessions.Err() != nil {
+		t.Fatalf("expected two agents and two sessions: %v", sessions.Err())
+	}
 }

@@ -29,11 +29,13 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewBetaAgentService] method instead.
 type BetaAgentService struct {
-	Options      []option.RequestOption
-	Automations  BetaAgentAutomationService
-	Environments BetaAgentEnvironmentService
-	Vaults       BetaAgentVaultService
-	Sessions     BetaAgentSessionService
+	Options       []option.RequestOption
+	Automations   BetaAgentAutomationService
+	Environments  BetaAgentEnvironmentService
+	Vaults        BetaAgentVaultService
+	Sessions      BetaAgentSessionService
+	HistoryStores BetaAgentHistoryStoreService
+	MemoryStores  BetaAgentMemoryStoreService
 }
 
 // NewBetaAgentService generates a new service that applies the given options to
@@ -46,6 +48,8 @@ func NewBetaAgentService(opts ...option.RequestOption) (r BetaAgentService) {
 	r.Environments = NewBetaAgentEnvironmentService(opts...)
 	r.Vaults = NewBetaAgentVaultService(opts...)
 	r.Sessions = NewBetaAgentSessionService(opts...)
+	r.HistoryStores = NewBetaAgentHistoryStoreService(opts...)
+	r.MemoryStores = NewBetaAgentMemoryStoreService(opts...)
 	return
 }
 
@@ -5610,7 +5614,8 @@ const (
 
 // AgentToolUnion contains all possible properties and values from
 // [AgentToolFunction], [AgentToolProgrammaticToolCalling], [AgentToolMcp],
-// [AgentToolWebSearch], [AgentToolComputerUse], [AgentToolAutomations].
+// [AgentToolWebSearch], [AgentToolComputerUse], [AgentToolAutomations],
+// [AgentToolMemory], [AgentToolHistory].
 //
 // Use the [AgentToolUnion.AsAny] method to switch on the variant.
 //
@@ -5625,7 +5630,7 @@ type AgentToolUnion struct {
 	// This field is from variant [AgentToolFunction].
 	Parameters map[string]any `json:"parameters"`
 	// Any of "function", "programmatic_tool_calling", "mcp", "web_search",
-	// "computer_use", "automations".
+	// "computer_use", "automations", "memory", "history".
 	Type string `json:"type"`
 	// This field is from variant [AgentToolFunction].
 	Async bool `json:"async"`
@@ -5655,7 +5660,12 @@ type AgentToolUnion struct {
 	Mode string `json:"mode"`
 	// This field is from variant [AgentToolComputerUse].
 	IncludeScreenshots bool `json:"include_screenshots"`
-	JSON               struct {
+	// This field is from variant [AgentToolMemory].
+	Instructions string `json:"instructions"`
+	StoreID      string `json:"store_id"`
+	// This field is from variant [AgentToolMemory].
+	MemoryStoreID string `json:"memory_store_id"`
+	JSON          struct {
 		DeferLoading       respjson.Field
 		Description        respjson.Field
 		Name               respjson.Field
@@ -5675,6 +5685,9 @@ type AgentToolUnion struct {
 		Location           respjson.Field
 		Mode               respjson.Field
 		IncludeScreenshots respjson.Field
+		Instructions       respjson.Field
+		StoreID            respjson.Field
+		MemoryStoreID      respjson.Field
 		raw                string
 	} `json:"-"`
 }
@@ -5691,6 +5704,8 @@ func (AgentToolMcp) implAgentToolUnion()                     {}
 func (AgentToolWebSearch) implAgentToolUnion()               {}
 func (AgentToolComputerUse) implAgentToolUnion()             {}
 func (AgentToolAutomations) implAgentToolUnion()             {}
+func (AgentToolMemory) implAgentToolUnion()                  {}
+func (AgentToolHistory) implAgentToolUnion()                 {}
 
 // Use the following switch statement to find the correct variant
 //
@@ -5701,6 +5716,8 @@ func (AgentToolAutomations) implAgentToolUnion()             {}
 //	case openai.AgentToolWebSearch:
 //	case openai.AgentToolComputerUse:
 //	case openai.AgentToolAutomations:
+//	case openai.AgentToolMemory:
+//	case openai.AgentToolHistory:
 //	default:
 //	  fmt.Errorf("no variant present")
 //	}
@@ -5718,6 +5735,10 @@ func (u AgentToolUnion) AsAny() anyAgentTool {
 		return u.AsComputerUse()
 	case "automations":
 		return u.AsAutomations()
+	case "memory":
+		return u.AsMemory()
+	case "history":
+		return u.AsHistory()
 	}
 	return nil
 }
@@ -5748,6 +5769,16 @@ func (u AgentToolUnion) AsComputerUse() (v AgentToolComputerUse) {
 }
 
 func (u AgentToolUnion) AsAutomations() (v AgentToolAutomations) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u AgentToolUnion) AsMemory() (v AgentToolMemory) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u AgentToolUnion) AsHistory() (v AgentToolHistory) {
 	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -5955,6 +5986,56 @@ func (r *AgentToolAutomations) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// Enables notes in a project-owned memory store.
+type AgentToolMemory struct {
+	// Additional instructions for this memory store.
+	Instructions string `json:"instructions" api:"required"`
+	// Share an existing store in this project, or omit to create a store for the
+	// session.
+	StoreID string `json:"store_id" api:"required"`
+	// The type of the object. Always `memory`.
+	Type constant.Memory `json:"type" default:"memory"`
+	// Deprecated response alias for `store_id`.
+	//
+	// Deprecated: deprecated
+	MemoryStoreID string `json:"memory_store_id" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Instructions  respjson.Field
+		StoreID       respjson.Field
+		Type          respjson.Field
+		MemoryStoreID respjson.Field
+		ExtraFields   map[string]respjson.Field
+		raw           string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentToolMemory) RawJSON() string { return r.JSON.raw }
+func (r *AgentToolMemory) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Search, list, and read indexed session history.
+type AgentToolHistory struct {
+	StoreID string `json:"store_id" api:"required"`
+	// The type of the object. Always `history`.
+	Type constant.History `json:"type" default:"history"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		StoreID     respjson.Field
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentToolHistory) RawJSON() string { return r.JSON.raw }
+func (r *AgentToolHistory) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 func AgentToolParamOfParamFunction(description string, name string, parameters map[string]any) AgentToolParamUnion {
 	var paramFunction AgentToolParamFunction
 	paramFunction.Description = description
@@ -5988,6 +6069,8 @@ type AgentToolParamUnion struct {
 	OfParamWebSearch               *AgentToolParamWebSearch               `json:",omitzero,inline"`
 	OfParamComputerUse             *AgentToolParamComputerUse             `json:",omitzero,inline"`
 	OfParamAutomations             *AgentToolParamAutomations             `json:",omitzero,inline"`
+	OfParamMemory                  *AgentToolParamMemory                  `json:",omitzero,inline"`
+	OfParamHistory                 *AgentToolParamHistory                 `json:",omitzero,inline"`
 	paramUnion
 }
 
@@ -5998,7 +6081,9 @@ func (u AgentToolParamUnion) MarshalJSON() ([]byte, error) {
 		u.OfParamMcp,
 		u.OfParamWebSearch,
 		u.OfParamComputerUse,
-		u.OfParamAutomations)
+		u.OfParamAutomations,
+		u.OfParamMemory,
+		u.OfParamHistory)
 }
 func (u *AgentToolParamUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
@@ -6149,6 +6234,14 @@ func (u AgentToolParamUnion) GetIncludeScreenshots() *bool {
 }
 
 // Returns a pointer to the underlying variant's property, if present.
+func (u AgentToolParamUnion) GetInstructions() *string {
+	if vt := u.OfParamMemory; vt != nil && vt.Instructions.Valid() {
+		return &vt.Instructions.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
 func (u AgentToolParamUnion) GetType() *string {
 	if vt := u.OfParamFunction; vt != nil {
 		return (*string)(&vt.Type)
@@ -6164,6 +6257,20 @@ func (u AgentToolParamUnion) GetType() *string {
 		return (*string)(&vt.Type)
 	} else if vt := u.OfParamAutomations; vt != nil {
 		return (*string)(&vt.Type)
+	} else if vt := u.OfParamMemory; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfParamHistory; vt != nil {
+		return (*string)(&vt.Type)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u AgentToolParamUnion) GetStoreID() *string {
+	if vt := u.OfParamMemory; vt != nil && vt.StoreID.Valid() {
+		return &vt.StoreID.Value
+	} else if vt := u.OfParamHistory; vt != nil && vt.StoreID.Valid() {
+		return &vt.StoreID.Value
 	}
 	return nil
 }
@@ -6178,6 +6285,8 @@ func init() {
 		apijson.Discriminator[AgentToolParamWebSearch]("web_search"),
 		apijson.Discriminator[AgentToolParamComputerUse]("computer_use"),
 		apijson.Discriminator[AgentToolParamAutomations]("automations"),
+		apijson.Discriminator[AgentToolParamMemory]("memory"),
+		apijson.Discriminator[AgentToolParamHistory]("history"),
 	)
 }
 
@@ -6406,6 +6515,51 @@ func (r AgentToolParamAutomations) MarshalJSON() (data []byte, err error) {
 	return param.MarshalObject(r, (*shadow)(&r))
 }
 func (r *AgentToolParamAutomations) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Enables notes in a project-owned memory store.
+//
+// The property Type is required.
+type AgentToolParamMemory struct {
+	// Additional instructions for this memory store.
+	Instructions param.Opt[string] `json:"instructions,omitzero"`
+	// Share an existing store in this project, or omit to create a store for the
+	// session.
+	StoreID param.Opt[string] `json:"store_id,omitzero"`
+	// The type of the object. Always `memory`.
+	//
+	// This field can be elided, and will marshal its zero value as "memory".
+	Type constant.Memory `json:"type" default:"memory"`
+	paramObj
+}
+
+func (r AgentToolParamMemory) MarshalJSON() (data []byte, err error) {
+	type shadow AgentToolParamMemory
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *AgentToolParamMemory) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Search, list, and read indexed session history.
+//
+// The property Type is required.
+type AgentToolParamHistory struct {
+	// Reuse a project-owned history store, or omit to create one.
+	StoreID param.Opt[string] `json:"store_id,omitzero"`
+	// The type of the object. Always `history`.
+	//
+	// This field can be elided, and will marshal its zero value as "history".
+	Type constant.History `json:"type" default:"history"`
+	paramObj
+}
+
+func (r AgentToolParamHistory) MarshalJSON() (data []byte, err error) {
+	type shadow AgentToolParamHistory
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *AgentToolParamHistory) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -8210,7 +8364,8 @@ func (r *OutputText) UnmarshalJSON(data []byte) error {
 // [PersistedAgentToolFunction], [PersistedAgentToolToolSearch],
 // [PersistedAgentToolProgrammaticToolCalling], [PersistedAgentToolMcp],
 // [PersistedAgentToolWebSearch], [PersistedAgentToolComputerUse],
-// [PersistedAgentToolAutomations].
+// [PersistedAgentToolAutomations], [PersistedAgentToolMemory],
+// [PersistedAgentToolHistory].
 //
 // Use the [PersistedAgentToolUnion.AsAny] method to switch on the variant.
 //
@@ -8225,7 +8380,7 @@ type PersistedAgentToolUnion struct {
 	// This field is from variant [PersistedAgentToolFunction].
 	Parameters map[string]any `json:"parameters"`
 	// Any of "function", "tool_search", "programmatic_tool_calling", "mcp",
-	// "web_search", "computer_use", "automations".
+	// "web_search", "computer_use", "automations", "memory", "history".
 	Type string `json:"type"`
 	// This field is from variant [PersistedAgentToolFunction].
 	Async bool `json:"async"`
@@ -8255,7 +8410,12 @@ type PersistedAgentToolUnion struct {
 	Mode string `json:"mode"`
 	// This field is from variant [PersistedAgentToolComputerUse].
 	IncludeScreenshots bool `json:"include_screenshots"`
-	JSON               struct {
+	// This field is from variant [PersistedAgentToolMemory].
+	Instructions string `json:"instructions"`
+	StoreID      string `json:"store_id"`
+	// This field is from variant [PersistedAgentToolMemory].
+	MemoryStoreID string `json:"memory_store_id"`
+	JSON          struct {
 		DeferLoading       respjson.Field
 		Description        respjson.Field
 		Name               respjson.Field
@@ -8275,6 +8435,9 @@ type PersistedAgentToolUnion struct {
 		Location           respjson.Field
 		Mode               respjson.Field
 		IncludeScreenshots respjson.Field
+		Instructions       respjson.Field
+		StoreID            respjson.Field
+		MemoryStoreID      respjson.Field
 		raw                string
 	} `json:"-"`
 }
@@ -8293,6 +8456,8 @@ func (PersistedAgentToolMcp) implPersistedAgentToolUnion()                     {
 func (PersistedAgentToolWebSearch) implPersistedAgentToolUnion()               {}
 func (PersistedAgentToolComputerUse) implPersistedAgentToolUnion()             {}
 func (PersistedAgentToolAutomations) implPersistedAgentToolUnion()             {}
+func (PersistedAgentToolMemory) implPersistedAgentToolUnion()                  {}
+func (PersistedAgentToolHistory) implPersistedAgentToolUnion()                 {}
 
 // Use the following switch statement to find the correct variant
 //
@@ -8304,6 +8469,8 @@ func (PersistedAgentToolAutomations) implPersistedAgentToolUnion()             {
 //	case openai.PersistedAgentToolWebSearch:
 //	case openai.PersistedAgentToolComputerUse:
 //	case openai.PersistedAgentToolAutomations:
+//	case openai.PersistedAgentToolMemory:
+//	case openai.PersistedAgentToolHistory:
 //	default:
 //	  fmt.Errorf("no variant present")
 //	}
@@ -8323,6 +8490,10 @@ func (u PersistedAgentToolUnion) AsAny() anyPersistedAgentTool {
 		return u.AsComputerUse()
 	case "automations":
 		return u.AsAutomations()
+	case "memory":
+		return u.AsMemory()
+	case "history":
+		return u.AsHistory()
 	}
 	return nil
 }
@@ -8358,6 +8529,16 @@ func (u PersistedAgentToolUnion) AsComputerUse() (v PersistedAgentToolComputerUs
 }
 
 func (u PersistedAgentToolUnion) AsAutomations() (v PersistedAgentToolAutomations) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u PersistedAgentToolUnion) AsMemory() (v PersistedAgentToolMemory) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u PersistedAgentToolUnion) AsHistory() (v PersistedAgentToolHistory) {
 	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -8582,6 +8763,56 @@ func (r *PersistedAgentToolAutomations) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// Enables notes in a project-owned memory store.
+type PersistedAgentToolMemory struct {
+	// Additional instructions for this memory store.
+	Instructions string `json:"instructions" api:"required"`
+	// Share an existing store in this project, or omit to create a store for the
+	// session.
+	StoreID string `json:"store_id" api:"required"`
+	// The type of the object. Always `memory`.
+	Type constant.Memory `json:"type" default:"memory"`
+	// Deprecated response alias for `store_id`.
+	//
+	// Deprecated: deprecated
+	MemoryStoreID string `json:"memory_store_id" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Instructions  respjson.Field
+		StoreID       respjson.Field
+		Type          respjson.Field
+		MemoryStoreID respjson.Field
+		ExtraFields   map[string]respjson.Field
+		raw           string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r PersistedAgentToolMemory) RawJSON() string { return r.JSON.raw }
+func (r *PersistedAgentToolMemory) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Search, list, and read indexed session history.
+type PersistedAgentToolHistory struct {
+	StoreID string `json:"store_id" api:"required"`
+	// The type of the object. Always `history`.
+	Type constant.History `json:"type" default:"history"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		StoreID     respjson.Field
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r PersistedAgentToolHistory) RawJSON() string { return r.JSON.raw }
+func (r *PersistedAgentToolHistory) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 func PersistedAgentToolParamOfParamFunction(description string, name string, parameters map[string]any) PersistedAgentToolParamUnion {
 	var paramFunction PersistedAgentToolParamFunction
 	paramFunction.Description = description
@@ -8615,6 +8846,8 @@ type PersistedAgentToolParamUnion struct {
 	OfParamWebSearch               *PersistedAgentToolParamWebSearch               `json:",omitzero,inline"`
 	OfParamComputerUse             *PersistedAgentToolParamComputerUse             `json:",omitzero,inline"`
 	OfParamAutomations             *PersistedAgentToolParamAutomations             `json:",omitzero,inline"`
+	OfParamMemory                  *PersistedAgentToolParamMemory                  `json:",omitzero,inline"`
+	OfParamHistory                 *PersistedAgentToolParamHistory                 `json:",omitzero,inline"`
 	paramUnion
 }
 
@@ -8625,7 +8858,9 @@ func (u PersistedAgentToolParamUnion) MarshalJSON() ([]byte, error) {
 		u.OfParamMcp,
 		u.OfParamWebSearch,
 		u.OfParamComputerUse,
-		u.OfParamAutomations)
+		u.OfParamAutomations,
+		u.OfParamMemory,
+		u.OfParamHistory)
 }
 func (u *PersistedAgentToolParamUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
@@ -8776,6 +9011,14 @@ func (u PersistedAgentToolParamUnion) GetIncludeScreenshots() *bool {
 }
 
 // Returns a pointer to the underlying variant's property, if present.
+func (u PersistedAgentToolParamUnion) GetInstructions() *string {
+	if vt := u.OfParamMemory; vt != nil && vt.Instructions.Valid() {
+		return &vt.Instructions.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
 func (u PersistedAgentToolParamUnion) GetType() *string {
 	if vt := u.OfParamFunction; vt != nil {
 		return (*string)(&vt.Type)
@@ -8791,6 +9034,20 @@ func (u PersistedAgentToolParamUnion) GetType() *string {
 		return (*string)(&vt.Type)
 	} else if vt := u.OfParamAutomations; vt != nil {
 		return (*string)(&vt.Type)
+	} else if vt := u.OfParamMemory; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfParamHistory; vt != nil {
+		return (*string)(&vt.Type)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u PersistedAgentToolParamUnion) GetStoreID() *string {
+	if vt := u.OfParamMemory; vt != nil && vt.StoreID.Valid() {
+		return &vt.StoreID.Value
+	} else if vt := u.OfParamHistory; vt != nil && vt.StoreID.Valid() {
+		return &vt.StoreID.Value
 	}
 	return nil
 }
@@ -8805,6 +9062,8 @@ func init() {
 		apijson.Discriminator[PersistedAgentToolParamWebSearch]("web_search"),
 		apijson.Discriminator[PersistedAgentToolParamComputerUse]("computer_use"),
 		apijson.Discriminator[PersistedAgentToolParamAutomations]("automations"),
+		apijson.Discriminator[PersistedAgentToolParamMemory]("memory"),
+		apijson.Discriminator[PersistedAgentToolParamHistory]("history"),
 	)
 }
 
@@ -9031,6 +9290,51 @@ func (r PersistedAgentToolParamAutomations) MarshalJSON() (data []byte, err erro
 	return param.MarshalObject(r, (*shadow)(&r))
 }
 func (r *PersistedAgentToolParamAutomations) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Enables notes in a project-owned memory store.
+//
+// The property Type is required.
+type PersistedAgentToolParamMemory struct {
+	// Additional instructions for this memory store.
+	Instructions param.Opt[string] `json:"instructions,omitzero"`
+	// Share an existing store in this project, or omit to create a store for the
+	// session.
+	StoreID param.Opt[string] `json:"store_id,omitzero"`
+	// The type of the object. Always `memory`.
+	//
+	// This field can be elided, and will marshal its zero value as "memory".
+	Type constant.Memory `json:"type" default:"memory"`
+	paramObj
+}
+
+func (r PersistedAgentToolParamMemory) MarshalJSON() (data []byte, err error) {
+	type shadow PersistedAgentToolParamMemory
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *PersistedAgentToolParamMemory) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Search, list, and read indexed session history.
+//
+// The property Type is required.
+type PersistedAgentToolParamHistory struct {
+	// Reuse a project-owned history store, or omit to create one.
+	StoreID param.Opt[string] `json:"store_id,omitzero"`
+	// The type of the object. Always `history`.
+	//
+	// This field can be elided, and will marshal its zero value as "history".
+	Type constant.History `json:"type" default:"history"`
+	paramObj
+}
+
+func (r PersistedAgentToolParamHistory) MarshalJSON() (data []byte, err error) {
+	type shadow PersistedAgentToolParamHistory
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *PersistedAgentToolParamHistory) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
