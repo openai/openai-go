@@ -316,8 +316,10 @@ type OmniModerationCsamLatest string                          // Always "omni-mo
 type Once string                                              // Always "once"
 type OpenPage string                                          // Always "open_page"
 type OpenAIHosted string                                      // Always "openai_hosted"
+type Organization string                                      // Always "organization"
 type OrganizationAdminAPIKey string                           // Always "organization.admin_api_key"
 type OrganizationAdminAPIKeyDeleted string                    // Always "organization.admin_api_key.deleted"
+type OrganizationAPIKeySettings string                        // Always "organization.api_key_settings"
 type OrganizationCertificate string                           // Always "organization.certificate"
 type OrganizationCertificateActivation string                 // Always "organization.certificate.activation"
 type OrganizationCertificateDeactivation string               // Always "organization.certificate.deactivation"
@@ -338,6 +340,7 @@ type OrganizationProjectServiceAccountAPIKey string           // Always "organiz
 type OrganizationProjectServiceAccountDeleted string          // Always "organization.project.service_account.deleted"
 type OrganizationProjectUser string                           // Always "organization.project.user"
 type OrganizationProjectUserDeleted string                    // Always "organization.project.user.deleted"
+type OrganizationServiceTierSettings string                   // Always "organization.service_tier_settings"
 type OrganizationSpendAlert string                            // Always "organization.spend_alert"
 type OrganizationSpendAlertDeleted string                     // Always "organization.spend_alert.deleted"
 type OrganizationSpendLimit string                            // Always "organization.spend_limit"
@@ -1028,11 +1031,15 @@ func (c OmniModerationCsamLatest) Default() OmniModerationCsamLatest {
 func (c Once) Default() Once                 { return "once" }
 func (c OpenPage) Default() OpenPage         { return "open_page" }
 func (c OpenAIHosted) Default() OpenAIHosted { return "openai_hosted" }
+func (c Organization) Default() Organization { return "organization" }
 func (c OrganizationAdminAPIKey) Default() OrganizationAdminAPIKey {
 	return "organization.admin_api_key"
 }
 func (c OrganizationAdminAPIKeyDeleted) Default() OrganizationAdminAPIKeyDeleted {
 	return "organization.admin_api_key.deleted"
+}
+func (c OrganizationAPIKeySettings) Default() OrganizationAPIKeySettings {
+	return "organization.api_key_settings"
 }
 func (c OrganizationCertificate) Default() OrganizationCertificate { return "organization.certificate" }
 func (c OrganizationCertificateActivation) Default() OrganizationCertificateActivation {
@@ -1087,6 +1094,9 @@ func (c OrganizationProjectUser) Default() OrganizationProjectUser {
 }
 func (c OrganizationProjectUserDeleted) Default() OrganizationProjectUserDeleted {
 	return "organization.project.user.deleted"
+}
+func (c OrganizationServiceTierSettings) Default() OrganizationServiceTierSettings {
+	return "organization.service_tier_settings"
 }
 func (c OrganizationSpendAlert) Default() OrganizationSpendAlert { return "organization.spend_alert" }
 func (c OrganizationSpendAlertDeleted) Default() OrganizationSpendAlertDeleted {
@@ -1868,8 +1878,10 @@ func (c OmniModerationCsamLatest) MarshalJSON() ([]byte, error)            { ret
 func (c Once) MarshalJSON() ([]byte, error)                                { return marshalString(c) }
 func (c OpenPage) MarshalJSON() ([]byte, error)                            { return marshalString(c) }
 func (c OpenAIHosted) MarshalJSON() ([]byte, error)                        { return marshalString(c) }
+func (c Organization) MarshalJSON() ([]byte, error)                        { return marshalString(c) }
 func (c OrganizationAdminAPIKey) MarshalJSON() ([]byte, error)             { return marshalString(c) }
 func (c OrganizationAdminAPIKeyDeleted) MarshalJSON() ([]byte, error)      { return marshalString(c) }
+func (c OrganizationAPIKeySettings) MarshalJSON() ([]byte, error)          { return marshalString(c) }
 func (c OrganizationCertificate) MarshalJSON() ([]byte, error)             { return marshalString(c) }
 func (c OrganizationCertificateActivation) MarshalJSON() ([]byte, error)   { return marshalString(c) }
 func (c OrganizationCertificateDeactivation) MarshalJSON() ([]byte, error) { return marshalString(c) }
@@ -1898,6 +1910,7 @@ func (c OrganizationProjectServiceAccountDeleted) MarshalJSON() ([]byte, error) 
 }
 func (c OrganizationProjectUser) MarshalJSON() ([]byte, error)              { return marshalString(c) }
 func (c OrganizationProjectUserDeleted) MarshalJSON() ([]byte, error)       { return marshalString(c) }
+func (c OrganizationServiceTierSettings) MarshalJSON() ([]byte, error)      { return marshalString(c) }
 func (c OrganizationSpendAlert) MarshalJSON() ([]byte, error)               { return marshalString(c) }
 func (c OrganizationSpendAlertDeleted) MarshalJSON() ([]byte, error)        { return marshalString(c) }
 func (c OrganizationSpendLimit) MarshalJSON() ([]byte, error)               { return marshalString(c) }
