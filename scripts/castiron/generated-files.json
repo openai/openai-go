@@ -7,7 +7,11 @@
     },
     "adminorganization.go": {
       "mode": "100644",
-      "sha256": "a264ce155cb5320e50c8f297961553e4f4d90348ab614af5323d2bc689cbcc10"
+      "sha256": "eca517302959ef263638733245f6e0f34cf03b38970f726b6585a50df55c76c8"
+    },
+    "adminorganization_test.go": {
+      "mode": "100644",
+      "sha256": "59c408c27f9c5a40a4d4dde0cbdeb95e06006edbcf54db951e295304c90a0047"
     },
     "adminorganizationadminapikey.go": {
       "mode": "100644",
@@ -16,6 +20,10 @@
     "adminorganizationadminapikey_test.go": {
       "mode": "100644",
       "sha256": "9522623053700497f6caaf028d9ab256759e61de69722c4a200823725bc4fb4e"
+    },
+    "adminorganizationapikeysetting.go": {
+      "mode": "100644",
+      "sha256": "ca28e563c98a3bf64730dd6458b792d5c4f4e91ec7eee58d9607ca73cc42fa10"
     },
     "adminorganizationauditlog.go": {
       "mode": "100644",
@@ -273,6 +281,10 @@
       "mode": "100644",
       "sha256": "c820ea06d7942ef56adec5cc300eae3764b8deebcb45978eb1a6ed68250a934d"
     },
+    "adminorganizationservicetiersetting.go": {
+      "mode": "100644",
+      "sha256": "608cf1ab3da5835ca3a88f1069bc545401ea5efab083f9dc2b3575a5b7102466"
+    },
     "adminorganizationspendalert.go": {
       "mode": "100644",
       "sha256": "1cec1ceec6a7e1c53787dcf924acac7bde7a28f2d048844161e5794dcf78c64d"
@@ -335,7 +347,7 @@
     },
     "api.md": {
       "mode": "100644",
-      "sha256": "5d7cf48990c2044dec52b2a83904d3f1eac6e9bb8ae898732aa7bc0a5ed3df7d"
+      "sha256": "18f777d1e4e299f5b042a15d40f0179f3acfd6c0c9fb6e61e41515bb31db88b8"
     },
     "audio.go": {
       "mode": "100644",
@@ -1003,7 +1015,7 @@
     },
     "shared/constant/constants.go": {
       "mode": "100644",
-      "sha256": "d24427980e35780d2904f43f4ec001ffba10ab9e8a7589a78662558ffde73a5c"
+      "sha256": "a905aed172e1bc038075f77081829191070ce7317ca7436210476fb1480a9509"
     },
     "shared/shared.go": {
       "mode": "100644",

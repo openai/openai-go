@@ -1188,6 +1188,19 @@ Methods:
 
 ## Organization
 
+Response Types:
+
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#OrganizationProfile">OrganizationProfile</a>
+
+Methods:
+
+- <code title="get /organization">client.Admin.Organization.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationService.Get">Get</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>) (\*<a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#OrganizationProfile">OrganizationProfile</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+- <code title="post /organization">client.Admin.Organization.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationService.Update">Update</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, body <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationUpdateParams">AdminOrganizationUpdateParams</a>) (\*<a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#OrganizationProfile">OrganizationProfile</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+- <code title="get /organization/api_key_settings">client.Admin.Organization.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationService.GetAPIKeySettings">GetAPIKeySettings</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>) (\*<a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#OrganizationAPIKeySettings">OrganizationAPIKeySettings</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+- <code title="get /organization/service_tier_settings">client.Admin.Organization.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationService.GetServiceTierSettings">GetServiceTierSettings</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>) (\*<a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#OrganizationServiceTierSettings">OrganizationServiceTierSettings</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+- <code title="post /organization/api_key_settings">client.Admin.Organization.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationService.UpdateAPIKeySettings">UpdateAPIKeySettings</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, body <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationUpdateAPIKeySettingsParams">AdminOrganizationUpdateAPIKeySettingsParams</a>) (\*<a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#OrganizationAPIKeySettings">OrganizationAPIKeySettings</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+- <code title="post /organization/service_tier_settings">client.Admin.Organization.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationService.UpdateServiceTierSettings">UpdateServiceTierSettings</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, body <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationUpdateServiceTierSettingsParams">AdminOrganizationUpdateServiceTierSettingsParams</a>) (\*<a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#OrganizationServiceTierSettings">OrganizationServiceTierSettings</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+
 ### AuditLogs
 
 Response Types:
@@ -1762,6 +1775,18 @@ Methods:
 - <code title="post /organization/health/alert_rules/{alert_rule_id}">client.Admin.Organization.Health.AlertRules.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationHealthAlertRuleService.Update">Update</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, alertRuleID <a href="https://pkg.go.dev/builtin#string">string</a>, body <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationHealthAlertRuleUpdateParams">AdminOrganizationHealthAlertRuleUpdateParams</a>) (\*<a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#HealthAlertRule">HealthAlertRule</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
 - <code title="get /organization/health/alert_rules">client.Admin.Organization.Health.AlertRules.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationHealthAlertRuleService.List">List</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, query <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationHealthAlertRuleListParams">AdminOrganizationHealthAlertRuleListParams</a>) (\*<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/packages/pagination">pagination</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/packages/pagination#TokenPage">TokenPage</a>[<a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#HealthAlertRule">HealthAlertRule</a>], <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
 - <code title="delete /organization/health/alert_rules/{alert_rule_id}">client.Admin.Organization.Health.AlertRules.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationHealthAlertRuleService.Delete">Delete</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, alertRuleID <a href="https://pkg.go.dev/builtin#string">string</a>, body <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationHealthAlertRuleDeleteParams">AdminOrganizationHealthAlertRuleDeleteParams</a>) (\*<a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#DeletedHealthAlertRule">DeletedHealthAlertRule</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+
+### ServiceTierSettings
+
+Response Types:
+
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#OrganizationServiceTierSettings">OrganizationServiceTierSettings</a>
+
+### APIKeySettings
+
+Response Types:
+
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#OrganizationAPIKeySettings">OrganizationAPIKeySettings</a>
 
 # [Responses](responses/api.md)
 
