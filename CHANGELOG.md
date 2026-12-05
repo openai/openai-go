@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.3.0](https://github.com/openai/openai-go/compare/v4.2.0...v4.3.0) (2026-12-05)
+
+
+### Features
+
+* **api:** add memory and history to beta agents ([#1354](https://github.com/openai/openai-go/issues/1354)) ([262c0ac](https://github.com/openai/openai-go/commit/262c0acd7dd98d0cd84c99cb4095993b26c36059))
+
 ## [4.2.0](https://github.com/openai/openai-go/compare/v4.1.0...v4.2.0) (2026-12-04)
 
 
