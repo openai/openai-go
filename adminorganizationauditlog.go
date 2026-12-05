@@ -16,6 +16,7 @@ import (
 	"github.com/openai/openai-go/v4/packages/pagination"
 	"github.com/openai/openai-go/v4/packages/param"
 	"github.com/openai/openai-go/v4/packages/respjson"
+	"github.com/openai/openai-go/v4/shared/constant"
 )
 
 // List user actions and configuration changes within this organization.
@@ -1039,7 +1040,8 @@ func (r *AdminOrganizationAuditLogListResponseExternalStorageRegisteredData) Unm
 // AdminOrganizationAuditLogListResponseExternalStorageRegisteredDataProviderUnion
 // contains all possible properties and values from [AwsExternalStorageProvider],
 // [AzureExternalStorageProvider], [GcpExternalStorageProvider],
-// [OciExternalStorageProvider].
+// [OciExternalStorageProvider],
+// [AdminOrganizationAuditLogListResponseExternalStorageRegisteredDataProviderCustomEndpoint].
 //
 // Use the
 // [AdminOrganizationAuditLogListResponseExternalStorageRegisteredDataProviderUnion.AsAny]
@@ -1055,7 +1057,7 @@ type AdminOrganizationAuditLogListResponseExternalStorageRegisteredDataProviderU
 	Region     string `json:"region"`
 	// This field is from variant [AwsExternalStorageProvider].
 	RoleArn string `json:"role_arn"`
-	// Any of "aws", "azure", "gcp", "oci".
+	// Any of "aws", "azure", "gcp", "oci", "custom_endpoint".
 	Type string `json:"type"`
 	// This field is from variant [AzureExternalStorageProvider].
 	AccountName string `json:"account_name"`
@@ -1115,6 +1117,8 @@ func (GcpExternalStorageProvider) implAdminOrganizationAuditLogListResponseExter
 }
 func (OciExternalStorageProvider) implAdminOrganizationAuditLogListResponseExternalStorageRegisteredDataProviderUnion() {
 }
+func (AdminOrganizationAuditLogListResponseExternalStorageRegisteredDataProviderCustomEndpoint) implAdminOrganizationAuditLogListResponseExternalStorageRegisteredDataProviderUnion() {
+}
 
 // Use the following switch statement to find the correct variant
 //
@@ -1123,6 +1127,7 @@ func (OciExternalStorageProvider) implAdminOrganizationAuditLogListResponseExter
 //	case openai.AzureExternalStorageProvider:
 //	case openai.GcpExternalStorageProvider:
 //	case openai.OciExternalStorageProvider:
+//	case openai.AdminOrganizationAuditLogListResponseExternalStorageRegisteredDataProviderCustomEndpoint:
 //	default:
 //	  fmt.Errorf("no variant present")
 //	}
@@ -1136,6 +1141,8 @@ func (u AdminOrganizationAuditLogListResponseExternalStorageRegisteredDataProvid
 		return u.AsGcp()
 	case "oci":
 		return u.AsOci()
+	case "custom_endpoint":
+		return u.AsCustomEndpoint()
 	}
 	return nil
 }
@@ -1160,12 +1167,37 @@ func (u AdminOrganizationAuditLogListResponseExternalStorageRegisteredDataProvid
 	return
 }
 
+func (u AdminOrganizationAuditLogListResponseExternalStorageRegisteredDataProviderUnion) AsCustomEndpoint() (v AdminOrganizationAuditLogListResponseExternalStorageRegisteredDataProviderCustomEndpoint) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
 // Returns the unmodified JSON received from the API
 func (u AdminOrganizationAuditLogListResponseExternalStorageRegisteredDataProviderUnion) RawJSON() string {
 	return u.JSON.raw
 }
 
 func (r *AdminOrganizationAuditLogListResponseExternalStorageRegisteredDataProviderUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Registration of a custom endpoint. The audit event records only the provider
+// type.
+type AdminOrganizationAuditLogListResponseExternalStorageRegisteredDataProviderCustomEndpoint struct {
+	Type constant.CustomEndpoint `json:"type" default:"custom_endpoint"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AdminOrganizationAuditLogListResponseExternalStorageRegisteredDataProviderCustomEndpoint) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *AdminOrganizationAuditLogListResponseExternalStorageRegisteredDataProviderCustomEndpoint) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
