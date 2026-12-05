@@ -239,6 +239,7 @@ type HealthAlertRule string                                   // Always "health.
 type HealthAlertRuleDeleted string                            // Always "health.alert_rule.deleted"
 type HealthAlertResolved string                               // Always "health.alert.resolved"
 type HealthAlertTriggered string                              // Always "health.alert.triggered"
+type History string                                           // Always "history"
 type HTTP string                                              // Always "http"
 type HTTPError string                                         // Always "http_error"
 type Image string                                             // Always "image"
@@ -299,6 +300,7 @@ type McpOAuth string                                          // Always "mcp_oau
 type McpProtocolError string                                  // Always "mcp_protocol_error"
 type McpToolCall string                                       // Always "mcp_tool_call"
 type McpToolExecutionError string                             // Always "mcp_tool_execution_error"
+type Memory string                                            // Always "memory"
 type Message string                                           // Always "message"
 type Model string                                             // Always "model"
 type ModerationResult string                                  // Always "moderation_result"
@@ -317,8 +319,10 @@ type OmniModerationCsamLatest string                          // Always "omni-mo
 type Once string                                              // Always "once"
 type OpenPage string                                          // Always "open_page"
 type OpenAIHosted string                                      // Always "openai_hosted"
+type Organization string                                      // Always "organization"
 type OrganizationAdminAPIKey string                           // Always "organization.admin_api_key"
 type OrganizationAdminAPIKeyDeleted string                    // Always "organization.admin_api_key.deleted"
+type OrganizationAPIKeySettings string                        // Always "organization.api_key_settings"
 type OrganizationCertificate string                           // Always "organization.certificate"
 type OrganizationCertificateActivation string                 // Always "organization.certificate.activation"
 type OrganizationCertificateDeactivation string               // Always "organization.certificate.deactivation"
@@ -339,6 +343,7 @@ type OrganizationProjectServiceAccountAPIKey string           // Always "organiz
 type OrganizationProjectServiceAccountDeleted string          // Always "organization.project.service_account.deleted"
 type OrganizationProjectUser string                           // Always "organization.project.user"
 type OrganizationProjectUserDeleted string                    // Always "organization.project.user.deleted"
+type OrganizationServiceTierSettings string                   // Always "organization.service_tier_settings"
 type OrganizationSpendAlert string                            // Always "organization.spend_alert"
 type OrganizationSpendAlertDeleted string                     // Always "organization.spend_alert.deleted"
 type OrganizationSpendLimit string                            // Always "organization.spend_limit"
@@ -934,6 +939,7 @@ func (c HealthAlertRule) Default() HealthAlertRule               { return "healt
 func (c HealthAlertRuleDeleted) Default() HealthAlertRuleDeleted { return "health.alert_rule.deleted" }
 func (c HealthAlertResolved) Default() HealthAlertResolved       { return "health.alert.resolved" }
 func (c HealthAlertTriggered) Default() HealthAlertTriggered     { return "health.alert.triggered" }
+func (c History) Default() History                               { return "history" }
 func (c HTTP) Default() HTTP                                     { return "http" }
 func (c HTTPError) Default() HTTPError                           { return "http_error" }
 func (c Image) Default() Image                                   { return "image" }
@@ -1010,6 +1016,7 @@ func (c McpOAuth) Default() McpOAuth                             { return "mcp_o
 func (c McpProtocolError) Default() McpProtocolError             { return "mcp_protocol_error" }
 func (c McpToolCall) Default() McpToolCall                       { return "mcp_tool_call" }
 func (c McpToolExecutionError) Default() McpToolExecutionError   { return "mcp_tool_execution_error" }
+func (c Memory) Default() Memory                                 { return "memory" }
 func (c Message) Default() Message                               { return "message" }
 func (c Model) Default() Model                                   { return "model" }
 func (c ModerationResult) Default() ModerationResult             { return "moderation_result" }
@@ -1030,11 +1037,15 @@ func (c OmniModerationCsamLatest) Default() OmniModerationCsamLatest {
 func (c Once) Default() Once                 { return "once" }
 func (c OpenPage) Default() OpenPage         { return "open_page" }
 func (c OpenAIHosted) Default() OpenAIHosted { return "openai_hosted" }
+func (c Organization) Default() Organization { return "organization" }
 func (c OrganizationAdminAPIKey) Default() OrganizationAdminAPIKey {
 	return "organization.admin_api_key"
 }
 func (c OrganizationAdminAPIKeyDeleted) Default() OrganizationAdminAPIKeyDeleted {
 	return "organization.admin_api_key.deleted"
+}
+func (c OrganizationAPIKeySettings) Default() OrganizationAPIKeySettings {
+	return "organization.api_key_settings"
 }
 func (c OrganizationCertificate) Default() OrganizationCertificate { return "organization.certificate" }
 func (c OrganizationCertificateActivation) Default() OrganizationCertificateActivation {
@@ -1089,6 +1100,9 @@ func (c OrganizationProjectUser) Default() OrganizationProjectUser {
 }
 func (c OrganizationProjectUserDeleted) Default() OrganizationProjectUserDeleted {
 	return "organization.project.user.deleted"
+}
+func (c OrganizationServiceTierSettings) Default() OrganizationServiceTierSettings {
+	return "organization.service_tier_settings"
 }
 func (c OrganizationSpendAlert) Default() OrganizationSpendAlert { return "organization.spend_alert" }
 func (c OrganizationSpendAlertDeleted) Default() OrganizationSpendAlertDeleted {
@@ -1793,6 +1807,7 @@ func (c HealthAlertRule) MarshalJSON() ([]byte, error)                     { ret
 func (c HealthAlertRuleDeleted) MarshalJSON() ([]byte, error)              { return marshalString(c) }
 func (c HealthAlertResolved) MarshalJSON() ([]byte, error)                 { return marshalString(c) }
 func (c HealthAlertTriggered) MarshalJSON() ([]byte, error)                { return marshalString(c) }
+func (c History) MarshalJSON() ([]byte, error)                             { return marshalString(c) }
 func (c HTTP) MarshalJSON() ([]byte, error)                                { return marshalString(c) }
 func (c HTTPError) MarshalJSON() ([]byte, error)                           { return marshalString(c) }
 func (c Image) MarshalJSON() ([]byte, error)                               { return marshalString(c) }
@@ -1853,6 +1868,7 @@ func (c McpOAuth) MarshalJSON() ([]byte, error)                            { ret
 func (c McpProtocolError) MarshalJSON() ([]byte, error)                    { return marshalString(c) }
 func (c McpToolCall) MarshalJSON() ([]byte, error)                         { return marshalString(c) }
 func (c McpToolExecutionError) MarshalJSON() ([]byte, error)               { return marshalString(c) }
+func (c Memory) MarshalJSON() ([]byte, error)                              { return marshalString(c) }
 func (c Message) MarshalJSON() ([]byte, error)                             { return marshalString(c) }
 func (c Model) MarshalJSON() ([]byte, error)                               { return marshalString(c) }
 func (c ModerationResult) MarshalJSON() ([]byte, error)                    { return marshalString(c) }
@@ -1871,8 +1887,10 @@ func (c OmniModerationCsamLatest) MarshalJSON() ([]byte, error)            { ret
 func (c Once) MarshalJSON() ([]byte, error)                                { return marshalString(c) }
 func (c OpenPage) MarshalJSON() ([]byte, error)                            { return marshalString(c) }
 func (c OpenAIHosted) MarshalJSON() ([]byte, error)                        { return marshalString(c) }
+func (c Organization) MarshalJSON() ([]byte, error)                        { return marshalString(c) }
 func (c OrganizationAdminAPIKey) MarshalJSON() ([]byte, error)             { return marshalString(c) }
 func (c OrganizationAdminAPIKeyDeleted) MarshalJSON() ([]byte, error)      { return marshalString(c) }
+func (c OrganizationAPIKeySettings) MarshalJSON() ([]byte, error)          { return marshalString(c) }
 func (c OrganizationCertificate) MarshalJSON() ([]byte, error)             { return marshalString(c) }
 func (c OrganizationCertificateActivation) MarshalJSON() ([]byte, error)   { return marshalString(c) }
 func (c OrganizationCertificateDeactivation) MarshalJSON() ([]byte, error) { return marshalString(c) }
@@ -1901,6 +1919,7 @@ func (c OrganizationProjectServiceAccountDeleted) MarshalJSON() ([]byte, error) 
 }
 func (c OrganizationProjectUser) MarshalJSON() ([]byte, error)              { return marshalString(c) }
 func (c OrganizationProjectUserDeleted) MarshalJSON() ([]byte, error)       { return marshalString(c) }
+func (c OrganizationServiceTierSettings) MarshalJSON() ([]byte, error)      { return marshalString(c) }
 func (c OrganizationSpendAlert) MarshalJSON() ([]byte, error)               { return marshalString(c) }
 func (c OrganizationSpendAlertDeleted) MarshalJSON() ([]byte, error)        { return marshalString(c) }
 func (c OrganizationSpendLimit) MarshalJSON() ([]byte, error)               { return marshalString(c) }

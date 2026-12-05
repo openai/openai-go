@@ -7,7 +7,11 @@
     },
     "adminorganization.go": {
       "mode": "100644",
-      "sha256": "a264ce155cb5320e50c8f297961553e4f4d90348ab614af5323d2bc689cbcc10"
+      "sha256": "eca517302959ef263638733245f6e0f34cf03b38970f726b6585a50df55c76c8"
+    },
+    "adminorganization_test.go": {
+      "mode": "100644",
+      "sha256": "59c408c27f9c5a40a4d4dde0cbdeb95e06006edbcf54db951e295304c90a0047"
     },
     "adminorganizationadminapikey.go": {
       "mode": "100644",
@@ -16,6 +20,10 @@
     "adminorganizationadminapikey_test.go": {
       "mode": "100644",
       "sha256": "9522623053700497f6caaf028d9ab256759e61de69722c4a200823725bc4fb4e"
+    },
+    "adminorganizationapikeysetting.go": {
+      "mode": "100644",
+      "sha256": "ca28e563c98a3bf64730dd6458b792d5c4f4e91ec7eee58d9607ca73cc42fa10"
     },
     "adminorganizationauditlog.go": {
       "mode": "100644",
@@ -273,6 +281,10 @@
       "mode": "100644",
       "sha256": "c820ea06d7942ef56adec5cc300eae3764b8deebcb45978eb1a6ed68250a934d"
     },
+    "adminorganizationservicetiersetting.go": {
+      "mode": "100644",
+      "sha256": "608cf1ab3da5835ca3a88f1069bc545401ea5efab083f9dc2b3575a5b7102466"
+    },
     "adminorganizationspendalert.go": {
       "mode": "100644",
       "sha256": "1cec1ceec6a7e1c53787dcf924acac7bde7a28f2d048844161e5794dcf78c64d"
@@ -335,7 +347,7 @@
     },
     "api.md": {
       "mode": "100644",
-      "sha256": "14a673b28ea58da809cbe945d3a47353bb8407f948d77f637eec4cb6cd8fb6ba"
+      "sha256": "874952194cc04b84d5fa7695396be7bc9d020b2a2fdd1709393ba8ed631770b9"
     },
     "audio.go": {
       "mode": "100644",
@@ -403,7 +415,7 @@
     },
     "betaagent.go": {
       "mode": "100644",
-      "sha256": "2daa9273f8c7f069c0012c17f7e180db0548eeb6a70ae79b0102533dc5b73878"
+      "sha256": "016001b7fcf3c6000f3b474281948ab540e59d25d69d878664666f3985895af2"
     },
     "betaagent_test.go": {
       "mode": "100644",
@@ -448,6 +460,38 @@
     "betaagentenvironmenttemplate_test.go": {
       "mode": "100644",
       "sha256": "9e6e7de1b6a127bca2df940a22f51fa8b3a5f85a3ffcda4086fd42b5fb241813"
+    },
+    "betaagenthistorystore.go": {
+      "mode": "100644",
+      "sha256": "d31fe0274070cea0130f81a4e3a08f681973b6853bf9dc439c1253357d0d449b"
+    },
+    "betaagenthistorystore_test.go": {
+      "mode": "100644",
+      "sha256": "3fa609536ae58c16212192cd3d9810b115ce1550569c253208b640a1d7571910"
+    },
+    "betaagenthistorystoresession.go": {
+      "mode": "100644",
+      "sha256": "0b2baf61781357b14000ef194d6d5de144cbaae589ad18ea092230afe88f9cc1"
+    },
+    "betaagenthistorystoresession_test.go": {
+      "mode": "100644",
+      "sha256": "66dac10ea9733425a0a78e893d2933b42d79468d5ef8e364efee18a614971bff"
+    },
+    "betaagentmemorystore.go": {
+      "mode": "100644",
+      "sha256": "047a32fb99ed3acf88bdc954b45c856fcf0e6b7ec7448d7ffec3480125470c90"
+    },
+    "betaagentmemorystore_test.go": {
+      "mode": "100644",
+      "sha256": "b8c524b4574d68efddcb9fc86d5676ecfe3ee005ec9e8e2f7ce30e96dd06cf90"
+    },
+    "betaagentmemorystorenote.go": {
+      "mode": "100644",
+      "sha256": "7a3a44c638b86a02c1594f3d5a7692a3ab4d603ae40a5448ba5888524f9276e0"
+    },
+    "betaagentmemorystorenote_test.go": {
+      "mode": "100644",
+      "sha256": "c236f0fb43f8738f1a9f906a73c774534efbc077e2594a8cc3f9d4912f2e117a"
     },
     "betaagentsession.go": {
       "mode": "100644",
@@ -1003,7 +1047,7 @@
     },
     "shared/constant/constants.go": {
       "mode": "100644",
-      "sha256": "79ef9be892d219519f29b24f95ef378bf3439b836d2467df28e0e8a03bf7072b"
+      "sha256": "0c118a3c44827234c34a000cad1f0c7178d0f2879d93f8b7cc7588ed66ce1a43"
     },
     "shared/shared.go": {
       "mode": "100644",
