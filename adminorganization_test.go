@@ -11,6 +11,7 @@ import (
 	"github.com/openai/openai-go/v4"
 	"github.com/openai/openai-go/v4/internal/testutil"
 	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/shared/constant"
 )
 
 func TestAdminOrganizationGet(t *testing.T) {
@@ -161,7 +162,7 @@ func TestAdminOrganizationUpdateServiceTierSettings(t *testing.T) {
 	)
 	_, err := client.Admin.Organization.UpdateServiceTierSettings(context.TODO(), openai.AdminOrganizationUpdateServiceTierSettingsParams{
 		EnabledTiers: openai.AdminOrganizationUpdateServiceTierSettingsParamsEnabledTiersUnion{
-			OfProjectOptionalServiceTierArray: []openai.ProjectOptionalServiceTier{openai.ProjectOptionalServiceTierFlex},
+			OfAll: constant.ValueOf[constant.All](),
 		},
 	})
 	if err != nil {

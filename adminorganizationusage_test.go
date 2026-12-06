@@ -166,10 +166,10 @@ func TestAdminOrganizationUsageCostsWithOptionalParams(t *testing.T) {
 		option.WithAdminAPIKey("My Admin API Key"),
 	)
 	_, err := client.Admin.Organization.Usage.Costs(context.TODO(), openai.AdminOrganizationUsageCostsParams{
-		StartTime:   0,
+		StartTime:   1796256000,
 		APIKeyIDs:   []string{"string"},
 		BucketWidth: openai.AdminOrganizationUsageCostsParamsBucketWidth1d,
-		EndTime:     openai.Int(0),
+		EndTime:     openai.Int(1796342400),
 		GroupBy:     []string{"project_id"},
 		Limit:       openai.Int(0),
 		LineItems:   []string{"string"},

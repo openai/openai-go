@@ -73,6 +73,7 @@ func TestImageEditWithOptionalParams(t *testing.T) {
 		Markup:            io.Reader(bytes.NewBuffer([]byte("Example data"))),
 		Mask:              io.Reader(bytes.NewBuffer([]byte("Example data"))),
 		Model:             openai.ImageModelGPTImage2_6Flare,
+		Moderation:        openai.ImageEditParamsModerationAuto,
 		N:                 openai.Int(1),
 		OutputCompression: openai.Int(100),
 		OutputFormat:      openai.ImageEditParamsOutputFormatPNG,

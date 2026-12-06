@@ -116,9 +116,6 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/UpdateOrganizationServiceTierSettingsBody'
-            example:
-              enabled_tiers:
-              - flex
         required: true
       responses:
         '200':
@@ -11000,12 +10997,14 @@ paths:
         required: true
         schema:
           type: integer
+          example: 1796256000
       - name: end_time
         in: query
         description: End time (Unix seconds) of the query time range, exclusive.
         required: false
         schema:
           type: integer
+          example: 1796342400
       - name: bucket_width
         in: query
         description: Width of each time bucket in response. Currently only `1d` is supported, default to `1d`.
@@ -11075,6 +11074,24 @@ paths:
               schema:
                 allOf:
                 - $ref: '#/components/schemas/CostsResponseWithDimensions'
+              example:
+                object: page
+                data:
+                - object: bucket
+                  start_time: 1796256000
+                  end_time: 1796342400
+                  results:
+                  - object: organization.costs.result
+                    amount:
+                      value: 0.06
+                      currency: usd
+                    line_item: null
+                    model: null
+                    token_type: null
+                    completion_window: null
+                    project_id: null
+                has_more: false
+                next_page: null
         '400':
           description: The request parameters are invalid or the requested operation cannot be performed.
           content:
@@ -11095,7 +11112,7 @@ paths:
         - title: Total costs
           request:
             curl: |
-              curl "https://api.openai.com/v1/organization/costs?start_time=1730419200&limit=1" \
+              curl "https://api.openai.com/v1/organization/costs?start_time=1796256000&end_time=1796342400" \
               -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
               -H "Content-Type: application/json"
           response: |
@@ -11104,8 +11121,8 @@ paths:
                 "data": [
                     {
                         "object": "bucket",
-                        "start_time": 1730419200,
-                        "end_time": 1730505600,
+                        "start_time": 1796256000,
+                        "end_time": 1796342400,
                         "results": [
                             {
                                 "object": "organization.costs.result",
@@ -11116,6 +11133,7 @@ paths:
                                 "line_item": null,
                                 "model": null,
                                 "token_type": null,
+                                "completion_window": null,
                                 "project_id": null,
                                 "api_key_id": null,
                                 "quantity": null,
@@ -11127,10 +11145,10 @@ paths:
                 "has_more": false,
                 "next_page": null
             }
-        - title: Costs by line item
+        - title: Costs by line item and completion window
           request:
             curl: |
-              curl "https://api.openai.com/v1/organization/costs?start_time=1730419200&limit=1&group_by=line_item" \
+              curl "https://api.openai.com/v1/organization/costs?start_time=1796256000&end_time=1796342400&group_by=line_item&group_by=completion_window" \
                 -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
                 -H "Content-Type: application/json"
           response: |
@@ -11139,8 +11157,8 @@ paths:
                 "data": [
                     {
                         "object": "bucket",
-                        "start_time": 1730419200,
-                        "end_time": 1730505600,
+                        "start_time": 1796256000,
+                        "end_time": 1796342400,
                         "results": [
                             {
                                 "object": "organization.costs.result",
@@ -11151,6 +11169,7 @@ paths:
                                 "line_item": "gpt-6.2-astra, input_tokens",
                                 "model": "gpt-6.2-astra",
                                 "token_type": "input",
+                                "completion_window": "2h",
                                 "project_id": null,
                                 "api_key_id": null,
                                 "quantity": 10000,
@@ -16961,7 +16980,7 @@ paths:
           type: boolean
       - name: group_by
         in: query
-        description: Group the usage data by the specified fields. Support fields include `project_id`, `user_id`, `api_key_id`, `model`, `batch`, `service_tier`, `api_source`, `completion_window` or any combination of them. When grouped by `api_source`, results use `agents_api` for attributed Agents API activity and `unlabeled` for all other activity. Without source grouping, `api_source` is null. When grouped by `completion_window`, results use `2h`, `8h`, or `unlabeled` when no known or applicable window is available. Without window grouping, `completion_window` is null. Unlabeled does not imply Standard traffic. The field may be omitted when completion-window reporting is unavailable. Completion window is separate from `service_tier`; Batch's 24h window and legacy Flex scheduling are not included. Keep the same grouping and filters when following `next_page`.
+        description: Group the usage data by the specified fields. Supported fields include `project_id`, `user_id`, `api_key_id`, `model`, `batch`, `service_tier`, `api_source`, `completion_window` or any combination of them. When grouped by `api_source`, results use `agents_api` for attributed Agents API activity and `unlabeled` for all other activity. Without source grouping, `api_source` is null. When grouped by `completion_window`, results use `2h`, `8h`, or `unlabeled` when no known or applicable window is available. Without window grouping, `completion_window` is null. Unlabeled does not imply Standard traffic. The field may be omitted when completion-window reporting is unavailable. Completion window is separate from `service_tier`; Batch's 24h window and legacy Flex scheduling are not included. Keep the same grouping and filters when following `next_page`.
         required: false
         schema:
           type: array
@@ -37191,8 +37210,6 @@ components:
     UpdateOrganizationServiceTierSettingsBody:
       properties:
         enabled_tiers:
-          example:
-          - flex
           description: Additional service tiers that requests in this organization can use. Use `"all"` to allow current and future tiers, or `[]` to allow only Standard. Project settings and tier eligibility still apply.
           anyOf:
           - type: string
@@ -43313,6 +43330,10 @@ components:
         markup:
           $ref: '#/components/schemas/markup'
           description: A transparent PNG overlaid on the first image to guide the edit. Must match that image's dimensions after orientation and contain transparent pixels. Supports GPT Image 2.5. Cannot be combined with mask.
+        moderation:
+          $ref: '#/components/schemas/ImageModeration'
+          default: auto
+          description: Controls content filtering for GPT Image edits. Use `auto` for standard filtering or `low` for less restrictive filtering.
         background:
           anyOf:
           - type: string
@@ -114142,6 +114163,11 @@ components:
       type: object
       required: []
       description: Routing for customer-hosted PSP storage.
+    ImageModeration:
+      type: string
+      enum:
+      - auto
+      - low
   responses:
     TooManyRequests:
       description: The request was rejected because a rate limit was exceeded.
