@@ -100,7 +100,10 @@ func TestBetaResponseNewWithOptionalParams(t *testing.T) {
 		},
 		SafetyIdentifier: openai.String("safety-identifier-1234"),
 		ServiceTier:      openai.BetaResponseNewParamsServiceTierAuto,
-		Store:            openai.Bool(true),
+		StorageRouting: openai.BetaResponseNewParamsStorageRouting{
+			RoutingKey: openai.String("x"),
+		},
+		Store: openai.Bool(true),
 		StreamOptions: openai.BetaResponseNewParamsStreamOptions{
 			IncludeObfuscation: openai.Bool(true),
 		},

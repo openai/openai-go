@@ -29631,6 +29631,14 @@ func (u ResponsesClientEventUnionParam) GetServiceTier() *string {
 }
 
 // Returns a pointer to the underlying variant's property, if present.
+func (u ResponsesClientEventUnionParam) GetStorageRouting() *ResponsesClientEventResponseCreateStorageRoutingParam {
+	if vt := u.OfResponseCreate; vt != nil {
+		return &vt.StorageRouting
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
 func (u ResponsesClientEventUnionParam) GetStore() *bool {
 	if vt := u.OfResponseCreate; vt != nil && vt.Store.Valid() {
 		return &vt.Store.Value
@@ -29967,6 +29975,8 @@ type ResponsesClientEventResponseCreateParam struct {
 	//
 	// Any of "auto", "default", "flex", "scale", "priority", "fast", "ultrafast".
 	ServiceTier string `json:"service_tier,omitzero"`
+	// Routing for customer-hosted PSP storage.
+	StorageRouting ResponsesClientEventResponseCreateStorageRoutingParam `json:"storage_routing,omitzero"`
 	// Options for streaming responses. Only set this when you set `stream: true`.
 	StreamOptions ResponsesClientEventResponseCreateStreamOptionsParam `json:"stream_options,omitzero"`
 	// The truncation strategy to use for the model response.
@@ -30354,6 +30364,21 @@ func init() {
 	apijson.RegisterFieldValidator[ResponsesClientEventResponseCreatePromptCacheOptionsParam](
 		"ttl", "30m", "12h",
 	)
+}
+
+// Routing for customer-hosted PSP storage.
+type ResponsesClientEventResponseCreateStorageRoutingParam struct {
+	// Customer-provided routing key for PSP storage.
+	RoutingKey param.Opt[string] `json:"routing_key,omitzero"`
+	paramObj
+}
+
+func (r ResponsesClientEventResponseCreateStorageRoutingParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponsesClientEventResponseCreateStorageRoutingParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponsesClientEventResponseCreateStorageRoutingParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
 }
 
 // Options for streaming responses. Only set this when you set `stream: true`.
@@ -37400,6 +37425,8 @@ type ResponseNewParams struct {
 	//
 	// Any of "auto", "default", "flex", "scale", "priority", "fast", "ultrafast".
 	ServiceTier ResponseNewParamsServiceTier `json:"service_tier,omitzero"`
+	// Routing for customer-hosted PSP storage.
+	StorageRouting ResponseNewParamsStorageRouting `json:"storage_routing,omitzero"`
 	// Options for streaming responses. Only set this when you set `stream: true`.
 	StreamOptions ResponseNewParamsStreamOptions `json:"stream_options,omitzero"`
 	// The truncation strategy to use for the model response.
@@ -37823,6 +37850,21 @@ const (
 	ResponseNewParamsServiceTierFast      ResponseNewParamsServiceTier = "fast"
 	ResponseNewParamsServiceTierUltrafast ResponseNewParamsServiceTier = "ultrafast"
 )
+
+// Routing for customer-hosted PSP storage.
+type ResponseNewParamsStorageRouting struct {
+	// Customer-provided routing key for PSP storage.
+	RoutingKey param.Opt[string] `json:"routing_key,omitzero"`
+	paramObj
+}
+
+func (r ResponseNewParamsStorageRouting) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseNewParamsStorageRouting
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseNewParamsStorageRouting) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
 
 // Options for streaming responses. Only set this when you set `stream: true`.
 type ResponseNewParamsStreamOptions struct {

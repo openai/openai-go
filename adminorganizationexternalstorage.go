@@ -168,6 +168,30 @@ func (r *AzureExternalStorageProvider) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+type CustomEndpointProvider struct {
+	EndpointURL       string                  `json:"endpoint_url" api:"required"`
+	SigningSecretHint string                  `json:"signing_secret_hint" api:"required"`
+	Type              constant.CustomEndpoint `json:"type" default:"custom_endpoint"`
+	// Returned only when creating a custom endpoint. Save it when you create the
+	// endpoint.
+	SigningSecret string `json:"signing_secret"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		EndpointURL       respjson.Field
+		SigningSecretHint respjson.Field
+		Type              respjson.Field
+		SigningSecret     respjson.Field
+		ExtraFields       map[string]respjson.Field
+		raw               string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r CustomEndpointProvider) RawJSON() string { return r.JSON.raw }
+func (r *CustomEndpointProvider) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 type ExternalStorageConfiguration struct {
 	ID        string                                    `json:"id" api:"required"`
 	CreatedAt int64                                     `json:"created_at" api:"required" format:"unixtime"`
@@ -199,7 +223,8 @@ func (r *ExternalStorageConfiguration) UnmarshalJSON(data []byte) error {
 
 // ExternalStorageConfigurationProviderUnion contains all possible properties and
 // values from [AwsExternalStorageProvider], [AzureExternalStorageProvider],
-// [GcpExternalStorageProvider], [OciExternalStorageProvider].
+// [GcpExternalStorageProvider], [OciExternalStorageProvider],
+// [CustomEndpointProvider].
 //
 // Use the [ExternalStorageConfigurationProviderUnion.AsAny] method to switch on
 // the variant.
@@ -214,7 +239,7 @@ type ExternalStorageConfigurationProviderUnion struct {
 	Region     string `json:"region"`
 	// This field is from variant [AwsExternalStorageProvider].
 	RoleArn string `json:"role_arn"`
-	// Any of "aws", "azure", "gcp", "oci".
+	// Any of "aws", "azure", "gcp", "oci", "custom_endpoint".
 	Type string `json:"type"`
 	// This field is from variant [AzureExternalStorageProvider].
 	AccountName string `json:"account_name"`
@@ -236,7 +261,13 @@ type ExternalStorageConfigurationProviderUnion struct {
 	WorkloadIdentityProviderID string `json:"workload_identity_provider_id"`
 	// This field is from variant [OciExternalStorageProvider].
 	TenancyOcid string `json:"tenancy_ocid"`
-	JSON        struct {
+	// This field is from variant [CustomEndpointProvider].
+	EndpointURL string `json:"endpoint_url"`
+	// This field is from variant [CustomEndpointProvider].
+	SigningSecretHint string `json:"signing_secret_hint"`
+	// This field is from variant [CustomEndpointProvider].
+	SigningSecret string `json:"signing_secret"`
+	JSON          struct {
 		AccountID                     respjson.Field
 		Bucket                        respjson.Field
 		ExternalID                    respjson.Field
@@ -253,6 +284,9 @@ type ExternalStorageConfigurationProviderUnion struct {
 		WorkloadIdentityProjectNumber respjson.Field
 		WorkloadIdentityProviderID    respjson.Field
 		TenancyOcid                   respjson.Field
+		EndpointURL                   respjson.Field
+		SigningSecretHint             respjson.Field
+		SigningSecret                 respjson.Field
 		raw                           string
 	} `json:"-"`
 }
@@ -268,6 +302,7 @@ func (AwsExternalStorageProvider) implExternalStorageConfigurationProviderUnion(
 func (AzureExternalStorageProvider) implExternalStorageConfigurationProviderUnion() {}
 func (GcpExternalStorageProvider) implExternalStorageConfigurationProviderUnion()   {}
 func (OciExternalStorageProvider) implExternalStorageConfigurationProviderUnion()   {}
+func (CustomEndpointProvider) implExternalStorageConfigurationProviderUnion()       {}
 
 // Use the following switch statement to find the correct variant
 //
@@ -276,6 +311,7 @@ func (OciExternalStorageProvider) implExternalStorageConfigurationProviderUnion(
 //	case openai.AzureExternalStorageProvider:
 //	case openai.GcpExternalStorageProvider:
 //	case openai.OciExternalStorageProvider:
+//	case openai.CustomEndpointProvider:
 //	default:
 //	  fmt.Errorf("no variant present")
 //	}
@@ -289,6 +325,8 @@ func (u ExternalStorageConfigurationProviderUnion) AsAny() anyExternalStorageCon
 		return u.AsGcp()
 	case "oci":
 		return u.AsOci()
+	case "custom_endpoint":
+		return u.AsCustomEndpoint()
 	}
 	return nil
 }
@@ -309,6 +347,11 @@ func (u ExternalStorageConfigurationProviderUnion) AsGcp() (v GcpExternalStorage
 }
 
 func (u ExternalStorageConfigurationProviderUnion) AsOci() (v OciExternalStorageProvider) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ExternalStorageConfigurationProviderUnion) AsCustomEndpoint() (v CustomEndpointProvider) {
 	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -417,15 +460,20 @@ func (r *AdminOrganizationExternalStorageNewParams) UnmarshalJSON(data []byte) e
 //
 // Use [param.IsOmitted] to confirm if a field is set.
 type AdminOrganizationExternalStorageNewParamsProviderUnion struct {
-	OfAws   *AdminOrganizationExternalStorageNewParamsProviderAws   `json:",omitzero,inline"`
-	OfAzure *AdminOrganizationExternalStorageNewParamsProviderAzure `json:",omitzero,inline"`
-	OfGcp   *AdminOrganizationExternalStorageNewParamsProviderGcp   `json:",omitzero,inline"`
-	OfOci   *AdminOrganizationExternalStorageNewParamsProviderOci   `json:",omitzero,inline"`
+	OfAws            *AdminOrganizationExternalStorageNewParamsProviderAws            `json:",omitzero,inline"`
+	OfAzure          *AdminOrganizationExternalStorageNewParamsProviderAzure          `json:",omitzero,inline"`
+	OfGcp            *AdminOrganizationExternalStorageNewParamsProviderGcp            `json:",omitzero,inline"`
+	OfOci            *AdminOrganizationExternalStorageNewParamsProviderOci            `json:",omitzero,inline"`
+	OfCustomEndpoint *AdminOrganizationExternalStorageNewParamsProviderCustomEndpoint `json:",omitzero,inline"`
 	paramUnion
 }
 
 func (u AdminOrganizationExternalStorageNewParamsProviderUnion) MarshalJSON() ([]byte, error) {
-	return param.MarshalUnion(u, u.OfAws, u.OfAzure, u.OfGcp, u.OfOci)
+	return param.MarshalUnion(u, u.OfAws,
+		u.OfAzure,
+		u.OfGcp,
+		u.OfOci,
+		u.OfCustomEndpoint)
 }
 func (u *AdminOrganizationExternalStorageNewParamsProviderUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
@@ -520,6 +568,22 @@ func (u AdminOrganizationExternalStorageNewParamsProviderUnion) GetTenancyOcid()
 }
 
 // Returns a pointer to the underlying variant's property, if present.
+func (u AdminOrganizationExternalStorageNewParamsProviderUnion) GetEndpointURL() *string {
+	if vt := u.OfCustomEndpoint; vt != nil {
+		return &vt.EndpointURL
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u AdminOrganizationExternalStorageNewParamsProviderUnion) GetGeography() *string {
+	if vt := u.OfCustomEndpoint; vt != nil && vt.Geography.Valid() {
+		return &vt.Geography.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
 func (u AdminOrganizationExternalStorageNewParamsProviderUnion) GetBucket() *string {
 	if vt := u.OfAws; vt != nil {
 		return (*string)(&vt.Bucket)
@@ -541,6 +605,8 @@ func (u AdminOrganizationExternalStorageNewParamsProviderUnion) GetType() *strin
 		return (*string)(&vt.Type)
 	} else if vt := u.OfOci; vt != nil {
 		return (*string)(&vt.Type)
+	} else if vt := u.OfCustomEndpoint; vt != nil {
+		return (*string)(&vt.Type)
 	}
 	return nil
 }
@@ -552,6 +618,7 @@ func init() {
 		apijson.Discriminator[AdminOrganizationExternalStorageNewParamsProviderAzure]("azure"),
 		apijson.Discriminator[AdminOrganizationExternalStorageNewParamsProviderGcp]("gcp"),
 		apijson.Discriminator[AdminOrganizationExternalStorageNewParamsProviderOci]("oci"),
+		apijson.Discriminator[AdminOrganizationExternalStorageNewParamsProviderCustomEndpoint]("custom_endpoint"),
 	)
 }
 
@@ -628,6 +695,27 @@ func (r AdminOrganizationExternalStorageNewParamsProviderOci) MarshalJSON() (dat
 	return param.MarshalObject(r, (*shadow)(&r))
 }
 func (r *AdminOrganizationExternalStorageNewParamsProviderOci) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The properties EndpointURL, Type are required.
+type AdminOrganizationExternalStorageNewParamsProviderCustomEndpoint struct {
+	// The base URL for your storage endpoint. Use an absolute `https://` URL of up to
+	// 2,048 characters without credentials, a query string, or a fragment.
+	EndpointURL string `json:"endpoint_url" api:"required"`
+	// Required for a global project. Defaults to the assigned geography for a regional
+	// project and must match it when supplied.
+	Geography param.Opt[string] `json:"geography,omitzero"`
+	// This field can be elided, and will marshal its zero value as "custom_endpoint".
+	Type constant.CustomEndpoint `json:"type" default:"custom_endpoint"`
+	paramObj
+}
+
+func (r AdminOrganizationExternalStorageNewParamsProviderCustomEndpoint) MarshalJSON() (data []byte, err error) {
+	type shadow AdminOrganizationExternalStorageNewParamsProviderCustomEndpoint
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *AdminOrganizationExternalStorageNewParamsProviderCustomEndpoint) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 

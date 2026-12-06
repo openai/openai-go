@@ -177,6 +177,7 @@ type CreateFile string                                        // Always "create_
 type CreateSubagentCall string                                // Always "create_subagent_call"
 type CreatedAt string                                         // Always "created_at"
 type Custom string                                            // Always "custom"
+type CustomEndpoint string                                    // Always "custom_endpoint"
 type CustomToolCall string                                    // Always "custom_tool_call"
 type CustomToolCallOutput string                              // Always "custom_tool_call_output"
 type DecisionCompleted string                                 // Always "decision.completed"
@@ -874,6 +875,7 @@ func (c CreateFile) Default() CreateFile                         { return "creat
 func (c CreateSubagentCall) Default() CreateSubagentCall         { return "create_subagent_call" }
 func (c CreatedAt) Default() CreatedAt                           { return "created_at" }
 func (c Custom) Default() Custom                                 { return "custom" }
+func (c CustomEndpoint) Default() CustomEndpoint                 { return "custom_endpoint" }
 func (c CustomToolCall) Default() CustomToolCall                 { return "custom_tool_call" }
 func (c CustomToolCallOutput) Default() CustomToolCallOutput     { return "custom_tool_call_output" }
 func (c DecisionCompleted) Default() DecisionCompleted           { return "decision.completed" }
@@ -1743,6 +1745,7 @@ func (c CreateFile) MarshalJSON() ([]byte, error)                          { ret
 func (c CreateSubagentCall) MarshalJSON() ([]byte, error)                  { return marshalString(c) }
 func (c CreatedAt) MarshalJSON() ([]byte, error)                           { return marshalString(c) }
 func (c Custom) MarshalJSON() ([]byte, error)                              { return marshalString(c) }
+func (c CustomEndpoint) MarshalJSON() ([]byte, error)                      { return marshalString(c) }
 func (c CustomToolCall) MarshalJSON() ([]byte, error)                      { return marshalString(c) }
 func (c CustomToolCallOutput) MarshalJSON() ([]byte, error)                { return marshalString(c) }
 func (c DecisionCompleted) MarshalJSON() ([]byte, error)                   { return marshalString(c) }

@@ -36350,6 +36350,14 @@ func (u BetaResponsesClientEventUnionParam) GetServiceTier() *string {
 }
 
 // Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponsesClientEventUnionParam) GetStorageRouting() *BetaResponsesClientEventResponseCreateStorageRoutingParam {
+	if vt := u.OfResponseCreate; vt != nil {
+		return &vt.StorageRouting
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
 func (u BetaResponsesClientEventUnionParam) GetStore() *bool {
 	if vt := u.OfResponseCreate; vt != nil && vt.Store.Valid() {
 		return &vt.Store.Value
@@ -36706,6 +36714,8 @@ type BetaResponsesClientEventResponseCreateParam struct {
 	//
 	// Any of "auto", "default", "flex", "scale", "priority", "fast", "ultrafast".
 	ServiceTier string `json:"service_tier,omitzero"`
+	// Routing for customer-hosted PSP storage.
+	StorageRouting BetaResponsesClientEventResponseCreateStorageRoutingParam `json:"storage_routing,omitzero"`
 	// Options for streaming responses. Only set this when you set `stream: true`.
 	StreamOptions BetaResponsesClientEventResponseCreateStreamOptionsParam `json:"stream_options,omitzero"`
 	// The truncation strategy to use for the model response.
@@ -37580,6 +37590,21 @@ const (
 	BetaResponsesClientEventResponseCreateReasoningModeStandard BetaResponsesClientEventResponseCreateReasoningMode = "standard"
 	BetaResponsesClientEventResponseCreateReasoningModePro      BetaResponsesClientEventResponseCreateReasoningMode = "pro"
 )
+
+// Routing for customer-hosted PSP storage.
+type BetaResponsesClientEventResponseCreateStorageRoutingParam struct {
+	// Customer-provided routing key for PSP storage.
+	RoutingKey param.Opt[string] `json:"routing_key,omitzero"`
+	paramObj
+}
+
+func (r BetaResponsesClientEventResponseCreateStorageRoutingParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponsesClientEventResponseCreateStorageRoutingParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponsesClientEventResponseCreateStorageRoutingParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
 
 // Options for streaming responses. Only set this when you set `stream: true`.
 type BetaResponsesClientEventResponseCreateStreamOptionsParam struct {
@@ -45158,6 +45183,8 @@ type BetaResponseNewParams struct {
 	//
 	// Any of "auto", "default", "flex", "scale", "priority", "fast", "ultrafast".
 	ServiceTier BetaResponseNewParamsServiceTier `json:"service_tier,omitzero"`
+	// Routing for customer-hosted PSP storage.
+	StorageRouting BetaResponseNewParamsStorageRouting `json:"storage_routing,omitzero"`
 	// Options for streaming responses. Only set this when you set `stream: true`.
 	StreamOptions BetaResponseNewParamsStreamOptions `json:"stream_options,omitzero"`
 	// The truncation strategy to use for the model response.
@@ -46069,6 +46096,21 @@ const (
 	BetaResponseNewParamsServiceTierFast      BetaResponseNewParamsServiceTier = "fast"
 	BetaResponseNewParamsServiceTierUltrafast BetaResponseNewParamsServiceTier = "ultrafast"
 )
+
+// Routing for customer-hosted PSP storage.
+type BetaResponseNewParamsStorageRouting struct {
+	// Customer-provided routing key for PSP storage.
+	RoutingKey param.Opt[string] `json:"routing_key,omitzero"`
+	paramObj
+}
+
+func (r BetaResponseNewParamsStorageRouting) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseNewParamsStorageRouting
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseNewParamsStorageRouting) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
 
 // Options for streaming responses. Only set this when you set `stream: true`.
 type BetaResponseNewParamsStreamOptions struct {
