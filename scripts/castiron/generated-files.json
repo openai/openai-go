@@ -11,7 +11,7 @@
     },
     "adminorganization_test.go": {
       "mode": "100644",
-      "sha256": "59c408c27f9c5a40a4d4dde0cbdeb95e06006edbcf54db951e295304c90a0047"
+      "sha256": "127043c144c2ebde1615b3303ed0181f373adac92983f588db6fb24843116389"
     },
     "adminorganizationadminapikey.go": {
       "mode": "100644",
@@ -303,11 +303,11 @@
     },
     "adminorganizationusage.go": {
       "mode": "100644",
-      "sha256": "59c1e4f18e1499aca3413c4ebfc9e7e625e6816c7a15f52bd29a2a76be855ebd"
+      "sha256": "7a9aba7d55a3e5a2d99a887f335b25961fc2b53c6a4355e74e9729b7d54046bf"
     },
     "adminorganizationusage_test.go": {
       "mode": "100644",
-      "sha256": "5a07d27fc612469a99eac101ba832d07d8771534b3a97d57044fa44ed0a49a57"
+      "sha256": "74901393756153b070d0cb6ce34b7f98f6ab6e399585e48f9cbe4da89602eb34"
     },
     "adminorganizationuser.go": {
       "mode": "100644",
@@ -347,7 +347,7 @@
     },
     "api.md": {
       "mode": "100644",
-      "sha256": "874952194cc04b84d5fa7695396be7bc9d020b2a2fdd1709393ba8ed631770b9"
+      "sha256": "2b585004df42f3f471d157883b729363c60690d6c6ca580ac223b0556970de55"
     },
     "audio.go": {
       "mode": "100644",
@@ -415,7 +415,7 @@
     },
     "betaagent.go": {
       "mode": "100644",
-      "sha256": "016001b7fcf3c6000f3b474281948ab540e59d25d69d878664666f3985895af2"
+      "sha256": "e0807a0110187b6d10f8fdc44cd81c69971c4fa598b6faae5bd2a19ad5e0d473"
     },
     "betaagent_test.go": {
       "mode": "100644",
@@ -819,11 +819,11 @@
     },
     "image.go": {
       "mode": "100644",
-      "sha256": "e4adbe3637108a8d39d4325458232b91db12d09f7b4c07b250a0528c63f0c6cc"
+      "sha256": "c5aca4caaf1da15d1ef7b57dd9f83d7b2c8848cfae39ac4b3c34318f9ed84a90"
     },
     "image_test.go": {
       "mode": "100644",
-      "sha256": "6d8505a28fae0a337f30a9fb21751af2a5c266e0c1c32e745fe7e61ce4ab3b39"
+      "sha256": "0ee0e619b5c139dcc541de33829501182576a93ceef56d24a7faacfbe83c7d06"
     },
     "internal/apiform/encoding.go": {
       "mode": "100644",

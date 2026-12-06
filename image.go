@@ -1159,6 +1159,11 @@ type ImageEditParams struct {
 	// SVG output requires `n=1` and cannot use streaming, partial images, or output
 	// compression. Use multipart fields such as `svg[model]`.
 	Svg ImageEditParamsSvg `json:"svg,omitzero"`
+	// Controls content filtering for GPT Image edits. Use `auto` for standard
+	// filtering or `low` for less restrictive filtering.
+	//
+	// Any of "auto", "low".
+	Moderation ImageEditParamsModeration `json:"moderation,omitzero"`
 	// A transparent PNG overlaid on the first image to guide the edit. Must match that
 	// image's dimensions after orientation and contain transparent pixels. Supports
 	// GPT Image 2.5. Cannot be combined with mask.
@@ -1251,6 +1256,15 @@ type ImageEditParamsInputFidelity string
 const (
 	ImageEditParamsInputFidelityHigh ImageEditParamsInputFidelity = "high"
 	ImageEditParamsInputFidelityLow  ImageEditParamsInputFidelity = "low"
+)
+
+// Controls content filtering for GPT Image edits. Use `auto` for standard
+// filtering or `low` for less restrictive filtering.
+type ImageEditParamsModeration string
+
+const (
+	ImageEditParamsModerationAuto ImageEditParamsModeration = "auto"
+	ImageEditParamsModerationLow  ImageEditParamsModeration = "low"
 )
 
 // The format in which the generated images are returned. This parameter is only

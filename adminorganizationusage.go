@@ -10487,7 +10487,7 @@ type AdminOrganizationUsageCompletionsParams struct {
 	//
 	// Any of "1m", "1h", "1d".
 	BucketWidth AdminOrganizationUsageCompletionsParamsBucketWidth `query:"bucket_width,omitzero" json:"-"`
-	// Group the usage data by the specified fields. Support fields include
+	// Group the usage data by the specified fields. Supported fields include
 	// `project_id`, `user_id`, `api_key_id`, `model`, `batch`, `service_tier`,
 	// `api_source`, `completion_window` or any combination of them. When grouped by
 	// `api_source`, results use `agents_api` for attributed Agents API activity and

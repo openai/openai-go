@@ -32,10 +32,10 @@ type BetaAgentService struct {
 	Options       []option.RequestOption
 	Automations   BetaAgentAutomationService
 	Environments  BetaAgentEnvironmentService
-	Vaults        BetaAgentVaultService
-	Sessions      BetaAgentSessionService
 	HistoryStores BetaAgentHistoryStoreService
 	MemoryStores  BetaAgentMemoryStoreService
+	Vaults        BetaAgentVaultService
+	Sessions      BetaAgentSessionService
 }
 
 // NewBetaAgentService generates a new service that applies the given options to
@@ -46,10 +46,10 @@ func NewBetaAgentService(opts ...option.RequestOption) (r BetaAgentService) {
 	r.Options = requestconfig.InheritedOptions(opts...)
 	r.Automations = NewBetaAgentAutomationService(opts...)
 	r.Environments = NewBetaAgentEnvironmentService(opts...)
-	r.Vaults = NewBetaAgentVaultService(opts...)
-	r.Sessions = NewBetaAgentSessionService(opts...)
 	r.HistoryStores = NewBetaAgentHistoryStoreService(opts...)
 	r.MemoryStores = NewBetaAgentMemoryStoreService(opts...)
+	r.Vaults = NewBetaAgentVaultService(opts...)
+	r.Sessions = NewBetaAgentSessionService(opts...)
 	return
 }
 
