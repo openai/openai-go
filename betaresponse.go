@@ -263,8 +263,9 @@ type BetaCompactedResponse struct {
 	CreatedAt int64 `json:"created_at" api:"required" format:"unixtime"`
 	// The object type. Always `response.compaction`.
 	Object constant.ResponseCompaction `json:"object" default:"response.compaction"`
-	// The compacted list of output items. This is a list of all user messages,
-	// followed by a single compaction item.
+	// The compacted history can include retained messages, tool calls, other output
+	// items, and compaction records. To continue the conversation, pass the entire
+	// array as input in its original order.
 	Output []BetaResponseItemUnion `json:"output" api:"required"`
 	// Token accounting for the compaction pass, including cached, reasoning, and total
 	// tokens.
