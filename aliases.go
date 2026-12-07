@@ -3,9 +3,9 @@
 package openai
 
 import (
-	"github.com/openai/openai-go/v3/internal/apierror"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/shared"
+	"github.com/openai/openai-go/v4/internal/apierror"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/shared"
 )
 
 // aliased to make [param.APIUnion] private when embedding
@@ -169,14 +169,35 @@ const AllModelsGPTRosalindResearch = shared.AllModelsGPTRosalindResearch
 // Equals "gpt-6-rosalind"
 const AllModelsGPT6Rosalind = shared.AllModelsGPT6Rosalind
 
+// Equals "gpt-6.2-astra-law"
+const AllModelsGPT6_2AstraLaw = shared.AllModelsGPT6_2AstraLaw
+
+// Equals "gpt-6-astra-healthcare"
+const AllModelsGPT6AstraHealthcare = shared.AllModelsGPT6AstraHealthcare
+
+// Equals "gpt-6.1-sol-healthcare"
+const AllModelsGPT6_1SolHealthcare = shared.AllModelsGPT6_1SolHealthcare
+
+// Equals "gpt-6.2-astra-healthcare"
+const AllModelsGPT6_2AstraHealthcare = shared.AllModelsGPT6_2AstraHealthcare
+
+// Equals "gpt-6.2-sol-healthcare"
+const AllModelsGPT6_2SolHealthcare = shared.AllModelsGPT6_2SolHealthcare
+
 // This is an alias to an internal type.
 type ChatModel = shared.ChatModel
 
 // Equals "gpt-6-astra"
 const ChatModelGPT6Astra = shared.ChatModelGPT6Astra
 
+// Equals "gpt-6.2-astra"
+const ChatModelGPT6_2Astra = shared.ChatModelGPT6_2Astra
+
 // Equals "gpt-6.1-sol"
 const ChatModelGPT6_1Sol = shared.ChatModelGPT6_1Sol
+
+// Equals "gpt-6.2-sol"
+const ChatModelGPT6_2Sol = shared.ChatModelGPT6_2Sol
 
 // Equals "gpt-6.1-terra"
 const ChatModelGPT6_1Terra = shared.ChatModelGPT6_1Terra
@@ -752,15 +773,6 @@ const ChatModelGPT4TurboPreview = shared.ChatModelGPT4TurboPreview
 //nolint:staticcheck // SA1019: Keep the deprecated constant available through this compatibility alias.
 const ChatModelGPT4_1106Preview = shared.ChatModelGPT4_1106Preview
 
-// Equals "gpt-4-vision-preview"
-//
-// Deprecated: Announced shutdown date: 2024-12-06. See
-// https://developers.openai.com/api/docs/deprecations for details and recommended
-// replacements.
-//
-//nolint:staticcheck // SA1019: Keep the deprecated constant available through this compatibility alias.
-const ChatModelGPT4VisionPreview = shared.ChatModelGPT4VisionPreview
-
 // Equals "gpt-4"
 //
 // Deprecated: Announced shutdown date: 2026-10-23. See
@@ -842,15 +854,6 @@ const ChatModelGPT3_5Turbo16k = shared.ChatModelGPT3_5Turbo16k
 //nolint:staticcheck // SA1019: Keep the deprecated constant available through this compatibility alias.
 const ChatModelGPT3_5Turbo0301 = shared.ChatModelGPT3_5Turbo0301
 
-// Equals "gpt-3.5-turbo-0613"
-//
-// Deprecated: Announced shutdown date: 2024-09-13. See
-// https://developers.openai.com/api/docs/deprecations for details and recommended
-// replacements.
-//
-//nolint:staticcheck // SA1019: Keep the deprecated constant available through this compatibility alias.
-const ChatModelGPT3_5Turbo0613 = shared.ChatModelGPT3_5Turbo0613
-
 // Equals "gpt-3.5-turbo-1106"
 //
 // Deprecated: Announced shutdown date: 2026-09-28. See
@@ -868,15 +871,6 @@ const ChatModelGPT3_5Turbo1106 = shared.ChatModelGPT3_5Turbo1106
 //
 //nolint:staticcheck // SA1019: Keep the deprecated constant available through this compatibility alias.
 const ChatModelGPT3_5Turbo0125 = shared.ChatModelGPT3_5Turbo0125
-
-// Equals "gpt-3.5-turbo-16k-0613"
-//
-// Deprecated: Announced shutdown date: 2024-09-13. See
-// https://developers.openai.com/api/docs/deprecations for details and recommended
-// replacements.
-//
-//nolint:staticcheck // SA1019: Keep the deprecated constant available through this compatibility alias.
-const ChatModelGPT3_5Turbo16k0613 = shared.ChatModelGPT3_5Turbo16k0613
 
 // A filter used to compare a specified attribute key to a given value using a
 // defined comparison operation.
@@ -1015,16 +1009,6 @@ type CustomToolInputFormatGrammarParam = shared.CustomToolInputFormatGrammarPara
 // compact UTF-8 JSON.
 //
 // This is an alias to an internal type.
-type DecisionInputJSON = shared.DecisionInputJSON
-
-// This is an alias to an internal type.
-type DecisionInputJSONDataUnion = shared.DecisionInputJSONDataUnion
-
-// A JSON object or an array of objects rendered as text. Nested values may be any
-// JSON value. Limited to 32 container levels, 10,000 values, and 256 KiB of
-// compact UTF-8 JSON.
-//
-// This is an alias to an internal type.
 type DecisionInputJSONParam = shared.DecisionInputJSONParam
 
 // This is an alias to an internal type.
@@ -1034,7 +1018,7 @@ type DecisionInputJSONDataUnionParam = shared.DecisionInputJSONDataUnionParam
 // File IDs are not supported.
 //
 // This is an alias to an internal type.
-type DecisionQuestionInputImage = shared.DecisionQuestionInputImage
+type DecisionQuestionInputImageParam = shared.DecisionQuestionInputImageParam
 
 // The image detail level, using the selected model's image profile. Defaults to
 // auto.
@@ -1054,24 +1038,10 @@ const DecisionQuestionInputImageDetailAuto = shared.DecisionQuestionInputImageDe
 // Equals "original"
 const DecisionQuestionInputImageDetailOriginal = shared.DecisionQuestionInputImageDetailOriginal
 
-// An image provided as a base64 data URL or a publicly accessible HTTP(S) URL.
-// File IDs are not supported.
-//
-// This is an alias to an internal type.
-type DecisionQuestionInputImageParam = shared.DecisionQuestionInputImageParam
-
-// A text, image, or JSON content part in a question instruction.
-//
-// This is an alias to an internal type.
-type DecisionQuestionInputPartUnion = shared.DecisionQuestionInputPartUnion
-
 // A text, image, or JSON content part in a question instruction.
 //
 // This is an alias to an internal type.
 type DecisionQuestionInputPartUnionParam = shared.DecisionQuestionInputPartUnionParam
-
-// This is an alias to an internal type.
-type DecisionQuestionInputText = shared.DecisionQuestionInputText
 
 // This is an alias to an internal type.
 type DecisionQuestionInputTextParam = shared.DecisionQuestionInputTextParam
@@ -1105,8 +1075,7 @@ type FunctionDefinitionParam = shared.FunctionDefinitionParam
 type FunctionParameters = shared.FunctionParameters
 
 // Set of 16 key-value pairs that can be attached to an object. This can be useful
-// for storing additional information about the object in a structured format, and
-// querying for objects via API or the dashboard.
+// for storing additional information about the object in a structured format.
 //
 // Keys are strings with a maximum length of 64 characters. Values are strings with
 // a maximum length of 512 characters.
@@ -1435,3 +1404,18 @@ const ResponsesModelGPTRosalindResearch = shared.ResponsesModelGPTRosalindResear
 
 // Equals "gpt-6-rosalind"
 const ResponsesModelGPT6Rosalind = shared.ResponsesModelGPT6Rosalind
+
+// Equals "gpt-6.2-astra-law"
+const ResponsesModelGPT6_2AstraLaw = shared.ResponsesModelGPT6_2AstraLaw
+
+// Equals "gpt-6-astra-healthcare"
+const ResponsesModelGPT6AstraHealthcare = shared.ResponsesModelGPT6AstraHealthcare
+
+// Equals "gpt-6.1-sol-healthcare"
+const ResponsesModelGPT6_1SolHealthcare = shared.ResponsesModelGPT6_1SolHealthcare
+
+// Equals "gpt-6.2-astra-healthcare"
+const ResponsesModelGPT6_2AstraHealthcare = shared.ResponsesModelGPT6_2AstraHealthcare
+
+// Equals "gpt-6.2-sol-healthcare"
+const ResponsesModelGPT6_2SolHealthcare = shared.ResponsesModelGPT6_2SolHealthcare

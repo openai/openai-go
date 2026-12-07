@@ -9,14 +9,14 @@ import (
 	"net/url"
 	"slices"
 
-	"github.com/openai/openai-go/v3/internal/apijson"
-	"github.com/openai/openai-go/v3/internal/apiquery"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/pagination"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/packages/respjson"
-	"github.com/openai/openai-go/v3/shared/constant"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/apiquery"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/pagination"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/packages/respjson"
+	"github.com/openai/openai-go/v4/shared/constant"
 )
 
 // AdminOrganizationSpendAlertService contains methods and other services that help
@@ -219,7 +219,7 @@ type AdminOrganizationSpendAlertNewParams struct {
 	// Any of "month".
 	Interval AdminOrganizationSpendAlertNewParamsInterval `json:"interval,omitzero" api:"required"`
 	// Email notification settings for a spend alert.
-	NotificationChannel AdminOrganizationSpendAlertNewParamsNotificationChannel `json:"notification_channel,omitzero" api:"required"`
+	NotificationChannel AdminOrganizationSpendAlertNewParamsNotificationChannel `json:"notification_channel" api:"required"`
 	// The alert threshold amount, in cents.
 	ThresholdAmount int64 `json:"threshold_amount" api:"required"`
 	paramObj
@@ -280,7 +280,7 @@ type AdminOrganizationSpendAlertUpdateParams struct {
 	// Any of "month".
 	Interval AdminOrganizationSpendAlertUpdateParamsInterval `json:"interval,omitzero" api:"required"`
 	// Email notification settings for a spend alert.
-	NotificationChannel AdminOrganizationSpendAlertUpdateParamsNotificationChannel `json:"notification_channel,omitzero" api:"required"`
+	NotificationChannel AdminOrganizationSpendAlertUpdateParamsNotificationChannel `json:"notification_channel" api:"required"`
 	// The alert threshold amount, in cents.
 	ThresholdAmount int64 `json:"threshold_amount" api:"required"`
 	paramObj

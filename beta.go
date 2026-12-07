@@ -3,8 +3,8 @@
 package openai
 
 import (
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
 )
 
 // BetaService contains methods and other services that help with interacting with
@@ -19,12 +19,6 @@ type BetaService struct {
 	// Create and manage model responses.
 	Responses BetaResponseService
 	ChatKit   BetaChatKitService
-	// Build Assistants that can call models and use tools.
-	Assistants BetaAssistantService
-	// Build Assistants that can call models and use tools.
-	//
-	// Deprecated: The Assistants API is deprecated in favor of the Responses API
-	Threads BetaThreadService
 }
 
 // NewBetaService generates a new service that applies the given options to each
@@ -36,7 +30,5 @@ func NewBetaService(opts ...option.RequestOption) (r BetaService) {
 	r.Agents = NewBetaAgentService(opts...)
 	r.Responses = NewBetaResponseService(opts...)
 	r.ChatKit = NewBetaChatKitService(opts...)
-	r.Assistants = NewBetaAssistantService(opts...)
-	r.Threads = NewBetaThreadService(opts...)
 	return
 }

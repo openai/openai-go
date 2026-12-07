@@ -16,8 +16,8 @@ import (
 
 	"github.com/tidwall/gjson"
 
-	"github.com/openai/openai-go/v3/internal/encoding/json/sentinel"
-	"github.com/openai/openai-go/v3/packages/param"
+	"github.com/openai/openai-go/v4/internal/encoding/json/sentinel"
+	"github.com/openai/openai-go/v4/packages/param"
 )
 
 // decoders is a synchronized map with roughly the following type:
@@ -294,6 +294,10 @@ func (d *decoderBuilder) newMapDecoder(t reflect.Type) decoderFunc {
 	itemDecoder := d.typeDecoder(itemType)
 
 	return func(node gjson.Result, value reflect.Value, state *decoderState) (err error) {
+		if !node.IsObject() && node.Type != gjson.Null {
+			return fmt.Errorf("apijson: could not deserialize to an object")
+		}
+
 		mapValue := reflect.MakeMapWithSize(t, len(node.Map()))
 
 		node.ForEach(func(key, value gjson.Result) bool {

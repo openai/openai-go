@@ -9,9 +9,9 @@ import (
 	"slices"
 	"testing"
 
-	shimjson "github.com/openai/openai-go/v3/internal/encoding/json"
-	"github.com/openai/openai-go/v3/internal/encoding/sjson"
-	"github.com/openai/openai-go/v3/packages/param"
+	shimjson "github.com/openai/openai-go/v4/internal/encoding/json"
+	"github.com/openai/openai-go/v4/internal/encoding/sjson"
+	"github.com/openai/openai-go/v4/packages/param"
 )
 
 // Keep the released traversal algorithm as a comparison for the encoding contract.

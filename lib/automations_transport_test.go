@@ -8,9 +8,9 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/param"
+	"github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/param"
 )
 
 const automationFixture = `{"id":"auto_test","object":"agent.automation","type":"periodic","name":"offline schedule","expression":"0 9 * * *","timezone":"UTC","created_at":1700000000,"created_by":{"type":"developer"},"status":"active","metadata":{"marker":"preserved"},"target":{"type":"existing_session","session_id":"sess_target","instructions":"offline"}}`
@@ -24,7 +24,7 @@ func TestAutomationResponseMetadata(t *testing.T) {
 		_, _ = w.Write([]byte(automationFixture))
 	}))
 	defer server.Close()
-	client := openai.NewClient(option.WithBaseURL(server.URL), option.WithAPIKey("test-key"))
+	client := openai.NewClient(option.WithUnsafeAllowHTTP(), option.WithBaseURL(server.URL), option.WithAPIKey("test-key"))
 	got, err := client.Beta.Agents.Automations.Get(context.Background(), "auto_test")
 	if err != nil {
 		t.Fatal(err)
@@ -94,7 +94,7 @@ func TestAutomationCreateUnionBody(t *testing.T) {
 					_, _ = w.Write([]byte(automationFixture))
 				}))
 				defer server.Close()
-				client := openai.NewClient(option.WithBaseURL(server.URL), option.WithAPIKey("test-key"))
+				client := openai.NewClient(option.WithUnsafeAllowHTTP(), option.WithBaseURL(server.URL), option.WithAPIKey("test-key"))
 				if _, err := client.Beta.Agents.Automations.New(context.Background(), params); err != nil {
 					t.Fatal(err)
 				}
@@ -126,7 +126,7 @@ func TestAutomationInvocationNullableFields(t *testing.T) {
 				}
 			}))
 			defer server.Close()
-			client := openai.NewClient(option.WithBaseURL(server.URL), option.WithAPIKey("test-key"))
+			client := openai.NewClient(option.WithUnsafeAllowHTTP(), option.WithBaseURL(server.URL), option.WithAPIKey("test-key"))
 			got, err := client.Beta.Agents.Automations.Invocations.Get(context.Background(), "auto_test", "inv_test")
 			if err != nil {
 				t.Fatal(err)

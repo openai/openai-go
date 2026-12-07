@@ -11,14 +11,14 @@ import (
 	"net/http"
 	"slices"
 
-	"github.com/openai/openai-go/v3/internal/apiform"
-	"github.com/openai/openai-go/v3/internal/apijson"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/packages/respjson"
-	"github.com/openai/openai-go/v3/packages/ssestream"
-	"github.com/openai/openai-go/v3/shared/constant"
+	"github.com/openai/openai-go/v4/internal/apiform"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/packages/respjson"
+	"github.com/openai/openai-go/v4/packages/ssestream"
+	"github.com/openai/openai-go/v4/shared/constant"
 )
 
 // Given a prompt and/or an input image, the model will generate a new image.
@@ -1159,6 +1159,11 @@ type ImageEditParams struct {
 	// SVG output requires `n=1` and cannot use streaming, partial images, or output
 	// compression. Use multipart fields such as `svg[model]`.
 	Svg ImageEditParamsSvg `json:"svg,omitzero"`
+	// Controls content filtering for GPT Image edits. Use `auto` for standard
+	// filtering or `low` for less restrictive filtering.
+	//
+	// Any of "auto", "low".
+	Moderation ImageEditParamsModeration `json:"moderation,omitzero"`
 	// A transparent PNG overlaid on the first image to guide the edit. Must match that
 	// image's dimensions after orientation and contain transparent pixels. Supports
 	// GPT Image 2.5. Cannot be combined with mask.
@@ -1251,6 +1256,15 @@ type ImageEditParamsInputFidelity string
 const (
 	ImageEditParamsInputFidelityHigh ImageEditParamsInputFidelity = "high"
 	ImageEditParamsInputFidelityLow  ImageEditParamsInputFidelity = "low"
+)
+
+// Controls content filtering for GPT Image edits. Use `auto` for standard
+// filtering or `low` for less restrictive filtering.
+type ImageEditParamsModeration string
+
+const (
+	ImageEditParamsModerationAuto ImageEditParamsModeration = "auto"
+	ImageEditParamsModerationLow  ImageEditParamsModeration = "low"
 )
 
 // The format in which the generated images are returned. This parameter is only

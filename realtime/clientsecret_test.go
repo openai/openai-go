@@ -8,12 +8,12 @@ import (
 	"os"
 	"testing"
 
-	"github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/internal/testutil"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/realtime"
-	"github.com/openai/openai-go/v3/responses"
-	"github.com/openai/openai-go/v3/shared/constant"
+	"github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/internal/testutil"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/realtime"
+	"github.com/openai/openai-go/v4/responses"
+	"github.com/openai/openai-go/v4/shared/constant"
 )
 
 func TestClientSecretNewWithOptionalParams(t *testing.T) {
@@ -86,7 +86,7 @@ func TestClientSecretNewWithOptionalParams(t *testing.T) {
 				MaxOutputTokens: realtime.RealtimeSessionCreateRequestMaxOutputTokensUnionParam{
 					OfInf: constant.ValueOf[constant.Inf](),
 				},
-				Model:             realtime.RealtimeSessionCreateRequestModel("gpt-realtime"),
+				Model:             realtime.RealtimeSessionCreateRequestModelGPTRealtime2_1,
 				OutputModalities:  []string{"text"},
 				ParallelToolCalls: openai.Bool(true),
 				Prompt: responses.ResponsePromptParam{

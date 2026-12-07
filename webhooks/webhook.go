@@ -11,14 +11,14 @@ import (
 	"slices"
 	"time"
 
-	"github.com/openai/openai-go/v3/internal/apijson"
-	"github.com/openai/openai-go/v3/internal/apiquery"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/pagination"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/packages/respjson"
-	"github.com/openai/openai-go/v3/shared/constant"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/apiquery"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/pagination"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/packages/respjson"
+	"github.com/openai/openai-go/v4/shared/constant"
 	"github.com/tidwall/gjson"
 )
 
@@ -1264,6 +1264,104 @@ const (
 	FineTuningJobSucceededWebhookEventObjectEvent FineTuningJobSucceededWebhookEventObject = "event"
 )
 
+// Sent when a health alert is resolved. Retrieve the notification using `data.id`
+// and an organization Admin API key.
+type HealthAlertResolvedWebhookEvent struct {
+	// The unique ID of the event.
+	ID string `json:"id" api:"required"`
+	// The Unix timestamp (in seconds) of when the event was created.
+	CreatedAt int64 `json:"created_at" api:"required" format:"unixtime"`
+	// Event data payload.
+	Data HealthAlertResolvedWebhookEventData `json:"data" api:"required"`
+	// The object of the event. Always `event`.
+	Object constant.Event `json:"object" default:"event"`
+	// The type of the event. Always `health.alert.resolved`.
+	Type constant.HealthAlertResolved `json:"type" default:"health.alert.resolved"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID          respjson.Field
+		CreatedAt   respjson.Field
+		Data        respjson.Field
+		Object      respjson.Field
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r HealthAlertResolvedWebhookEvent) RawJSON() string { return r.JSON.raw }
+func (r *HealthAlertResolvedWebhookEvent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Event data payload.
+type HealthAlertResolvedWebhookEventData struct {
+	// The ID of the immutable health alert notification.
+	ID string `json:"id" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID          respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r HealthAlertResolvedWebhookEventData) RawJSON() string { return r.JSON.raw }
+func (r *HealthAlertResolvedWebhookEventData) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Sent when a health alert is triggered. Retrieve the notification using `data.id`
+// and an organization Admin API key.
+type HealthAlertTriggeredWebhookEvent struct {
+	// The unique ID of the event.
+	ID string `json:"id" api:"required"`
+	// The Unix timestamp (in seconds) of when the event was created.
+	CreatedAt int64 `json:"created_at" api:"required" format:"unixtime"`
+	// Event data payload.
+	Data HealthAlertTriggeredWebhookEventData `json:"data" api:"required"`
+	// The object of the event. Always `event`.
+	Object constant.Event `json:"object" default:"event"`
+	// The type of the event. Always `health.alert.triggered`.
+	Type constant.HealthAlertTriggered `json:"type" default:"health.alert.triggered"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID          respjson.Field
+		CreatedAt   respjson.Field
+		Data        respjson.Field
+		Object      respjson.Field
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r HealthAlertTriggeredWebhookEvent) RawJSON() string { return r.JSON.raw }
+func (r *HealthAlertTriggeredWebhookEvent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Event data payload.
+type HealthAlertTriggeredWebhookEventData struct {
+	// The ID of the immutable health alert notification.
+	ID string `json:"id" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID          respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r HealthAlertTriggeredWebhookEventData) RawJSON() string { return r.JSON.raw }
+func (r *HealthAlertTriggeredWebhookEventData) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // Deprecated: use `live.transport.incoming`. Retained for existing subscriptions
 // during migration; new subscriptions to this event are not allowed. Sent when an
 // incoming API SIP session is available for Live acceptance. The same pending
@@ -2019,7 +2117,8 @@ func (r *SafetyWarningIssuedWebhookEventData) UnmarshalJSON(data []byte) error {
 // [BatchFailedWebhookEvent], [EvalRunCanceledWebhookEvent],
 // [EvalRunFailedWebhookEvent], [EvalRunSucceededWebhookEvent],
 // [FineTuningJobCancelledWebhookEvent], [FineTuningJobFailedWebhookEvent],
-// [FineTuningJobSucceededWebhookEvent], [LiveCallIncomingWebhookEvent],
+// [FineTuningJobSucceededWebhookEvent], [HealthAlertResolvedWebhookEvent],
+// [HealthAlertTriggeredWebhookEvent], [LiveCallIncomingWebhookEvent],
 // [LiveTransportConnectedWebhookEvent], [LiveTransportIncomingWebhookEvent],
 // [RealtimeCallIncomingWebhookEvent], [ResponseCancelledWebhookEvent],
 // [ResponseCompletedWebhookEvent], [ResponseFailedWebhookEvent],
@@ -2045,6 +2144,7 @@ type UnwrapWebhookEventUnion struct {
 	// [EvalRunCanceledWebhookEventData], [EvalRunFailedWebhookEventData],
 	// [EvalRunSucceededWebhookEventData], [FineTuningJobCancelledWebhookEventData],
 	// [FineTuningJobFailedWebhookEventData], [FineTuningJobSucceededWebhookEventData],
+	// [HealthAlertResolvedWebhookEventData], [HealthAlertTriggeredWebhookEventData],
 	// [LiveCallIncomingWebhookEventData], [LiveTransportConnectedWebhookEventData],
 	// [LiveTransportIncomingWebhookEventData], [RealtimeCallIncomingWebhookEventData],
 	// [ResponseCancelledWebhookEventData], [ResponseCompletedWebhookEventData],
@@ -2060,11 +2160,12 @@ type UnwrapWebhookEventUnion struct {
 	// "batch.cancelled", "batch.completed", "batch.expired", "batch.failed",
 	// "eval.run.canceled", "eval.run.failed", "eval.run.succeeded",
 	// "fine_tuning.job.cancelled", "fine_tuning.job.failed",
-	// "fine_tuning.job.succeeded", "live.call.incoming", "live.transport.connected",
-	// "live.transport.incoming", "realtime.call.incoming", "response.cancelled",
-	// "response.completed", "response.failed", "response.incomplete",
-	// "safety.alert.created", "safety.deactivation_issued",
-	// "safety.org_alert.created", "safety.warning_issued".
+	// "fine_tuning.job.succeeded", "health.alert.resolved", "health.alert.triggered",
+	// "live.call.incoming", "live.transport.connected", "live.transport.incoming",
+	// "realtime.call.incoming", "response.cancelled", "response.completed",
+	// "response.failed", "response.incomplete", "safety.alert.created",
+	// "safety.deactivation_issued", "safety.org_alert.created",
+	// "safety.warning_issued".
 	Type   string `json:"type"`
 	Object string `json:"object"`
 	JSON   struct {
@@ -2103,6 +2204,8 @@ func (EvalRunSucceededWebhookEvent) implUnwrapWebhookEventUnion()           {}
 func (FineTuningJobCancelledWebhookEvent) implUnwrapWebhookEventUnion()     {}
 func (FineTuningJobFailedWebhookEvent) implUnwrapWebhookEventUnion()        {}
 func (FineTuningJobSucceededWebhookEvent) implUnwrapWebhookEventUnion()     {}
+func (HealthAlertResolvedWebhookEvent) implUnwrapWebhookEventUnion()        {}
+func (HealthAlertTriggeredWebhookEvent) implUnwrapWebhookEventUnion()       {}
 func (LiveCallIncomingWebhookEvent) implUnwrapWebhookEventUnion()           {}
 func (LiveTransportConnectedWebhookEvent) implUnwrapWebhookEventUnion()     {}
 func (LiveTransportIncomingWebhookEvent) implUnwrapWebhookEventUnion()      {}
@@ -2138,6 +2241,8 @@ func (SafetyWarningIssuedWebhookEvent) implUnwrapWebhookEventUnion()        {}
 //	case webhooks.FineTuningJobCancelledWebhookEvent:
 //	case webhooks.FineTuningJobFailedWebhookEvent:
 //	case webhooks.FineTuningJobSucceededWebhookEvent:
+//	case webhooks.HealthAlertResolvedWebhookEvent:
+//	case webhooks.HealthAlertTriggeredWebhookEvent:
 //	case webhooks.LiveCallIncomingWebhookEvent:
 //	case webhooks.LiveTransportConnectedWebhookEvent:
 //	case webhooks.LiveTransportIncomingWebhookEvent:
@@ -2193,6 +2298,10 @@ func (u UnwrapWebhookEventUnion) AsAny() anyUnwrapWebhookEvent {
 		return u.AsFineTuningJobFailed()
 	case "fine_tuning.job.succeeded":
 		return u.AsFineTuningJobSucceeded()
+	case "health.alert.resolved":
+		return u.AsHealthAlertResolved()
+	case "health.alert.triggered":
+		return u.AsHealthAlertTriggered()
 	case "live.call.incoming":
 		return u.AsLiveCallIncoming()
 	case "live.transport.connected":
@@ -2312,6 +2421,16 @@ func (u UnwrapWebhookEventUnion) AsFineTuningJobFailed() (v FineTuningJobFailedW
 }
 
 func (u UnwrapWebhookEventUnion) AsFineTuningJobSucceeded() (v FineTuningJobSucceededWebhookEvent) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u UnwrapWebhookEventUnion) AsHealthAlertResolved() (v HealthAlertResolvedWebhookEvent) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u UnwrapWebhookEventUnion) AsHealthAlertTriggered() (v HealthAlertTriggeredWebhookEvent) {
 	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -2637,10 +2756,11 @@ func (r *WebhookEventTypeList) UnmarshalJSON(data []byte) error {
 type WebhookNewParams struct {
 	// The event types that trigger deliveries to this endpoint.
 	//
-	// Any of "batch.completed", "batch.failed", "batch.expired", "batch.cancelled",
-	// "response.completed", "response.failed", "response.cancelled",
-	// "response.incomplete", "eval.run.succeeded", "eval.run.failed",
-	// "eval.run.canceled", "fine_tuning.job.succeeded", "fine_tuning.job.failed",
+	// Any of "health.alert.triggered", "health.alert.resolved", "batch.completed",
+	// "batch.failed", "batch.expired", "batch.cancelled", "response.completed",
+	// "response.failed", "response.cancelled", "response.incomplete",
+	// "eval.run.succeeded", "eval.run.failed", "eval.run.canceled",
+	// "fine_tuning.job.succeeded", "fine_tuning.job.failed",
 	// "fine_tuning.job.cancelled", "realtime.call.incoming", "video.completed",
 	// "video.failed", "agent.environment.ready", "agent.environment.failed",
 	// "agent.environment.suspended", "agent.environment.expired",
@@ -2670,10 +2790,11 @@ type WebhookUpdateParams struct {
 	URL param.Opt[string] `json:"url,omitzero"`
 	// The complete set of event types that should trigger deliveries.
 	//
-	// Any of "batch.completed", "batch.failed", "batch.expired", "batch.cancelled",
-	// "response.completed", "response.failed", "response.cancelled",
-	// "response.incomplete", "eval.run.succeeded", "eval.run.failed",
-	// "eval.run.canceled", "fine_tuning.job.succeeded", "fine_tuning.job.failed",
+	// Any of "health.alert.triggered", "health.alert.resolved", "batch.completed",
+	// "batch.failed", "batch.expired", "batch.cancelled", "response.completed",
+	// "response.failed", "response.cancelled", "response.incomplete",
+	// "eval.run.succeeded", "eval.run.failed", "eval.run.canceled",
+	// "fine_tuning.job.succeeded", "fine_tuning.job.failed",
 	// "fine_tuning.job.cancelled", "realtime.call.incoming", "video.completed",
 	// "video.failed", "agent.environment.ready", "agent.environment.failed",
 	// "agent.environment.suspended", "agent.environment.expired",
@@ -2726,10 +2847,11 @@ func (r *WebhookRotateSecretParams) UnmarshalJSON(data []byte) error {
 type WebhookTestParams struct {
 	// The event type to send as a sample delivery.
 	//
-	// Any of "batch.completed", "batch.failed", "batch.expired", "batch.cancelled",
-	// "response.completed", "response.failed", "response.cancelled",
-	// "response.incomplete", "eval.run.succeeded", "eval.run.failed",
-	// "eval.run.canceled", "fine_tuning.job.succeeded", "fine_tuning.job.failed",
+	// Any of "health.alert.triggered", "health.alert.resolved", "batch.completed",
+	// "batch.failed", "batch.expired", "batch.cancelled", "response.completed",
+	// "response.failed", "response.cancelled", "response.incomplete",
+	// "eval.run.succeeded", "eval.run.failed", "eval.run.canceled",
+	// "fine_tuning.job.succeeded", "fine_tuning.job.failed",
 	// "fine_tuning.job.cancelled", "realtime.call.incoming", "video.completed",
 	// "video.failed", "agent.environment.ready", "agent.environment.failed",
 	// "agent.environment.suspended", "agent.environment.expired",
@@ -2752,6 +2874,8 @@ func (r *WebhookTestParams) UnmarshalJSON(data []byte) error {
 type WebhookTestParamsEventType string
 
 const (
+	WebhookTestParamsEventTypeHealthAlertTriggered       WebhookTestParamsEventType = "health.alert.triggered"
+	WebhookTestParamsEventTypeHealthAlertResolved        WebhookTestParamsEventType = "health.alert.resolved"
 	WebhookTestParamsEventTypeBatchCompleted             WebhookTestParamsEventType = "batch.completed"
 	WebhookTestParamsEventTypeBatchFailed                WebhookTestParamsEventType = "batch.failed"
 	WebhookTestParamsEventTypeBatchExpired               WebhookTestParamsEventType = "batch.expired"

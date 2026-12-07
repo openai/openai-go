@@ -3,7 +3,7 @@ package apijson_test
 import (
 	"testing"
 
-	"github.com/openai/openai-go/v3/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/apijson"
 )
 
 func TestMarshalMapRejectsEmptyKey(t *testing.T) {

@@ -5,14 +5,14 @@ package realtime
 import (
 	"encoding/json"
 
-	"github.com/openai/openai-go/v3/internal/apijson"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/packages/respjson"
-	"github.com/openai/openai-go/v3/responses"
-	"github.com/openai/openai-go/v3/shared"
-	"github.com/openai/openai-go/v3/shared/constant"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/packages/respjson"
+	"github.com/openai/openai-go/v4/responses"
+	"github.com/openai/openai-go/v4/shared"
+	"github.com/openai/openai-go/v4/shared/constant"
 	"github.com/tidwall/gjson"
 )
 
@@ -1840,12 +1840,13 @@ func (r *RealtimeAudioConfigParam) UnmarshalJSON(data []byte) error {
 type RealtimeAudioConfigInput struct {
 	// The format of the input audio.
 	Format RealtimeAudioFormatsUnion `json:"format"`
-	// Configuration for input audio noise reduction. This can be set to `null` to turn
-	// off. Noise reduction filters audio added to the input audio buffer before it is
-	// sent to VAD and the model. Filtering the audio can improve VAD and turn
+	// When you supply a `noise_reduction` object, you must set `type` to `near_field`
+	// or `far_field`. Set `noise_reduction` to `null` to turn off input audio noise
+	// reduction. Noise reduction filters audio added to the input audio buffer before
+	// it is sent to VAD and the model. Filtering the audio can improve VAD and turn
 	// detection accuracy (reducing false positives) and model performance by improving
 	// perception of the input audio.
-	NoiseReduction RealtimeAudioConfigInputNoiseReduction `json:"noise_reduction"`
+	NoiseReduction RealtimeAudioConfigInputNoiseReduction `json:"noise_reduction" api:"nullable"`
 	// Configuration for input audio transcription, defaults to off and can be set to
 	// `null` to turn off once on. Input audio transcription is not native to the
 	// model, since the model consumes audio directly. Transcription runs
@@ -1899,9 +1900,10 @@ func (r RealtimeAudioConfigInput) ToParam() RealtimeAudioConfigInputParam {
 	return param.Override[RealtimeAudioConfigInputParam](json.RawMessage(r.RawJSON()))
 }
 
-// Configuration for input audio noise reduction. This can be set to `null` to turn
-// off. Noise reduction filters audio added to the input audio buffer before it is
-// sent to VAD and the model. Filtering the audio can improve VAD and turn
+// When you supply a `noise_reduction` object, you must set `type` to `near_field`
+// or `far_field`. Set `noise_reduction` to `null` to turn off input audio noise
+// reduction. Noise reduction filters audio added to the input audio buffer before
+// it is sent to VAD and the model. Filtering the audio can improve VAD and turn
 // detection accuracy (reducing false positives) and model performance by improving
 // perception of the input audio.
 type RealtimeAudioConfigInputNoiseReduction struct {
@@ -1931,6 +1933,13 @@ func (r *RealtimeAudioConfigInputNoiseReduction) UnmarshalJSON(data []byte) erro
 }
 
 type RealtimeAudioConfigInputParam struct {
+	// When you supply a `noise_reduction` object, you must set `type` to `near_field`
+	// or `far_field`. Set `noise_reduction` to `null` to turn off input audio noise
+	// reduction. Noise reduction filters audio added to the input audio buffer before
+	// it is sent to VAD and the model. Filtering the audio can improve VAD and turn
+	// detection accuracy (reducing false positives) and model performance by improving
+	// perception of the input audio.
+	NoiseReduction RealtimeAudioConfigInputNoiseReductionParam `json:"noise_reduction,omitzero"`
 	// Configuration for turn detection, ether Server VAD or Semantic VAD. This can be
 	// set to `null` to turn off, in which case the client must manually trigger model
 	// response.
@@ -1950,12 +1959,6 @@ type RealtimeAudioConfigInputParam struct {
 	TurnDetection RealtimeAudioInputTurnDetectionUnionParam `json:"turn_detection,omitzero"`
 	// The format of the input audio.
 	Format RealtimeAudioFormatsUnionParam `json:"format,omitzero"`
-	// Configuration for input audio noise reduction. This can be set to `null` to turn
-	// off. Noise reduction filters audio added to the input audio buffer before it is
-	// sent to VAD and the model. Filtering the audio can improve VAD and turn
-	// detection accuracy (reducing false positives) and model performance by improving
-	// perception of the input audio.
-	NoiseReduction RealtimeAudioConfigInputNoiseReductionParam `json:"noise_reduction,omitzero"`
 	// Configuration for input audio transcription, defaults to off and can be set to
 	// `null` to turn off once on. Input audio transcription is not native to the
 	// model, since the model consumes audio directly. Transcription runs
@@ -1976,9 +1979,10 @@ func (r *RealtimeAudioConfigInputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Configuration for input audio noise reduction. This can be set to `null` to turn
-// off. Noise reduction filters audio added to the input audio buffer before it is
-// sent to VAD and the model. Filtering the audio can improve VAD and turn
+// When you supply a `noise_reduction` object, you must set `type` to `near_field`
+// or `far_field`. Set `noise_reduction` to `null` to turn off input audio noise
+// reduction. Noise reduction filters audio added to the input audio buffer before
+// it is sent to VAD and the model. Filtering the audio can improve VAD and turn
 // detection accuracy (reducing false positives) and model performance by improving
 // perception of the input audio.
 type RealtimeAudioConfigInputNoiseReductionParam struct {
@@ -4564,8 +4568,7 @@ type RealtimeResponse struct {
 	// tool calls, that was used in this response.
 	MaxOutputTokens RealtimeResponseMaxOutputTokensUnion `json:"max_output_tokens"`
 	// Set of 16 key-value pairs that can be attached to an object. This can be useful
-	// for storing additional information about the object in a structured format, and
-	// querying for objects via API or the dashboard.
+	// for storing additional information about the object in a structured format.
 	//
 	// Keys are strings with a maximum length of 64 characters. Values are strings with
 	// a maximum length of 512 characters.
@@ -5046,14 +5049,18 @@ type RealtimeResponseCreateParams struct {
 	// reasoning Realtime models such as `gpt-realtime-2`.
 	ParallelToolCalls param.Opt[bool] `json:"parallel_tool_calls,omitzero"`
 	// Set of 16 key-value pairs that can be attached to an object. This can be useful
-	// for storing additional information about the object in a structured format, and
-	// querying for objects via API or the dashboard.
+	// for storing additional information about the object in a structured format.
 	//
 	// Keys are strings with a maximum length of 64 characters. Values are strings with
 	// a maximum length of 512 characters.
 	Metadata shared.Metadata `json:"metadata,omitzero"`
 	// Reference to a prompt template and its variables.
-	// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+	//
+	// This field is deprecated in favor of
+	// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+	// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
+	//
+	// Deprecated: deprecated
 	Prompt responses.ResponsePromptParam `json:"prompt,omitzero"`
 	// Configuration for audio input and output.
 	Audio RealtimeResponseCreateAudioOutputParam `json:"audio,omitzero"`
@@ -6406,7 +6413,12 @@ type RealtimeSessionCreateRequest struct {
 	// reasoning Realtime models such as `gpt-realtime-2`.
 	ParallelToolCalls bool `json:"parallel_tool_calls"`
 	// Reference to a prompt template and its variables.
-	// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+	//
+	// This field is deprecated in favor of
+	// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+	// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
+	//
+	// Deprecated: deprecated
 	Prompt responses.ResponsePrompt `json:"prompt" api:"nullable"`
 	// Configuration for reasoning-capable Realtime models such as `gpt-realtime-2`.
 	Reasoning RealtimeReasoning `json:"reasoning"`
@@ -6579,7 +6591,12 @@ type RealtimeSessionCreateRequestParam struct {
 	// reasoning Realtime models such as `gpt-realtime-2`.
 	ParallelToolCalls param.Opt[bool] `json:"parallel_tool_calls,omitzero"`
 	// Reference to a prompt template and its variables.
-	// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+	//
+	// This field is deprecated in favor of
+	// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+	// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
+	//
+	// Deprecated: deprecated
 	Prompt responses.ResponsePromptParam `json:"prompt,omitzero"`
 	// Realtime API can write session traces to the
 	// [Traces Dashboard](https://platform.openai.com/logs?api=traces). Set to null to
@@ -7614,7 +7631,7 @@ type RealtimeTranscriptionSessionAudioInput struct {
 	// sent to VAD and the model. Filtering the audio can improve VAD and turn
 	// detection accuracy (reducing false positives) and model performance by improving
 	// perception of the input audio.
-	NoiseReduction RealtimeTranscriptionSessionAudioInputNoiseReduction `json:"noise_reduction"`
+	NoiseReduction RealtimeTranscriptionSessionAudioInputNoiseReduction `json:"noise_reduction" api:"nullable"`
 	// Configuration for input audio transcription, defaults to off and can be set to
 	// `null` to turn off once on. Input audio transcription is not native to the
 	// model, since the model consumes audio directly. Transcription runs
@@ -7700,6 +7717,12 @@ func (r *RealtimeTranscriptionSessionAudioInputNoiseReduction) UnmarshalJSON(dat
 }
 
 type RealtimeTranscriptionSessionAudioInputParam struct {
+	// Configuration for input audio noise reduction. This can be set to `null` to turn
+	// off. Noise reduction filters audio added to the input audio buffer before it is
+	// sent to VAD and the model. Filtering the audio can improve VAD and turn
+	// detection accuracy (reducing false positives) and model performance by improving
+	// perception of the input audio.
+	NoiseReduction RealtimeTranscriptionSessionAudioInputNoiseReductionParam `json:"noise_reduction,omitzero"`
 	// Configuration for turn detection, ether Server VAD or Semantic VAD. This can be
 	// set to `null` to turn off, in which case the client must manually trigger model
 	// response.
@@ -7719,12 +7742,6 @@ type RealtimeTranscriptionSessionAudioInputParam struct {
 	TurnDetection RealtimeTranscriptionSessionAudioInputTurnDetectionUnionParam `json:"turn_detection,omitzero"`
 	// The PCM audio format. Only a 24kHz sample rate is supported.
 	Format RealtimeAudioFormatsUnionParam `json:"format,omitzero"`
-	// Configuration for input audio noise reduction. This can be set to `null` to turn
-	// off. Noise reduction filters audio added to the input audio buffer before it is
-	// sent to VAD and the model. Filtering the audio can improve VAD and turn
-	// detection accuracy (reducing false positives) and model performance by improving
-	// perception of the input audio.
-	NoiseReduction RealtimeTranscriptionSessionAudioInputNoiseReductionParam `json:"noise_reduction,omitzero"`
 	// Configuration for input audio transcription, defaults to off and can be set to
 	// `null` to turn off once on. Input audio transcription is not native to the
 	// model, since the model consumes audio directly. Transcription runs
@@ -8301,7 +8318,7 @@ func init() {
 type RealtimeTranslationClientSecretCreateRequestParam struct {
 	// Realtime translation session configuration. Translation sessions stream source
 	// audio in and translated audio plus transcript deltas out continuously.
-	Session RealtimeTranslationSessionCreateRequestParam `json:"session,omitzero" api:"required"`
+	Session RealtimeTranslationSessionCreateRequestParam `json:"session" api:"required"`
 	// Configuration for the client secret expiration. Expiration refers to the time
 	// after which a client secret will no longer be valid for creating sessions. The
 	// session itself may continue after that time once started. A secret can be used

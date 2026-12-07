@@ -46,14 +46,12 @@ for module in $modules; do
   )
 done
 
-# This example is excluded on Linux because its audio dependency needs native
-# system libraries there. Analyze it on a supported target without repeating
-# the full SDK analysis: the SDK and consumer select the same source on both.
+# Keep cross-platform coverage for every runnable example, including new ones.
 if { [ "$scope" = all ] || [ "$scope" = windows ]; } && [ "$lint_tests" = true ] && [ "$(go env GOOS)" = linux ]; then
   (
     cd examples
     GOOS=windows GOARCH=arm64 CGO_ENABLED=0 \
       "$lint_runner" run --config="$repo_root/.golangci.yml" --tests=true \
-      ./audio-text-to-speech
+      ./...
   )
 fi

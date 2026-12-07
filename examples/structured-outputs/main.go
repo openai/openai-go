@@ -1,3 +1,11 @@
+// Decode a structured Responses final answer into a Go value.
+//
+// Usage (from this directory; requires Go 1.26 or later):
+// Set OPENAI_API_KEY.
+//
+//	go run .
+//
+// See README.md for setup, expected output, and live tests.
 package main
 
 import (
@@ -5,11 +13,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/invopop/jsonschema"
 	"github.com/openai/openai-go/examples/internal/errutil"
-	"github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/responses"
+	"github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/responses"
 )
 
 // A struct that will be converted to a Structured Outputs response schema.
@@ -58,7 +67,7 @@ func GenerateSchema[T any]() (map[string]any, error) {
 
 func historicalComputerParams(question string, schema map[string]any) responses.ResponseNewParams {
 	return responses.ResponseNewParams{
-		Model: openai.ChatModelGPT5_2,
+		Model: openai.ChatModelGPT6_2Sol,
 		Input: responses.ResponseNewParamsInputUnion{
 			OfString: openai.String(question),
 		},
@@ -116,12 +125,13 @@ func historicalComputerFromResponse(response *responses.Response) (*HistoricalCo
 
 func main() {
 	client := openai.NewClient()
-	ctx := context.Background()
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+	defer cancel()
 
 	question := "What computer ran the first neural network?"
 
-	print("> ")
-	println(question)
+	fmt.Print("> ")
+	fmt.Println(question)
 
 	schema, err := GenerateSchema[HistoricalComputer]()
 	if err != nil {

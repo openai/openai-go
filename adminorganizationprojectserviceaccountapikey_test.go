@@ -8,9 +8,9 @@ import (
 	"os"
 	"testing"
 
-	"github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/internal/testutil"
-	"github.com/openai/openai-go/v3/option"
+	"github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/internal/testutil"
+	"github.com/openai/openai-go/v4/option"
 )
 
 func TestAdminOrganizationProjectServiceAccountAPIKeyNewWithOptionalParams(t *testing.T) {
@@ -35,6 +35,9 @@ func TestAdminOrganizationProjectServiceAccountAPIKeyNewWithOptionalParams(t *te
 			ExpiresInSeconds: openai.Int(1),
 			Name:             openai.String("name"),
 			Scopes:           []string{"string"},
+			SpendLimit: openai.AdminOrganizationProjectServiceAccountAPIKeyNewParamsSpendLimit{
+				ThresholdAmount: 1,
+			},
 		},
 	)
 	if err != nil {

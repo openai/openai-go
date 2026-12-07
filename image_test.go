@@ -10,9 +10,9 @@ import (
 	"os"
 	"testing"
 
-	"github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/internal/testutil"
-	"github.com/openai/openai-go/v3/option"
+	"github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/internal/testutil"
+	"github.com/openai/openai-go/v4/option"
 )
 
 func TestImageNewVariationWithOptionalParams(t *testing.T) {
@@ -64,7 +64,7 @@ func TestImageEditWithOptionalParams(t *testing.T) {
 		Image: openai.ImageEditParamsImageUnion{
 			OfFile: io.Reader(bytes.NewBuffer([]byte("Example data"))),
 		},
-		Prompt:            "A cute baby sea otter wearing a beret",
+		Prompt:            "Add a watercolor effect to this image",
 		Background:        openai.ImageEditParamsBackgroundTransparent,
 		Complexity:        openai.ImageEditParamsComplexityLow,
 		FrameCount:        openai.Int(2),
@@ -72,7 +72,8 @@ func TestImageEditWithOptionalParams(t *testing.T) {
 		InputFidelity:     openai.ImageEditParamsInputFidelityHigh,
 		Markup:            io.Reader(bytes.NewBuffer([]byte("Example data"))),
 		Mask:              io.Reader(bytes.NewBuffer([]byte("Example data"))),
-		Model:             openai.ImageModelGPTImage1_5,
+		Model:             openai.ImageModelGPTImage2_6Flare,
+		Moderation:        openai.ImageEditParamsModerationAuto,
 		N:                 openai.Int(1),
 		OutputCompression: openai.Int(100),
 		OutputFormat:      openai.ImageEditParamsOutputFormatPNG,
@@ -118,7 +119,7 @@ func TestImageGenerateWithOptionalParams(t *testing.T) {
 		Complexity:        openai.ImageGenerateParamsComplexityLow,
 		FrameCount:        openai.Int(2),
 		FrameDurationMs:   openai.Int(20),
-		Model:             openai.ImageModelGPTImage2_5Flare,
+		Model:             openai.ImageModelGPTImage2_6Flare,
 		Moderation:        openai.ImageGenerateParamsModerationLow,
 		N:                 openai.Int(1),
 		OutputCompression: openai.Int(100),

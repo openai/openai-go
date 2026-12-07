@@ -6,6 +6,12 @@
 
 Most SDK source is Castiron-generated. Before editing, follow [Modifying/Adding code](CONTRIBUTING.md#modifyingadding-code) to identify ownership; generated files may lack identifying headers. Fix recurring generated defects upstream and regenerate. Keep handwritten policy, automation, tests, and examples small; alter exported APIs only when explicitly required.
 
+## Examples
+
+- Each runnable `examples/<name>` directory must have a README with prerequisites, usage, expected output, and test instructions, and run independently with `go run .` from that directory in the shared examples module.
+- Start every example's `main.go` with a comment describing its purpose, required configuration or inputs, and a copyable usage command. Keep this comment consistent with its README.
+- Use the Responses API for text-generation examples rather than adding Chat Completions examples. Keep live tests opt-in and use synthetic inputs.
+
 ## Security requirements
 
 Read and apply [CONTRIBUTING.md#security-requirements](CONTRIBUTING.md#security-requirements) for credentials, diagnostic redaction, dependency review, action pins, CI permissions, CODEOWNER review, and artifact-appropriate validation. Report vulnerabilities privately through [SECURITY.md](SECURITY.md), never public issues/PRs/discussions.

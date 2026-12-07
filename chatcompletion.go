@@ -10,16 +10,16 @@ import (
 	"net/url"
 	"slices"
 
-	"github.com/openai/openai-go/v3/internal/apijson"
-	"github.com/openai/openai-go/v3/internal/apiquery"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/pagination"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/packages/respjson"
-	"github.com/openai/openai-go/v3/packages/ssestream"
-	"github.com/openai/openai-go/v3/shared"
-	"github.com/openai/openai-go/v3/shared/constant"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/apiquery"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/pagination"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/packages/respjson"
+	"github.com/openai/openai-go/v4/packages/ssestream"
+	"github.com/openai/openai-go/v4/shared"
+	"github.com/openai/openai-go/v4/shared/constant"
 )
 
 // Given a list of messages comprising a conversation, the model will return a
@@ -193,8 +193,7 @@ type ChatCompletion struct {
 	// The object type, which is always `chat.completion`.
 	Object constant.ChatCompletion `json:"object" default:"chat.completion"`
 	// Set of 16 key-value pairs that can be attached to an object. This can be useful
-	// for storing additional information about the object in a structured format, and
-	// querying for objects via API or the dashboard.
+	// for storing additional information about the object in a structured format.
 	//
 	// Keys are strings with a maximum length of 64 characters. Values are strings with
 	// a maximum length of 512 characters.
@@ -688,7 +687,7 @@ const (
 // The properties AllowedTools, Type are required.
 type ChatCompletionAllowedToolChoiceParam struct {
 	// Constrains the tools available to the model to a pre-defined set.
-	AllowedTools ChatCompletionAllowedToolsParam `json:"allowed_tools,omitzero" api:"required"`
+	AllowedTools ChatCompletionAllowedToolsParam `json:"allowed_tools" api:"required"`
 	// Allowed tool configuration type. Always `allowed_tools`.
 	//
 	// This field can be elided, and will marshal its zero value as "allowed_tools".
@@ -1826,7 +1825,7 @@ func init() {
 //
 // The properties File, Type are required.
 type ChatCompletionContentPartFileParam struct {
-	File ChatCompletionContentPartFileFileParam `json:"file,omitzero" api:"required"`
+	File ChatCompletionContentPartFileFileParam `json:"file" api:"required"`
 	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
 	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
 	// not rounded to a token block.
@@ -1990,7 +1989,7 @@ func (r *ChatCompletionContentPartImagePromptCacheBreakpoint) UnmarshalJSON(data
 //
 // The properties ImageURL, Type are required.
 type ChatCompletionContentPartImageParam struct {
-	ImageURL ChatCompletionContentPartImageImageURLParam `json:"image_url,omitzero" api:"required"`
+	ImageURL ChatCompletionContentPartImageImageURLParam `json:"image_url" api:"required"`
 	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
 	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
 	// not rounded to a token block.
@@ -2076,7 +2075,7 @@ func init() {
 //
 // The properties InputAudio, Type are required.
 type ChatCompletionContentPartInputAudioParam struct {
-	InputAudio ChatCompletionContentPartInputAudioInputAudioParam `json:"input_audio,omitzero" api:"required"`
+	InputAudio ChatCompletionContentPartInputAudioInputAudioParam `json:"input_audio" api:"required"`
 	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
 	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
 	// not rounded to a token block.
@@ -2303,7 +2302,7 @@ func init() {
 // The properties Custom, Type are required.
 type ChatCompletionCustomToolParam struct {
 	// Properties of the custom tool.
-	Custom ChatCompletionCustomToolCustomParam `json:"custom,omitzero" api:"required"`
+	Custom ChatCompletionCustomToolCustomParam `json:"custom" api:"required"`
 	// The type of the custom tool. Always `custom`.
 	//
 	// This field can be elided, and will marshal its zero value as "custom".
@@ -2411,7 +2410,7 @@ func (r *ChatCompletionCustomToolCustomFormatTextParam) UnmarshalJSON(data []byt
 // The properties Grammar, Type are required.
 type ChatCompletionCustomToolCustomFormatGrammarParam struct {
 	// Your chosen grammar.
-	Grammar ChatCompletionCustomToolCustomFormatGrammarGrammarParam `json:"grammar,omitzero" api:"required"`
+	Grammar ChatCompletionCustomToolCustomFormatGrammarGrammarParam `json:"grammar" api:"required"`
 	// Grammar format. Always `grammar`.
 	//
 	// This field can be elided, and will marshal its zero value as "grammar".
@@ -2573,7 +2572,7 @@ func (r *ChatCompletionFunctionMessageParam) UnmarshalJSON(data []byte) error {
 //
 // The properties Function, Type are required.
 type ChatCompletionFunctionToolParam struct {
-	Function shared.FunctionDefinitionParam `json:"function,omitzero" api:"required"`
+	Function shared.FunctionDefinitionParam `json:"function" api:"required"`
 	// The type of the tool. Currently, only `function` is supported.
 	//
 	// This field can be elided, and will marshal its zero value as "function".
@@ -2768,7 +2767,7 @@ type ChatCompletionMessageCustomToolCallParam struct {
 	// The ID of the tool call.
 	ID string `json:"id" api:"required"`
 	// The custom tool that the model called.
-	Custom ChatCompletionMessageCustomToolCallCustomParam `json:"custom,omitzero" api:"required"`
+	Custom ChatCompletionMessageCustomToolCallCustomParam `json:"custom" api:"required"`
 	// The type of the tool. Always `custom`.
 	//
 	// This field can be elided, and will marshal its zero value as "custom".
@@ -2868,7 +2867,7 @@ type ChatCompletionMessageFunctionToolCallParam struct {
 	// The ID of the tool call.
 	ID string `json:"id" api:"required"`
 	// The function that the model called.
-	Function ChatCompletionMessageFunctionToolCallFunctionParam `json:"function,omitzero" api:"required"`
+	Function ChatCompletionMessageFunctionToolCallFunctionParam `json:"function" api:"required"`
 	// The type of the tool. Currently, only `function` is supported.
 	//
 	// This field can be elided, and will marshal its zero value as "function".
@@ -3264,7 +3263,7 @@ func init() {
 //
 // The properties Function, Type are required.
 type ChatCompletionNamedToolChoiceParam struct {
-	Function ChatCompletionNamedToolChoiceFunctionParam `json:"function,omitzero" api:"required"`
+	Function ChatCompletionNamedToolChoiceFunctionParam `json:"function" api:"required"`
 	// For function calling, the type is always `function`.
 	//
 	// This field can be elided, and will marshal its zero value as "function".
@@ -3300,7 +3299,7 @@ func (r *ChatCompletionNamedToolChoiceFunctionParam) UnmarshalJSON(data []byte) 
 //
 // The properties Custom, Type are required.
 type ChatCompletionNamedToolChoiceCustomParam struct {
-	Custom ChatCompletionNamedToolChoiceCustomCustomParam `json:"custom,omitzero" api:"required"`
+	Custom ChatCompletionNamedToolChoiceCustomCustomParam `json:"custom" api:"required"`
 	// For custom tool calling, the type is always `custom`.
 	//
 	// This field can be elided, and will marshal its zero value as "custom".
@@ -3895,9 +3894,9 @@ type ChatCompletionNewParams struct {
 	// [images](https://developers.openai.com/api/docs/guides/images-vision), and
 	// [audio](https://developers.openai.com/api/docs/guides/audio).
 	Messages []ChatCompletionMessageParamUnion `json:"messages,omitzero" api:"required"`
-	// Model ID used to generate the response, like `gpt-6-astra` or `o3`. OpenAI
-	// offers a wide range of models with different capabilities, performance
-	// characteristics, and price points. Refer to the
+	// Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+	// wide range of models with different capabilities, performance characteristics,
+	// and price points. Refer to the
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
 	Model shared.ChatModel `json:"model,omitzero" api:"required"`
@@ -3921,9 +3920,10 @@ type ChatCompletionNewParams struct {
 	// compatible with
 	// [o-series models](https://developers.openai.com/api/docs/guides/reasoning).
 	MaxTokens param.Opt[int64] `json:"max_tokens,omitzero"`
-	// How many chat completion choices to generate for each input message. Note that
-	// you will be charged based on the number of generated tokens across all of the
-	// choices. Keep `n` as `1` to minimize costs.
+	// How many chat completion choices to generate for each input message. Omit `n` to
+	// generate one choice. Newer models reject an explicit `n`, even `n=1`. When
+	// requesting multiple choices, you are billed for generated tokens across all
+	// choices.
 	N param.Opt[int64] `json:"n,omitzero"`
 	// Number between -2.0 and 2.0. Positive values penalize new tokens based on
 	// whether they appear in the text so far, increasing the model's likelihood to
@@ -3993,8 +3993,7 @@ type ChatCompletionNewParams struct {
 	// or exclusive selection of the relevant token.
 	LogitBias map[string]int64 `json:"logit_bias,omitzero"`
 	// Set of 16 key-value pairs that can be attached to an object. This can be useful
-	// for storing additional information about the object in a structured format, and
-	// querying for objects via API or the dashboard.
+	// for storing additional information about the object in a structured format.
 	//
 	// Keys are strings with a maximum length of 64 characters. Values are strings with
 	// a maximum length of 512 characters.
@@ -4068,7 +4067,7 @@ type ChatCompletionNewParams struct {
 	//
 	// Any of "auto", "default", "flex", "scale", "priority", "fast".
 	ServiceTier ChatCompletionNewParamsServiceTier `json:"service_tier,omitzero"`
-	// Not supported with latest reasoning models `o3` and `o4-mini`.
+	// Not supported with reasoning models `o3` and `o4-mini`.
 	//
 	// Up to 4 sequences where the API will stop generating further tokens. The
 	// returned text will not contain the stop sequence.
@@ -4506,7 +4505,7 @@ func init() {
 // The properties Approximate, Type are required.
 type ChatCompletionNewParamsWebSearchOptionsUserLocation struct {
 	// Approximate location parameters for the search.
-	Approximate ChatCompletionNewParamsWebSearchOptionsUserLocationApproximate `json:"approximate,omitzero" api:"required"`
+	Approximate ChatCompletionNewParamsWebSearchOptionsUserLocationApproximate `json:"approximate" api:"required"`
 	// The type of location approximation. Always `approximate`.
 	//
 	// This field can be elided, and will marshal its zero value as "approximate".
@@ -4547,8 +4546,7 @@ func (r *ChatCompletionNewParamsWebSearchOptionsUserLocationApproximate) Unmarsh
 
 type ChatCompletionUpdateParams struct {
 	// Set of 16 key-value pairs that can be attached to an object. This can be useful
-	// for storing additional information about the object in a structured format, and
-	// querying for objects via API or the dashboard.
+	// for storing additional information about the object in a structured format.
 	//
 	// Keys are strings with a maximum length of 64 characters. Values are strings with
 	// a maximum length of 512 characters.

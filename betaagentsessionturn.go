@@ -9,13 +9,13 @@ import (
 	"net/url"
 	"slices"
 
-	"github.com/openai/openai-go/v3/internal/apijson"
-	"github.com/openai/openai-go/v3/internal/apiquery"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/pagination"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/packages/respjson"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/apiquery"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/pagination"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/packages/respjson"
 )
 
 // BetaAgentSessionTurnService contains methods and other services that help with
@@ -119,8 +119,9 @@ type Turn struct {
 	Status TurnStatus `json:"status" api:"required"`
 	// The ID of the subagent that ran the turn, if applicable.
 	SubagentID string `json:"subagent_id" api:"required"`
-	// Best-effort token usage for the turn, or null if unknown. Recorded usage may
-	// change.
+	// Best-effort token usage for the turn, or null if unknown. A root turn includes
+	// usage from subagent turns attributed to it. A subagent turn reports its own
+	// usage. Recorded usage may change.
 	Usage TokenUsage `json:"usage" api:"required"`
 	// Prompt cache lifetime selected when this turn started, including an inherited
 	// session TTL. Null when the turn used the model default or no TTL was recorded.

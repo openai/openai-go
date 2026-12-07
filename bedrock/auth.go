@@ -18,8 +18,8 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	v4 "github.com/aws/aws-sdk-go-v2/aws/signer/v4"
 	awsconfig "github.com/aws/aws-sdk-go-v2/config"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
 )
 
 const (
@@ -85,7 +85,9 @@ func newClientOptions(
 	}
 	opts = append(opts, userOpts...)
 	opts = append(opts, requestconfig.WithRequestFinalizer(func(rc *requestconfig.RequestConfig) error {
-		if resolved.mode != authModeSkip && (rc.APIKey != "" || rc.AdminAPIKey != "") {
+		if resolved.mode == authModeSkip {
+			rc.UseSelectedOpenAIWorkloadTransport()
+		} else if rc.APIKey != "" || rc.AdminAPIKey != "" {
 			return errors.New("bedrock: provider authentication cannot be combined with an OpenAI API key; configure authentication in `bedrock.Config`")
 		}
 		if !sameBaseURL(rc.BaseURL, resolved.baseURL) {

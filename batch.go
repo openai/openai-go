@@ -9,15 +9,15 @@ import (
 	"net/url"
 	"slices"
 
-	"github.com/openai/openai-go/v3/internal/apijson"
-	"github.com/openai/openai-go/v3/internal/apiquery"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/pagination"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/packages/respjson"
-	"github.com/openai/openai-go/v3/shared"
-	"github.com/openai/openai-go/v3/shared/constant"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/apiquery"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/pagination"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/packages/respjson"
+	"github.com/openai/openai-go/v4/shared"
+	"github.com/openai/openai-go/v4/shared/constant"
 )
 
 // Create large batches of API requests to run asynchronously.
@@ -139,13 +139,12 @@ type Batch struct {
 	// The Unix timestamp (in seconds) for when the batch started processing.
 	InProgressAt int64 `json:"in_progress_at" format:"unixtime"`
 	// Set of 16 key-value pairs that can be attached to an object. This can be useful
-	// for storing additional information about the object in a structured format, and
-	// querying for objects via API or the dashboard.
+	// for storing additional information about the object in a structured format.
 	//
 	// Keys are strings with a maximum length of 64 characters. Values are strings with
 	// a maximum length of 512 characters.
 	Metadata shared.Metadata `json:"metadata" api:"nullable"`
-	// Model ID used to process the batch, like `gpt-6-astra`. OpenAI offers a wide
+	// Model ID used to process the batch, like `gpt-6.2-astra`. OpenAI offers a wide
 	// range of models with different capabilities, performance characteristics, and
 	// price points. Refer to the
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
@@ -352,16 +351,12 @@ type BatchNewParams struct {
 	//
 	// Any of "24h".
 	CompletionWindow BatchNewParamsCompletionWindow `json:"completion_window,omitzero" api:"required"`
-	// The endpoint to be used for all requests in the batch. Currently
-	// `/v1/responses`, `/v1/chat/completions`, `/v1/embeddings`, `/v1/completions`,
-	// `/v1/moderations`, `/v1/images/generations`, `/v1/images/edits`, and
-	// `/v1/videos` are supported. Note that `/v1/embeddings` batches are also
-	// restricted to a maximum of 50,000 embedding inputs across all requests in the
-	// batch.
+	// The endpoint for all requests in the batch. Batches using `/v1/embeddings` can
+	// contain at most 50,000 embedding inputs across all requests.
 	//
 	// Any of "/v1/responses", "/v1/chat/completions", "/v1/embeddings",
 	// "/v1/completions", "/v1/moderations", "/v1/images/generations",
-	// "/v1/images/edits", "/v1/videos".
+	// "/v1/images/edits".
 	Endpoint BatchNewParamsEndpoint `json:"endpoint,omitzero" api:"required"`
 	// The ID of an uploaded file that contains requests for the new batch.
 	//
@@ -375,8 +370,7 @@ type BatchNewParams struct {
 	// requests, and can be up to 200 MB in size.
 	InputFileID string `json:"input_file_id" api:"required"`
 	// Set of 16 key-value pairs that can be attached to an object. This can be useful
-	// for storing additional information about the object in a structured format, and
-	// querying for objects via API or the dashboard.
+	// for storing additional information about the object in a structured format.
 	//
 	// Keys are strings with a maximum length of 64 characters. Values are strings with
 	// a maximum length of 512 characters.
@@ -403,12 +397,8 @@ const (
 	BatchNewParamsCompletionWindow24h BatchNewParamsCompletionWindow = "24h"
 )
 
-// The endpoint to be used for all requests in the batch. Currently
-// `/v1/responses`, `/v1/chat/completions`, `/v1/embeddings`, `/v1/completions`,
-// `/v1/moderations`, `/v1/images/generations`, `/v1/images/edits`, and
-// `/v1/videos` are supported. Note that `/v1/embeddings` batches are also
-// restricted to a maximum of 50,000 embedding inputs across all requests in the
-// batch.
+// The endpoint for all requests in the batch. Batches using `/v1/embeddings` can
+// contain at most 50,000 embedding inputs across all requests.
 type BatchNewParamsEndpoint string
 
 const (
@@ -419,7 +409,6 @@ const (
 	BatchNewParamsEndpointV1Moderations       BatchNewParamsEndpoint = "/v1/moderations"
 	BatchNewParamsEndpointV1ImagesGenerations BatchNewParamsEndpoint = "/v1/images/generations"
 	BatchNewParamsEndpointV1ImagesEdits       BatchNewParamsEndpoint = "/v1/images/edits"
-	BatchNewParamsEndpointV1Videos            BatchNewParamsEndpoint = "/v1/videos"
 )
 
 // The expiration policy for the output and/or error file that are generated for a

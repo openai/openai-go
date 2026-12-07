@@ -12,15 +12,15 @@ import (
 	"net/url"
 	"slices"
 
-	"github.com/openai/openai-go/v3/internal/apijson"
-	"github.com/openai/openai-go/v3/internal/apiquery"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/packages/respjson"
-	"github.com/openai/openai-go/v3/packages/ssestream"
-	"github.com/openai/openai-go/v3/shared"
-	"github.com/openai/openai-go/v3/shared/constant"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/apiquery"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/packages/respjson"
+	"github.com/openai/openai-go/v4/packages/ssestream"
+	"github.com/openai/openai-go/v4/shared"
+	"github.com/openai/openai-go/v4/shared/constant"
 )
 
 // Create and manage model responses.
@@ -231,21 +231,27 @@ type CompactedResponse struct {
 	Object constant.ResponseCompaction `json:"object" default:"response.compaction"`
 	// The compacted list of output items. This is a list of all user messages,
 	// followed by a single compaction item.
-	Output []ResponseOutputItemUnion `json:"output" api:"required"`
+	Output []ResponseItemUnion `json:"output" api:"required"`
 	// Token accounting for the compaction pass, including cached, reasoning, and total
 	// tokens.
 	Usage ResponseUsage          `json:"usage" api:"required"`
 	Image CompactedResponseImage `json:"image"`
+	// A stable identifier that was used for safety monitoring and abuse detection.
+	SafetyIdentifier string `json:"safety_identifier" api:"nullable"`
+	// The service tier used for compaction, when reported.
+	ServiceTier string `json:"service_tier"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		ID          respjson.Field
-		CreatedAt   respjson.Field
-		Object      respjson.Field
-		Output      respjson.Field
-		Usage       respjson.Field
-		Image       respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		ID               respjson.Field
+		CreatedAt        respjson.Field
+		Object           respjson.Field
+		Output           respjson.Field
+		Usage            respjson.Field
+		Image            respjson.Field
+		SafetyIdentifier respjson.Field
+		ServiceTier      respjson.Field
+		ExtraFields      map[string]respjson.Field
+		raw              string
 	} `json:"-"`
 }
 
@@ -1300,7 +1306,10 @@ type ContainerAuto struct {
 	MemoryLimit ContainerAutoMemoryLimit `json:"memory_limit" api:"nullable"`
 	// Network access policy for the container.
 	NetworkPolicy ContainerAutoNetworkPolicyUnion `json:"network_policy"`
-	// An optional list of skills referenced by id or inline data.
+	// An optional list of skills referenced by id or inline data. Across all inline
+	// skills in this list, decoded ZIP data must total at most 50 MiB and Base64 text
+	// must total at most 70,254,592 characters, including line breaks. Skill
+	// references do not count toward these limits.
 	Skills []ContainerAutoSkillUnion `json:"skills"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -1490,7 +1499,10 @@ type ContainerAutoParam struct {
 	FileIDs []string `json:"file_ids,omitzero"`
 	// Network access policy for the container.
 	NetworkPolicy ContainerAutoNetworkPolicyUnionParam `json:"network_policy,omitzero"`
-	// An optional list of skills referenced by id or inline data.
+	// An optional list of skills referenced by id or inline data. Across all inline
+	// skills in this list, decoded ZIP data must total at most 50 MiB and Base64 text
+	// must total at most 70,254,592 characters, including line breaks. Skill
+	// references do not count toward these limits.
 	Skills []ContainerAutoSkillUnionParam `json:"skills,omitzero"`
 	// Automatically creates a container for this request
 	//
@@ -2784,7 +2796,7 @@ type InlineSkillParam struct {
 	// The name of the skill.
 	Name string `json:"name" api:"required"`
 	// Inline skill payload
-	Source InlineSkillSourceParam `json:"source,omitzero" api:"required"`
+	Source InlineSkillSourceParam `json:"source" api:"required"`
 	// Defines an inline skill for this request.
 	//
 	// This field can be elided, and will marshal its zero value as "inline".
@@ -3602,15 +3614,14 @@ type Response struct {
 	// swap out system (or developer) messages in new responses.
 	Instructions ResponseInstructionsUnion `json:"instructions" api:"required"`
 	// Set of 16 key-value pairs that can be attached to an object. This can be useful
-	// for storing additional information about the object in a structured format, and
-	// querying for objects via API or the dashboard.
+	// for storing additional information about the object in a structured format.
 	//
 	// Keys are strings with a maximum length of 64 characters. Values are strings with
 	// a maximum length of 512 characters.
 	Metadata shared.Metadata `json:"metadata" api:"required"`
-	// Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide
-	// range of models with different capabilities, performance characteristics, and
-	// price points. Refer to the
+	// Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+	// wide range of models with different capabilities, performance characteristics,
+	// and price points. Refer to the
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
 	Model shared.ResponsesModel `json:"model" api:"required"`
@@ -3692,7 +3703,12 @@ type Response struct {
 	// Cannot be used in conjunction with `conversation`.
 	PreviousResponseID string `json:"previous_response_id" api:"nullable"`
 	// Reference to a prompt template and its variables.
-	// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+	//
+	// This field is deprecated in favor of
+	// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+	// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
+	//
+	// Deprecated: deprecated
 	Prompt ResponsePrompt `json:"prompt" api:"nullable"`
 	// Prompt cache diagnostics requested for this response.
 	PromptCacheDiagnostics ResponsePromptCacheDiagnosticsUnion `json:"prompt_cache_diagnostics"`
@@ -12071,7 +12087,7 @@ func (r *ResponseInputAudioInputAudio) UnmarshalJSON(data []byte) error {
 //
 // The properties InputAudio, Type are required.
 type ResponseInputAudioParam struct {
-	InputAudio ResponseInputAudioInputAudioParam `json:"input_audio,omitzero" api:"required"`
+	InputAudio ResponseInputAudioInputAudioParam `json:"input_audio" api:"required"`
 	// The type of the input item. Always `input_audio`.
 	//
 	// This field can be elided, and will marshal its zero value as "input_audio".
@@ -17057,7 +17073,7 @@ type ResponseInputItemComputerCallOutputParam struct {
 	// The ID of the computer tool call that produced the output.
 	CallID string `json:"call_id" api:"required"`
 	// A computer screenshot image used with the computer use tool.
-	Output ResponseComputerToolCallOutputScreenshotParam `json:"output,omitzero" api:"required"`
+	Output ResponseComputerToolCallOutputScreenshotParam `json:"output" api:"required"`
 	// The ID of the computer tool call output.
 	ID param.Opt[string] `json:"id,omitzero"`
 	// The safety checks reported by the API that have been acknowledged by the
@@ -17476,7 +17492,7 @@ type ResponseInputItemLocalShellCallParam struct {
 	// The unique ID of the local shell call.
 	ID string `json:"id" api:"required"`
 	// Execute a shell command on the server.
-	Action ResponseInputItemLocalShellCallActionParam `json:"action,omitzero" api:"required"`
+	Action ResponseInputItemLocalShellCallActionParam `json:"action" api:"required"`
 	// The unique ID of the local shell tool call generated by the model.
 	CallID string `json:"call_id" api:"required"`
 	// The status of the local shell call.
@@ -17572,7 +17588,7 @@ func init() {
 // The properties Action, CallID, Type are required.
 type ResponseInputItemShellCallParam struct {
 	// The shell commands and limits that describe how to run the tool call.
-	Action ResponseInputItemShellCallActionParam `json:"action,omitzero" api:"required"`
+	Action ResponseInputItemShellCallActionParam `json:"action" api:"required"`
 	// The unique ID of the shell tool call generated by the model.
 	CallID string `json:"call_id" api:"required"`
 	// The unique ID of the shell tool call. Populated when this item is returned via
@@ -18865,21 +18881,21 @@ func init() {
 }
 
 // ResponseItemUnion contains all possible properties and values from
-// [ResponseInputMessageItem], [ResponseFileSearchToolCall],
-// [ResponseComputerToolCall], [ResponseComputerToolCallOutputItem],
-// [ResponseFunctionWebSearch], [ResponseFunctionToolCallItem],
-// [ResponseFunctionToolCallOutputItem], [ResponseToolSearchCall],
-// [ResponseToolSearchOutputItem], [ResponseItemAdditionalTools],
-// [ResponseConfigurationUpdateItem], [ResponseReasoningItem],
-// [ResponseItemProgram], [ResponseItemProgramOutput], [ResponseCompactionItem],
-// [ResponseItemImageGenerationCall], [ResponseCodeInterpreterToolCall],
-// [ResponseItemLocalShellCall], [ResponseItemLocalShellCallOutput],
-// [ResponseFunctionShellToolCall], [ResponseFunctionShellToolCallOutput],
-// [ResponseApplyPatchToolCall], [ResponseApplyPatchToolCallOutput],
-// [ResponseItemMcpListTools], [ResponseItemMcpApprovalRequest],
-// [ResponseItemMcpApprovalResponse], [ResponseItemMcpCall],
-// [ResponseCustomToolCallItem], [ResponseCustomToolCallOutputItem],
-// [ResponseOutputMessage].
+// [ResponseInputMessageItem], [ResponseOutputMessage],
+// [ResponseFileSearchToolCall], [ResponseComputerToolCall],
+// [ResponseComputerToolCallOutputItem], [ResponseFunctionWebSearch],
+// [ResponseFunctionToolCallItem], [ResponseFunctionToolCallOutputItem],
+// [ResponseToolSearchCall], [ResponseToolSearchOutputItem],
+// [ResponseItemAdditionalTools], [ResponseConfigurationUpdateItem],
+// [ResponseReasoningItem], [ResponseItemProgram], [ResponseItemProgramOutput],
+// [ResponseCompactionItem], [ResponseItemImageGenerationCall],
+// [ResponseCodeInterpreterToolCall], [ResponseItemLocalShellCall],
+// [ResponseItemLocalShellCallOutput], [ResponseFunctionShellToolCall],
+// [ResponseFunctionShellToolCallOutput], [ResponseApplyPatchToolCall],
+// [ResponseApplyPatchToolCallOutput], [ResponseItemMcpListTools],
+// [ResponseItemMcpApprovalRequest], [ResponseItemMcpApprovalResponse],
+// [ResponseItemMcpCall], [ResponseCustomToolCallItem],
+// [ResponseCustomToolCallOutputItem].
 //
 // Use the [ResponseItemUnion.AsAny] method to switch on the variant.
 //
@@ -19043,6 +19059,7 @@ type anyResponseItem interface {
 }
 
 func (ResponseInputMessageItem) implResponseItemUnion()            {}
+func (ResponseOutputMessage) implResponseItemUnion()               {}
 func (ResponseFileSearchToolCall) implResponseItemUnion()          {}
 func (ResponseComputerToolCall) implResponseItemUnion()            {}
 func (ResponseComputerToolCallOutputItem) implResponseItemUnion()  {}
@@ -19071,12 +19088,12 @@ func (ResponseItemMcpApprovalResponse) implResponseItemUnion()     {}
 func (ResponseItemMcpCall) implResponseItemUnion()                 {}
 func (ResponseCustomToolCallItem) implResponseItemUnion()          {}
 func (ResponseCustomToolCallOutputItem) implResponseItemUnion()    {}
-func (ResponseOutputMessage) implResponseItemUnion()               {}
 
 // Use the following switch statement to find the correct variant
 //
 //	switch variant := ResponseItemUnion.AsAny().(type) {
 //	case responses.ResponseInputMessageItem:
+//	case responses.ResponseOutputMessage:
 //	case responses.ResponseFileSearchToolCall:
 //	case responses.ResponseComputerToolCall:
 //	case responses.ResponseComputerToolCallOutputItem:
@@ -19105,12 +19122,18 @@ func (ResponseOutputMessage) implResponseItemUnion()               {}
 //	case responses.ResponseItemMcpCall:
 //	case responses.ResponseCustomToolCallItem:
 //	case responses.ResponseCustomToolCallOutputItem:
-//	case responses.ResponseOutputMessage:
 //	default:
 //	  fmt.Errorf("no variant present")
 //	}
 func (u ResponseItemUnion) AsAny() anyResponseItem {
 	switch u.Type {
+	case "message":
+		switch u.Role {
+		case "developer", "system", "user":
+			return u.AsMessage()
+		case "assistant":
+			return u.AsOutputMessage()
+		}
 	case "file_search_call":
 		return u.AsFileSearchCall()
 	case "computer_call":
@@ -19167,13 +19190,16 @@ func (u ResponseItemUnion) AsAny() anyResponseItem {
 		return u.AsCustomToolCall()
 	case "custom_tool_call_output":
 		return u.AsCustomToolCallOutput()
-	case "message":
-		return u.AsOutputMessage()
 	}
 	return nil
 }
 
 func (u ResponseItemUnion) AsMessage() (v ResponseInputMessageItem) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ResponseItemUnion) AsOutputMessage() (v ResponseOutputMessage) {
 	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -19314,11 +19340,6 @@ func (u ResponseItemUnion) AsCustomToolCall() (v ResponseCustomToolCallItem) {
 }
 
 func (u ResponseItemUnion) AsCustomToolCallOutput() (v ResponseCustomToolCallOutputItem) {
-	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
-	return
-}
-
-func (u ResponseItemUnion) AsOutputMessage() (v ResponseOutputMessage) {
 	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -22766,7 +22787,10 @@ func (r *ResponseOutputTextAnnotationAddedEventAnnotationFilePath) UnmarshalJSON
 }
 
 // Reference to a prompt template and its variables.
-// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+//
+// This field is deprecated in favor of
+// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
 type ResponsePrompt struct {
 	// The unique identifier of the prompt template to use.
 	ID string `json:"id" api:"required"`
@@ -22892,7 +22916,10 @@ func (r *ResponsePromptVariableUnionPromptCacheBreakpoint) UnmarshalJSON(data []
 }
 
 // Reference to a prompt template and its variables.
-// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+//
+// This field is deprecated in favor of
+// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
 //
 // The property ID is required.
 type ResponsePromptParam struct {
@@ -29444,6 +29471,14 @@ func (u ResponsesClientEventUnionParam) GetBackground() *bool {
 }
 
 // Returns a pointer to the underlying variant's property, if present.
+func (u ResponsesClientEventUnionParam) GetBackgroundOptions() *ResponsesClientEventResponseCreateBackgroundOptionsParam {
+	if vt := u.OfResponseCreate; vt != nil {
+		return &vt.BackgroundOptions
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
 func (u ResponsesClientEventUnionParam) GetContextManagement() []ResponsesClientEventResponseCreateContextManagementParam {
 	if vt := u.OfResponseCreate; vt != nil {
 		return vt.ContextManagement
@@ -29591,6 +29626,14 @@ func (u ResponsesClientEventUnionParam) GetSafetyIdentifier() *string {
 func (u ResponsesClientEventUnionParam) GetServiceTier() *string {
 	if vt := u.OfResponseCreate; vt != nil {
 		return &vt.ServiceTier
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponsesClientEventUnionParam) GetStorageRouting() *ResponsesClientEventResponseCreateStorageRoutingParam {
+	if vt := u.OfResponseCreate; vt != nil {
+		return &vt.StorageRouting
 	}
 	return nil
 }
@@ -29866,8 +29909,7 @@ type ResponsesClientEventResponseCreateParam struct {
 	// response completes.
 	Conversation ResponsesClientEventResponseCreateConversationUnionParam `json:"conversation,omitzero"`
 	// Set of 16 key-value pairs that can be attached to an object. This can be useful
-	// for storing additional information about the object in a structured format, and
-	// querying for objects via API or the dashboard.
+	// for storing additional information about the object in a structured format.
 	//
 	// Keys are strings with a maximum length of 64 characters. Values are strings with
 	// a maximum length of 512 characters.
@@ -29875,7 +29917,12 @@ type ResponsesClientEventResponseCreateParam struct {
 	// Configuration for running moderation on the input and output of this response.
 	Moderation ResponsesClientEventResponseCreateModerationParam `json:"moderation,omitzero"`
 	// Reference to a prompt template and its variables.
-	// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+	//
+	// This field is deprecated in favor of
+	// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+	// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
+	//
+	// Deprecated: deprecated
 	Prompt ResponsePromptParam `json:"prompt,omitzero"`
 	// Deprecated. Use `prompt_cache_options.ttl` instead.
 	//
@@ -29928,6 +29975,8 @@ type ResponsesClientEventResponseCreateParam struct {
 	//
 	// Any of "auto", "default", "flex", "scale", "priority", "fast", "ultrafast".
 	ServiceTier string `json:"service_tier,omitzero"`
+	// Routing for customer-hosted PSP storage.
+	StorageRouting ResponsesClientEventResponseCreateStorageRoutingParam `json:"storage_routing,omitzero"`
 	// Options for streaming responses. Only set this when you set `stream: true`.
 	StreamOptions ResponsesClientEventResponseCreateStreamOptionsParam `json:"stream_options,omitzero"`
 	// The truncation strategy to use for the model response.
@@ -29946,6 +29995,10 @@ type ResponsesClientEventResponseCreateParam struct {
 	Truncation string `json:"truncation,omitzero"`
 	// Domain-specific access programs to use for this request.
 	AccessPrograms ResponsesClientEventResponseCreateAccessProgramsParam `json:"access_programs,omitzero"`
+	// Options for background execution on HTTP requests. The `2h` and `8h` completion
+	// windows require `background: true`, Standard processing, and `stream: false` or
+	// omitted.
+	BackgroundOptions ResponsesClientEventResponseCreateBackgroundOptionsParam `json:"background_options,omitzero"`
 	// Request level image options.
 	Image ResponsesClientEventResponseCreateImageParam `json:"image,omitzero"`
 	// Text, image, or file inputs to the model, used to generate a response.
@@ -29958,9 +30011,9 @@ type ResponsesClientEventResponseCreateParam struct {
 	//   - [Conversation state](https://developers.openai.com/api/docs/guides/conversation-state)
 	//   - [Function calling](https://developers.openai.com/api/docs/guides/function-calling)
 	Input ResponsesClientEventResponseCreateInputUnionParam `json:"input,omitzero"`
-	// Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide
-	// range of models with different capabilities, performance characteristics, and
-	// price points. Refer to the
+	// Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+	// wide range of models with different capabilities, performance characteristics,
+	// and price points. Refer to the
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
 	Model shared.ResponsesModel `json:"model,omitzero"`
@@ -30064,6 +30117,35 @@ func (r *ResponsesClientEventResponseCreateAccessProgramsParam) UnmarshalJSON(da
 func init() {
 	apijson.RegisterFieldValidator[ResponsesClientEventResponseCreateAccessProgramsParam](
 		"cyber", "standard", "daybreak_blue", "daybreak_red",
+	)
+}
+
+// Options for background execution on HTTP requests. The `2h` and `8h` completion
+// windows require `background: true`, Standard processing, and `stream: false` or
+// omitted.
+type ResponsesClientEventResponseCreateBackgroundOptionsParam struct {
+	// A customer-provided opaque identifier used to prioritize related background
+	// requests. It does not add prior history to the input.
+	ContinuationID param.Opt[string] `json:"continuation_id,omitzero"`
+	// The completion window for background execution. Defaults to `soonest`; `2h` and
+	// `8h` select discounted background execution.
+	//
+	// Any of "soonest", "2h", "8h".
+	CompletionWindow string `json:"completion_window,omitzero"`
+	paramObj
+}
+
+func (r ResponsesClientEventResponseCreateBackgroundOptionsParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponsesClientEventResponseCreateBackgroundOptionsParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponsesClientEventResponseCreateBackgroundOptionsParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[ResponsesClientEventResponseCreateBackgroundOptionsParam](
+		"completion_window", "soonest", "2h", "8h",
 	)
 }
 
@@ -30282,6 +30364,21 @@ func init() {
 	apijson.RegisterFieldValidator[ResponsesClientEventResponseCreatePromptCacheOptionsParam](
 		"ttl", "30m", "12h",
 	)
+}
+
+// Routing for customer-hosted PSP storage.
+type ResponsesClientEventResponseCreateStorageRoutingParam struct {
+	// Customer-provided routing key for PSP storage.
+	RoutingKey param.Opt[string] `json:"routing_key,omitzero"`
+	paramObj
+}
+
+func (r ResponsesClientEventResponseCreateStorageRoutingParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponsesClientEventResponseCreateStorageRoutingParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponsesClientEventResponseCreateStorageRoutingParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
 }
 
 // Options for streaming responses. Only set this when you set `stream: true`.
@@ -37266,8 +37363,7 @@ type ResponseNewParams struct {
 	//     in the zero data retention program).
 	Include []ResponseIncludable `json:"include,omitzero"`
 	// Set of 16 key-value pairs that can be attached to an object. This can be useful
-	// for storing additional information about the object in a structured format, and
-	// querying for objects via API or the dashboard.
+	// for storing additional information about the object in a structured format.
 	//
 	// Keys are strings with a maximum length of 64 characters. Values are strings with
 	// a maximum length of 512 characters.
@@ -37275,7 +37371,10 @@ type ResponseNewParams struct {
 	// Configuration for running moderation on the input and output of this response.
 	Moderation ResponseNewParamsModeration `json:"moderation,omitzero"`
 	// Reference to a prompt template and its variables.
-	// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+	//
+	// This field is deprecated in favor of
+	// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+	// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
 	Prompt ResponsePromptParam `json:"prompt,omitzero"`
 	// Deprecated. Use `prompt_cache_options.ttl` instead.
 	//
@@ -37326,6 +37425,8 @@ type ResponseNewParams struct {
 	//
 	// Any of "auto", "default", "flex", "scale", "priority", "fast", "ultrafast".
 	ServiceTier ResponseNewParamsServiceTier `json:"service_tier,omitzero"`
+	// Routing for customer-hosted PSP storage.
+	StorageRouting ResponseNewParamsStorageRouting `json:"storage_routing,omitzero"`
 	// Options for streaming responses. Only set this when you set `stream: true`.
 	StreamOptions ResponseNewParamsStreamOptions `json:"stream_options,omitzero"`
 	// The truncation strategy to use for the model response.
@@ -37342,6 +37443,10 @@ type ResponseNewParams struct {
 	Truncation ResponseNewParamsTruncation `json:"truncation,omitzero"`
 	// Domain-specific access programs to use for this request.
 	AccessPrograms ResponseNewParamsAccessPrograms `json:"access_programs,omitzero"`
+	// Options for background execution on HTTP requests. The `2h` and `8h` completion
+	// windows require `background: true`, Standard processing, and `stream: false` or
+	// omitted.
+	BackgroundOptions ResponseNewParamsBackgroundOptions `json:"background_options,omitzero"`
 	// Request level image options.
 	Image ResponseNewParamsImage `json:"image,omitzero"`
 	// Text, image, or file inputs to the model, used to generate a response.
@@ -37354,9 +37459,9 @@ type ResponseNewParams struct {
 	//   - [Conversation state](https://developers.openai.com/api/docs/guides/conversation-state)
 	//   - [Function calling](https://developers.openai.com/api/docs/guides/function-calling)
 	Input ResponseNewParamsInputUnion `json:"input,omitzero"`
-	// Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide
-	// range of models with different capabilities, performance characteristics, and
-	// price points. Refer to the
+	// Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+	// wide range of models with different capabilities, performance characteristics,
+	// and price points. Refer to the
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
 	Model shared.ResponsesModel `json:"model,omitzero"`
@@ -37444,6 +37549,35 @@ func (r *ResponseNewParamsAccessPrograms) UnmarshalJSON(data []byte) error {
 func init() {
 	apijson.RegisterFieldValidator[ResponseNewParamsAccessPrograms](
 		"cyber", "standard", "daybreak_blue", "daybreak_red",
+	)
+}
+
+// Options for background execution on HTTP requests. The `2h` and `8h` completion
+// windows require `background: true`, Standard processing, and `stream: false` or
+// omitted.
+type ResponseNewParamsBackgroundOptions struct {
+	// A customer-provided opaque identifier used to prioritize related background
+	// requests. It does not add prior history to the input.
+	ContinuationID param.Opt[string] `json:"continuation_id,omitzero"`
+	// The completion window for background execution. Defaults to `soonest`; `2h` and
+	// `8h` select discounted background execution.
+	//
+	// Any of "soonest", "2h", "8h".
+	CompletionWindow string `json:"completion_window,omitzero"`
+	paramObj
+}
+
+func (r ResponseNewParamsBackgroundOptions) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseNewParamsBackgroundOptions
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseNewParamsBackgroundOptions) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[ResponseNewParamsBackgroundOptions](
+		"completion_window", "soonest", "2h", "8h",
 	)
 }
 
@@ -37717,6 +37851,21 @@ const (
 	ResponseNewParamsServiceTierUltrafast ResponseNewParamsServiceTier = "ultrafast"
 )
 
+// Routing for customer-hosted PSP storage.
+type ResponseNewParamsStorageRouting struct {
+	// Customer-provided routing key for PSP storage.
+	RoutingKey param.Opt[string] `json:"routing_key,omitzero"`
+	paramObj
+}
+
+func (r ResponseNewParamsStorageRouting) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseNewParamsStorageRouting
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseNewParamsStorageRouting) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // Options for streaming responses. Only set this when you set `stream: true`.
 type ResponseNewParamsStreamOptions struct {
 	// When true, stream obfuscation will be enabled. Stream obfuscation adds random
@@ -37890,9 +38039,9 @@ func (r ResponseGetParams) URLQuery() (v url.Values, err error) {
 }
 
 type ResponseCompactParams struct {
-	// Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide
-	// range of models with different capabilities, performance characteristics, and
-	// price points. Refer to the
+	// Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+	// wide range of models with different capabilities, performance characteristics,
+	// and price points. Refer to the
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
 	Model ResponseCompactParamsModel `json:"model,omitzero" api:"required"`
@@ -37908,6 +38057,8 @@ type ResponseCompactParams struct {
 	PreviousResponseID param.Opt[string] `json:"previous_response_id,omitzero"`
 	// A key to use when reading from or writing to the prompt cache.
 	PromptCacheKey param.Opt[string] `json:"prompt_cache_key,omitzero"`
+	// A stable identifier used for safety monitoring and abuse detection.
+	SafetyIdentifier param.Opt[string] `json:"safety_identifier,omitzero"`
 	// Text, image, or file inputs to the model, used to generate a response
 	Input ResponseCompactParamsInputUnion `json:"input,omitzero"`
 	// Options for prompt caching. Supported for `gpt-5.6` and later models. By
@@ -37956,16 +38107,18 @@ func (r *ResponseCompactParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide
-// range of models with different capabilities, performance characteristics, and
-// price points. Refer to the
+// Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+// wide range of models with different capabilities, performance characteristics,
+// and price points. Refer to the
 // [model guide](https://developers.openai.com/api/docs/models) to browse and
 // compare available models.
 type ResponseCompactParamsModel string
 
 const (
 	ResponseCompactParamsModelGPT6Astra         ResponseCompactParamsModel = "gpt-6-astra"
+	ResponseCompactParamsModelGPT6_2Astra       ResponseCompactParamsModel = "gpt-6.2-astra"
 	ResponseCompactParamsModelGPT6_1Sol         ResponseCompactParamsModel = "gpt-6.1-sol"
+	ResponseCompactParamsModelGPT6_2Sol         ResponseCompactParamsModel = "gpt-6.2-sol"
 	ResponseCompactParamsModelGPT6_1Terra       ResponseCompactParamsModel = "gpt-6.1-terra"
 	ResponseCompactParamsModelGPT6Sol           ResponseCompactParamsModel = "gpt-6-sol"
 	ResponseCompactParamsModelGPT6Luna          ResponseCompactParamsModel = "gpt-6-luna"
@@ -38335,6 +38488,11 @@ const (
 	ResponseCompactParamsModelGPT6Cyber             ResponseCompactParamsModel = "gpt-6-cyber"
 	ResponseCompactParamsModelGPTRosalindResearch   ResponseCompactParamsModel = "gpt-rosalind-research"
 	ResponseCompactParamsModelGPT6Rosalind          ResponseCompactParamsModel = "gpt-6-rosalind"
+	ResponseCompactParamsModelGPT6_2AstraLaw        ResponseCompactParamsModel = "gpt-6.2-astra-law"
+	ResponseCompactParamsModelGPT6AstraHealthcare   ResponseCompactParamsModel = "gpt-6-astra-healthcare"
+	ResponseCompactParamsModelGPT6_1SolHealthcare   ResponseCompactParamsModel = "gpt-6.1-sol-healthcare"
+	ResponseCompactParamsModelGPT6_2AstraHealthcare ResponseCompactParamsModel = "gpt-6.2-astra-healthcare"
+	ResponseCompactParamsModelGPT6_2SolHealthcare   ResponseCompactParamsModel = "gpt-6.2-sol-healthcare"
 )
 
 // Request level image options.

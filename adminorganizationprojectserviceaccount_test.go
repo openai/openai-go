@@ -8,9 +8,9 @@ import (
 	"os"
 	"testing"
 
-	"github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/internal/testutil"
-	"github.com/openai/openai-go/v3/option"
+	"github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/internal/testutil"
+	"github.com/openai/openai-go/v4/option"
 )
 
 func TestAdminOrganizationProjectServiceAccountNewWithOptionalParams(t *testing.T) {
@@ -34,6 +34,9 @@ func TestAdminOrganizationProjectServiceAccountNewWithOptionalParams(t *testing.
 			Name:                     "name",
 			CreateServiceAccountOnly: openai.Bool(true),
 			ExpiresInSeconds:         openai.Int(1),
+			SpendLimit: openai.AdminOrganizationProjectServiceAccountNewParamsSpendLimit{
+				ThresholdAmount: 1,
+			},
 		},
 	)
 	if err != nil {

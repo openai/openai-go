@@ -8,12 +8,12 @@ import (
 	"net/http"
 	"slices"
 
-	"github.com/openai/openai-go/v3/internal/apijson"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/packages/respjson"
-	"github.com/openai/openai-go/v3/shared/constant"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/packages/respjson"
+	"github.com/openai/openai-go/v4/shared/constant"
 )
 
 // AdminOrganizationProjectSpendLimitService contains methods and other services
@@ -172,6 +172,9 @@ type AdminOrganizationProjectSpendLimitUpdateParams struct {
 	Interval AdminOrganizationProjectSpendLimitUpdateParamsInterval `json:"interval,omitzero" api:"required"`
 	// The hard spend limit amount, in cents.
 	ThresholdAmount int64 `json:"threshold_amount" api:"required"`
+	// Configure email notifications when the spend limit is reached. Leave this out to
+	// keep the current settings, or send null to reset to owner-only notifications.
+	NotificationChannel SpendLimitEmailNotificationChannelParam `json:"notification_channel,omitzero"`
 	paramObj
 }
 

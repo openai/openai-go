@@ -11,9 +11,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/openai/openai-go/v3/internal/encoding/sjson"
+	"github.com/openai/openai-go/v4/internal/encoding/sjson"
 
-	shimjson "github.com/openai/openai-go/v3/internal/encoding/json"
+	shimjson "github.com/openai/openai-go/v4/internal/encoding/json"
 )
 
 var encoders sync.Map // map[encoderEntry]encoderFunc

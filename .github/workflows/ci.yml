@@ -58,7 +58,7 @@ jobs:
 
       - name: Setup current stable Go
         id: go
-        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           # The lint runner must be built by a Go release at least as new as
           # every release it analyzes. Minimum-version coverage remains in the
@@ -83,9 +83,11 @@ jobs:
       - name: Cache lint dependencies, builds, and analysis
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
+          # The packages job needs disk space to compile the full SDK. Keep
+          # its Go build cache local to the run instead of restoring old builds.
           path: |
             ${{ steps.go-cache.outputs.mod }}
-            ${{ steps.go-cache.outputs.build }}
+            ${{ matrix.scope != 'packages' && steps.go-cache.outputs.build || '' }}
             ${{ env.GOLANGCI_LINT_CACHE }}
           # Include every module (especially tools), the resolved toolchain,
           # and lint configuration. A new revision saves updated build and
@@ -149,7 +151,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup go
-        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: ${{ matrix.go-version }}
           # A version range can otherwise reuse an older matching toolcache
@@ -202,7 +204,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup current stable Go
-        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           # Scan with a patched current toolchain so old standard-library
           # findings do not obscure dependency findings. Resolve the range

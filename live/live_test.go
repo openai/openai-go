@@ -8,11 +8,11 @@ import (
 	"os"
 	"testing"
 
-	"github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/internal/testutil"
-	"github.com/openai/openai-go/v3/live"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/shared/constant"
+	"github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/internal/testutil"
+	"github.com/openai/openai-go/v4/live"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/shared/constant"
 )
 
 func TestLiveNewWithOptionalParams(t *testing.T) {
@@ -31,7 +31,7 @@ func TestLiveNewWithOptionalParams(t *testing.T) {
 	)
 	_, err := client.Live.New(context.TODO(), live.LiveNewParams{
 		Session: live.MediaSessionConfigParam{
-			Model: live.MediaSessionConfigModelGPTLive1,
+			Model: live.MediaSessionConfigModelGPTLive1_1,
 			Audio: live.MediaSessionConfigAudioParam{
 				Output: live.MediaSessionConfigAudioOutputParam{
 					Voice: live.MediaSessionConfigAudioOutputVoiceUnionParam{
@@ -54,6 +54,7 @@ func TestLiveNewWithOptionalParams(t *testing.T) {
 					AcknowledgementDelayMs: openai.Int(0),
 				},
 			},
+			IdleTimeoutS: openai.Int(5),
 			Input: []live.InitialItemUnionParam{{
 				OfDeveloper: &live.InitialItemDeveloperParam{
 					Content: []live.InitialItemDeveloperContentParam{{
@@ -70,9 +71,20 @@ func TestLiveNewWithOptionalParams(t *testing.T) {
 			Store:            openai.Bool(true),
 			Triggers: []live.DecisionTriggerParam{{
 				Decisions: live.DecisionTriggerDecisionsParam{
-					Questions: []live.DecisionTriggerDecisionsQuestionUnionParam{{
-						OfPredicate: &live.DecisionTriggerDecisionsQuestionPredicateParam{
-							Instructions: live.DecisionTriggerDecisionsQuestionPredicateInstructionsUnionParam{
+					Questions: []live.DecisionQuestionUnionParam{{
+						OfChoice: &live.DecisionQuestionChoiceParam{
+							Choices: []live.DecisionChoiceOptionParam{{
+								Value: live.DecisionChoiceOptionValueUnionParam{
+									OfBool: openai.Bool(false),
+								},
+								Description: openai.String("description"),
+							}, {
+								Value: live.DecisionChoiceOptionValueUnionParam{
+									OfBool: openai.Bool(true),
+								},
+								Description: openai.String("description"),
+							}},
+							Instructions: live.DecisionQuestionInstructionsUnionParam{
 								OfString: openai.String("string"),
 							},
 							Name: openai.String("name"),
@@ -81,6 +93,9 @@ func TestLiveNewWithOptionalParams(t *testing.T) {
 				},
 				EventType: live.DecisionTriggerEventTypeSessionInputTranscriptDelta,
 			}},
+			WakePolicy: live.MediaSessionConfigWakePolicyParam{
+				VadThreshold: openai.Float(0),
+			},
 		},
 		Transport: live.LiveNewParamsTransport{
 			Sdp: "x",

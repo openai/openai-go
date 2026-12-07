@@ -10,14 +10,14 @@ import (
 	"net/url"
 	"slices"
 
-	"github.com/openai/openai-go/v3/internal/apijson"
-	"github.com/openai/openai-go/v3/internal/apiquery"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/pagination"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/packages/respjson"
-	"github.com/openai/openai-go/v3/shared/constant"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/apiquery"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/pagination"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/packages/respjson"
+	"github.com/openai/openai-go/v4/shared/constant"
 )
 
 // BetaAgentAutomationService contains methods and other services that help with
@@ -170,23 +170,25 @@ type AutomationUnion struct {
 	// This field is from variant [PeriodicAutomation].
 	Timezone string `json:"timezone"`
 	// Any of "periodic", "once".
-	Type string `json:"type"`
+	Type        string `json:"type"`
+	PauseReason string `json:"pause_reason"`
 	// This field is from variant [OneTimeAutomation].
 	RunAt int64 `json:"run_at"`
 	JSON  struct {
-		ID         respjson.Field
-		CreatedAt  respjson.Field
-		CreatedBy  respjson.Field
-		Expression respjson.Field
-		Metadata   respjson.Field
-		Name       respjson.Field
-		Object     respjson.Field
-		Status     respjson.Field
-		Target     respjson.Field
-		Timezone   respjson.Field
-		Type       respjson.Field
-		RunAt      respjson.Field
-		raw        string
+		ID          respjson.Field
+		CreatedAt   respjson.Field
+		CreatedBy   respjson.Field
+		Expression  respjson.Field
+		Metadata    respjson.Field
+		Name        respjson.Field
+		Object      respjson.Field
+		Status      respjson.Field
+		Target      respjson.Field
+		Timezone    respjson.Field
+		Type        respjson.Field
+		PauseReason respjson.Field
+		RunAt       respjson.Field
+		raw         string
 	} `json:"-"`
 }
 
@@ -292,7 +294,7 @@ const (
 
 // The effective context compaction settings.
 type AutomationAgentConfigCompaction struct {
-	// Whether context is compacted in the background. Defaults to true.
+	// Always false. Context compaction is blocking.
 	Async bool `json:"async" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -1436,16 +1438,14 @@ type AutomationTargetParamNewSessionAgent struct {
 	Instructions param.Opt[string] `json:"instructions,omitzero"`
 	// The model to use for the agent. The requested model name is preserved.
 	Model param.Opt[string] `json:"model,omitzero"`
-	// Context compaction settings. Omit to keep the current settings. A supplied
-	// object replaces the settings; null or an empty object enables background
-	// compaction.
+	// Context compaction settings.
 	Compaction AutomationTargetParamNewSessionAgentCompaction `json:"compaction,omitzero"`
 	// The service tier used for model requests.
 	//
 	// Any of "auto", "default", "flex", "priority", "fast", "ultrafast".
 	ServiceTier string `json:"service_tier,omitzero"`
 	// Tools available to the agent. Omit to inherit, or pass null to clear them. The
-	// resolved tool list must fit within 3 MiB (3,145,728 bytes) of compact UTF-8
+	// resolved tool list must fit within 8 MiB (8,388,608 bytes) of compact UTF-8
 	// JSON.
 	Tools []AgentToolParamUnion `json:"tools,omitzero"`
 	// Experimental settings to merge by key. Omitted settings keep their current
@@ -1475,13 +1475,9 @@ func init() {
 	)
 }
 
-// Context compaction settings. Omit to keep the current settings. A supplied
-// object replaces the settings; null or an empty object enables background
-// compaction.
+// Context compaction settings.
 type AutomationTargetParamNewSessionAgentCompaction struct {
-	// Whether to compact context in the background. Omission or null defaults to true.
-	// Set to false to use blocking compaction. Background compaction may increase
-	// token usage.
+	// Accepted for compatibility and ignored. Context compaction is always blocking.
 	Async param.Opt[bool] `json:"async,omitzero"`
 	paramObj
 }
@@ -1558,6 +1554,10 @@ type OneTimeAutomation struct {
 	Target AutomationTargetUnion `json:"target" api:"required"`
 	// The type of the object. Always `once`.
 	Type constant.Once `json:"type" default:"once"`
+	// Why the service paused this schedule, or null for other schedules.
+	//
+	// Any of "target_session_failed".
+	PauseReason OneTimeAutomationPauseReason `json:"pause_reason" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID          respjson.Field
@@ -1570,6 +1570,7 @@ type OneTimeAutomation struct {
 		Status      respjson.Field
 		Target      respjson.Field
 		Type        respjson.Field
+		PauseReason respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -1588,6 +1589,13 @@ const (
 	OneTimeAutomationStatusActive    OneTimeAutomationStatus = "active"
 	OneTimeAutomationStatusPaused    OneTimeAutomationStatus = "paused"
 	OneTimeAutomationStatusCompleted OneTimeAutomationStatus = "completed"
+)
+
+// Why the service paused this schedule, or null for other schedules.
+type OneTimeAutomationPauseReason string
+
+const (
+	OneTimeAutomationPauseReasonTargetSessionFailed OneTimeAutomationPauseReason = "target_session_failed"
 )
 
 // Fields shared by periodic and one-time automations.
@@ -1616,6 +1624,10 @@ type PeriodicAutomation struct {
 	Timezone string `json:"timezone" api:"required"`
 	// The type of the object. Always `periodic`.
 	Type constant.Periodic `json:"type" default:"periodic"`
+	// Why the service paused this schedule, or null for other schedules.
+	//
+	// Any of "target_session_failed".
+	PauseReason PeriodicAutomationPauseReason `json:"pause_reason" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID          respjson.Field
@@ -1629,6 +1641,7 @@ type PeriodicAutomation struct {
 		Target      respjson.Field
 		Timezone    respjson.Field
 		Type        respjson.Field
+		PauseReason respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -1646,6 +1659,13 @@ type PeriodicAutomationStatus string
 const (
 	PeriodicAutomationStatusActive PeriodicAutomationStatus = "active"
 	PeriodicAutomationStatusPaused PeriodicAutomationStatus = "paused"
+)
+
+// Why the service paused this schedule, or null for other schedules.
+type PeriodicAutomationPauseReason string
+
+const (
+	PeriodicAutomationPauseReasonTargetSessionFailed PeriodicAutomationPauseReason = "target_session_failed"
 )
 
 type BetaAgentAutomationNewParams struct {

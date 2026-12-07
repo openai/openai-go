@@ -9,13 +9,13 @@ import (
 	"net/url"
 	"slices"
 
-	"github.com/openai/openai-go/v3/internal/apijson"
-	"github.com/openai/openai-go/v3/internal/apiquery"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/pagination"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/packages/ssestream"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/apiquery"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/pagination"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/packages/ssestream"
 )
 
 // BetaAgentSessionService contains methods and other services that help with
@@ -88,7 +88,7 @@ func (r *BetaAgentSessionService) NewStreaming(ctx context.Context, body BetaAge
 	opts = append(opts, option.WithJSONSet("stream", true))
 	path := "agents/sessions"
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &raw, opts...)
-	stream = ssestream.NewStreamWithBetaAccumulator[AgentSessionEventUnion](ssestream.NewDecoder(raw), err, &betaAgentTurnCollector{})
+	stream = ssestream.NewStreamWithBetaAccumulator[AgentSessionEventUnion](ssestream.NewDecoder(raw), err, &betaAgentTurnCollector{}).WithEventsMode()
 	if cancel != nil {
 		return betaAgentCreationStream(ctx, cancel, r, stream, body.ToolHandlers, toolOpts)
 	}
@@ -110,9 +110,9 @@ func (r *BetaAgentSessionService) Get(ctx context.Context, sessionID string, opt
 	return res, err
 }
 
-// Updates session tools, metadata, model, reasoning effort, service tier, or the
-// default prompt cache lifetime. Model settings apply to subsequent turns. Omitted
-// fields are unchanged. See
+// Updates session tools, vaults, metadata, model, reasoning effort, service tier,
+// or the default prompt cache lifetime. Model settings apply to subsequent turns.
+// Omitted fields are unchanged. See
 // [managing sessions](https://developers.openai.com/api/docs/guides/agents-api/sessions/manage).
 func (r *BetaAgentSessionService) Update(ctx context.Context, sessionID string, body BetaAgentSessionUpdateParams, opts ...option.RequestOption) (res *AgentSession, err error) {
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
@@ -157,8 +157,9 @@ func (r *BetaAgentSessionService) ListAutoPaging(ctx context.Context, query Beta
 
 // Removes a managed agent session from the public API and returns a deletion
 // confirmation. If backend execution has ended, deletion can cancel a still-open
-// public turn and abandon unpublished outputs. Running execution must be cancelled
-// first. Physical cleanup may continue asynchronously. See
+// public turn and abandon unpublished outputs. Deletion may stop an active turn.
+// If an active turn prevents deletion, cancel it or wait for it to finish, then
+// retry. Physical cleanup may continue asynchronously. See
 // [managing sessions](https://developers.openai.com/api/docs/guides/agents-api/sessions/manage).
 func (r *BetaAgentSessionService) Delete(ctx context.Context, sessionID string, opts ...option.RequestOption) (res *AgentSessionDeleted, err error) {
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
@@ -199,6 +200,9 @@ type BetaAgentSessionNewParams struct {
 	SpendControl BetaAgentSessionNewParamsSpendControl `json:"spend_control,omitzero"`
 	// The IDs of vaults made available to the session.
 	VaultIDs []string `json:"vault_ids,omitzero"`
+	// Cyber access program for all turns in this session. Omit to use the model
+	// default.
+	AccessPrograms BetaAgentSessionNewParamsAccessPrograms `json:"access_programs,omitzero"`
 	// Agent configuration. With `agent_id`, supplied fields override the saved agent
 	// for this session. Without `agent_id`, `model` is required.
 	Agent BetaAgentSessionNewParamsAgent `json:"agent,omitzero"`
@@ -219,6 +223,31 @@ func (r *BetaAgentSessionNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// Cyber access program for all turns in this session. Omit to use the model
+// default.
+type BetaAgentSessionNewParamsAccessPrograms struct {
+	// Selects a cyber access program compatible with the model. Daybreak requires
+	// access to the selected tier. Omit to use the model default.
+	//
+	// Any of "standard", "daybreak_blue", "daybreak_red".
+	Cyber string `json:"cyber,omitzero"`
+	paramObj
+}
+
+func (r BetaAgentSessionNewParamsAccessPrograms) MarshalJSON() (data []byte, err error) {
+	type shadow BetaAgentSessionNewParamsAccessPrograms
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaAgentSessionNewParamsAccessPrograms) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaAgentSessionNewParamsAccessPrograms](
+		"cyber", "standard", "daybreak_blue", "daybreak_red",
+	)
+}
+
 // Agent configuration. With `agent_id`, supplied fields override the saved agent
 // for this session. Without `agent_id`, `model` is required.
 type BetaAgentSessionNewParamsAgent struct {
@@ -227,16 +256,14 @@ type BetaAgentSessionNewParamsAgent struct {
 	Instructions param.Opt[string] `json:"instructions,omitzero"`
 	// The model to use for the agent. The requested model name is preserved.
 	Model param.Opt[string] `json:"model,omitzero"`
-	// Context compaction settings. Omit to keep the current settings. A supplied
-	// object replaces the settings; null or an empty object enables background
-	// compaction.
+	// Context compaction settings.
 	Compaction BetaAgentSessionNewParamsAgentCompaction `json:"compaction,omitzero"`
 	// The service tier used for model requests.
 	//
 	// Any of "auto", "default", "flex", "priority", "fast", "ultrafast".
 	ServiceTier string `json:"service_tier,omitzero"`
 	// Tools available to the agent. Omit to inherit, or pass null to clear them. The
-	// resolved tool list must fit within 3 MiB (3,145,728 bytes) of compact UTF-8
+	// resolved tool list must fit within 8 MiB (8,388,608 bytes) of compact UTF-8
 	// JSON.
 	Tools []AgentToolParamUnion `json:"tools,omitzero"`
 	// Experimental settings to merge by key. Omitted settings keep their current
@@ -266,13 +293,9 @@ func init() {
 	)
 }
 
-// Context compaction settings. Omit to keep the current settings. A supplied
-// object replaces the settings; null or an empty object enables background
-// compaction.
+// Context compaction settings.
 type BetaAgentSessionNewParamsAgentCompaction struct {
-	// Whether to compact context in the background. Omission or null defaults to true.
-	// Set to false to use blocking compaction. Background compaction may increase
-	// token usage.
+	// Accepted for compatibility and ignored. Context compaction is always blocking.
 	Async param.Opt[bool] `json:"async,omitzero"`
 	paramObj
 }
@@ -385,6 +408,8 @@ func (r *BetaAgentSessionNewParamsStreamOptions) UnmarshalJSON(data []byte) erro
 }
 
 type BetaAgentSessionUpdateParams struct {
+	// Cyber program for subsequent turns. Send null to restore the model default.
+	AccessPrograms BetaAgentSessionUpdateParamsAccessPrograms `json:"access_programs,omitzero"`
 	// Replaces all metadata. Omit to leave unchanged, or pass null or {} to clear it.
 	// Up to 16 string key-value pairs, with keys up to 64 and values up to 512
 	// characters.
@@ -395,6 +420,9 @@ type BetaAgentSessionUpdateParams struct {
 	// Omit to retain the limit; null or a null limit removes it without resetting
 	// spend.
 	SpendControl BetaAgentSessionUpdateParamsSpendControl `json:"spend_control,omitzero"`
+	// Replaces the session's referenced vaults. Omit to retain them; null or [] clears
+	// them.
+	VaultIDs []string `json:"vault_ids,omitzero"`
 	// Agent settings to update on this session. Omitted fields stay unchanged.
 	Agent BetaAgentSessionUpdateParamsAgent `json:"agent,omitzero"`
 	// Default action review for new root turns. Existing turns and their subagents
@@ -410,6 +438,24 @@ func (r BetaAgentSessionUpdateParams) MarshalJSON() (data []byte, err error) {
 	return param.MarshalObject(r, (*shadow)(&r))
 }
 func (r *BetaAgentSessionUpdateParams) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Cyber program for subsequent turns. Send null to restore the model default.
+type BetaAgentSessionUpdateParamsAccessPrograms struct {
+	// Cyber access program for subsequent turns. Omit to keep the current selection or
+	// send null to restore the model default.
+	//
+	// Any of "standard", "daybreak_blue", "daybreak_red".
+	Cyber param.Opt[string] `json:"cyber,omitzero"`
+	paramObj
+}
+
+func (r BetaAgentSessionUpdateParamsAccessPrograms) MarshalJSON() (data []byte, err error) {
+	type shadow BetaAgentSessionUpdateParamsAccessPrograms
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaAgentSessionUpdateParamsAccessPrograms) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 

@@ -12,14 +12,14 @@ import (
 	"net/url"
 	"slices"
 
-	"github.com/openai/openai-go/v3/internal/apijson"
-	"github.com/openai/openai-go/v3/internal/apiquery"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/packages/respjson"
-	"github.com/openai/openai-go/v3/packages/ssestream"
-	"github.com/openai/openai-go/v3/shared/constant"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/apiquery"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/packages/respjson"
+	"github.com/openai/openai-go/v4/packages/ssestream"
+	"github.com/openai/openai-go/v4/shared/constant"
 )
 
 // Create and manage model responses.
@@ -61,10 +61,11 @@ func NewBetaResponseService(opts ...option.RequestOption) (r BetaResponseService
 // [file search](https://developers.openai.com/api/docs/guides/tools-file-search)
 // to use your own data as input for the model's response.
 func (r *BetaResponseService) New(ctx context.Context, params BetaResponseNewParams, opts ...option.RequestOption) (res *BetaResponse, err error) {
-	opts = slices.Clone(opts)
+	var headerOpts []option.RequestOption
 	for _, v := range params.Betas {
-		opts = append(opts, option.WithHeaderAdd("openai-beta", fmt.Sprintf("%v", v)))
+		headerOpts = append(headerOpts, option.WithHeaderAdd("openai-beta", fmt.Sprintf("%v", v)))
 	}
+	opts = slices.Concat(headerOpts, opts)
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
 	path := "responses?beta=true"
@@ -88,10 +89,11 @@ func (r *BetaResponseService) NewStreaming(ctx context.Context, params BetaRespo
 		raw *http.Response
 		err error
 	)
-	opts = slices.Clone(opts)
+	var headerOpts []option.RequestOption
 	for _, v := range params.Betas {
-		opts = append(opts, option.WithHeaderAdd("openai-beta", fmt.Sprintf("%v", v)))
+		headerOpts = append(headerOpts, option.WithHeaderAdd("openai-beta", fmt.Sprintf("%v", v)))
 	}
+	opts = slices.Concat(headerOpts, opts)
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
 	opts = append(opts, option.WithJSONSet("stream", true))
@@ -102,10 +104,11 @@ func (r *BetaResponseService) NewStreaming(ctx context.Context, params BetaRespo
 
 // Retrieves a model response with the given ID.
 func (r *BetaResponseService) Get(ctx context.Context, responseID string, params BetaResponseGetParams, opts ...option.RequestOption) (res *BetaResponse, err error) {
-	opts = slices.Clone(opts)
+	var headerOpts []option.RequestOption
 	for _, v := range params.Betas {
-		opts = append(opts, option.WithHeaderAdd("openai-beta", fmt.Sprintf("%v", v)))
+		headerOpts = append(headerOpts, option.WithHeaderAdd("openai-beta", fmt.Sprintf("%v", v)))
 	}
+	opts = slices.Concat(headerOpts, opts)
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
 	if responseID == "" {
@@ -123,10 +126,11 @@ func (r *BetaResponseService) GetStreaming(ctx context.Context, responseID strin
 		raw *http.Response
 		err error
 	)
-	opts = slices.Clone(opts)
+	var headerOpts []option.RequestOption
 	for _, v := range params.Betas {
-		opts = append(opts, option.WithHeaderAdd("openai-beta", fmt.Sprintf("%v", v)))
+		headerOpts = append(headerOpts, option.WithHeaderAdd("openai-beta", fmt.Sprintf("%v", v)))
 	}
+	opts = slices.Concat(headerOpts, opts)
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
 	opts = append(opts, option.WithJSONSet("stream", true))
@@ -141,10 +145,11 @@ func (r *BetaResponseService) GetStreaming(ctx context.Context, responseID strin
 
 // Deletes a model response with the given ID.
 func (r *BetaResponseService) Delete(ctx context.Context, responseID string, body BetaResponseDeleteParams, opts ...option.RequestOption) (err error) {
-	opts = slices.Clone(opts)
+	var headerOpts []option.RequestOption
 	for _, v := range body.Betas {
-		opts = append(opts, option.WithHeaderAdd("openai-beta", fmt.Sprintf("%v", v)))
+		headerOpts = append(headerOpts, option.WithHeaderAdd("openai-beta", fmt.Sprintf("%v", v)))
 	}
+	opts = slices.Concat(headerOpts, opts)
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
 	opts = append([]option.RequestOption{option.WithHeader("Accept", "*/*")}, opts...)
@@ -161,10 +166,11 @@ func (r *BetaResponseService) Delete(ctx context.Context, responseID string, bod
 // `background` parameter set to `true` can be cancelled.
 // [Learn more](https://developers.openai.com/api/docs/guides/background).
 func (r *BetaResponseService) Cancel(ctx context.Context, responseID string, body BetaResponseCancelParams, opts ...option.RequestOption) (res *BetaResponse, err error) {
-	opts = slices.Clone(opts)
+	var headerOpts []option.RequestOption
 	for _, v := range body.Betas {
-		opts = append(opts, option.WithHeaderAdd("openai-beta", fmt.Sprintf("%v", v)))
+		headerOpts = append(headerOpts, option.WithHeaderAdd("openai-beta", fmt.Sprintf("%v", v)))
 	}
+	opts = slices.Concat(headerOpts, opts)
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
 	if responseID == "" {
@@ -183,10 +189,11 @@ func (r *BetaResponseService) Cancel(ctx context.Context, responseID string, bod
 // For ZDR-compatible compaction details, see
 // [Compaction (advanced)](https://developers.openai.com/api/docs/guides/conversation-state#compaction-advanced).
 func (r *BetaResponseService) Compact(ctx context.Context, params BetaResponseCompactParams, opts ...option.RequestOption) (res *BetaCompactedResponse, err error) {
-	opts = slices.Clone(opts)
+	var headerOpts []option.RequestOption
 	for _, v := range params.Betas {
-		opts = append(opts, option.WithHeaderAdd("openai-beta", fmt.Sprintf("%v", v)))
+		headerOpts = append(headerOpts, option.WithHeaderAdd("openai-beta", fmt.Sprintf("%v", v)))
 	}
+	opts = slices.Concat(headerOpts, opts)
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
 	path := "responses/compact?beta=true"
@@ -258,21 +265,27 @@ type BetaCompactedResponse struct {
 	Object constant.ResponseCompaction `json:"object" default:"response.compaction"`
 	// The compacted list of output items. This is a list of all user messages,
 	// followed by a single compaction item.
-	Output []BetaResponseOutputItemUnion `json:"output" api:"required"`
+	Output []BetaResponseItemUnion `json:"output" api:"required"`
 	// Token accounting for the compaction pass, including cached, reasoning, and total
 	// tokens.
 	Usage BetaResponseUsage          `json:"usage" api:"required"`
 	Image BetaCompactedResponseImage `json:"image"`
+	// A stable identifier that was used for safety monitoring and abuse detection.
+	SafetyIdentifier string `json:"safety_identifier" api:"nullable"`
+	// The service tier used for compaction, when reported.
+	ServiceTier string `json:"service_tier"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		ID          respjson.Field
-		CreatedAt   respjson.Field
-		Object      respjson.Field
-		Output      respjson.Field
-		Usage       respjson.Field
-		Image       respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		ID               respjson.Field
+		CreatedAt        respjson.Field
+		Object           respjson.Field
+		Output           respjson.Field
+		Usage            respjson.Field
+		Image            respjson.Field
+		SafetyIdentifier respjson.Field
+		ServiceTier      respjson.Field
+		ExtraFields      map[string]respjson.Field
+		raw              string
 	} `json:"-"`
 }
 
@@ -1353,7 +1366,10 @@ type BetaContainerAuto struct {
 	MemoryLimit BetaContainerAutoMemoryLimit `json:"memory_limit" api:"nullable"`
 	// Network access policy for the container.
 	NetworkPolicy BetaContainerAutoNetworkPolicyUnion `json:"network_policy"`
-	// An optional list of skills referenced by id or inline data.
+	// An optional list of skills referenced by id or inline data. Across all inline
+	// skills in this list, decoded ZIP data must total at most 50 MiB and Base64 text
+	// must total at most 70,254,592 characters, including line breaks. Skill
+	// references do not count toward these limits.
 	Skills []BetaContainerAutoSkillUnion `json:"skills"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -1545,7 +1561,10 @@ type BetaContainerAutoParam struct {
 	FileIDs []string `json:"file_ids,omitzero"`
 	// Network access policy for the container.
 	NetworkPolicy BetaContainerAutoNetworkPolicyUnionParam `json:"network_policy,omitzero"`
-	// An optional list of skills referenced by id or inline data.
+	// An optional list of skills referenced by id or inline data. Across all inline
+	// skills in this list, decoded ZIP data must total at most 50 MiB and Base64 text
+	// must total at most 70,254,592 characters, including line breaks. Skill
+	// references do not count toward these limits.
 	Skills []BetaContainerAutoSkillUnionParam `json:"skills,omitzero"`
 	// Automatically creates a container for this request
 	//
@@ -3628,7 +3647,7 @@ type BetaInlineSkillParam struct {
 	// The name of the skill.
 	Name string `json:"name" api:"required"`
 	// Inline skill payload
-	Source BetaInlineSkillSourceParam `json:"source,omitzero" api:"required"`
+	Source BetaInlineSkillSourceParam `json:"source" api:"required"`
 	// Defines an inline skill for this request.
 	//
 	// This field can be elided, and will marshal its zero value as "inline".
@@ -4449,15 +4468,14 @@ type BetaResponse struct {
 	// swap out system (or developer) messages in new responses.
 	Instructions BetaResponseInstructionsUnion `json:"instructions" api:"required"`
 	// Set of 16 key-value pairs that can be attached to an object. This can be useful
-	// for storing additional information about the object in a structured format, and
-	// querying for objects via API or the dashboard.
+	// for storing additional information about the object in a structured format.
 	//
 	// Keys are strings with a maximum length of 64 characters. Values are strings with
 	// a maximum length of 512 characters.
 	Metadata map[string]string `json:"metadata" api:"required"`
-	// Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide
-	// range of models with different capabilities, performance characteristics, and
-	// price points. Refer to the
+	// Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+	// wide range of models with different capabilities, performance characteristics,
+	// and price points. Refer to the
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
 	Model BetaResponseModel `json:"model" api:"required"`
@@ -4539,7 +4557,12 @@ type BetaResponse struct {
 	// Cannot be used in conjunction with `conversation`.
 	PreviousResponseID string `json:"previous_response_id" api:"nullable"`
 	// Reference to a prompt template and its variables.
-	// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+	//
+	// This field is deprecated in favor of
+	// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+	// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
+	//
+	// Deprecated: deprecated
 	Prompt BetaResponsePrompt `json:"prompt" api:"nullable"`
 	// Prompt cache diagnostics requested for this response.
 	PromptCacheDiagnostics BetaResponsePromptCacheDiagnosticsUnion `json:"prompt_cache_diagnostics"`
@@ -4793,16 +4816,18 @@ func (r *BetaResponseInstructionsUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide
-// range of models with different capabilities, performance characteristics, and
-// price points. Refer to the
+// Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+// wide range of models with different capabilities, performance characteristics,
+// and price points. Refer to the
 // [model guide](https://developers.openai.com/api/docs/models) to browse and
 // compare available models.
 type BetaResponseModel string
 
 const (
 	BetaResponseModelGPT6Astra         BetaResponseModel = "gpt-6-astra"
+	BetaResponseModelGPT6_2Astra       BetaResponseModel = "gpt-6.2-astra"
 	BetaResponseModelGPT6_1Sol         BetaResponseModel = "gpt-6.1-sol"
+	BetaResponseModelGPT6_2Sol         BetaResponseModel = "gpt-6.2-sol"
 	BetaResponseModelGPT6_1Terra       BetaResponseModel = "gpt-6.1-terra"
 	BetaResponseModelGPT6Sol           BetaResponseModel = "gpt-6-sol"
 	BetaResponseModelGPT6Luna          BetaResponseModel = "gpt-6-luna"
@@ -5172,6 +5197,11 @@ const (
 	BetaResponseModelGPT6Cyber             BetaResponseModel = "gpt-6-cyber"
 	BetaResponseModelGPTRosalindResearch   BetaResponseModel = "gpt-rosalind-research"
 	BetaResponseModelGPT6Rosalind          BetaResponseModel = "gpt-6-rosalind"
+	BetaResponseModelGPT6_2AstraLaw        BetaResponseModel = "gpt-6.2-astra-law"
+	BetaResponseModelGPT6AstraHealthcare   BetaResponseModel = "gpt-6-astra-healthcare"
+	BetaResponseModelGPT6_1SolHealthcare   BetaResponseModel = "gpt-6.1-sol-healthcare"
+	BetaResponseModelGPT6_2AstraHealthcare BetaResponseModel = "gpt-6.2-astra-healthcare"
+	BetaResponseModelGPT6_2SolHealthcare   BetaResponseModel = "gpt-6.2-sol-healthcare"
 )
 
 // BetaResponseToolChoiceUnion contains all possible properties and values from
@@ -20194,7 +20224,7 @@ type BetaResponseInputItemComputerCallOutputParam struct {
 	// The ID of the computer tool call that produced the output.
 	CallID string `json:"call_id" api:"required"`
 	// A computer screenshot image used with the computer use tool.
-	Output BetaResponseComputerToolCallOutputScreenshotParam `json:"output,omitzero" api:"required"`
+	Output BetaResponseComputerToolCallOutputScreenshotParam `json:"output" api:"required"`
 	// The ID of the computer tool call output.
 	ID param.Opt[string] `json:"id,omitzero"`
 	// The safety checks reported by the API that have been acknowledged by the
@@ -21221,7 +21251,7 @@ type BetaResponseInputItemLocalShellCallParam struct {
 	// The unique ID of the local shell call.
 	ID string `json:"id" api:"required"`
 	// Execute a shell command on the server.
-	Action BetaResponseInputItemLocalShellCallActionParam `json:"action,omitzero" api:"required"`
+	Action BetaResponseInputItemLocalShellCallActionParam `json:"action" api:"required"`
 	// The unique ID of the local shell tool call generated by the model.
 	CallID string `json:"call_id" api:"required"`
 	// The status of the local shell call.
@@ -21355,7 +21385,7 @@ func (r *BetaResponseInputItemLocalShellCallOutputAgentParam) UnmarshalJSON(data
 // The properties Action, CallID, Type are required.
 type BetaResponseInputItemShellCallParam struct {
 	// The shell commands and limits that describe how to run the tool call.
-	Action BetaResponseInputItemShellCallActionParam `json:"action,omitzero" api:"required"`
+	Action BetaResponseInputItemShellCallActionParam `json:"action" api:"required"`
 	// The unique ID of the shell tool call generated by the model.
 	CallID string `json:"call_id" api:"required"`
 	// The unique ID of the shell tool call. Populated when this item is returned via
@@ -22891,23 +22921,23 @@ func init() {
 }
 
 // BetaResponseItemUnion contains all possible properties and values from
-// [BetaResponseInputMessageItem], [BetaResponseFileSearchToolCall],
-// [BetaResponseComputerToolCall], [BetaResponseComputerToolCallOutputItem],
-// [BetaResponseFunctionWebSearch], [BetaResponseFunctionToolCallItem],
-// [BetaResponseFunctionToolCallOutputItem], [BetaResponseItemAgentMessage],
-// [BetaResponseItemMultiAgentCall], [BetaResponseItemMultiAgentCallOutput],
-// [BetaResponseToolSearchCall], [BetaResponseToolSearchOutputItem],
-// [BetaResponseItemAdditionalTools], [BetaResponseConfigurationUpdateItem],
-// [BetaResponseReasoningItem], [BetaResponseItemProgram],
-// [BetaResponseItemProgramOutput], [BetaResponseCompactionItem],
-// [BetaResponseItemImageGenerationCall], [BetaResponseCodeInterpreterToolCall],
-// [BetaResponseItemLocalShellCall], [BetaResponseItemLocalShellCallOutput],
-// [BetaResponseFunctionShellToolCall], [BetaResponseFunctionShellToolCallOutput],
-// [BetaResponseApplyPatchToolCall], [BetaResponseApplyPatchToolCallOutput],
-// [BetaResponseItemMcpListTools], [BetaResponseItemMcpApprovalRequest],
-// [BetaResponseItemMcpApprovalResponse], [BetaResponseItemMcpCall],
-// [BetaResponseCustomToolCallItem], [BetaResponseCustomToolCallOutputItem],
-// [BetaResponseOutputMessage].
+// [BetaResponseInputMessageItem], [BetaResponseOutputMessage],
+// [BetaResponseFileSearchToolCall], [BetaResponseComputerToolCall],
+// [BetaResponseComputerToolCallOutputItem], [BetaResponseFunctionWebSearch],
+// [BetaResponseFunctionToolCallItem], [BetaResponseFunctionToolCallOutputItem],
+// [BetaResponseItemAgentMessage], [BetaResponseItemMultiAgentCall],
+// [BetaResponseItemMultiAgentCallOutput], [BetaResponseToolSearchCall],
+// [BetaResponseToolSearchOutputItem], [BetaResponseItemAdditionalTools],
+// [BetaResponseConfigurationUpdateItem], [BetaResponseReasoningItem],
+// [BetaResponseItemProgram], [BetaResponseItemProgramOutput],
+// [BetaResponseCompactionItem], [BetaResponseItemImageGenerationCall],
+// [BetaResponseCodeInterpreterToolCall], [BetaResponseItemLocalShellCall],
+// [BetaResponseItemLocalShellCallOutput], [BetaResponseFunctionShellToolCall],
+// [BetaResponseFunctionShellToolCallOutput], [BetaResponseApplyPatchToolCall],
+// [BetaResponseApplyPatchToolCallOutput], [BetaResponseItemMcpListTools],
+// [BetaResponseItemMcpApprovalRequest], [BetaResponseItemMcpApprovalResponse],
+// [BetaResponseItemMcpCall], [BetaResponseCustomToolCallItem],
+// [BetaResponseCustomToolCallOutputItem].
 //
 // Use the [BetaResponseItemUnion.AsAny] method to switch on the variant.
 //
@@ -23106,6 +23136,7 @@ type anyBetaResponseItem interface {
 }
 
 func (BetaResponseInputMessageItem) implBetaResponseItemUnion()            {}
+func (BetaResponseOutputMessage) implBetaResponseItemUnion()               {}
 func (BetaResponseFileSearchToolCall) implBetaResponseItemUnion()          {}
 func (BetaResponseComputerToolCall) implBetaResponseItemUnion()            {}
 func (BetaResponseComputerToolCallOutputItem) implBetaResponseItemUnion()  {}
@@ -23137,12 +23168,12 @@ func (BetaResponseItemMcpApprovalResponse) implBetaResponseItemUnion()     {}
 func (BetaResponseItemMcpCall) implBetaResponseItemUnion()                 {}
 func (BetaResponseCustomToolCallItem) implBetaResponseItemUnion()          {}
 func (BetaResponseCustomToolCallOutputItem) implBetaResponseItemUnion()    {}
-func (BetaResponseOutputMessage) implBetaResponseItemUnion()               {}
 
 // Use the following switch statement to find the correct variant
 //
 //	switch variant := BetaResponseItemUnion.AsAny().(type) {
 //	case openai.BetaResponseInputMessageItem:
+//	case openai.BetaResponseOutputMessage:
 //	case openai.BetaResponseFileSearchToolCall:
 //	case openai.BetaResponseComputerToolCall:
 //	case openai.BetaResponseComputerToolCallOutputItem:
@@ -23174,12 +23205,18 @@ func (BetaResponseOutputMessage) implBetaResponseItemUnion()               {}
 //	case openai.BetaResponseItemMcpCall:
 //	case openai.BetaResponseCustomToolCallItem:
 //	case openai.BetaResponseCustomToolCallOutputItem:
-//	case openai.BetaResponseOutputMessage:
 //	default:
 //	  fmt.Errorf("no variant present")
 //	}
 func (u BetaResponseItemUnion) AsAny() anyBetaResponseItem {
 	switch u.Type {
+	case "message":
+		switch u.Role {
+		case "developer", "system", "user":
+			return u.AsMessage()
+		case "assistant":
+			return u.AsOutputMessage()
+		}
 	case "file_search_call":
 		return u.AsFileSearchCall()
 	case "computer_call":
@@ -23242,13 +23279,16 @@ func (u BetaResponseItemUnion) AsAny() anyBetaResponseItem {
 		return u.AsCustomToolCall()
 	case "custom_tool_call_output":
 		return u.AsCustomToolCallOutput()
-	case "message":
-		return u.AsOutputMessage()
 	}
 	return nil
 }
 
 func (u BetaResponseItemUnion) AsMessage() (v BetaResponseInputMessageItem) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaResponseItemUnion) AsOutputMessage() (v BetaResponseOutputMessage) {
 	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -23404,11 +23444,6 @@ func (u BetaResponseItemUnion) AsCustomToolCall() (v BetaResponseCustomToolCallI
 }
 
 func (u BetaResponseItemUnion) AsCustomToolCallOutput() (v BetaResponseCustomToolCallOutputItem) {
-	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
-	return
-}
-
-func (u BetaResponseItemUnion) AsOutputMessage() (v BetaResponseOutputMessage) {
 	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -28721,7 +28756,10 @@ func (r *BetaResponseOutputTextAnnotationAddedEventAgent) UnmarshalJSON(data []b
 }
 
 // Reference to a prompt template and its variables.
-// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+//
+// This field is deprecated in favor of
+// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
 type BetaResponsePrompt struct {
 	// The unique identifier of the prompt template to use.
 	ID string `json:"id" api:"required"`
@@ -28849,7 +28887,10 @@ func (r *BetaResponsePromptVariableUnionPromptCacheBreakpoint) UnmarshalJSON(dat
 }
 
 // Reference to a prompt template and its variables.
-// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+//
+// This field is deprecated in favor of
+// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
 //
 // The property ID is required.
 type BetaResponsePromptParam struct {
@@ -36141,6 +36182,14 @@ func (u BetaResponsesClientEventUnionParam) GetBackground() *bool {
 }
 
 // Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponsesClientEventUnionParam) GetBackgroundOptions() *BetaResponsesClientEventResponseCreateBackgroundOptionsParam {
+	if vt := u.OfResponseCreate; vt != nil {
+		return &vt.BackgroundOptions
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
 func (u BetaResponsesClientEventUnionParam) GetContextManagement() []BetaResponsesClientEventResponseCreateContextManagementParam {
 	if vt := u.OfResponseCreate; vt != nil {
 		return vt.ContextManagement
@@ -36296,6 +36345,14 @@ func (u BetaResponsesClientEventUnionParam) GetSafetyIdentifier() *string {
 func (u BetaResponsesClientEventUnionParam) GetServiceTier() *string {
 	if vt := u.OfResponseCreate; vt != nil {
 		return &vt.ServiceTier
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponsesClientEventUnionParam) GetStorageRouting() *BetaResponsesClientEventResponseCreateStorageRoutingParam {
+	if vt := u.OfResponseCreate; vt != nil {
+		return &vt.StorageRouting
 	}
 	return nil
 }
@@ -36586,8 +36643,7 @@ type BetaResponsesClientEventResponseCreateParam struct {
 	// response completes.
 	Conversation BetaResponsesClientEventResponseCreateConversationUnionParam `json:"conversation,omitzero"`
 	// Set of 16 key-value pairs that can be attached to an object. This can be useful
-	// for storing additional information about the object in a structured format, and
-	// querying for objects via API or the dashboard.
+	// for storing additional information about the object in a structured format.
 	//
 	// Keys are strings with a maximum length of 64 characters. Values are strings with
 	// a maximum length of 512 characters.
@@ -36597,7 +36653,12 @@ type BetaResponsesClientEventResponseCreateParam struct {
 	// Configuration for server-hosted multi-agent execution.
 	MultiAgent BetaResponsesClientEventResponseCreateMultiAgentParam `json:"multi_agent,omitzero"`
 	// Reference to a prompt template and its variables.
-	// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+	//
+	// This field is deprecated in favor of
+	// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+	// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
+	//
+	// Deprecated: deprecated
 	Prompt BetaResponsePromptParam `json:"prompt,omitzero"`
 	// Deprecated. Use `prompt_cache_options.ttl` instead.
 	//
@@ -36653,6 +36714,8 @@ type BetaResponsesClientEventResponseCreateParam struct {
 	//
 	// Any of "auto", "default", "flex", "scale", "priority", "fast", "ultrafast".
 	ServiceTier string `json:"service_tier,omitzero"`
+	// Routing for customer-hosted PSP storage.
+	StorageRouting BetaResponsesClientEventResponseCreateStorageRoutingParam `json:"storage_routing,omitzero"`
 	// Options for streaming responses. Only set this when you set `stream: true`.
 	StreamOptions BetaResponsesClientEventResponseCreateStreamOptionsParam `json:"stream_options,omitzero"`
 	// The truncation strategy to use for the model response.
@@ -36671,6 +36734,10 @@ type BetaResponsesClientEventResponseCreateParam struct {
 	Truncation string `json:"truncation,omitzero"`
 	// Domain-specific access programs to use for this request.
 	AccessPrograms BetaResponsesClientEventResponseCreateAccessProgramsParam `json:"access_programs,omitzero"`
+	// Options for background execution on HTTP requests. The `2h` and `8h` completion
+	// windows require `background: true`, Standard processing, and `stream: false` or
+	// omitted.
+	BackgroundOptions BetaResponsesClientEventResponseCreateBackgroundOptionsParam `json:"background_options,omitzero"`
 	// Request level image options.
 	Image BetaResponsesClientEventResponseCreateImageParam `json:"image,omitzero"`
 	// Text, image, or file inputs to the model, used to generate a response.
@@ -36683,9 +36750,9 @@ type BetaResponsesClientEventResponseCreateParam struct {
 	//   - [Conversation state](https://developers.openai.com/api/docs/guides/conversation-state)
 	//   - [Function calling](https://developers.openai.com/api/docs/guides/function-calling)
 	Input BetaResponsesClientEventResponseCreateInputUnionParam `json:"input,omitzero"`
-	// Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide
-	// range of models with different capabilities, performance characteristics, and
-	// price points. Refer to the
+	// Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+	// wide range of models with different capabilities, performance characteristics,
+	// and price points. Refer to the
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
 	Model BetaResponsesClientEventResponseCreateModel `json:"model,omitzero"`
@@ -36789,6 +36856,35 @@ func init() {
 	)
 }
 
+// Options for background execution on HTTP requests. The `2h` and `8h` completion
+// windows require `background: true`, Standard processing, and `stream: false` or
+// omitted.
+type BetaResponsesClientEventResponseCreateBackgroundOptionsParam struct {
+	// A customer-provided opaque identifier used to prioritize related background
+	// requests. It does not add prior history to the input.
+	ContinuationID param.Opt[string] `json:"continuation_id,omitzero"`
+	// The completion window for background execution. Defaults to `soonest`; `2h` and
+	// `8h` select discounted background execution.
+	//
+	// Any of "soonest", "2h", "8h".
+	CompletionWindow string `json:"completion_window,omitzero"`
+	paramObj
+}
+
+func (r BetaResponsesClientEventResponseCreateBackgroundOptionsParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponsesClientEventResponseCreateBackgroundOptionsParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponsesClientEventResponseCreateBackgroundOptionsParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaResponsesClientEventResponseCreateBackgroundOptionsParam](
+		"completion_window", "soonest", "2h", "8h",
+	)
+}
+
 // The property Type is required.
 type BetaResponsesClientEventResponseCreateContextManagementParam struct {
 	// The context management entry type. Currently only 'compaction' is supported.
@@ -36872,16 +36968,18 @@ func (u *BetaResponsesClientEventResponseCreateInputUnionParam) asAny() any {
 	return nil
 }
 
-// Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide
-// range of models with different capabilities, performance characteristics, and
-// price points. Refer to the
+// Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+// wide range of models with different capabilities, performance characteristics,
+// and price points. Refer to the
 // [model guide](https://developers.openai.com/api/docs/models) to browse and
 // compare available models.
 type BetaResponsesClientEventResponseCreateModel = string
 
 const (
 	BetaResponsesClientEventResponseCreateModelGPT6Astra         BetaResponsesClientEventResponseCreateModel = "gpt-6-astra"
+	BetaResponsesClientEventResponseCreateModelGPT6_2Astra       BetaResponsesClientEventResponseCreateModel = "gpt-6.2-astra"
 	BetaResponsesClientEventResponseCreateModelGPT6_1Sol         BetaResponsesClientEventResponseCreateModel = "gpt-6.1-sol"
+	BetaResponsesClientEventResponseCreateModelGPT6_2Sol         BetaResponsesClientEventResponseCreateModel = "gpt-6.2-sol"
 	BetaResponsesClientEventResponseCreateModelGPT6_1Terra       BetaResponsesClientEventResponseCreateModel = "gpt-6.1-terra"
 	BetaResponsesClientEventResponseCreateModelGPT6Sol           BetaResponsesClientEventResponseCreateModel = "gpt-6-sol"
 	BetaResponsesClientEventResponseCreateModelGPT6Luna          BetaResponsesClientEventResponseCreateModel = "gpt-6-luna"
@@ -37251,6 +37349,11 @@ const (
 	BetaResponsesClientEventResponseCreateModelGPT6Cyber             BetaResponsesClientEventResponseCreateModel = "gpt-6-cyber"
 	BetaResponsesClientEventResponseCreateModelGPTRosalindResearch   BetaResponsesClientEventResponseCreateModel = "gpt-rosalind-research"
 	BetaResponsesClientEventResponseCreateModelGPT6Rosalind          BetaResponsesClientEventResponseCreateModel = "gpt-6-rosalind"
+	BetaResponsesClientEventResponseCreateModelGPT6_2AstraLaw        BetaResponsesClientEventResponseCreateModel = "gpt-6.2-astra-law"
+	BetaResponsesClientEventResponseCreateModelGPT6AstraHealthcare   BetaResponsesClientEventResponseCreateModel = "gpt-6-astra-healthcare"
+	BetaResponsesClientEventResponseCreateModelGPT6_1SolHealthcare   BetaResponsesClientEventResponseCreateModel = "gpt-6.1-sol-healthcare"
+	BetaResponsesClientEventResponseCreateModelGPT6_2AstraHealthcare BetaResponsesClientEventResponseCreateModel = "gpt-6.2-astra-healthcare"
+	BetaResponsesClientEventResponseCreateModelGPT6_2SolHealthcare   BetaResponsesClientEventResponseCreateModel = "gpt-6.2-sol-healthcare"
 )
 
 // Configuration for running moderation on the input and output of this response.
@@ -37341,7 +37444,7 @@ func init() {
 // The property Enabled is required.
 type BetaResponsesClientEventResponseCreateMultiAgentParam struct {
 	// Whether to enable server-hosted multi-agent execution for this response.
-	Enabled bool `json:"enabled" api:"required"`
+	Enabled param.Opt[bool] `json:"enabled,omitzero" api:"required"`
 	// `max_concurrent_subagents` sets the maximum number of subagents that can be
 	// active simultaneously across the entire agent tree. It includes all
 	// descendants—children, grandchildren, and deeper subagents—but excludes the root
@@ -37479,6 +37582,28 @@ func init() {
 	apijson.RegisterFieldValidator[BetaResponsesClientEventResponseCreateReasoningParam](
 		"summary", "auto", "concise", "detailed",
 	)
+}
+
+type BetaResponsesClientEventResponseCreateReasoningMode string
+
+const (
+	BetaResponsesClientEventResponseCreateReasoningModeStandard BetaResponsesClientEventResponseCreateReasoningMode = "standard"
+	BetaResponsesClientEventResponseCreateReasoningModePro      BetaResponsesClientEventResponseCreateReasoningMode = "pro"
+)
+
+// Routing for customer-hosted PSP storage.
+type BetaResponsesClientEventResponseCreateStorageRoutingParam struct {
+	// Customer-provided routing key for PSP storage.
+	RoutingKey param.Opt[string] `json:"routing_key,omitzero"`
+	paramObj
+}
+
+func (r BetaResponsesClientEventResponseCreateStorageRoutingParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponsesClientEventResponseCreateStorageRoutingParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponsesClientEventResponseCreateStorageRoutingParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
 }
 
 // Options for streaming responses. Only set this when you set `stream: true`.
@@ -44991,8 +45116,7 @@ type BetaResponseNewParams struct {
 	//     in the zero data retention program).
 	Include []BetaResponseIncludable `json:"include,omitzero"`
 	// Set of 16 key-value pairs that can be attached to an object. This can be useful
-	// for storing additional information about the object in a structured format, and
-	// querying for objects via API or the dashboard.
+	// for storing additional information about the object in a structured format.
 	//
 	// Keys are strings with a maximum length of 64 characters. Values are strings with
 	// a maximum length of 512 characters.
@@ -45002,7 +45126,10 @@ type BetaResponseNewParams struct {
 	// Configuration for server-hosted multi-agent execution.
 	MultiAgent BetaResponseNewParamsMultiAgent `json:"multi_agent,omitzero"`
 	// Reference to a prompt template and its variables.
-	// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+	//
+	// This field is deprecated in favor of
+	// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+	// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
 	Prompt BetaResponsePromptParam `json:"prompt,omitzero"`
 	// Deprecated. Use `prompt_cache_options.ttl` instead.
 	//
@@ -45056,6 +45183,8 @@ type BetaResponseNewParams struct {
 	//
 	// Any of "auto", "default", "flex", "scale", "priority", "fast", "ultrafast".
 	ServiceTier BetaResponseNewParamsServiceTier `json:"service_tier,omitzero"`
+	// Routing for customer-hosted PSP storage.
+	StorageRouting BetaResponseNewParamsStorageRouting `json:"storage_routing,omitzero"`
 	// Options for streaming responses. Only set this when you set `stream: true`.
 	StreamOptions BetaResponseNewParamsStreamOptions `json:"stream_options,omitzero"`
 	// The truncation strategy to use for the model response.
@@ -45072,6 +45201,10 @@ type BetaResponseNewParams struct {
 	Truncation BetaResponseNewParamsTruncation `json:"truncation,omitzero"`
 	// Domain-specific access programs to use for this request.
 	AccessPrograms BetaResponseNewParamsAccessPrograms `json:"access_programs,omitzero"`
+	// Options for background execution on HTTP requests. The `2h` and `8h` completion
+	// windows require `background: true`, Standard processing, and `stream: false` or
+	// omitted.
+	BackgroundOptions BetaResponseNewParamsBackgroundOptions `json:"background_options,omitzero"`
 	// Request level image options.
 	Image BetaResponseNewParamsImage `json:"image,omitzero"`
 	// Text, image, or file inputs to the model, used to generate a response.
@@ -45084,9 +45217,9 @@ type BetaResponseNewParams struct {
 	//   - [Conversation state](https://developers.openai.com/api/docs/guides/conversation-state)
 	//   - [Function calling](https://developers.openai.com/api/docs/guides/function-calling)
 	Input BetaResponseNewParamsInputUnion `json:"input,omitzero"`
-	// Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide
-	// range of models with different capabilities, performance characteristics, and
-	// price points. Refer to the
+	// Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+	// wide range of models with different capabilities, performance characteristics,
+	// and price points. Refer to the
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
 	Model BetaResponseNewParamsModel `json:"model,omitzero"`
@@ -45176,6 +45309,35 @@ func init() {
 	)
 }
 
+// Options for background execution on HTTP requests. The `2h` and `8h` completion
+// windows require `background: true`, Standard processing, and `stream: false` or
+// omitted.
+type BetaResponseNewParamsBackgroundOptions struct {
+	// A customer-provided opaque identifier used to prioritize related background
+	// requests. It does not add prior history to the input.
+	ContinuationID param.Opt[string] `json:"continuation_id,omitzero"`
+	// The completion window for background execution. Defaults to `soonest`; `2h` and
+	// `8h` select discounted background execution.
+	//
+	// Any of "soonest", "2h", "8h".
+	CompletionWindow string `json:"completion_window,omitzero"`
+	paramObj
+}
+
+func (r BetaResponseNewParamsBackgroundOptions) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseNewParamsBackgroundOptions
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseNewParamsBackgroundOptions) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaResponseNewParamsBackgroundOptions](
+		"completion_window", "soonest", "2h", "8h",
+	)
+}
+
 // The property Type is required.
 type BetaResponseNewParamsContextManagement struct {
 	// The context management entry type. Currently only 'compaction' is supported.
@@ -45250,16 +45412,18 @@ func (u *BetaResponseNewParamsInputUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
 }
 
-// Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide
-// range of models with different capabilities, performance characteristics, and
-// price points. Refer to the
+// Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+// wide range of models with different capabilities, performance characteristics,
+// and price points. Refer to the
 // [model guide](https://developers.openai.com/api/docs/models) to browse and
 // compare available models.
 type BetaResponseNewParamsModel string
 
 const (
 	BetaResponseNewParamsModelGPT6Astra         BetaResponseNewParamsModel = "gpt-6-astra"
+	BetaResponseNewParamsModelGPT6_2Astra       BetaResponseNewParamsModel = "gpt-6.2-astra"
 	BetaResponseNewParamsModelGPT6_1Sol         BetaResponseNewParamsModel = "gpt-6.1-sol"
+	BetaResponseNewParamsModelGPT6_2Sol         BetaResponseNewParamsModel = "gpt-6.2-sol"
 	BetaResponseNewParamsModelGPT6_1Terra       BetaResponseNewParamsModel = "gpt-6.1-terra"
 	BetaResponseNewParamsModelGPT6Sol           BetaResponseNewParamsModel = "gpt-6-sol"
 	BetaResponseNewParamsModelGPT6Luna          BetaResponseNewParamsModel = "gpt-6-luna"
@@ -45629,6 +45793,11 @@ const (
 	BetaResponseNewParamsModelGPT6Cyber             BetaResponseNewParamsModel = "gpt-6-cyber"
 	BetaResponseNewParamsModelGPTRosalindResearch   BetaResponseNewParamsModel = "gpt-rosalind-research"
 	BetaResponseNewParamsModelGPT6Rosalind          BetaResponseNewParamsModel = "gpt-6-rosalind"
+	BetaResponseNewParamsModelGPT6_2AstraLaw        BetaResponseNewParamsModel = "gpt-6.2-astra-law"
+	BetaResponseNewParamsModelGPT6AstraHealthcare   BetaResponseNewParamsModel = "gpt-6-astra-healthcare"
+	BetaResponseNewParamsModelGPT6_1SolHealthcare   BetaResponseNewParamsModel = "gpt-6.1-sol-healthcare"
+	BetaResponseNewParamsModelGPT6_2AstraHealthcare BetaResponseNewParamsModel = "gpt-6.2-astra-healthcare"
+	BetaResponseNewParamsModelGPT6_2SolHealthcare   BetaResponseNewParamsModel = "gpt-6.2-sol-healthcare"
 )
 
 // Configuration for running moderation on the input and output of this response.
@@ -45719,7 +45888,7 @@ func init() {
 // The property Enabled is required.
 type BetaResponseNewParamsMultiAgent struct {
 	// Whether to enable server-hosted multi-agent execution for this response.
-	Enabled bool `json:"enabled" api:"required"`
+	Enabled param.Opt[bool] `json:"enabled,omitzero" api:"required"`
 	// `max_concurrent_subagents` sets the maximum number of subagents that can be
 	// active simultaneously across the entire agent tree. It includes all
 	// descendants—children, grandchildren, and deeper subagents—but excludes the root
@@ -45883,6 +46052,13 @@ func init() {
 	)
 }
 
+type BetaResponseNewParamsReasoningMode string
+
+const (
+	BetaResponseNewParamsReasoningModeStandard BetaResponseNewParamsReasoningMode = "standard"
+	BetaResponseNewParamsReasoningModePro      BetaResponseNewParamsReasoningMode = "pro"
+)
+
 // Specifies the processing type used for serving the request.
 //
 //   - If set to 'auto', then the request will be processed with the service tier
@@ -45920,6 +46096,21 @@ const (
 	BetaResponseNewParamsServiceTierFast      BetaResponseNewParamsServiceTier = "fast"
 	BetaResponseNewParamsServiceTierUltrafast BetaResponseNewParamsServiceTier = "ultrafast"
 )
+
+// Routing for customer-hosted PSP storage.
+type BetaResponseNewParamsStorageRouting struct {
+	// Customer-provided routing key for PSP storage.
+	RoutingKey param.Opt[string] `json:"routing_key,omitzero"`
+	paramObj
+}
+
+func (r BetaResponseNewParamsStorageRouting) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseNewParamsStorageRouting
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseNewParamsStorageRouting) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
 
 // Options for streaming responses. Only set this when you set `stream: true`.
 type BetaResponseNewParamsStreamOptions struct {
@@ -46108,9 +46299,9 @@ type BetaResponseCancelParams struct {
 }
 
 type BetaResponseCompactParams struct {
-	// Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide
-	// range of models with different capabilities, performance characteristics, and
-	// price points. Refer to the
+	// Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+	// wide range of models with different capabilities, performance characteristics,
+	// and price points. Refer to the
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
 	Model BetaResponseCompactParamsModel `json:"model,omitzero" api:"required"`
@@ -46126,6 +46317,8 @@ type BetaResponseCompactParams struct {
 	PreviousResponseID param.Opt[string] `json:"previous_response_id,omitzero"`
 	// A key to use when reading from or writing to the prompt cache.
 	PromptCacheKey param.Opt[string] `json:"prompt_cache_key,omitzero"`
+	// A stable identifier used for safety monitoring and abuse detection.
+	SafetyIdentifier param.Opt[string] `json:"safety_identifier,omitzero"`
 	// Text, image, or file inputs to the model, used to generate a response
 	Input BetaResponseCompactParamsInputUnion `json:"input,omitzero"`
 	// Options for prompt caching. Supported for `gpt-5.6` and later models. By
@@ -46176,16 +46369,18 @@ func (r *BetaResponseCompactParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide
-// range of models with different capabilities, performance characteristics, and
-// price points. Refer to the
+// Model ID used to generate the response, like `gpt-6.2-astra`. OpenAI offers a
+// wide range of models with different capabilities, performance characteristics,
+// and price points. Refer to the
 // [model guide](https://developers.openai.com/api/docs/models) to browse and
 // compare available models.
 type BetaResponseCompactParamsModel string
 
 const (
 	BetaResponseCompactParamsModelGPT6Astra         BetaResponseCompactParamsModel = "gpt-6-astra"
+	BetaResponseCompactParamsModelGPT6_2Astra       BetaResponseCompactParamsModel = "gpt-6.2-astra"
 	BetaResponseCompactParamsModelGPT6_1Sol         BetaResponseCompactParamsModel = "gpt-6.1-sol"
+	BetaResponseCompactParamsModelGPT6_2Sol         BetaResponseCompactParamsModel = "gpt-6.2-sol"
 	BetaResponseCompactParamsModelGPT6_1Terra       BetaResponseCompactParamsModel = "gpt-6.1-terra"
 	BetaResponseCompactParamsModelGPT6Sol           BetaResponseCompactParamsModel = "gpt-6-sol"
 	BetaResponseCompactParamsModelGPT6Luna          BetaResponseCompactParamsModel = "gpt-6-luna"
@@ -46555,6 +46750,11 @@ const (
 	BetaResponseCompactParamsModelGPT6Cyber             BetaResponseCompactParamsModel = "gpt-6-cyber"
 	BetaResponseCompactParamsModelGPTRosalindResearch   BetaResponseCompactParamsModel = "gpt-rosalind-research"
 	BetaResponseCompactParamsModelGPT6Rosalind          BetaResponseCompactParamsModel = "gpt-6-rosalind"
+	BetaResponseCompactParamsModelGPT6_2AstraLaw        BetaResponseCompactParamsModel = "gpt-6.2-astra-law"
+	BetaResponseCompactParamsModelGPT6AstraHealthcare   BetaResponseCompactParamsModel = "gpt-6-astra-healthcare"
+	BetaResponseCompactParamsModelGPT6_1SolHealthcare   BetaResponseCompactParamsModel = "gpt-6.1-sol-healthcare"
+	BetaResponseCompactParamsModelGPT6_2AstraHealthcare BetaResponseCompactParamsModel = "gpt-6.2-astra-healthcare"
+	BetaResponseCompactParamsModelGPT6_2SolHealthcare   BetaResponseCompactParamsModel = "gpt-6.2-sol-healthcare"
 )
 
 // Request level image options.

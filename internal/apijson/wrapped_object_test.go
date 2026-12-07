@@ -8,10 +8,10 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/realtime"
-	"github.com/openai/openai-go/v3/responses"
+	"github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/realtime"
+	"github.com/openai/openai-go/v4/responses"
 	"github.com/tidwall/gjson"
 )
 
@@ -98,21 +98,21 @@ func TestWrappedRequestBodyNullMapIsolation(t *testing.T) {
 		if err := json.Unmarshal([]byte(body), params); err != nil {
 			t.Fatal(err)
 		}
-		variables := params.RealtimeSessionCreateRequest.Prompt.Variables
+		variables := params.RealtimeSessionCreateRequest.Prompt.Variables //nolint:staticcheck // Check explicit nulls on the deprecated prompt field.
 		if !param.IsNull(variables) || param.IsOmitted(variables) {
 			t.Fatal("decoded variables should be explicitly null")
 		}
 	}
 
 	runtime.GC()
-	if !param.IsNull(any(second.RealtimeSessionCreateRequest.Prompt.Variables)) {
+	if !param.IsNull(any(second.RealtimeSessionCreateRequest.Prompt.Variables)) { //nolint:staticcheck // The deprecated prompt must retain its null map across GC.
 		t.Fatal("decoded map should remain null after garbage collection")
 	}
-	firstVariables := first.RealtimeSessionCreateRequest.Prompt.Variables
+	firstVariables := first.RealtimeSessionCreateRequest.Prompt.Variables //nolint:staticcheck // Mutate the legacy prompt map to verify per-request isolation.
 	// Keep the test isolated if a regression restores the shared sentinel.
 	t.Cleanup(func() { delete(firstVariables, "tenant") })
 	firstVariables["tenant"] = responses.ResponsePromptVariableUnionParam{OfString: param.NewOpt("first")}
-	if _, ok := second.RealtimeSessionCreateRequest.Prompt.Variables["tenant"]; ok {
+	if _, ok := second.RealtimeSessionCreateRequest.Prompt.Variables["tenant"]; ok { //nolint:staticcheck // Check that the other legacy prompt map was not mutated.
 		t.Fatal("independently decoded null maps share values")
 	}
 	if _, ok := param.NullMap[map[string]responses.ResponsePromptVariableUnionParam]()["tenant"]; ok {

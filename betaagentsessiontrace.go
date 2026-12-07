@@ -9,14 +9,14 @@ import (
 	"net/url"
 	"slices"
 
-	"github.com/openai/openai-go/v3/internal/apijson"
-	"github.com/openai/openai-go/v3/internal/apiquery"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/pagination"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/packages/respjson"
-	"github.com/openai/openai-go/v3/shared/constant"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/apiquery"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/pagination"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/packages/respjson"
+	"github.com/openai/openai-go/v4/shared/constant"
 )
 
 // BetaAgentSessionTraceService contains methods and other services that help with
@@ -40,8 +40,10 @@ func NewBetaAgentSessionTraceService(opts ...option.RequestOption) (r BetaAgentS
 
 // Lists published root-turn traces as OTLP JSON, ordered by turn creation time and
 // ID. Unpublished traces are skipped. Each page returns data available when read;
-// it does not wait for late traces. Trace reads and the JSON response are limited
-// to 16 MiB per request. If the limit is exceeded, request fewer traces.
+// it does not wait for late traces. Pages may contain fewer traces than requested
+// to fit the 16 MiB response limit. When `has_more` is true, pass `last_id` as
+// `after` to continue. If the first trace exceeds 16 MiB before conversion or
+// cannot fit on a page by itself, the API returns a `trace_too_large` error.
 func (r *BetaAgentSessionTraceService) List(ctx context.Context, sessionID string, query BetaAgentSessionTraceListParams, opts ...option.RequestOption) (res *pagination.CursorPage[SessionTrace], err error) {
 	var raw *http.Response
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
@@ -66,8 +68,10 @@ func (r *BetaAgentSessionTraceService) List(ctx context.Context, sessionID strin
 
 // Lists published root-turn traces as OTLP JSON, ordered by turn creation time and
 // ID. Unpublished traces are skipped. Each page returns data available when read;
-// it does not wait for late traces. Trace reads and the JSON response are limited
-// to 16 MiB per request. If the limit is exceeded, request fewer traces.
+// it does not wait for late traces. Pages may contain fewer traces than requested
+// to fit the 16 MiB response limit. When `has_more` is true, pass `last_id` as
+// `after` to continue. If the first trace exceeds 16 MiB before conversion or
+// cannot fit on a page by itself, the API returns a `trace_too_large` error.
 func (r *BetaAgentSessionTraceService) ListAutoPaging(ctx context.Context, sessionID string, query BetaAgentSessionTraceListParams, opts ...option.RequestOption) *pagination.CursorPageAutoPager[SessionTrace] {
 	return pagination.NewCursorPageAutoPager(r.List(ctx, sessionID, query, opts...))
 }

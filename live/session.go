@@ -8,12 +8,12 @@ import (
 	"net/http"
 	"slices"
 
-	"github.com/openai/openai-go/v3/internal/apijson"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/packages/respjson"
-	"github.com/openai/openai-go/v3/shared/constant"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/packages/respjson"
+	"github.com/openai/openai-go/v4/shared/constant"
 )
 
 // SessionService contains methods and other services that help with interacting
@@ -192,7 +192,7 @@ func (r *SessionForkResponseTransport) UnmarshalJSON(data []byte) error {
 type SessionAcceptParams struct {
 	// Model and startup configuration for the Live session that answers the incoming
 	// SIP call.
-	Session SessionAcceptParamsSession `json:"session,omitzero" api:"required"`
+	Session SessionAcceptParamsSession `json:"session" api:"required"`
 	paramObj
 }
 
@@ -257,12 +257,11 @@ func (r *SessionAcceptParamsSession) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// The Live model. Required in the session configuration for every transport; do
-// not pass it as a URL query parameter.
 type SessionAcceptParamsSessionModel string
 
 const (
-	SessionAcceptParamsSessionModelGPTLive1 SessionAcceptParamsSessionModel = "gpt-live-1"
+	SessionAcceptParamsSessionModelGPTLive1   SessionAcceptParamsSessionModel = "gpt-live-1"
+	SessionAcceptParamsSessionModelGPTLive1_1 SessionAcceptParamsSessionModel = "gpt-live-1.1"
 )
 
 // Startup audio output configuration. SIP negotiates the media format;
@@ -390,7 +389,7 @@ func init() {
 type SessionAcceptParamsSessionDelegationResponses struct {
 	// Backend model, prompt, and tools used when the Live session delegates a task to
 	// Responses.
-	Responses ResponsesDelegationConfigParam `json:"responses,omitzero" api:"required"`
+	Responses ResponsesDelegationConfigParam `json:"responses" api:"required"`
 	// Milliseconds to wait before requesting an automatic spoken acknowledgement for a
 	// delegation. The model may still speak before this delay. Any commentary or
 	// thinking appended to the session cancels all pending acknowledgements, including
@@ -437,7 +436,7 @@ func (r *SessionAcceptParamsSessionDelegationDecisions) UnmarshalJSON(data []byt
 
 type SessionForkParams struct {
 	// WebRTC transport with an SDP offer for the new connection to the forked session.
-	Transport SessionForkParamsTransport `json:"transport,omitzero" api:"required"`
+	Transport SessionForkParamsTransport `json:"transport" api:"required"`
 	// Optional configuration overrides for the new Live session. Omit this object or
 	// send an empty object to inherit the stored session's settings.
 	Session MediaSessionForkConfigParam `json:"session,omitzero"`

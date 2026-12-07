@@ -33,11 +33,6 @@ TEST_PATHS=(
 	betaresponseinputtoken_test.go
 	betachatkitsession_test.go
 	betachatkitthread_test.go
-	betaassistant_test.go
-	betathread_test.go
-	betathreadrun_test.go
-	betathreadrunstep_test.go
-	betathreadmessage_test.go
 	batch_test.go
 	upload_test.go
 	uploadpart_test.go
@@ -85,11 +80,55 @@ TEST_PATHS=(
 	skillcontent_test.go
 	skillversion_test.go
 	skillversioncontent_test.go
-	video_test.go
 	usage_test.go
 	paginationauto_test.go
 	paginationmanual_test.go
 )
+
+# The v4 release removes the retired Videos API. Keep its historical caller
+# unless this check compares the v3 module with the v4 module.
+migrate_v4_fixtures=false
+if grep -Fxq 'module github.com/openai/openai-go/v4' go.mod &&
+    git show "$1:go.mod" | grep -Fxq 'module github.com/openai/openai-go/v3'; then
+    migrate_v4_fixtures=true
+else
+    TEST_PATHS+=(video_test.go)
+fi
+
+# Go next removes these five services together. Keep their historical
+# callers on stable and when any part of the old API remains.
+assistants=(betaassistant betathread betathreadmessage betathreadrun betathreadrunstep)
+check_assistants=true
+if [[ ${GITHUB_BASE_REF:-} == next ]] || "$migrate_v4_fixtures"; then
+    check_assistants=false
+    for service in "${assistants[@]}"; do
+        if [[ -f "$service.go" || -f "${service}_test.go" ]]; then
+            check_assistants=true
+            break
+        fi
+    done
+fi
+if "$check_assistants"; then
+    TEST_PATHS+=("${assistants[@]/%/_test.go}")
+fi
+
+# Use a candidate fixture only when it matches the historical fixture after
+# the approved Enabled substitutions and the import migration.
+migrate_enabled_fixture() {
+    local fixture=$1
+    shift
+    local candidate migrated
+    candidate=$(git rev-parse --verify --quiet "HEAD:$fixture") || return 0
+    [[ -f "$fixture" ]] || return 0
+    migrated=$(TYPES="$*" perl -0pe '
+        for my $type (split / /, $ENV{TYPES}) {
+            s/(openai\.\Q$type\E\{\s*Enabled:\s*)true,/${1}openai.Bool(true),/;
+        }
+    ' "$fixture" | git hash-object --stdin)
+    if [[ "$migrated" == "$candidate" ]]; then
+        git show "HEAD:$fixture" > "$fixture"
+    fi
+}
 
 # Restore only paths present at the baseline so missing files remain untouched.
 historical_paths=$(mktemp)
@@ -97,6 +136,19 @@ trap 'rm -f "$historical_paths"' EXIT
 git ls-tree -r -z --name-only "$1" -- "${TEST_PATHS[@]}" > "$historical_paths"
 if [[ -s "$historical_paths" ]]; then
     git --literal-pathspecs checkout "$1" --pathspec-from-file="$historical_paths" --pathspec-file-nul
+
+    if "$migrate_v4_fixtures"; then
+        # Check historical callers against the candidate's SDK import path.
+        xargs -0 perl -pi -e '
+            if ((/^import \(/ .. /^\)/) || /^import /) {
+                s{"github\.com/openai/openai-go/v3(?=[/"])}{"github.com/openai/openai-go/v4}g;
+            }
+        ' -- < "$historical_paths"
+
+        migrate_enabled_fixture adminorganizationprojecthostedtoolpermission_test.go \
+            AdminOrganizationProjectHostedToolPermissionUpdateParams{CodeInterpreter,FileSearch,ImageGeneration,Mcp,WebSearch}
+        migrate_enabled_fixture betaresponse_test.go BetaResponseNewParamsMultiAgent
+    fi
 fi
 
 # Compile historical tests against the current SDK without running them.

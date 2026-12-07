@@ -8,11 +8,11 @@ import (
 	"os"
 	"testing"
 
-	"github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/internal/testutil"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/responses"
-	"github.com/openai/openai-go/v3/shared"
+	"github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/internal/testutil"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/responses"
+	"github.com/openai/openai-go/v4/shared"
 )
 
 func TestResponseNewWithOptionalParams(t *testing.T) {
@@ -34,6 +34,10 @@ func TestResponseNewWithOptionalParams(t *testing.T) {
 			Cyber: "standard",
 		},
 		Background: openai.Bool(true),
+		BackgroundOptions: responses.ResponseNewParamsBackgroundOptions{
+			CompletionWindow: "soonest",
+			ContinuationID:   openai.String("continuation_id"),
+		},
 		ContextManagement: []responses.ResponseNewParamsContextManagement{{
 			Type:             "compaction",
 			CompactThreshold: openai.Int(1000),
@@ -46,7 +50,7 @@ func TestResponseNewWithOptionalParams(t *testing.T) {
 		},
 		Include: []responses.ResponseIncludable{responses.ResponseIncludableFileSearchCallResults},
 		Input: responses.ResponseNewParamsInputUnion{
-			OfString: openai.String("string"),
+			OfString: openai.String("Write a one-sentence bedtime story about a unicorn."),
 		},
 		Instructions:    openai.String("instructions"),
 		MaxOutputTokens: openai.Int(16),
@@ -54,7 +58,7 @@ func TestResponseNewWithOptionalParams(t *testing.T) {
 		Metadata: shared.Metadata{
 			"foo": "string",
 		},
-		Model: shared.ResponsesModel("gpt-6-astra"),
+		Model: shared.ResponsesModel("gpt-6.2-astra"),
 		Moderation: responses.ResponseNewParamsModeration{
 			Model: "model",
 			Policy: responses.ResponseNewParamsModerationPolicy{
@@ -94,7 +98,10 @@ func TestResponseNewWithOptionalParams(t *testing.T) {
 		},
 		SafetyIdentifier: openai.String("safety-identifier-1234"),
 		ServiceTier:      responses.ResponseNewParamsServiceTierAuto,
-		Store:            openai.Bool(true),
+		StorageRouting: responses.ResponseNewParamsStorageRouting{
+			RoutingKey: openai.String("x"),
+		},
+		Store: openai.Bool(true),
 		StreamOptions: responses.ResponseNewParamsStreamOptions{
 			IncludeObfuscation: openai.Bool(true),
 		},
@@ -248,6 +255,7 @@ func TestResponseCompactWithOptionalParams(t *testing.T) {
 			Ttl:  "30m",
 		},
 		PromptCacheRetention: responses.ResponseCompactParamsPromptCacheRetentionInMemory,
+		SafetyIdentifier:     openai.String("safety_identifier"),
 		ServiceTier:          responses.ResponseCompactParamsServiceTierAuto,
 	})
 	if err != nil {

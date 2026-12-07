@@ -6,7 +6,7 @@ import (
 	"errors"
 	"maps"
 
-	"github.com/openai/openai-go/v3/packages/param"
+	"github.com/openai/openai-go/v4/packages/param"
 )
 
 // ResponseInput is a conversation item or existing-item reference for

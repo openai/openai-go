@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.0.5](https://github.com/openai/openai-go/compare/v3/vertex/v1.0.4...v3/vertex/v1.0.5) (2026-12-01)
+
+
+### Build System
+
+* **deps:** bump cloud.google.com/go/auth from 0.24.3 to 0.24.4 in /v3/vertex ([#1293](https://github.com/openai/openai-go/issues/1293)) ([697380e](https://github.com/openai/openai-go/commit/697380e8e110352c2b06a0123d49ec79c8f2f2f0))
+* **deps:** bump github.com/openai/openai-go/v3 from 3.91.0 to 3.105.0 in /v3/vertex ([#1307](https://github.com/openai/openai-go/issues/1307)) ([7c69541](https://github.com/openai/openai-go/commit/7c69541e07da3af0512316c9a2d5fe409feb7fb7))
+
+## [1.0.4](https://github.com/openai/openai-go/compare/v3/vertex/v1.0.3...v3/vertex/v1.0.4) (2026-11-18)
+
+
+### Build System
+
+* **deps:** bump cloud.google.com/go/auth from 0.24.2 to 0.24.3 in /v3/vertex ([#1266](https://github.com/openai/openai-go/issues/1266)) ([3abf262](https://github.com/openai/openai-go/commit/3abf262631a843e9e40d2355cbc35b067541bff7))
+
 ## [1.0.3](https://github.com/openai/openai-go/compare/v3/vertex/v1.0.2...v3/vertex/v1.0.3) (2026-11-12)
 
 

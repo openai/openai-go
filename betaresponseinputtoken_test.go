@@ -8,9 +8,9 @@ import (
 	"os"
 	"testing"
 
-	"github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/internal/testutil"
-	"github.com/openai/openai-go/v3/option"
+	"github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/internal/testutil"
+	"github.com/openai/openai-go/v4/option"
 )
 
 func TestBetaResponseInputTokenCountWithOptionalParams(t *testing.T) {
@@ -28,6 +28,9 @@ func TestBetaResponseInputTokenCountWithOptionalParams(t *testing.T) {
 		option.WithAdminAPIKey("My Admin API Key"),
 	)
 	_, err := client.Beta.Responses.InputTokens.Count(context.TODO(), openai.BetaResponseInputTokenCountParams{
+		AccessPrograms: openai.BetaResponseInputTokenCountParamsAccessPrograms{
+			Cyber: "standard",
+		},
 		Conversation: openai.BetaResponseInputTokenCountParamsConversationUnion{
 			OfString: openai.String("string"),
 		},

@@ -7,13 +7,13 @@ import (
 	"net/http"
 	"slices"
 
-	"github.com/openai/openai-go/v3/internal/apijson"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/packages/respjson"
-	"github.com/openai/openai-go/v3/shared"
-	"github.com/openai/openai-go/v3/shared/constant"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/packages/respjson"
+	"github.com/openai/openai-go/v4/shared"
+	"github.com/openai/openai-go/v4/shared/constant"
 )
 
 // Create and manage model responses.
@@ -104,6 +104,8 @@ type InputTokenCountParams struct {
 	// An array of tools the model may call while generating a response. You can
 	// specify which tool to use by setting the `tool_choice` parameter.
 	Tools []ToolUnionParam `json:"tools,omitzero"`
+	// Access-program settings to use when counting input tokens.
+	AccessPrograms InputTokenCountParamsAccessPrograms `json:"access_programs,omitzero"`
 	// A model-owned style preset to apply to this request. Omit this parameter to use
 	// the model's default style. Supported values may expand over time. Values must be
 	// at most 64 characters.
@@ -132,6 +134,34 @@ func (r InputTokenCountParams) MarshalJSON() (data []byte, err error) {
 }
 func (r *InputTokenCountParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+// Access-program settings to use when counting input tokens.
+type InputTokenCountParamsAccessPrograms struct {
+	// The Cyber mode to use when counting input tokens. Use the same mode as your
+	// generation request. Supported values are `standard`, `daybreak_blue`, and
+	// `daybreak_red`. If omitted, counting uses Standard and does not automatically
+	// select a Daybreak mode from the model or workspace access. Selecting a mode for
+	// counting does not authorize generation or grant access to that mode. A
+	// generation request independently applies its model and access requirements.
+	//
+	// Any of "standard", "daybreak_blue", "daybreak_red".
+	Cyber string `json:"cyber,omitzero"`
+	paramObj
+}
+
+func (r InputTokenCountParamsAccessPrograms) MarshalJSON() (data []byte, err error) {
+	type shadow InputTokenCountParamsAccessPrograms
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *InputTokenCountParamsAccessPrograms) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[InputTokenCountParamsAccessPrograms](
+		"cyber", "standard", "daybreak_blue", "daybreak_red",
+	)
 }
 
 // Only one field can be non-zero.
