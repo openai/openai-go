@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/tidwall/sjson"
+	"github.com/openai/openai-go/v4/internal/encoding/sjson"
 
 	shimjson "github.com/openai/openai-go/v4/internal/encoding/json"
 )
