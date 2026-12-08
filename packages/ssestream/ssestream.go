@@ -29,16 +29,8 @@ func NewDecoder(res *http.Response) Decoder {
 	}
 
 	contentType, mediaType := decoderContentTypes(res.Header.Get("content-type"))
-	if t, ok := decoderTypes[contentType]; ok {
-		return t(res.Body)
-	}
-
-	// Preserve parameter-specific registrations while allowing a bare media
-	// type registration to match standard Content-Type parameters.
-	if mediaType != "" {
-		if t, ok := decoderTypes[mediaType]; ok {
-			return t(res.Body)
-		}
+	if factory, ok := lookupDecoder(contentType, mediaType); ok {
+		return factory(res.Body)
 	}
 
 	scn := bufio.NewScanner(res.Body)
@@ -46,10 +38,28 @@ func NewDecoder(res *http.Response) Decoder {
 	return &eventStreamDecoder{rc: res.Body, scn: scn}
 }
 
-var decoderTypes = map[string](func(io.ReadCloser) Decoder){}
+var (
+	decoderTypesMu sync.RWMutex
+	decoderTypes   = make(map[string]func(io.ReadCloser) Decoder)
+)
+
+func lookupDecoder(contentType, mediaType string) (func(io.ReadCloser) Decoder, bool) {
+	decoderTypesMu.RLock()
+	defer decoderTypesMu.RUnlock()
+
+	// Prefer parameter-specific registrations over the bare media type.
+	factory, ok := decoderTypes[contentType]
+	if !ok && mediaType != "" {
+		factory, ok = decoderTypes[mediaType]
+	}
+	return factory, ok
+}
 
 func RegisterDecoder(contentType string, decoder func(io.ReadCloser) Decoder) {
-	decoderTypes[strings.ToLower(contentType)] = decoder
+	key := strings.ToLower(contentType)
+	decoderTypesMu.Lock()
+	defer decoderTypesMu.Unlock()
+	decoderTypes[key] = decoder
 }
 
 func decoderContentTypes(contentType string) (string, string) {
