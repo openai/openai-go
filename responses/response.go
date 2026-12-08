@@ -30185,9 +30185,12 @@ func (u *ResponsesClientEventResponseCreateConversationUnionParam) UnmarshalJSON
 
 // Request level image options.
 type ResponsesClientEventResponseCreateImageParam struct {
-	// Controls image context optimization. Defaults to `auto`, which uses the model,
-	// transport, and input to select a policy. Use `enabled` to require compression
-	// support or `disabled` to turn it off.
+	// Controls image context compression. The default, `auto`, depends on the model,
+	// transport, and input. WebSocket and HTTP requests can represent the same tool
+	// images differently, reducing prompt cache reuse. When replaying history with the
+	// same model, pass the `enabled` or `disabled` value from the earlier response's
+	// `image.context_compression` field, if present. Models that don't support
+	// compression reject `enabled`.
 	//
 	// Any of "auto", "enabled", "disabled".
 	ContextCompression string `json:"context_compression,omitzero"`
@@ -37617,9 +37620,12 @@ func (u *ResponseNewParamsConversationUnion) UnmarshalJSON(data []byte) error {
 
 // Request level image options.
 type ResponseNewParamsImage struct {
-	// Controls image context optimization. Defaults to `auto`, which uses the model,
-	// transport, and input to select a policy. Use `enabled` to require compression
-	// support or `disabled` to turn it off.
+	// Controls image context compression. The default, `auto`, depends on the model,
+	// transport, and input. WebSocket and HTTP requests can represent the same tool
+	// images differently, reducing prompt cache reuse. When replaying history with the
+	// same model, pass the `enabled` or `disabled` value from the earlier response's
+	// `image.context_compression` field, if present. Models that don't support
+	// compression reject `enabled`.
 	//
 	// Any of "auto", "enabled", "disabled".
 	ContextCompression string `json:"context_compression,omitzero"`
@@ -38498,9 +38504,12 @@ const (
 
 // Request level image options.
 type ResponseCompactParamsImage struct {
-	// Controls image context optimization. Defaults to `auto`, which uses the model,
-	// transport, and input to select a policy. Use `enabled` to require compression
-	// support or `disabled` to turn it off.
+	// Controls image context compression. The default, `auto`, depends on the model,
+	// transport, and input. WebSocket and HTTP requests can represent the same tool
+	// images differently, reducing prompt cache reuse. When replaying history with the
+	// same model, pass the `enabled` or `disabled` value from the earlier response's
+	// `image.context_compression` field, if present. Models that don't support
+	// compression reject `enabled`.
 	//
 	// Any of "auto", "enabled", "disabled".
 	ContextCompression string `json:"context_compression,omitzero"`
