@@ -1,5 +1,29 @@
 # Changelog
 
+## [4.4.0](https://github.com/openai/openai-go/compare/v4.3.0...v4.4.0) (2026-12-08)
+
+
+### Features
+
+* **api:** add custom endpoints and storage routing ([#1352](https://github.com/openai/openai-go/issues/1352)) ([6486bf1](https://github.com/openai/openai-go/commit/6486bf1d231e14c5260a6fa1abb98d6c90ada27c))
+* **api:** add moderation controls for image edits ([#1359](https://github.com/openai/openai-go/issues/1359)) ([0a7ef81](https://github.com/openai/openai-go/commit/0a7ef81f712b788263e87fd7ec8643a38f11d2b4))
+
+
+### Bug Fixes
+
+* **api:** clarify compacted response output contents ([#1365](https://github.com/openai/openai-go/issues/1365)) ([23b8bdc](https://github.com/openai/openai-go/commit/23b8bdcc5aa5be27755172cc57d32338863ded72))
+* **api:** clarify image context compression behavior ([#1367](https://github.com/openai/openai-go/issues/1367)) ([0224ac4](https://github.com/openai/openai-go/commit/0224ac459284b134cbc6548a750536c1ce06ed61))
+* **api:** document owner invite restriction ([#1368](https://github.com/openai/openai-go/issues/1368)) ([340ad4e](https://github.com/openai/openai-go/commit/340ad4ed20960090ad281985580c4ce6f2d11df8))
+* **api:** redact the signing secret in the API example ([#1363](https://github.com/openai/openai-go/issues/1363)) ([08012b1](https://github.com/openai/openai-go/commit/08012b1a6563a8b2f3df4bd831606e426cbf07b9))
+* **api:** represent fixed schema values with const ([#1366](https://github.com/openai/openai-go/issues/1366)) ([6809ebc](https://github.com/openai/openai-go/commit/6809ebcccdf81538d736561ee41edf3d29722654))
+
+
+### Build System
+
+* **deps:** bump github.com/tidwall/gjson in / ([#1360](https://github.com/openai/openai-go/issues/1360)) ([8945802](https://github.com/openai/openai-go/commit/8945802240ce26b361cb5b9e0475ee2a644d24d4))
+* **deps:** bump github.com/tidwall/sjson in / ([#1265](https://github.com/openai/openai-go/issues/1265)) ([62df6a8](https://github.com/openai/openai-go/commit/62df6a84f5ad90e495c4b97416daa08e1a74acd5))
+* **deps:** bump the codeql group across 1 directory with 2 updates ([#1343](https://github.com/openai/openai-go/issues/1343)) ([97562a5](https://github.com/openai/openai-go/commit/97562a546f62f8c806e8a8cf99df78e1795ee3f2))
+
 ## [4.3.0](https://github.com/openai/openai-go/compare/v4.2.0...v4.3.0) (2026-12-05)
 
 
