@@ -9,6 +9,24 @@ Use the `bedrock` package to configure the normal OpenAI client for Amazon Bedro
 
 Runtime hostnames use the correct suffix for the selected AWS partition. Canonical Runtime, FIPS, and dual-stack `BaseURL` overrides automatically select the endpoint family when `Endpoint` is omitted. Canonical AWS hosts must use HTTPS and match the configured region and endpoint. Custom or proxy hosts default to the Mantle signer; set `EndpointRuntime` explicitly when a custom host requires Runtime signing.
 
+## Mantle base URL
+
+Check the base URL on the AWS model card. For inference, [GPT-5.5](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-55.html) uses the SDK default (`/openai/v1`), while [Kimi K2.5](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-moonshot-ai-kimi-k2-5.html) uses `/v1`. The client uses the same base URL for every request, so create separate clients if you need both paths.
+
+For Kimi K2.5, set `BaseURL` when creating the client:
+
+```go
+client, err := bedrock.NewClient(context.Background(), bedrock.Config{
+	AWSRegion: "us-east-1",
+	BaseURL:   "https://bedrock-mantle.us-east-1.api.aws/v1",
+})
+if err != nil {
+	panic(err)
+}
+```
+
+Alternatively, omit `BaseURL` and set `AWS_BEDROCK_BASE_URL` to the same URL. An explicit `BaseURL` takes precedence.
+
 ## Runtime endpoint
 
 ```go
