@@ -279,11 +279,14 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 	"github.com/invopop/jsonschema"
 	// ...
 )
 
-// A struct that will be converted to a Structured Outputs response schema
+// Strict mode requires every property. With omitempty, invopop/jsonschema
+// keeps the property but leaves it out of the required array.
+// To keep omitempty for json.Marshal, use both tags: `json:"full_name,omitempty" jsonschema:"required"`.
 type HistoricalComputer struct {
 	Origin       Origin   `json:"origin" jsonschema_description:"The origin of the computer"`
 	Name         string   `json:"full_name" jsonschema_description:"The name of the device model"`
@@ -291,20 +294,28 @@ type HistoricalComputer struct {
 	NotableFacts []string `json:"notable_facts" jsonschema_description:"A few key facts about the computer"`
 }
 
-type Origin struct {
+// Use an alias so the reflector keeps the description inline with the object.
+type Origin = struct {
 	YearBuilt    int64  `json:"year_of_construction" jsonschema_description:"The year it was made"`
 	Organization string `json:"organization" jsonschema_description:"The organization that was in charge of its development"`
 }
 
-// Structured Outputs uses a subset of JSON schema
-// These flags are necessary to comply with the subset
 func GenerateSchema[T any]() (map[string]any, error) {
-	reflector := jsonschema.Reflector{
-		AllowAdditionalProperties: false,
-		DoNotReference:            true,
-	}
+	reflector := jsonschema.Reflector{AllowAdditionalProperties: false}
 	var v T
 	schema := reflector.Reflect(v)
+
+	// Expand only the root object. Recursive fields still need its definition in $defs.
+	if name, ok := strings.CutPrefix(schema.Ref, "#/$defs/"); ok {
+		def := schema.Definitions[name]
+		if def == nil {
+			return nil, fmt.Errorf("missing schema definition for %q", name)
+		}
+		root := *def
+		root.Definitions = schema.Definitions
+		root.Version, root.ID, root.Anchor = schema.Version, schema.ID, schema.Anchor
+		schema = &root
+	}
 
 	data, err := json.Marshal(schema)
 	if err != nil {
@@ -728,8 +739,8 @@ These methods return a mutable pointer to the underlying data, if present.
 ```go
 // Only one field can be non-zero, use param.IsOmitted() to check if a field is set
 type AnimalUnionParam struct {
-	OfCat *Cat `json:",omitzero,inline`
-	OfDog *Dog `json:",omitzero,inline`
+	OfCat *Cat `json:",omitzero,inline"`
+	OfDog *Dog `json:",omitzero,inline"`
 }
 
 animal := AnimalUnionParam{
@@ -1326,8 +1337,7 @@ func Logger(req *http.Request, next option.MiddlewareNext) (res *http.Response, 
 	res, err = next(req)
 
 	// Handle stuff after the request
-	end := time.Now()
-	LogRes(res, err, start - end)
+	LogRes(res, err, time.Since(start))
 
     return res, err
 }
@@ -1733,9 +1743,8 @@ The region is resolved from `AWSRegion`, `AWS_REGION`, `AWS_DEFAULT_REGION`,
 or the standard AWS config chain. The base URL is resolved from `BaseURL`,
 `AWS_BEDROCK_BASE_URL`, or
 `https://bedrock-mantle.{region}.api.aws/openai/v1`.
-The `/openai/v1` prefix is intentional; Bedrock's generic `/v1` route is a
-different API surface and is not interchangeable with the OpenAI-compatible
-route.
+The default works for OpenAI models such as GPT-5.5. For models that use
+`/v1`, such as Kimi K2.5, [override the Mantle base URL](bedrock/README.md#mantle-base-url).
 
 To select a named profile:
 

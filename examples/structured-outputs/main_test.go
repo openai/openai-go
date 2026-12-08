@@ -191,3 +191,48 @@ func TestHistoricalComputerFromResponse(t *testing.T) {
 		})
 	}
 }
+
+func TestGenerateSchemaRecursiveObject(t *testing.T) {
+	// Check a finite type first. Inlining every field would overflow the stack on Node.
+	plain, err := GenerateSchema[HistoricalComputer]()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := plain["$defs"]; !ok {
+		t.Fatal("missing schema definitions")
+	}
+
+	type Node struct {
+		Children []Node `json:"children"`
+	}
+	schema, err := GenerateSchema[Node]()
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := json.Marshal(schema)
+	if err != nil {
+		t.Fatal(err)
+	}
+	type Object struct {
+		Type       string `json:"type"`
+		Properties struct {
+			Children struct {
+				Items struct {
+					Ref string `json:"$ref"`
+				} `json:"items"`
+			} `json:"children"`
+		} `json:"properties"`
+	}
+	var doc struct {
+		Object
+		Defs map[string]Object `json:"$defs"`
+	}
+	if err := json.Unmarshal(data, &doc); err != nil {
+		t.Fatal(err)
+	}
+	for name, obj := range map[string]Object{"root": doc.Object, "definition": doc.Defs["Node"]} {
+		if obj.Type != "object" || obj.Properties.Children.Items.Ref != "#/$defs/Node" {
+			t.Errorf("%s should be an object with children referencing Node: %s", name, data)
+		}
+	}
+}
