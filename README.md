@@ -284,7 +284,9 @@ import (
 	// ...
 )
 
-// A struct that will be converted to a Structured Outputs response schema
+// Strict mode requires every property. With omitempty, invopop/jsonschema
+// keeps the property but leaves it out of the required array.
+// To keep omitempty for json.Marshal, use both tags: `json:"full_name,omitempty" jsonschema:"required"`.
 type HistoricalComputer struct {
 	Origin       Origin   `json:"origin" jsonschema_description:"The origin of the computer"`
 	Name         string   `json:"full_name" jsonschema_description:"The name of the device model"`
