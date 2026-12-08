@@ -819,7 +819,7 @@
     },
     "image.go": {
       "mode": "100644",
-      "sha256": "c5aca4caaf1da15d1ef7b57dd9f83d7b2c8848cfae39ac4b3c34318f9ed84a90"
+      "sha256": "ea1e137fc8c9df51ae29b2e1d4b01c21a605beb88b2817427d4106dd2a63ed71"
     },
     "image_test.go": {
       "mode": "100644",
