@@ -111,7 +111,7 @@
     },
     "adminorganizationinvite.go": {
       "mode": "100644",
-      "sha256": "72f6d3e3d4d29c50de5c43912263842909bd5f7178b0ec4e133dab54e7da5d19"
+      "sha256": "1b2fdb74454cb07eb8f0cdfd41277124343a3c68c3f5984307c79ffd0f43b1b6"
     },
     "adminorganizationinvite_test.go": {
       "mode": "100644",
