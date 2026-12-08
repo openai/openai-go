@@ -166,6 +166,11 @@ type ImageEditCompletedEvent struct {
 	// For the GPT image models only, the token usage information for the image
 	// generation.
 	Usage ImageEditCompletedEventUsage `json:"usage" api:"required"`
+	// The image model ID for this request. For some model names, the API returns a
+	// dated version. For example, requesting `gpt-image-2` returns
+	// `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or
+	// the endpoint’s default model ID.
+	Model string `json:"model"`
 	// The effective safety identifier used for safety monitoring and abuse detection.
 	// This is the non-empty `safety_identifier` from the request, or the deprecated
 	// `user` value when `safety_identifier` is omitted, null, or empty.
@@ -180,6 +185,7 @@ type ImageEditCompletedEvent struct {
 		Size             respjson.Field
 		Type             respjson.Field
 		Usage            respjson.Field
+		Model            respjson.Field
 		SafetyIdentifier respjson.Field
 		ExtraFields      map[string]respjson.Field
 		raw              string
@@ -386,6 +392,8 @@ type ImageEditStreamEventUnion struct {
 	// This field is from variant [ImageEditCompletedEvent].
 	Usage ImageEditCompletedEventUsage `json:"usage"`
 	// This field is from variant [ImageEditCompletedEvent].
+	Model string `json:"model"`
+	// This field is from variant [ImageEditCompletedEvent].
 	SafetyIdentifier string `json:"safety_identifier"`
 	JSON             struct {
 		B64JSON           respjson.Field
@@ -397,6 +405,7 @@ type ImageEditStreamEventUnion struct {
 		Size              respjson.Field
 		Type              respjson.Field
 		Usage             respjson.Field
+		Model             respjson.Field
 		SafetyIdentifier  respjson.Field
 		raw               string
 	} `json:"-"`
@@ -472,6 +481,11 @@ type ImageGenCompletedEvent struct {
 	// For the GPT image models only, the token usage information for the image
 	// generation.
 	Usage ImageGenCompletedEventUsage `json:"usage" api:"required"`
+	// The image model ID for this request. For some model names, the API returns a
+	// dated version. For example, requesting `gpt-image-2` returns
+	// `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or
+	// the endpoint’s default model ID.
+	Model string `json:"model"`
 	// The effective safety identifier used for safety monitoring and abuse detection.
 	// This is the non-empty `safety_identifier` from the request, or the deprecated
 	// `user` value when `safety_identifier` is omitted, null, or empty.
@@ -486,6 +500,7 @@ type ImageGenCompletedEvent struct {
 		Size             respjson.Field
 		Type             respjson.Field
 		Usage            respjson.Field
+		Model            respjson.Field
 		SafetyIdentifier respjson.Field
 		ExtraFields      map[string]respjson.Field
 		raw              string
@@ -692,6 +707,8 @@ type ImageGenStreamEventUnion struct {
 	// This field is from variant [ImageGenCompletedEvent].
 	Usage ImageGenCompletedEventUsage `json:"usage"`
 	// This field is from variant [ImageGenCompletedEvent].
+	Model string `json:"model"`
+	// This field is from variant [ImageGenCompletedEvent].
 	SafetyIdentifier string `json:"safety_identifier"`
 	JSON             struct {
 		B64JSON           respjson.Field
@@ -703,6 +720,7 @@ type ImageGenStreamEventUnion struct {
 		Size              respjson.Field
 		Type              respjson.Field
 		Usage             respjson.Field
+		Model             respjson.Field
 		SafetyIdentifier  respjson.Field
 		raw               string
 	} `json:"-"`
@@ -789,6 +807,11 @@ type ImagesResponse struct {
 	Background ImagesResponseBackground `json:"background"`
 	// The list of generated images.
 	Data []Image `json:"data"`
+	// The image model ID for this request. For some model names, the API returns a
+	// dated version. For example, requesting `gpt-image-2` returns
+	// `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or
+	// the endpoint’s default model ID.
+	Model string `json:"model"`
 	// The output format of the generated or edited image.
 	//
 	// Any of "png", "webp", "jpeg", "gif", "svg".
@@ -813,6 +836,7 @@ type ImagesResponse struct {
 		Created          respjson.Field
 		Background       respjson.Field
 		Data             respjson.Field
+		Model            respjson.Field
 		OutputFormat     respjson.Field
 		Quality          respjson.Field
 		SafetyIdentifier respjson.Field

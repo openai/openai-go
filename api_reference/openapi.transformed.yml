@@ -49198,6 +49198,8 @@ components:
       description: |
         Emitted when image editing has completed and the final image is available.
       properties:
+        model:
+          $ref: '#/components/schemas/model'
         safety_identifier:
           type:
           - string
@@ -49383,6 +49385,8 @@ components:
       description: |
         Emitted when image generation has completed and the final image is available.
       properties:
+        model:
+          $ref: '#/components/schemas/model'
         safety_identifier:
           type:
           - string
@@ -49780,6 +49784,8 @@ components:
       title: Image generation response
       description: The response from the image generation endpoint.
       properties:
+        model:
+          $ref: '#/components/schemas/model'
         safety_identifier:
           type:
           - string
@@ -113680,6 +113686,9 @@ components:
       enum:
       - auto
       - low
+    model:
+      description: The image model ID for this request. For some model names, the API returns a dated version. For example, requesting `gpt-image-2` returns `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or the endpoint’s default model ID.
+      type: string
   responses:
     TooManyRequests:
       description: The request was rejected because a rate limit was exceeded.
