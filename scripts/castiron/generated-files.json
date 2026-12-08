@@ -619,7 +619,7 @@
     },
     "betaresponse.go": {
       "mode": "100644",
-      "sha256": "98ef4e8050552642ffb74c5ebc7f0abec13efe6b51dd6841260bfb7a2d90bb7c"
+      "sha256": "dc068e9548e76dec8c95545f0c63d5c784f6d8f55932154e52e500b9a254924c"
     },
     "betaresponse_test.go": {
       "mode": "100644",
@@ -1007,7 +1007,7 @@
     },
     "responses/response.go": {
       "mode": "100644",
-      "sha256": "d786288bfa7cf66de4cf4381291e76a8e141bca8683e4e94ab083ea4a40cb38d"
+      "sha256": "d52e0f4cf607a8d7972ee25c161aca1e27296a496701781d3dfa44fd54a252a1"
     },
     "responses/response_test.go": {
       "mode": "100644",
