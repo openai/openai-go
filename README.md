@@ -728,8 +728,8 @@ These methods return a mutable pointer to the underlying data, if present.
 ```go
 // Only one field can be non-zero, use param.IsOmitted() to check if a field is set
 type AnimalUnionParam struct {
-	OfCat *Cat `json:",omitzero,inline`
-	OfDog *Dog `json:",omitzero,inline`
+	OfCat *Cat `json:",omitzero,inline"`
+	OfDog *Dog `json:",omitzero,inline"`
 }
 
 animal := AnimalUnionParam{
@@ -1326,8 +1326,7 @@ func Logger(req *http.Request, next option.MiddlewareNext) (res *http.Response, 
 	res, err = next(req)
 
 	// Handle stuff after the request
-	end := time.Now()
-	LogRes(res, err, start - end)
+	LogRes(res, err, time.Since(start))
 
     return res, err
 }
