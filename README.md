@@ -279,6 +279,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 	"github.com/invopop/jsonschema"
 	// ...
 )
@@ -291,20 +292,28 @@ type HistoricalComputer struct {
 	NotableFacts []string `json:"notable_facts" jsonschema_description:"A few key facts about the computer"`
 }
 
-type Origin struct {
+// Use an alias so the reflector keeps the description inline with the object.
+type Origin = struct {
 	YearBuilt    int64  `json:"year_of_construction" jsonschema_description:"The year it was made"`
 	Organization string `json:"organization" jsonschema_description:"The organization that was in charge of its development"`
 }
 
-// Structured Outputs uses a subset of JSON schema
-// These flags are necessary to comply with the subset
 func GenerateSchema[T any]() (map[string]any, error) {
-	reflector := jsonschema.Reflector{
-		AllowAdditionalProperties: false,
-		DoNotReference:            true,
-	}
+	reflector := jsonschema.Reflector{AllowAdditionalProperties: false}
 	var v T
 	schema := reflector.Reflect(v)
+
+	// Expand only the root object. Recursive fields still need its definition in $defs.
+	if name, ok := strings.CutPrefix(schema.Ref, "#/$defs/"); ok {
+		def := schema.Definitions[name]
+		if def == nil {
+			return nil, fmt.Errorf("missing schema definition for %q", name)
+		}
+		root := *def
+		root.Definitions = schema.Definitions
+		root.Version, root.ID, root.Anchor = schema.Version, schema.ID, schema.Anchor
+		schema = &root
+	}
 
 	data, err := json.Marshal(schema)
 	if err != nil {
