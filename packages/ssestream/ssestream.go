@@ -91,6 +91,8 @@ func (e *StreamError) Error() string {
 
 // A base implementation of a Decoder for text/event-stream.
 type eventStreamDecoder struct {
+	seenFirstLine bool
+
 	evt Event
 	rc  io.ReadCloser
 	scn *bufio.Scanner
@@ -107,6 +109,11 @@ func (s *eventStreamDecoder) Next() bool {
 
 	for s.scn.Scan() {
 		txt := s.scn.Bytes()
+		if !s.seenFirstLine {
+			s.seenFirstLine = true
+			// WHATWG SSE parsing ignores one leading UTF-8 BOM.
+			txt = bytes.TrimPrefix(txt, []byte("\uFEFF"))
+		}
 
 		// Dispatch event on an empty line
 		if len(txt) == 0 {
