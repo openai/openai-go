@@ -69,3 +69,37 @@ func TestResponseOutputTextUsesCurrentFields(t *testing.T) {
 		t.Fatal("OutputText mutated the input or response metadata")
 	}
 }
+
+func TestResponseOutputTextParts(t *testing.T) {
+	var response responses.Response
+	if got := response.OutputTextParts(); len(got) != 0 {
+		t.Fatalf("empty response returned %d parts", len(got))
+	}
+	const body = `{"output":[
+		{"type":"message","content":[
+			{"type":"output_text","text":"🌍 café","annotations":[
+				{"type":"url_citation","start_index":0,"end_index":1,"url":"https://example.com"},
+				{"type":"file_citation","index":2,"file_id":"file_1"}]},
+			{"type":"refusal","refusal":"no"},
+			{"type":"output_text","text":" "}]},
+		{"type":"message","content":[
+			{"type":"output_text","text":"東京","annotations":[
+				{"type":"url_citation","start_index":0,"end_index":2,"url":"https://example.org"}]}]}
+	]}`
+	if err := json.Unmarshal([]byte(body), &response); err != nil {
+		t.Fatal(err)
+	}
+	parts := response.OutputTextParts()
+	if len(parts) != 3 || parts[0].Text != "🌍 café" || parts[1].Text != " " || parts[2].Text != "東京" {
+		t.Fatalf("unexpected text parts: %+v", parts)
+	}
+	first, last := parts[0].Annotations, parts[2].Annotations
+	if len(first) != 2 || first[0].URL != "https://example.com" || first[0].StartIndex != 0 ||
+		first[0].EndIndex != 1 || first[1].FileID != "file_1" || first[1].Index != 2 {
+		t.Fatalf("first part annotations = %+v", first)
+	}
+	if len(parts[1].Annotations) != 0 || len(last) != 1 || last[0].URL != "https://example.org" ||
+		last[0].StartIndex != 0 || last[0].EndIndex != 2 {
+		t.Fatalf("unexpected annotations on remaining parts: %+v", parts[1:])
+	}
+}
