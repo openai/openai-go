@@ -30,7 +30,11 @@ func TestDumpPartialMetadata(t *testing.T) {
 	rec.WriteHeader(http.StatusBadRequest)
 	_, _ = rec.WriteString("test response")
 	res := rec.Result()
-	defer res.Body.Close()
+	defer func() {
+		if err := res.Body.Close(); err != nil {
+			t.Error(err)
+		}
+	}()
 	e = &Error{Response: res}
 	if e.DumpRequest(false) != nil || !bytes.HasSuffix(e.DumpResponse(true), []byte("test response")) {
 		t.Fatal("expected only the response dump")
