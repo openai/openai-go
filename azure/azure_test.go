@@ -3,6 +3,7 @@ package azure
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"io"
 	"mime/multipart"
@@ -165,13 +166,73 @@ func TestAzureJSONRoutesRejectInvalidBodiesBeforeTransport(t *testing.T) {
 	}
 }
 
+func TestAzureImageGenerationUsesDeploymentOnlyInPath(t *testing.T) {
+	attempts := 0
+	client := openai.NewClient(
+		WithEndpoint("https://example.test/gateway/azure", "2024-10-21"),
+		WithAPIKey("test"),
+		option.WithMaxRetries(1),
+		option.WithHTTPClient(&http.Client{Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
+			attempts++
+			if got := req.URL.EscapedPath(); got != "/gateway/azure/openai/deployments/image%2Fblue/images/generations" {
+				t.Errorf("unexpected deployment path %q", got)
+			}
+			if got := req.URL.Query().Get("api-version"); got != "2024-10-21" {
+				t.Errorf("unexpected API version %q", got)
+			}
+			body, err := io.ReadAll(req.Body)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var fields map[string]json.RawMessage
+			if err = json.Unmarshal(body, &fields); err != nil {
+				t.Fatal(err)
+			}
+			if fields["model"] != nil || string(fields["prompt"]) != `"a tree"` || string(fields["extra"]) != `{"model":9007199254740993}` {
+				t.Errorf("unexpected image body %s", body)
+			}
+			if req.ContentLength != int64(len(body)) || req.GetBody == nil {
+				t.Fatal("incorrect content length or missing replay function")
+			}
+			replay, err := req.GetBody()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got, err := io.ReadAll(replay); err != nil || !bytes.Equal(got, body) {
+				t.Errorf("replayed body = %s, err = %v", got, err)
+			}
+			if closeErr := replay.Close(); closeErr != nil {
+				t.Fatal(closeErr)
+			}
+			status := http.StatusOK
+			if attempts == 1 {
+				status = http.StatusServiceUnavailable
+			}
+			return &http.Response{
+				StatusCode: status,
+				Header:     http.Header{"Content-Type": {"application/json"}, "Retry-After-Ms": {"1"}},
+				Body:       io.NopCloser(strings.NewReader(`{"data":[]}`)),
+				Request:    req,
+			}, nil
+		})}),
+	)
+	_, err := client.Images.Generate(t.Context(), openai.ImageGenerateParams{
+		Model: "image/blue", Prompt: "a tree",
+	}, option.WithJSONSet("extra.model", int64(9007199254740993)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if attempts != 2 {
+		t.Fatalf("got %d attempts, want 2", attempts)
+	}
+}
+
 func TestAzureJSONRoutesPreserveValidBodyAndRewritePath(t *testing.T) {
 	routes := []string{
 		"/completions",
 		"/chat/completions",
 		"/embeddings",
 		"/audio/speech",
-		"/images/generations",
 	}
 	body := []byte("{\n  \"model\" : \"deployment-name\",\n  \"input\" : \"unchanged\"\n}\n")
 

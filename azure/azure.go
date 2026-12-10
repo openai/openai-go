@@ -39,6 +39,7 @@ import (
 	"github.com/Azure/azure-sdk-for-go/sdk/azcore/runtime"
 	"github.com/openai/openai-go/v4/internal/requestconfig"
 	"github.com/openai/openai-go/v4/option"
+	"github.com/tidwall/sjson"
 )
 
 const (
@@ -666,6 +667,19 @@ func getJSONRoute(req *http.Request, escapedPath string) (string, error) {
 	}
 	if v.Model == "" {
 		return "", errors.New("azure: deployment routing requires a non-empty model field")
+	}
+
+	// Azure's deployment-scoped image API takes the model only in the URL.
+	if escapedPath == "/images/generations" && !strings.HasSuffix(req.URL.Path, "/openai/v1/images/generations") {
+		body, err := sjson.DeleteBytes(jsonBytes, "model")
+		if err != nil {
+			return "", fmt.Errorf("azure: could not remove model from image request: %w", err)
+		}
+		req.Body = io.NopCloser(bytes.NewReader(body))
+		req.ContentLength = int64(len(body))
+		req.GetBody = func() (io.ReadCloser, error) {
+			return io.NopCloser(bytes.NewReader(body)), nil
+		}
 	}
 
 	// Convert path from /chat/completions to /openai/deployments/{deployment-id}/chat/completions
