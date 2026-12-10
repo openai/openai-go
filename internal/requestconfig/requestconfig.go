@@ -629,10 +629,11 @@ func (cfg *RequestConfig) Execute() (err error) {
 			cfg.Request.GetBody = func() (io.ReadCloser, error) { return io.NopCloser(bytes.NewReader(b)), nil }
 			cfg.Request.Body, _ = cfg.Request.GetBody()
 		case *bytes.Reader:
-			cfg.Request.ContentLength = int64(body.Len())
+			snapshot := *body
+			cfg.Request.ContentLength = int64(snapshot.Len())
 			cfg.Request.GetBody = func() (io.ReadCloser, error) {
-				_, seekErr := body.Seek(0, 0)
-				return io.NopCloser(body), seekErr
+				reader := snapshot
+				return io.NopCloser(&reader), nil
 			}
 			cfg.Request.Body, _ = cfg.Request.GetBody()
 		default:
