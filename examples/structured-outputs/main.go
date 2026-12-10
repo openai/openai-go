@@ -96,37 +96,11 @@ func historicalComputerParams(question string, schema map[string]any) responses.
 
 // This example expects one JSON text part from a completed final answer.
 func historicalComputerFromResponse(response *responses.Response) (*HistoricalComputer, error) {
-	if response.Status != responses.ResponseStatusCompleted {
-		return nil, fmt.Errorf("response did not complete: %s", response.Status)
-	}
-	var text *string
-	for _, item := range response.Output {
-		if item.Type != "message" || (item.Phase != "" && item.Phase != responses.ResponseOutputMessagePhaseFinalAnswer) {
-			continue
-		}
-		if item.Status != "completed" {
-			return nil, errors.New("final output message did not complete")
-		}
-		for _, part := range item.Content {
-			switch part.Type {
-			case "refusal":
-				return nil, errors.New("model refused the request")
-			case "output_text":
-				if text != nil {
-					return nil, errors.New("expected one final JSON text part")
-				}
-				text = &part.Text
-			}
-		}
-	}
-	if text == nil {
-		return nil, errors.New("response has no final JSON text")
-	}
-	// JSON decoding is not JSON Schema or business-rule validation.
 	var computer *HistoricalComputer
-	if err := json.Unmarshal([]byte(*text), &computer); err != nil {
+	if err := response.DecodeStructuredOutput(&computer); err != nil {
 		return nil, fmt.Errorf("decode historical computer: %w", err)
 	}
+	// The SDK decodes JSON. This example requires a non-null object.
 	if computer == nil {
 		return nil, errors.New("expected a JSON object, received null")
 	}
