@@ -652,9 +652,10 @@ func (cfg *RequestConfig) Execute() (err error) {
 	shouldSendRetryCount := cfg.Request.Header.Get("X-Stainless-Retry-Count") == "0"
 
 	var res *http.Response
+	parent := cfg.Request.Context()
 	var cancel context.CancelFunc
 	for retryCount := 0; retryCount <= cfg.MaxRetries; retryCount += 1 {
-		ctx := cfg.Request.Context()
+		ctx := parent
 		if cfg.RequestTimeout != time.Duration(0) && isBeforeContextDeadline(time.Now().Add(cfg.RequestTimeout), ctx) {
 			ctx, cancel = context.WithTimeout(ctx, cfg.RequestTimeout)
 			defer func() {
@@ -676,18 +677,24 @@ func (cfg *RequestConfig) Execute() (err error) {
 		attemptBody := req.Body
 		res, err = handler(req)
 		rejected.finishAttempt(err, req.Body, attemptBody)
-		if ctx != nil && ctx.Err() != nil {
-			if res != nil && res.Body != nil {
-				_ = res.Body.Close()
-			}
-			return ctx.Err()
+		// An expired attempt can still retry while the caller's context is live.
+		var delay time.Duration
+		var retry bool
+		contextErr := parent.Err()
+		if contextErr == nil && retryCount < cfg.MaxRetries && shouldRetry(cfg.Request, res, err) {
+			delay, retry = retryDelay(res, retryCount, cfg.MaxRetryDelay)
 		}
-		if !shouldRetry(cfg.Request, res, err) || retryCount >= cfg.MaxRetries {
-			break
-		}
-		delay, retry := retryDelay(res, retryCount, cfg.MaxRetryDelay)
 		if !retry {
-			break // Preserve the original response when its minimum wait is too long.
+			if contextErr == nil {
+				contextErr = ctx.Err()
+			}
+			if contextErr != nil {
+				if res != nil && res.Body != nil {
+					_ = res.Body.Close()
+				}
+				return contextErr
+			}
+			break
 		}
 
 		// Prepare next request and wait for the retry delay
@@ -708,7 +715,11 @@ func (cfg *RequestConfig) Execute() (err error) {
 			_ = res.Body.Close()
 		}
 
-		if waitErr := WaitForDelay(ctx, delay); waitErr != nil {
+		if cancel != nil {
+			cancel()
+			cancel = nil
+		}
+		if waitErr := WaitForDelay(parent, delay); waitErr != nil {
 			return waitErr
 		}
 	}

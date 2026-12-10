@@ -223,13 +223,11 @@ func (cfg *RequestConfig) PrepareWebSocketWithRecovery(recoveryEnabled bool, exc
 						if response.Body != nil {
 							_ = response.Body.Close()
 						}
-						// As in Execute, rejection and its backoff belong to this attempt.
-						waitErr := WaitForDelay(attemptContext, delay)
 						if cancel != nil {
 							cancel()
 							cancel = nil
 						}
-						if waitErr != nil {
+						if waitErr := WaitForDelay(req.Context(), delay); waitErr != nil {
 							return nil, waitErr
 						}
 						continue
