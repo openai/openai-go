@@ -60,11 +60,11 @@ func TestRetryWaitUsesCallerContext(t *testing.T) {
 					_, err = client.Realtime.Connect(ctx, realtime.RealtimeConnectionOptions{},
 						option.WithAPIKey(""),
 						option.WithMiddleware(func(req *http.Request, next option.MiddlewareNext) (*http.Response, error) {
-							res, err := next(req)
+							res, nextErr := next(req)
 							if res != nil {
 								res.Header.Del("Retry-After-Ms")
 							}
-							return res, err
+							return res, nextErr
 						}),
 						option.WithWorkloadIdentity(testWorkloadIdentity(provider)))
 					wantErr = secondHandshake
