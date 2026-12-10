@@ -2,6 +2,7 @@ package responses_test
 
 import (
 	"encoding/json"
+	"errors"
 	"reflect"
 	"testing"
 
@@ -101,5 +102,77 @@ func TestResponseOutputTextParts(t *testing.T) {
 	if len(parts[1].Annotations) != 0 || len(last) != 1 || last[0].URL != "https://example.org" ||
 		last[0].StartIndex != 0 || last[0].EndIndex != 2 {
 		t.Fatalf("unexpected annotations on remaining parts: %+v", parts[1:])
+	}
+}
+
+func TestDecodeStructuredOutput(t *testing.T) {
+	const part = `{"type":"output_text","text":"42"}`
+	message := func(phase, parts string) string {
+		return `{"type":"message","status":"completed",` + phase + `"content":[` + parts + `]}`
+	}
+	final := message(`"phase":"final_answer",`, part)
+	commentary := message(`"phase":"commentary",`, `{"type":"output_text","text":"draft"}`)
+	for _, tc := range []struct {
+		name, output string
+		want         error
+	}{
+		{"commentary then answer", commentary + "," + final, nil},
+		{"omitted phase", message("", part), nil},
+		{"null phase", message(`"phase":null,`, part), nil},
+		{"other phase", message(`"phase":"future",`, part), responses.ErrMissingOutput},
+		{"empty phase", message(`"phase":"",`, part), responses.ErrMissingOutput},
+		{"non-message", `{"type":"reasoning","content":[` + part + `]}`, responses.ErrMissingOutput},
+		{"no output", "", responses.ErrMissingOutput},
+		{"two messages", final + "," + final, responses.ErrAmbiguousOutput},
+		{"two parts", message("", part+","+part), responses.ErrAmbiguousOutput},
+		{"refusal after text", message("", part+`,{"type":"refusal"}`), responses.ErrOutputRefused},
+		{"unfinished message", final + `,{"type":"message","status":"incomplete"}`, responses.ErrIncompleteOutput},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var r responses.Response
+			if err := json.Unmarshal([]byte(`{"status":"completed","output":[`+tc.output+`]}`), &r); err != nil {
+				t.Fatal(err)
+			}
+			got := 7
+			err := r.DecodeStructuredOutput(&got)
+			want := 42
+			if tc.want != nil {
+				want = 7
+			}
+			if !errors.Is(err, tc.want) || got != want {
+				t.Fatalf("got (%d, %v), want (%d, %v)", got, err, want, tc.want)
+			}
+		})
+	}
+}
+
+func TestDecodeStructuredOutputErrorsAndNull(t *testing.T) {
+	var dst *int
+	for _, r := range []*responses.Response{nil, {Status: responses.ResponseStatusIncomplete}} {
+		if err := r.DecodeStructuredOutput(&dst); !errors.Is(err, responses.ErrIncompleteOutput) {
+			t.Fatalf("expected incomplete output, got %v", err)
+		}
+	}
+	decode := func(text string, out any) error {
+		r := responses.Response{Status: responses.ResponseStatusCompleted, Output: []responses.ResponseOutputItemUnion{
+			{Type: "message", Status: "completed", Content: []responses.ResponseOutputMessageContentUnion{{Type: "output_text", Text: text}}},
+		}}
+		return r.DecodeStructuredOutput(out)
+	}
+	var syntax *json.SyntaxError
+	if err := decode("42 {}", &dst); !errors.As(err, &syntax) {
+		t.Fatalf("expected syntax error, got %v", err)
+	}
+	var mismatch *json.UnmarshalTypeError
+	if err := decode("true", &dst); !errors.As(err, &mismatch) {
+		t.Fatalf("expected type error, got %v", err)
+	}
+	var invalid *json.InvalidUnmarshalError
+	if err := decode("42", nil); !errors.As(err, &invalid) {
+		t.Fatalf("expected invalid destination, got %v", err)
+	}
+	dst = new(int)
+	if err := decode("null", &dst); err != nil || dst != nil {
+		t.Fatalf("expected nil, got (%v, %v)", dst, err)
 	}
 }

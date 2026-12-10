@@ -1,6 +1,11 @@
 package responses
 
-import "strings"
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"strings"
+)
 
 func responseOutputText(r Response) string {
 	var outputText strings.Builder
@@ -31,4 +36,64 @@ func (r Response) OutputTextParts() []ResponseOutputMessageContentUnion {
 		}
 	}
 	return parts
+}
+
+// DecodeStructuredOutput reports selection failures with these errors.
+var (
+	ErrIncompleteOutput = errors.New("incomplete structured output")
+	ErrOutputRefused    = errors.New("model refused the request")
+	ErrMissingOutput    = errors.New("response has no final JSON text")
+	ErrAmbiguousOutput  = errors.New("expected one final JSON text part")
+)
+
+// DecodeStructuredOutput decodes exactly one final output_text part into dst.
+// The response and its final messages must be completed. Messages with an
+// omitted or null phase count as final answers. Other phases are ignored.
+//
+// Use errors.Is to check for ErrIncompleteOutput (including a nil response),
+// ErrOutputRefused, ErrMissingOutput or ErrAmbiguousOutput. Decoding errors
+// are wrapped and can be inspected with errors.As. As with json.Unmarshal,
+// dst must be a non-nil pointer and JSON null is allowed. Callers are
+// responsible for schema and domain validation.
+func (r *Response) DecodeStructuredOutput(dst any) error {
+	if r == nil {
+		return ErrIncompleteOutput
+	}
+	if r.Status != ResponseStatusCompleted {
+		return fmt.Errorf("%w: response did not complete: %s", ErrIncompleteOutput, r.Status)
+	}
+	var text string
+	var count int
+	for _, item := range r.Output {
+		if item.Type != "message" {
+			continue
+		}
+		phase := item.JSON.Phase.Raw()
+		legacy := item.Phase == "" && (phase == "" || phase == "null")
+		if item.Phase != ResponseOutputMessagePhaseFinalAnswer && !legacy {
+			continue
+		}
+		if item.Status != "completed" {
+			return fmt.Errorf("%w: final output message did not complete", ErrIncompleteOutput)
+		}
+		for _, part := range item.Content {
+			switch part.Type {
+			case "refusal":
+				return ErrOutputRefused
+			case "output_text":
+				text = part.Text
+				count++
+			}
+		}
+	}
+	if count == 0 {
+		return ErrMissingOutput
+	}
+	if count > 1 {
+		return ErrAmbiguousOutput
+	}
+	if err := json.Unmarshal([]byte(text), dst); err != nil {
+		return fmt.Errorf("decode structured output: %w", err)
+	}
+	return nil
 }
