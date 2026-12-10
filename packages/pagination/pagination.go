@@ -326,18 +326,18 @@ func (r *NextCursorPage[T]) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+func (r *NextCursorPage[T]) nextCursor() string {
+	if r.JSON.HasMore.Valid() && !r.HasMore {
+		return ""
+	}
+	return r.Next
+}
+
 // GetNextPage returns the next page as defined by this pagination style. When
 // there is no next page, this function will return a 'nil' for the page value, but
 // will not return an error
 func (r *NextCursorPage[T]) GetNextPage() (res *NextCursorPage[T], err error) {
-	if len(r.Data) == 0 {
-		return nil, nil
-	}
-
-	if r.JSON.HasMore.Valid() && r.HasMore == false {
-		return nil, nil
-	}
-	next := r.Next
+	next := r.nextCursor()
 	if len(next) == 0 {
 		return nil, nil
 	}
@@ -367,6 +367,7 @@ func (r *NextCursorPage[T]) SetPageConfig(cfg *requestconfig.RequestConfig, res 
 
 type NextCursorPageAutoPager[T any] struct {
 	page *NextCursorPage[T]
+	seen *tokenHistory
 	cur  T
 	idx  int
 	run  int
@@ -375,22 +376,43 @@ type NextCursorPageAutoPager[T any] struct {
 }
 
 func NewNextCursorPageAutoPager[T any](page *NextCursorPage[T], err error) *NextCursorPageAutoPager[T] {
+	seen := new(tokenHistory)
+	if page != nil && page.cfg != nil && page.cfg.Request != nil {
+		if token := page.cfg.Request.URL.Query().Get("after"); token != "" {
+			seen.remember(token)
+		}
+	}
 	return &NextCursorPageAutoPager[T]{
+		seen: seen,
 		page: page,
 		err:  err,
 	}
 }
 
+// Next advances to the next item. It follows up to 100 consecutive empty
+// pages with continuation tokens before stopping with an error in Err().
 func (r *NextCursorPageAutoPager[T]) Next() bool {
-	if r.page == nil || len(r.page.Data) == 0 {
-		return false
-	}
-	if r.idx >= len(r.page.Data) {
+	const maxEmptyPages = 100
+	emptyPages := 0
+	for r.err == nil && r.page != nil && r.idx >= len(r.page.Data) {
+		if token := r.page.nextCursor(); token != "" {
+			if !r.seen.remember(token) {
+				r.err = ErrRepeatedContinuationToken
+				return false
+			}
+			if len(r.page.Data) == 0 {
+				emptyPages++
+				if emptyPages > maxEmptyPages {
+					r.err = errors.New("pagination: too many consecutive empty pages")
+					return false
+				}
+			}
+		}
 		r.idx = 0
 		r.page, r.err = r.page.GetNextPage()
-		if r.err != nil || r.page == nil || len(r.page.Data) == 0 {
-			return false
-		}
+	}
+	if r.err != nil || r.page == nil {
+		return false
 	}
 	r.cur = r.page.Data[r.idx]
 	r.run += 1
