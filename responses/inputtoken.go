@@ -4,6 +4,7 @@ package responses
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"slices"
 
@@ -14,6 +15,7 @@ import (
 	"github.com/openai/openai-go/v4/packages/respjson"
 	"github.com/openai/openai-go/v4/shared"
 	"github.com/openai/openai-go/v4/shared/constant"
+	"github.com/tidwall/gjson"
 )
 
 // Create and manage model responses.
@@ -91,7 +93,7 @@ type InputTokenCountParams struct {
 	// items from this response are automatically added to this conversation after this
 	// response completes.
 	Conversation InputTokenCountParamsConversationUnion `json:"conversation,omitzero"`
-	// Text, image, or file inputs to the model, used to generate a response
+	// The input items to count.
 	Input InputTokenCountParamsInputUnion `json:"input,omitzero"`
 	// Configuration options for a text response from the model. Can be plain text or
 	// structured JSON data. Learn more:
@@ -130,7 +132,27 @@ type InputTokenCountParams struct {
 
 func (r InputTokenCountParams) MarshalJSON() (data []byte, err error) {
 	type shadow InputTokenCountParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	// ToParam may preserve a raw JSON override instead of populating the
+	// typed fields. Check the tags on the actual request in either case.
+	data, err = param.MarshalObject(r, (*shadow)(&r))
+	if err != nil {
+		return nil, err
+	}
+	for _, kind := range gjson.GetBytes(data, "input.#.type").Array() {
+		switch kind.Str {
+		case "video_metadata_call", "video_metadata_call_output", "video_read_call", "video_read_call_output":
+			return nil, fmt.Errorf("InputTokenCountParams: %s is not supported here", kind.Str)
+		}
+	}
+	if gjson.GetBytes(data, `input.#(content.#(type=="input_video_reference")).content.#`).Exists() {
+		return nil, fmt.Errorf("InputTokenCountParams: input_video_reference is not supported here")
+	}
+	for _, kind := range gjson.GetBytes(data, "tools.#.type").Array() {
+		if kind.Str == "video_read" {
+			return nil, fmt.Errorf("InputTokenCountParams.Tools: video_read is not supported here")
+		}
+	}
+	return data, nil
 }
 func (r *InputTokenCountParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -184,13 +206,14 @@ func (u *InputTokenCountParamsConversationUnion) UnmarshalJSON(data []byte) erro
 //
 // Use [param.IsOmitted] to confirm if a field is set.
 type InputTokenCountParamsInputUnion struct {
-	OfString                 param.Opt[string]             `json:",omitzero,inline"`
-	OfResponseInputItemArray []ResponseInputItemUnionParam `json:",omitzero,inline"`
+	OfString                 param.Opt[string]                   `json:",omitzero,inline"`
+	OfResponseInputItemArray []ResponseInputItemUnionParam       `json:",omitzero,inline"`
+	OfReplayItemList         []ResponseReplayInputItemUnionParam `json:",omitzero,inline"`
 	paramUnion
 }
 
 func (u InputTokenCountParamsInputUnion) MarshalJSON() ([]byte, error) {
-	return param.MarshalUnion(u, u.OfString, u.OfResponseInputItemArray)
+	return param.MarshalUnion(u, u.OfString, u.OfResponseInputItemArray, u.OfReplayItemList)
 }
 func (u *InputTokenCountParamsInputUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)

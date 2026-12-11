@@ -45,7 +45,28 @@ type arrayNestedDiscriminatedKnown struct {
 	Type string `json:"type"`
 }
 
+type sourceUnion struct {
+	OfInline *inlineSource `json:",omitzero,inline"`
+	OfStored *storedSource `json:",omitzero,inline"`
+	param.APIUnion
+}
+
+type inlineSource struct {
+	Inline string `json:"inline" api:"required"`
+	Shared string `json:"shared,omitzero"`
+}
+
+type storedSource struct {
+	Shared string `json:"shared" api:"required"`
+	ID     string `json:"source.id" api:"required"`
+}
+
 func init() {
+	RegisterUnion[sourceUnion](
+		"type",
+		Discriminator[inlineSource]("source"),
+		Discriminator[storedSource]("source"),
+	)
 	RegisterUnion[arrayDiscriminatedUnion](
 		"type",
 		Discriminator[arrayDiscriminatedText]("text"),
@@ -55,6 +76,27 @@ func init() {
 		"type",
 		Discriminator[arrayNestedDiscriminatedKnown]("known"),
 	)
+}
+
+func TestUnionSelectsOnlyUnambiguousRequiredKeys(t *testing.T) {
+	for _, tc := range []struct {
+		raw    string
+		stored bool
+	}{
+		{`{"type":"source","shared":"v","source.id":"id"}`, true},
+		{`{"type":"source","shared":"v","inline":"text"}`, false},
+		{`{"type":"source","shared":"v"}`, false},
+		{`{"type":"source","inline":"text","source.id":"id","shared":"v"}`, false},
+		{`{"type":"source","source":{"id":"id"}}`, false},
+	} {
+		var got sourceUnion
+		if err := UnmarshalRoot([]byte(tc.raw), &got); err != nil {
+			t.Fatal(err)
+		}
+		if (got.OfStored != nil) != tc.stored || (got.OfInline != nil) == tc.stored {
+			t.Errorf("%s decoded into the wrong variant: %#v", tc.raw, got)
+		}
+	}
 }
 
 func TestArrayDecoderPreservesUnknownDiscriminatedUnionVariant(t *testing.T) {
@@ -85,12 +127,43 @@ func TestArrayDecoderPropagatesKnownUnionElementExactness(t *testing.T) {
 		t.Run(raw, func(t *testing.T) {
 			var got arrayDiscriminatedHolder
 			decoder := decoderBuilder{root: true}
-			exactness, err := decoder.unmarshalWithExactness([]byte(raw), &got)
+			score, err := decoder.unmarshalWithExactness([]byte(raw), &got)
 			if err != nil {
 				t.Fatalf("Unmarshal returned error: %v", err)
 			}
-			if exactness != expected {
-				t.Fatalf("exactness = %d, want %d", exactness, expected)
+			if score != expected {
+				t.Fatalf("exactness = %d, want %d", score, expected)
+			}
+		})
+	}
+}
+
+type arrayExtendedUnion struct {
+	OfBase  *arrayDiscriminatedUnion   `json:",omitzero,inline"`
+	OfOther *arrayDiscriminatedRefusal `json:",omitzero,inline"`
+	param.APIUnion
+}
+
+func (u *arrayExtendedUnion) UnmarshalJSON(data []byte) error {
+	return UnmarshalRoot(data, u)
+}
+
+func TestArrayDecoderScoresCompositeUnionElements(t *testing.T) {
+	const future = `{"type":"future","refusal":"keep"}`
+	for raw, want := range map[string]exactness{
+		`{"type":"text","text":"kept"}`:              exact,
+		`{"type":"text","text":"kept","extra":true}`: extras,
+		`{"type":"refusal","refusal":42}`:            loose,
+	} {
+		t.Run(raw, func(t *testing.T) {
+			var got []arrayExtendedUnion
+			d := decoderBuilder{root: true}
+			score, err := d.unmarshalWithExactness([]byte("["+raw+","+future+"]"), &got)
+			if err != nil || len(got) != 2 || score != want {
+				t.Fatalf("score = %d, want %d, items = %d, err = %v", score, want, len(got), err)
+			}
+			if value, ok := got[1].Overrides(); !ok || !reflect.DeepEqual(value, json.RawMessage(future)) {
+				t.Fatalf("future item = %#v, want original JSON", value)
 			}
 		})
 	}
@@ -224,6 +297,64 @@ func TestInlineUnionSelectionPreservesAmbiguousAndUnknownValues(t *testing.T) {
 					t.Errorf("%s: %s selected=%v, want %v", tc.wire, value.Type().Field(i).Name, got, want)
 				}
 			}
+		}
+	}
+}
+
+// Both variants have the same shape. Only their registered enum values can
+// distinguish them, even when each implements its own generated decoder.
+type firstEnumParam struct {
+	Kind string `json:"kind" api:"required"`
+	param.APIObject
+}
+
+type secondEnumParam firstEnumParam
+
+func (p *firstEnumParam) UnmarshalJSON(data []byte) error  { return UnmarshalRoot(data, p) }
+func (p *secondEnumParam) UnmarshalJSON(data []byte) error { return UnmarshalRoot(data, p) }
+
+func init() {
+	RegisterFieldValidator[firstEnumParam]("kind", "one", "two")
+	RegisterFieldValidator[secondEnumParam]("kind", "three")
+}
+
+func TestUnionUsesParameterEnumValidation(t *testing.T) {
+	var choice struct {
+		First  *firstEnumParam  `json:",inline"`
+		Second *secondEnumParam `json:",inline"`
+		param.APIUnion
+	}
+	for _, kind := range []string{"three", "two", "unknown"} {
+		if err := UnmarshalRoot([]byte(`{"kind":"`+kind+`"}`), &choice); err != nil {
+			t.Fatal(err)
+		}
+		// An unknown value ties and retains the original first-match fallback.
+		if kind == "three" {
+			if choice.First != nil || choice.Second == nil || choice.Second.Kind != kind {
+				t.Errorf("wrong variant for %q: %+v", kind, choice)
+			}
+		} else if choice.Second != nil || choice.First == nil || choice.First.Kind != kind {
+			t.Errorf("wrong variant for %q: %+v", kind, choice)
+		}
+	}
+}
+
+func TestInlineUnionUsesRequiredEnum(t *testing.T) {
+	var choice struct {
+		First  firstEnumParam  `json:",inline"`
+		Second secondEnumParam `json:",inline"`
+	}
+	for _, tc := range []struct{ kind, first, second string }{
+		{"three", "", "three"},
+		{"two", "two", ""},
+		{"future", "future", "future"},
+		{"one", "one", ""},
+	} {
+		if err := UnmarshalRoot([]byte(`{"kind":"`+tc.kind+`"}`), &choice); err != nil {
+			t.Fatal(err)
+		}
+		if choice.First.Kind != tc.first || choice.Second.Kind != tc.second {
+			t.Errorf("kind %q decoded as (%q, %q)", tc.kind, choice.First.Kind, choice.Second.Kind)
 		}
 	}
 }

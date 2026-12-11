@@ -38,3 +38,11 @@ func (r *BetaResponseInputMessageContentListParam) UnmarshalJSON(data []byte) er
 	}
 	return apijson.UnmarshalRoot(data, r)
 }
+
+func (r *BetaWebSocketInputItemListParam) UnmarshalJSON(data []byte) error {
+	if bytes.Equal(bytes.TrimSpace(data), []byte("null")) {
+		*r = nil
+		return nil
+	}
+	return apijson.UnmarshalRoot(data, r)
+}

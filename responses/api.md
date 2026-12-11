@@ -3,6 +3,7 @@
 Params Types:
 
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ApplyPatchToolParam">ApplyPatchToolParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ClockToolParam">ClockToolParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ComputerActionUnionParam">ComputerActionUnionParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ComputerActionListParam">ComputerActionListParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ComputerToolParam">ComputerToolParam</a>
@@ -23,12 +24,18 @@ Params Types:
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#LocalSkillParam">LocalSkillParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#McpToolCallErrorUnionParam">McpToolCallErrorUnionParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#NamespaceToolParam">NamespaceToolParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseClientVideoReferenceParam">ResponseClientVideoReferenceParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseClockCallOutputParam">ResponseClockCallOutputParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseClockCallParam">ResponseClockCallParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseCodeInterpreterToolCallParam">ResponseCodeInterpreterToolCallParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseCompactionItemParam">ResponseCompactionItemParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseComputerToolCallParam">ResponseComputerToolCallParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseComputerToolCallOutputScreenshotParam">ResponseComputerToolCallOutputScreenshotParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseConfigurationUpdateItemParam">ResponseConfigurationUpdateItemParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseContentPartBufferAudioParam">ResponseContentPartBufferAudioParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseContentPartBufferReferenceParam">ResponseContentPartBufferReferenceParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseConversationParam">ResponseConversationParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseCurrentTimeReminderParam">ResponseCurrentTimeReminderParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseCustomToolCallParam">ResponseCustomToolCallParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseCustomToolCallOutputParam">ResponseCustomToolCallOutputParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseFileSearchToolCallParam">ResponseFileSearchToolCallParam</a>
@@ -39,9 +46,14 @@ Params Types:
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseFunctionShellCallOutputContentParam">ResponseFunctionShellCallOutputContentParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseFunctionToolCallParam">ResponseFunctionToolCallParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseFunctionWebSearchParam">ResponseFunctionWebSearchParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseHostedVideoReferenceParam">ResponseHostedVideoReferenceParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseIncludable">ResponseIncludable</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseInputParam">ResponseInputParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseInputAudioParam">ResponseInputAudioParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseInputAudioContentUnionParam">ResponseInputAudioContentUnionParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseInputAudioFileParam">ResponseInputAudioFileParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseInputAudioFormatUnionParam">ResponseInputAudioFormatUnionParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseInputAudioURLParam">ResponseInputAudioURLParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseInputContentUnionParam">ResponseInputContentUnionParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseInputFileParam">ResponseInputFileParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseInputFileContentParam">ResponseInputFileContentParam</a>
@@ -51,15 +63,33 @@ Params Types:
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseInputMessageContentListParam">ResponseInputMessageContentListParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseInputTextParam">ResponseInputTextParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseInputTextContentParam">ResponseInputTextContentParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseInputVideoReferenceUnionParam">ResponseInputVideoReferenceUnionParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseMediaInputItemUnionParam">ResponseMediaInputItemUnionParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseMediaUserMessageParam">ResponseMediaUserMessageParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseOutputMessageParam">ResponseOutputMessageParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseOutputRefusalParam">ResponseOutputRefusalParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseOutputTextParam">ResponseOutputTextParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponsePromptParam">ResponsePromptParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseReasoningDeadlineParam">ResponseReasoningDeadlineParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseReasoningItemParam">ResponseReasoningItemParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseReplayInputItemUnionParam">ResponseReplayInputItemUnionParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseReturnedInputAudioParam">ResponseReturnedInputAudioParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseReturnedVideoReferenceParam">ResponseReturnedVideoReferenceParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseSteerInputUnionParam">ResponseSteerInputUnionParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseSteerInputContentUnionParam">ResponseSteerInputContentUnionParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseTextConfigParam">ResponseTextConfigParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseToolSearchOutputItemParam">ResponseToolSearchOutputItemParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseUserInputContentUnionParam">ResponseUserInputContentUnionParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseVideoFrameOptionsParam">ResponseVideoFrameOptionsParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseVideoMediaInputParam">ResponseVideoMediaInputParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseVideoMetadataCallInputParam">ResponseVideoMetadataCallInputParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseVideoMetadataCallOutputInputParam">ResponseVideoMetadataCallOutputInputParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseVideoMetadataInputParam">ResponseVideoMetadataInputParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseVideoReadCallInputParam">ResponseVideoReadCallInputParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseVideoReadCallOutputInputParam">ResponseVideoReadCallOutputInputParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseVideoReadToolParam">ResponseVideoReadToolParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseWebsocketInputItemUnionParam">ResponseWebsocketInputItemUnionParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseWebsocketUserMessageParam">ResponseWebsocketUserMessageParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#SkillReferenceParam">SkillReferenceParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ToolUnionParam">ToolUnionParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ToolChoiceAllowedParam">ToolChoiceAllowedParam</a>
@@ -78,6 +108,7 @@ Params Types:
 Response Types:
 
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ApplyPatchTool">ApplyPatchTool</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ClockTool">ClockTool</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#CompactedResponse">CompactedResponse</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ComputerActionUnion">ComputerActionUnion</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ComputerActionList">ComputerActionList</a>
@@ -106,6 +137,8 @@ Response Types:
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseAudioDoneEvent">ResponseAudioDoneEvent</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseAudioTranscriptDeltaEvent">ResponseAudioTranscriptDeltaEvent</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseAudioTranscriptDoneEvent">ResponseAudioTranscriptDoneEvent</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseClockCall">ResponseClockCall</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseClockCallOutput">ResponseClockCallOutput</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseCodeInterpreterCallCodeDeltaEvent">ResponseCodeInterpreterCallCodeDeltaEvent</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseCodeInterpreterCallCodeDoneEvent">ResponseCodeInterpreterCallCodeDoneEvent</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseCodeInterpreterCallCompletedEvent">ResponseCodeInterpreterCallCompletedEvent</a>
@@ -123,8 +156,10 @@ Response Types:
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseConfigurationUpdateItemParamResp">ResponseConfigurationUpdateItemParamResp</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseContainerReference">ResponseContainerReference</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseContentPartAddedEvent">ResponseContentPartAddedEvent</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseContentPartBufferAudio">ResponseContentPartBufferAudio</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseContentPartDoneEvent">ResponseContentPartDoneEvent</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseCreatedEvent">ResponseCreatedEvent</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseCurrentTimeReminder">ResponseCurrentTimeReminder</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseCustomToolCall">ResponseCustomToolCall</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseCustomToolCallInputDeltaEvent">ResponseCustomToolCallInputDeltaEvent</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseCustomToolCallInputDoneEvent">ResponseCustomToolCallInputDoneEvent</a>
@@ -158,6 +193,7 @@ Response Types:
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseInProgressEvent">ResponseInProgressEvent</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseIncompleteEvent">ResponseIncompleteEvent</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseInputAudio">ResponseInputAudio</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseInputAudioFormatUnion">ResponseInputAudioFormatUnion</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseInputContentUnion">ResponseInputContentUnion</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseInputFile">ResponseInputFile</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseInputFileContent">ResponseInputFileContent</a>
@@ -187,6 +223,7 @@ Response Types:
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseOutputTextAnnotationAddedEvent">ResponseOutputTextAnnotationAddedEvent</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponsePrompt">ResponsePrompt</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseQueuedEvent">ResponseQueuedEvent</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseReasoningDeadline">ResponseReasoningDeadline</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseReasoningItem">ResponseReasoningItem</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseReasoningSummaryPartAddedEvent">ResponseReasoningSummaryPartAddedEvent</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseReasoningSummaryPartDoneEvent">ResponseReasoningSummaryPartDoneEvent</a>
@@ -196,6 +233,8 @@ Response Types:
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseReasoningTextDoneEvent">ResponseReasoningTextDoneEvent</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseRefusalDeltaEvent">ResponseRefusalDeltaEvent</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseRefusalDoneEvent">ResponseRefusalDoneEvent</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseReturnedInputAudio">ResponseReturnedInputAudio</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseReturnedVideoReference">ResponseReturnedVideoReference</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseShellCallCommandAddedEvent">ResponseShellCallCommandAddedEvent</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseShellCallCommandDeltaEvent">ResponseShellCallCommandDeltaEvent</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseShellCallCommandDoneEvent">ResponseShellCallCommandDoneEvent</a>
@@ -215,6 +254,14 @@ Response Types:
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseToolSearchOutputItem">ResponseToolSearchOutputItem</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseToolSearchOutputItemParamResp">ResponseToolSearchOutputItemParamResp</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseUsage">ResponseUsage</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseVideoFrameOptions">ResponseVideoFrameOptions</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseVideoMedia">ResponseVideoMedia</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseVideoMetadata">ResponseVideoMetadata</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseVideoMetadataCall">ResponseVideoMetadataCall</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseVideoMetadataCallOutput">ResponseVideoMetadataCallOutput</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseVideoReadCall">ResponseVideoReadCall</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseVideoReadCallOutput">ResponseVideoReadCallOutput</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseVideoReadTool">ResponseVideoReadTool</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseWebSearchCallCompletedEvent">ResponseWebSearchCallCompletedEvent</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseWebSearchCallInProgressEvent">ResponseWebSearchCallInProgressEvent</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses">responses</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/responses#ResponseWebSearchCallSearchingEvent">ResponseWebSearchCallSearchingEvent</a>

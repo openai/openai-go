@@ -56,7 +56,7 @@ func TestBetaResponseNewWithOptionalParams(t *testing.T) {
 		Metadata: map[string]string{
 			"foo": "string",
 		},
-		Model: openai.BetaResponseNewParamsModelGPT6_2Astra,
+		Model: openai.BetaResponseNewParamsModelGPT6_3Astra,
 		Moderation: openai.BetaResponseNewParamsModeration{
 			Model: "model",
 			Policy: openai.BetaResponseNewParamsModerationPolicy{
@@ -92,8 +92,13 @@ func TestBetaResponseNewWithOptionalParams(t *testing.T) {
 		},
 		PromptCacheRetention: openai.BetaResponseNewParamsPromptCacheRetentionInMemory,
 		Reasoning: openai.BetaResponseNewParamsReasoning{
-			Context:         "auto",
-			Effort:          "none",
+			Context: "auto",
+			Effort:  "none",
+			Experimental: openai.BetaResponseNewParamsReasoningExperimental{
+				Persistent: openai.BetaResponseNewParamsReasoningExperimentalPersistent{
+					Deadline: "24h",
+				},
+			},
 			GenerateSummary: "auto",
 			Mode:            "standard",
 			Summary:         "auto",
@@ -271,9 +276,37 @@ func TestBetaResponseCompactWithOptionalParams(t *testing.T) {
 			Ttl:  "30m",
 		},
 		PromptCacheRetention: openai.BetaResponseCompactParamsPromptCacheRetentionInMemory,
-		SafetyIdentifier:     openai.String("safety_identifier"),
-		ServiceTier:          openai.BetaResponseCompactParamsServiceTierAuto,
-		Betas:                []string{"responses_multi_agent=v1"},
+		Reasoning: openai.BetaResponseCompactParamsReasoning{
+			Context: "auto",
+			Effort:  "none",
+			Experimental: openai.BetaResponseCompactParamsReasoningExperimental{
+				Persistent: openai.BetaResponseCompactParamsReasoningExperimentalPersistent{
+					Deadline: "24h",
+				},
+			},
+			GenerateSummary: "auto",
+			Mode:            "standard",
+			Summary:         "auto",
+		},
+		SafetyIdentifier: openai.String("safety_identifier"),
+		ServiceTier:      openai.BetaResponseCompactParamsServiceTierAuto,
+		Tools: []openai.BetaToolUnionParam{{
+			OfFunction: &openai.BetaFunctionToolParam{
+				Name: "name",
+				Parameters: map[string]any{
+					"foo": "bar",
+				},
+				Strict:         openai.Bool(true),
+				AllowedCallers: []string{"direct"},
+				Async:          openai.Bool(true),
+				DeferLoading:   openai.Bool(true),
+				Description:    openai.String("description"),
+				OutputSchema: map[string]any{
+					"foo": "bar",
+				},
+			},
+		}},
+		Betas: []string{"responses_multi_agent=v1"},
 	})
 	if err != nil {
 		var apierr *openai.Error

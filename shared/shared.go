@@ -90,6 +90,9 @@ const (
 	AllModelsGPT6_1SolHealthcare   AllModels = "gpt-6.1-sol-healthcare"
 	AllModelsGPT6_2AstraHealthcare AllModels = "gpt-6.2-astra-healthcare"
 	AllModelsGPT6_2SolHealthcare   AllModels = "gpt-6.2-sol-healthcare"
+	AllModelsGPT6_3AstraHealthcare AllModels = "gpt-6.3-astra-healthcare"
+	AllModelsGPT6_1TerraHealthcare AllModels = "gpt-6.1-terra-healthcare"
+	AllModelsGPT6LunaHealthcare    AllModels = "gpt-6-luna-healthcare"
 	// Or some ...[ChatModel]
 )
 
@@ -98,6 +101,7 @@ type ChatModel = string
 const (
 	ChatModelGPT6Astra         ChatModel = "gpt-6-astra"
 	ChatModelGPT6_2Astra       ChatModel = "gpt-6.2-astra"
+	ChatModelGPT6_3Astra       ChatModel = "gpt-6.3-astra"
 	ChatModelGPT6_1Sol         ChatModel = "gpt-6.1-sol"
 	ChatModelGPT6_2Sol         ChatModel = "gpt-6.2-sol"
 	ChatModelGPT6_1Terra       ChatModel = "gpt-6.1-terra"
@@ -1386,6 +1390,8 @@ type Reasoning struct {
 	//
 	// Any of "none", "minimal", "low", "medium", "high", "xhigh", "max".
 	Effort ReasoningEffort `json:"effort" api:"nullable"`
+	// Experimental reasoning capabilities.
+	Experimental ReasoningExperimental `json:"experimental"`
 	// **Deprecated:** use `summary` instead.
 	//
 	// A summary of the reasoning performed by the model. This can be useful for
@@ -1413,6 +1419,7 @@ type Reasoning struct {
 	JSON struct {
 		Context         respjson.Field
 		Effort          respjson.Field
+		Experimental    respjson.Field
 		GenerateSummary respjson.Field
 		Mode            respjson.Field
 		Summary         respjson.Field
@@ -1449,6 +1456,51 @@ const (
 	ReasoningContextCurrentTurn ReasoningContext = "current_turn"
 	ReasoningContextAllTurns    ReasoningContext = "all_turns"
 )
+
+// Experimental reasoning capabilities.
+type ReasoningExperimental struct {
+	// To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+	// tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+	// instructions keep the existing deadline. A new user turn after a final answer
+	// starts another 24 hours.
+	Persistent ReasoningExperimentalPersistent `json:"persistent"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Persistent  respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ReasoningExperimental) RawJSON() string { return r.JSON.raw }
+func (r *ReasoningExperimental) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+// tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+// instructions keep the existing deadline. A new user turn after a final answer
+// starts another 24 hours.
+type ReasoningExperimentalPersistent struct {
+	// Allow up to 24 hours for the turn, including time spent waiting for tools. The
+	// `reasoning_deadline` item records the exact UTC cutoff.
+	//
+	// Any of "24h".
+	Deadline string `json:"deadline" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Deadline    respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ReasoningExperimentalPersistent) RawJSON() string { return r.JSON.raw }
+func (r *ReasoningExperimentalPersistent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
 
 // **Deprecated:** use `summary` instead.
 //
@@ -1527,6 +1579,8 @@ type ReasoningParam struct {
 	//
 	// Any of "auto", "concise", "detailed".
 	Summary ReasoningSummary `json:"summary,omitzero"`
+	// Experimental reasoning capabilities.
+	Experimental ReasoningExperimentalParam `json:"experimental,omitzero"`
 	// Controls the reasoning execution mode for the request.
 	//
 	// When returned on a response, this is the effective execution mode.
@@ -1540,6 +1594,53 @@ func (r ReasoningParam) MarshalJSON() (data []byte, err error) {
 }
 func (r *ReasoningParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+// Experimental reasoning capabilities.
+type ReasoningExperimentalParam struct {
+	// To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+	// tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+	// instructions keep the existing deadline. A new user turn after a final answer
+	// starts another 24 hours.
+	Persistent ReasoningExperimentalPersistentParam `json:"persistent,omitzero"`
+	paramObj
+}
+
+func (r ReasoningExperimentalParam) MarshalJSON() (data []byte, err error) {
+	type shadow ReasoningExperimentalParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ReasoningExperimentalParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+// tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+// instructions keep the existing deadline. A new user turn after a final answer
+// starts another 24 hours.
+//
+// The property Deadline is required.
+type ReasoningExperimentalPersistentParam struct {
+	// Allow up to 24 hours for the turn, including time spent waiting for tools. The
+	// `reasoning_deadline` item records the exact UTC cutoff.
+	//
+	// Any of "24h".
+	Deadline string `json:"deadline,omitzero" api:"required"`
+	paramObj
+}
+
+func (r ReasoningExperimentalPersistentParam) MarshalJSON() (data []byte, err error) {
+	type shadow ReasoningExperimentalPersistentParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ReasoningExperimentalPersistentParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[ReasoningExperimentalPersistentParam](
+		"deadline", "24h",
+	)
 }
 
 // Constrains effort on reasoning for reasoning models. Currently supported values
@@ -1866,5 +1967,8 @@ const (
 	ResponsesModelGPT6_1SolHealthcare   ResponsesModel = "gpt-6.1-sol-healthcare"
 	ResponsesModelGPT6_2AstraHealthcare ResponsesModel = "gpt-6.2-astra-healthcare"
 	ResponsesModelGPT6_2SolHealthcare   ResponsesModel = "gpt-6.2-sol-healthcare"
+	ResponsesModelGPT6_3AstraHealthcare ResponsesModel = "gpt-6.3-astra-healthcare"
+	ResponsesModelGPT6_1TerraHealthcare ResponsesModel = "gpt-6.1-terra-healthcare"
+	ResponsesModelGPT6LunaHealthcare    ResponsesModel = "gpt-6-luna-healthcare"
 	// Or some ...[ChatModel]
 )

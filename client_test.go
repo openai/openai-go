@@ -361,7 +361,7 @@ func TestContextDeadlineStreaming(t *testing.T) {
 					},
 				},
 			}},
-			Model: shared.ChatModelGPT6_2Astra,
+			Model: shared.ChatModelGPT6_3Astra,
 		})
 		for stream.Next() {
 			_ = stream.Current()
@@ -418,7 +418,7 @@ func TestContextDeadlineStreamingWithRequestTimeout(t *testing.T) {
 						},
 					},
 				}},
-				Model: shared.ChatModelGPT6_2Astra,
+				Model: shared.ChatModelGPT6_3Astra,
 			},
 			option.WithRequestTimeout((100 * time.Millisecond)),
 		)

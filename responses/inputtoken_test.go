@@ -45,8 +45,13 @@ func TestInputTokenCountWithOptionalParams(t *testing.T) {
 		Personality:        responses.InputTokenCountParamsPersonalityFriendly,
 		PreviousResponseID: openai.String("resp_123"),
 		Reasoning: shared.ReasoningParam{
-			Context:         shared.ReasoningContextAuto,
-			Effort:          shared.ReasoningEffortNone,
+			Context: shared.ReasoningContextAuto,
+			Effort:  shared.ReasoningEffortNone,
+			Experimental: shared.ReasoningExperimentalParam{
+				Persistent: shared.ReasoningExperimentalPersistentParam{
+					Deadline: "24h",
+				},
+			},
 			GenerateSummary: shared.ReasoningGenerateSummaryAuto,
 			Mode:            shared.ReasoningModeStandard,
 			Summary:         shared.ReasoningSummaryAuto,

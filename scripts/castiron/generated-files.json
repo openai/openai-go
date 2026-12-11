@@ -319,7 +319,7 @@
     },
     "adminorganizationusage.go": {
       "mode": "100644",
-      "sha256": "7a9aba7d55a3e5a2d99a887f335b25961fc2b53c6a4355e74e9729b7d54046bf"
+      "sha256": "a7c66547ee76f8405863d1a48b582053d196d8e0f8b5861b141187ebd6014499"
     },
     "adminorganizationusage_test.go": {
       "mode": "100644",
@@ -359,11 +359,11 @@
     },
     "aliases.go": {
       "mode": "100644",
-      "sha256": "a8d496f7e3813645914f487aaca496d70e67a877bc5f9a1269ae6757db655c61"
+      "sha256": "6e01cd38090d510533116d9dbe56d4fa6a67c9b780b72adc4dabda2945b6b799"
     },
     "api.md": {
       "mode": "100644",
-      "sha256": "4b75595199b7813a466998d6e88b3dbb7a6b035234de3b782def7c6eddf75d25"
+      "sha256": "7945768e0aa1ed93eed4af398f013d1dfae0631a9c3e6fdf92e54cad296c42cd"
     },
     "audio.go": {
       "mode": "100644",
@@ -411,7 +411,7 @@
     },
     "batch.go": {
       "mode": "100644",
-      "sha256": "43d7b407c9bdbcd7a80c695932a3a204b852aac72eeb0c96420f940838c1dd8a"
+      "sha256": "5b3145b70f3867c9f4ac9709f1f41528419f70f69082b4fe717e001f97fbff63"
     },
     "batch_test.go": {
       "mode": "100644",
@@ -635,11 +635,11 @@
     },
     "betaresponse.go": {
       "mode": "100644",
-      "sha256": "dc068e9548e76dec8c95545f0c63d5c784f6d8f55932154e52e500b9a254924c"
+      "sha256": "a6e0c5df8409dfa2e074b30b54b0eca64f07135c8739adebe7fde79c8cfd9ff9"
     },
     "betaresponse_test.go": {
       "mode": "100644",
-      "sha256": "898c57225bcf427daab471687f794d949de14a5be4808de5a645904134052ac8"
+      "sha256": "dc3c9461e4100b4bd3eb284a26ee4a311c7652791cc4f4a2a121cb3d8ca1602b"
     },
     "betaresponseinputitem.go": {
       "mode": "100644",
@@ -651,11 +651,11 @@
     },
     "betaresponseinputtoken.go": {
       "mode": "100644",
-      "sha256": "512e53f791c9d6f9cbf1ecd4944ffb61e8c0b4c09de6a817e70c72929435a309"
+      "sha256": "d0a99a4d793e99fbe2faa6969213aa01878bd2fb3e98e8cf82a3ffe45f4ebedb"
     },
     "betaresponseinputtoken_test.go": {
       "mode": "100644",
-      "sha256": "a2b56da9550d0b8a59c4916add615b02e3aec166e46615f6c2777e7619532501"
+      "sha256": "b825e118e53407a70e2f7b7773719a1cbeab645723960c4fec5dc8066f5e2f39"
     },
     "chat.go": {
       "mode": "100644",
@@ -663,11 +663,11 @@
     },
     "chatcompletion.go": {
       "mode": "100644",
-      "sha256": "11dae9c12342dddf04dbb62c8bfc5ff94edbf88f1907be04c00c5f0276bb05ce"
+      "sha256": "3917a69d85efc6aa0debb94c8eeb438937f01c239732e7be6142f89252a7cff8"
     },
     "chatcompletion_test.go": {
       "mode": "100644",
-      "sha256": "e38ba6f04f3799b9cd2b4753a985c26346b2982759c33302a8b880cf6059c2b7"
+      "sha256": "2233974b0a0ed1fa4969e136b4c000fd6a9cd6f7e04a0681bb296643eb69bde8"
     },
     "chatcompletionmessage.go": {
       "mode": "100644",
@@ -683,7 +683,7 @@
     },
     "client_test.go": {
       "mode": "100644",
-      "sha256": "299a6daf346c32a733265ba62efa80058532da03e9fc5d9c7140c822e06b7a78"
+      "sha256": "8607f492e175ea5132cf01b952e53cf0a2c1acd641e5077bae9f7bc471f4f18c"
     },
     "completion.go": {
       "mode": "100644",
@@ -727,7 +727,7 @@
     },
     "conversations/aliases.go": {
       "mode": "100644",
-      "sha256": "192643a327051eee4932e2743227968943544f8da358d3ff57a826d8082f2365"
+      "sha256": "2ee5f214517487cf21664c2f4b6ebb55936dc0390e96a2d008531edbe6a8ce0c"
     },
     "conversations/api.md": {
       "mode": "100644",
@@ -735,7 +735,7 @@
     },
     "conversations/conversation.go": {
       "mode": "100644",
-      "sha256": "dc79b0bcd6793cddcac3fd1fff6fecdcc572021adf43abe6b8818e1a7f9af8e1"
+      "sha256": "6ac18fcc44f123d2d70512f9abcf9c8180924b9bfaba92c22a8fed4fcd8a7e26"
     },
     "conversations/conversation_test.go": {
       "mode": "100644",
@@ -743,7 +743,7 @@
     },
     "conversations/item.go": {
       "mode": "100644",
-      "sha256": "c7aab6c9184f05aee4f58fc4ef752b3514fcedec8bda58d634d9184624c8e2d4"
+      "sha256": "5f9a2c917752a17b2681edb54bd69596b6561b9da8ff39acb7141a65e8a7402d"
     },
     "conversations/item_test.go": {
       "mode": "100644",
@@ -855,7 +855,7 @@
     },
     "live/aliases.go": {
       "mode": "100644",
-      "sha256": "3611f5864c6e0c3551a388d0758a7ec2523e9ae9b3c04dbb7d676aabea27730b"
+      "sha256": "3fd3ad8ea409d0f3550d4bf98261e88315bd7c1fc3b4666d0b5e87e2d364ab34"
     },
     "live/api.md": {
       "mode": "100644",
@@ -915,7 +915,7 @@
     },
     "model_test.go": {
       "mode": "100644",
-      "sha256": "fd9eb91561569e5c3fb551d281ba2740ed54f4276563276798c183a651ceca84"
+      "sha256": "29e8dc949e2198fb71acd25adb80f2f955a58d6afe3438da9ebdb7dfb4251b1b"
     },
     "moderation.go": {
       "mode": "100644",
@@ -939,7 +939,7 @@
     },
     "realtime/aliases.go": {
       "mode": "100644",
-      "sha256": "03cf575a140f64cae012949eec55ef572221c3487c112622ef4e2395448997b9"
+      "sha256": "729669185789d5ee4369553ed767b00f9c2f5bb65eaaaccf88f61f1e245507e4"
     },
     "realtime/api.md": {
       "mode": "100644",
@@ -999,11 +999,11 @@
     },
     "responses/aliases.go": {
       "mode": "100644",
-      "sha256": "04b44d5a92e2bc1add08d4c6b71565a3719f46e7d7217b321be9a4ac476df5d6"
+      "sha256": "18cad48cf72d26c0546ed7b734c3e21bd09c3142c5407fea4ab34a4167eb0a56"
     },
     "responses/api.md": {
       "mode": "100644",
-      "sha256": "d1cbc2ffce245aca7a64931ce326230f683e31eb0a0ca1ce1e3118f52f57c08a"
+      "sha256": "f4585b13d93175d314f0bb5386357f0291352d589d6cad42f96507f4d6280d98"
     },
     "responses/inputitem.go": {
       "mode": "100644",
@@ -1015,19 +1015,19 @@
     },
     "responses/inputtoken.go": {
       "mode": "100644",
-      "sha256": "931740ef0a70eb56300bcfb727831f54df488d2abd1bdbcf0a97a1e4bf693aad"
+      "sha256": "f1f5a9f454535cf9adae67bca449c394ba701f3d9d92568f401bc9ac91d06cfd"
     },
     "responses/inputtoken_test.go": {
       "mode": "100644",
-      "sha256": "7540e870e3bbb928c048f9d2ce71a7ce933e651336d151714864e2a3688675ca"
+      "sha256": "f87a6bd89d24ca5ea22ff9d3ee4c63f82ff90694d3734c420b1bc83182545038"
     },
     "responses/response.go": {
       "mode": "100644",
-      "sha256": "d52e0f4cf607a8d7972ee25c161aca1e27296a496701781d3dfa44fd54a252a1"
+      "sha256": "7f5928e8c8afd00e1c3ba98e15b8c1d5e1d1ef3b24e55f4b284dad832a51410e"
     },
     "responses/response_test.go": {
       "mode": "100644",
-      "sha256": "e282887a9a0a3825b065fd5d516771364f2d18c6d19e4bac5a549c7ef265999b"
+      "sha256": "782897af0f2201cc7d403415dcd7ce05a54e094bd7c3b51ad86bef377fd914e0"
     },
     "responses/responses_websocket.go": {
       "mode": "100644",
@@ -1039,7 +1039,7 @@
     },
     "responses/unknown_union_list_root.go": {
       "mode": "100644",
-      "sha256": "59def66f943149d08689f064d6f2ebe8d2e7972c23eaedd641ed974b8ae4ea84"
+      "sha256": "69e9dbd46958716c0f381ad04e56800453fb8ef48b6b71c980ade8fe71302457"
     },
     "safety.go": {
       "mode": "100644",
@@ -1063,11 +1063,11 @@
     },
     "shared/constant/constants.go": {
       "mode": "100644",
-      "sha256": "5620e9f7e983049612eda0048674cd410f0453ec711e1ef9741aadde77daa7d4"
+      "sha256": "f8e96fdea3644073fcd3b2c0e2588c1061790cdccc153cd4d6913b7788fd023d"
     },
     "shared/shared.go": {
       "mode": "100644",
-      "sha256": "e41e6fdf9eaa89e0cc8f655b280e389e4b13b51b6042957bcc1d203eb3595ddc"
+      "sha256": "acb7a8cc07f43cca81ed66e0e94f3ba766b21f8e89ff627dd536c36e2c5b50bb"
     },
     "skill.go": {
       "mode": "100644",
@@ -1103,7 +1103,7 @@
     },
     "unknown_union_list_root.go": {
       "mode": "100644",
-      "sha256": "0fa71733f73d3020e8c1fffd7f8e52fa72c302a6bef0573a090a76488b8dbb61"
+      "sha256": "1fa6359f95f9915a36913064c234cf341d9d087df99b395fa3f77951d4c781f9"
     },
     "upload.go": {
       "mode": "100644",
@@ -1151,7 +1151,7 @@
     },
     "webhooks/aliases.go": {
       "mode": "100644",
-      "sha256": "2bd006128227850bcd9180f95fc49c84c981de956076530c9ebcc029a8218e71"
+      "sha256": "5428b0e599ce1c7653080848055ca77baecf3895cdf6c8906f2bafe01c6e87e9"
     },
     "webhooks/api.md": {
       "mode": "100644",
