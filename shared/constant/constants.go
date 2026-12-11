@@ -348,6 +348,7 @@ type OrganizationSpendAlert string                            // Always "organiz
 type OrganizationSpendAlertDeleted string                     // Always "organization.spend_alert.deleted"
 type OrganizationSpendLimit string                            // Always "organization.spend_limit"
 type OrganizationSpendLimitDeleted string                     // Always "organization.spend_limit.deleted"
+type OrganizationTextWatermarking string                      // Always "organization.text_watermarking"
 type OrganizationUsageAudioSpeechesResult string              // Always "organization.usage.audio_speeches.result"
 type OrganizationUsageAudioTranscriptionsResult string        // Always "organization.usage.audio_transcriptions.result"
 type OrganizationUsageCodeInterpreterSessionsResult string    // Always "organization.usage.code_interpreter_sessions.result"
@@ -390,6 +391,7 @@ type ProjectSpendAlert string                                 // Always "project
 type ProjectSpendAlertDeleted string                          // Always "project.spend_alert.deleted"
 type ProjectSpendLimit string                                 // Always "project.spend_limit"
 type ProjectSpendLimitDeleted string                          // Always "project.spend_limit.deleted"
+type ProjectTextWatermarking string                           // Always "project.text_watermarking"
 type PromptCacheHitRate string                                // Always "prompt_cache_hit_rate"
 type ProtocolError string                                     // Always "protocol_error"
 type Python string                                            // Always "python"
@@ -1112,6 +1114,9 @@ func (c OrganizationSpendLimit) Default() OrganizationSpendLimit { return "organ
 func (c OrganizationSpendLimitDeleted) Default() OrganizationSpendLimitDeleted {
 	return "organization.spend_limit.deleted"
 }
+func (c OrganizationTextWatermarking) Default() OrganizationTextWatermarking {
+	return "organization.text_watermarking"
+}
 func (c OrganizationUsageAudioSpeechesResult) Default() OrganizationUsageAudioSpeechesResult {
 	return "organization.usage.audio_speeches.result"
 }
@@ -1203,6 +1208,9 @@ func (c ProjectSpendAlertDeleted) Default() ProjectSpendAlertDeleted {
 func (c ProjectSpendLimit) Default() ProjectSpendLimit { return "project.spend_limit" }
 func (c ProjectSpendLimitDeleted) Default() ProjectSpendLimitDeleted {
 	return "project.spend_limit.deleted"
+}
+func (c ProjectTextWatermarking) Default() ProjectTextWatermarking {
+	return "project.text_watermarking"
 }
 func (c PromptCacheHitRate) Default() PromptCacheHitRate     { return "prompt_cache_hit_rate" }
 func (c ProtocolError) Default() ProtocolError               { return "protocol_error" }
@@ -1924,6 +1932,7 @@ func (c OrganizationSpendAlert) MarshalJSON() ([]byte, error)               { re
 func (c OrganizationSpendAlertDeleted) MarshalJSON() ([]byte, error)        { return marshalString(c) }
 func (c OrganizationSpendLimit) MarshalJSON() ([]byte, error)               { return marshalString(c) }
 func (c OrganizationSpendLimitDeleted) MarshalJSON() ([]byte, error)        { return marshalString(c) }
+func (c OrganizationTextWatermarking) MarshalJSON() ([]byte, error)         { return marshalString(c) }
 func (c OrganizationUsageAudioSpeechesResult) MarshalJSON() ([]byte, error) { return marshalString(c) }
 func (c OrganizationUsageAudioTranscriptionsResult) MarshalJSON() ([]byte, error) {
 	return marshalString(c)
@@ -1976,6 +1985,7 @@ func (c ProjectSpendAlert) MarshalJSON() ([]byte, error)                     { r
 func (c ProjectSpendAlertDeleted) MarshalJSON() ([]byte, error)              { return marshalString(c) }
 func (c ProjectSpendLimit) MarshalJSON() ([]byte, error)                     { return marshalString(c) }
 func (c ProjectSpendLimitDeleted) MarshalJSON() ([]byte, error)              { return marshalString(c) }
+func (c ProjectTextWatermarking) MarshalJSON() ([]byte, error)               { return marshalString(c) }
 func (c PromptCacheHitRate) MarshalJSON() ([]byte, error)                    { return marshalString(c) }
 func (c ProtocolError) MarshalJSON() ([]byte, error)                         { return marshalString(c) }
 func (c Python) MarshalJSON() ([]byte, error)                                { return marshalString(c) }

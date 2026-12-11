@@ -1785,6 +1785,17 @@ Methods:
 - <code title="get /organization/projects/{project_id}/health/alert_rules">client.Admin.Organization.Projects.Health.AlertRules.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationProjectHealthAlertRuleService.List">List</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, projectID <a href="https://pkg.go.dev/builtin#string">string</a>, query <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationProjectHealthAlertRuleListParams">AdminOrganizationProjectHealthAlertRuleListParams</a>) (\*<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/packages/pagination">pagination</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/packages/pagination#TokenPage">TokenPage</a>[<a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#HealthAlertRule">HealthAlertRule</a>], <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
 - <code title="delete /organization/projects/{project_id}/health/alert_rules/{alert_rule_id}">client.Admin.Organization.Projects.Health.AlertRules.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationProjectHealthAlertRuleService.Delete">Delete</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, projectID <a href="https://pkg.go.dev/builtin#string">string</a>, alertRuleID <a href="https://pkg.go.dev/builtin#string">string</a>, body <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationProjectHealthAlertRuleDeleteParams">AdminOrganizationProjectHealthAlertRuleDeleteParams</a>) (\*<a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#DeletedHealthAlertRule">DeletedHealthAlertRule</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
 
+#### TextWatermarking
+
+Response Types:
+
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#ProjectTextWatermarking">ProjectTextWatermarking</a>
+
+Methods:
+
+- <code title="get /organization/projects/{project_id}/text_watermarking">client.Admin.Organization.Projects.TextWatermarking.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationProjectTextWatermarkingService.Get">Get</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, projectID <a href="https://pkg.go.dev/builtin#string">string</a>) (\*<a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#ProjectTextWatermarking">ProjectTextWatermarking</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+- <code title="post /organization/projects/{project_id}/text_watermarking">client.Admin.Organization.Projects.TextWatermarking.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationProjectTextWatermarkingService.Update">Update</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, projectID <a href="https://pkg.go.dev/builtin#string">string</a>, body <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationProjectTextWatermarkingUpdateParams">AdminOrganizationProjectTextWatermarkingUpdateParams</a>) (\*<a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#ProjectTextWatermarking">ProjectTextWatermarking</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+
 ### ExternalKeys
 
 Response Types:
@@ -1838,6 +1849,17 @@ Response Types:
 Response Types:
 
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#OrganizationAPIKeySettings">OrganizationAPIKeySettings</a>
+
+### TextWatermarking
+
+Response Types:
+
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#OrganizationTextWatermarking">OrganizationTextWatermarking</a>
+
+Methods:
+
+- <code title="get /organization/text_watermarking">client.Admin.Organization.TextWatermarking.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationTextWatermarkingService.Get">Get</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>) (\*<a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#OrganizationTextWatermarking">OrganizationTextWatermarking</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+- <code title="post /organization/text_watermarking">client.Admin.Organization.TextWatermarking.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationTextWatermarkingService.Update">Update</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, body <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationTextWatermarkingUpdateParams">AdminOrganizationTextWatermarkingUpdateParams</a>) (\*<a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#OrganizationTextWatermarking">OrganizationTextWatermarking</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
 
 # [Responses](responses/api.md)
 
