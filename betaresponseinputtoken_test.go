@@ -43,8 +43,13 @@ func TestBetaResponseInputTokenCountWithOptionalParams(t *testing.T) {
 		Personality:        openai.BetaResponseInputTokenCountParamsPersonalityFriendly,
 		PreviousResponseID: openai.String("resp_123"),
 		Reasoning: openai.BetaResponseInputTokenCountParamsReasoning{
-			Context:         "auto",
-			Effort:          "none",
+			Context: "auto",
+			Effort:  "none",
+			Experimental: openai.BetaResponseInputTokenCountParamsReasoningExperimental{
+				Persistent: openai.BetaResponseInputTokenCountParamsReasoningExperimentalPersistent{
+					Deadline: "24h",
+				},
+			},
 			GenerateSummary: "auto",
 			Mode:            "standard",
 			Summary:         "auto",

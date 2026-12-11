@@ -14,6 +14,7 @@ import (
 	"github.com/openai/openai-go/v4/packages/param"
 	"github.com/openai/openai-go/v4/packages/respjson"
 	"github.com/openai/openai-go/v4/shared/constant"
+	"github.com/tidwall/gjson"
 )
 
 // Create and manage model responses.
@@ -96,7 +97,7 @@ type BetaResponseInputTokenCountParams struct {
 	// items from this response are automatically added to this conversation after this
 	// response completes.
 	Conversation BetaResponseInputTokenCountParamsConversationUnion `json:"conversation,omitzero"`
-	// Text, image, or file inputs to the model, used to generate a response
+	// The input items to count.
 	Input BetaResponseInputTokenCountParamsInputUnion `json:"input,omitzero"`
 	// **gpt-5 and o-series models only** Configuration options for
 	// [reasoning models](https://developers.openai.com/api/docs/guides/reasoning).
@@ -137,7 +138,27 @@ type BetaResponseInputTokenCountParams struct {
 
 func (r BetaResponseInputTokenCountParams) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputTokenCountParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	// ToParam may preserve a raw JSON override instead of populating the
+	// typed fields. Check the tags on the actual request in either case.
+	data, err = param.MarshalObject(r, (*shadow)(&r))
+	if err != nil {
+		return nil, err
+	}
+	for _, kind := range gjson.GetBytes(data, "input.#.type").Array() {
+		switch kind.Str {
+		case "video_metadata_call", "video_metadata_call_output", "video_read_call", "video_read_call_output":
+			return nil, fmt.Errorf("BetaResponseInputTokenCountParams: %s is not supported here", kind.Str)
+		}
+	}
+	if gjson.GetBytes(data, `input.#(content.#(type=="input_video_reference")).content.#`).Exists() {
+		return nil, fmt.Errorf("BetaResponseInputTokenCountParams: input_video_reference is not supported here")
+	}
+	for _, kind := range gjson.GetBytes(data, "tools.#.type").Array() {
+		if kind.Str == "video_read" {
+			return nil, fmt.Errorf("BetaResponseInputTokenCountParams.Tools: video_read is not supported here")
+		}
+	}
+	return data, nil
 }
 func (r *BetaResponseInputTokenCountParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -253,6 +274,8 @@ type BetaResponseInputTokenCountParamsReasoning struct {
 	//
 	// Any of "auto", "concise", "detailed".
 	Summary string `json:"summary,omitzero"`
+	// Experimental reasoning capabilities.
+	Experimental BetaResponseInputTokenCountParamsReasoningExperimental `json:"experimental,omitzero"`
 	// Controls the reasoning execution mode for the request.
 	//
 	// When returned on a response, this is the effective execution mode.
@@ -280,6 +303,53 @@ func init() {
 	)
 	apijson.RegisterFieldValidator[BetaResponseInputTokenCountParamsReasoning](
 		"summary", "auto", "concise", "detailed",
+	)
+}
+
+// Experimental reasoning capabilities.
+type BetaResponseInputTokenCountParamsReasoningExperimental struct {
+	// To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+	// tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+	// instructions keep the existing deadline. A new user turn after a final answer
+	// starts another 24 hours.
+	Persistent BetaResponseInputTokenCountParamsReasoningExperimentalPersistent `json:"persistent,omitzero"`
+	paramObj
+}
+
+func (r BetaResponseInputTokenCountParamsReasoningExperimental) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseInputTokenCountParamsReasoningExperimental
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseInputTokenCountParamsReasoningExperimental) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+// tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+// instructions keep the existing deadline. A new user turn after a final answer
+// starts another 24 hours.
+//
+// The property Deadline is required.
+type BetaResponseInputTokenCountParamsReasoningExperimentalPersistent struct {
+	// Allow up to 24 hours for the turn, including time spent waiting for tools. The
+	// `reasoning_deadline` item records the exact UTC cutoff.
+	//
+	// Any of "24h".
+	Deadline string `json:"deadline,omitzero" api:"required"`
+	paramObj
+}
+
+func (r BetaResponseInputTokenCountParamsReasoningExperimentalPersistent) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseInputTokenCountParamsReasoningExperimentalPersistent
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseInputTokenCountParamsReasoningExperimentalPersistent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaResponseInputTokenCountParamsReasoningExperimentalPersistent](
+		"deadline", "24h",
 	)
 }
 

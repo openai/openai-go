@@ -58,7 +58,7 @@ func TestResponseNewWithOptionalParams(t *testing.T) {
 		Metadata: shared.Metadata{
 			"foo": "string",
 		},
-		Model: shared.ResponsesModel("gpt-6.2-astra"),
+		Model: shared.ResponsesModel("gpt-6.3-astra"),
 		Moderation: responses.ResponseNewParamsModeration{
 			Model: "model",
 			Policy: responses.ResponseNewParamsModerationPolicy{
@@ -90,8 +90,13 @@ func TestResponseNewWithOptionalParams(t *testing.T) {
 		},
 		PromptCacheRetention: responses.ResponseNewParamsPromptCacheRetentionInMemory,
 		Reasoning: shared.ReasoningParam{
-			Context:         shared.ReasoningContextAuto,
-			Effort:          shared.ReasoningEffortNone,
+			Context: shared.ReasoningContextAuto,
+			Effort:  shared.ReasoningEffortNone,
+			Experimental: shared.ReasoningExperimentalParam{
+				Persistent: shared.ReasoningExperimentalPersistentParam{
+					Deadline: "24h",
+				},
+			},
 			GenerateSummary: shared.ReasoningGenerateSummaryAuto,
 			Mode:            shared.ReasoningModeStandard,
 			Summary:         shared.ReasoningSummaryAuto,
@@ -255,8 +260,36 @@ func TestResponseCompactWithOptionalParams(t *testing.T) {
 			Ttl:  "30m",
 		},
 		PromptCacheRetention: responses.ResponseCompactParamsPromptCacheRetentionInMemory,
-		SafetyIdentifier:     openai.String("safety_identifier"),
-		ServiceTier:          responses.ResponseCompactParamsServiceTierAuto,
+		Reasoning: shared.ReasoningParam{
+			Context: shared.ReasoningContextAuto,
+			Effort:  shared.ReasoningEffortNone,
+			Experimental: shared.ReasoningExperimentalParam{
+				Persistent: shared.ReasoningExperimentalPersistentParam{
+					Deadline: "24h",
+				},
+			},
+			GenerateSummary: shared.ReasoningGenerateSummaryAuto,
+			Mode:            shared.ReasoningModeStandard,
+			Summary:         shared.ReasoningSummaryAuto,
+		},
+		SafetyIdentifier: openai.String("safety_identifier"),
+		ServiceTier:      responses.ResponseCompactParamsServiceTierAuto,
+		Tools: []responses.ToolUnionParam{{
+			OfFunction: &responses.FunctionToolParam{
+				Name: "name",
+				Parameters: map[string]any{
+					"foo": "bar",
+				},
+				Strict:         openai.Bool(true),
+				AllowedCallers: []string{"direct"},
+				Async:          openai.Bool(true),
+				DeferLoading:   openai.Bool(true),
+				Description:    openai.String("description"),
+				OutputSchema: map[string]any{
+					"foo": "bar",
+				},
+			},
+		}},
 	})
 	if err != nil {
 		var apierr *openai.Error

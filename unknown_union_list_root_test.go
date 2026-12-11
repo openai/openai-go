@@ -60,6 +60,12 @@ func assertUnknownUnionListRoot[T ~[]E, E unionListItem](t *testing.T) {
 	if !reflect.DeepEqual(roundTrip, wantRoundTrip) {
 		t.Fatalf("round-tripped list = %#v, want %#v", roundTrip, wantRoundTrip)
 	}
+	if err := json.Unmarshal([]byte(`null`), &got); err != nil {
+		t.Fatalf("unmarshal null: %v", err)
+	}
+	if got != nil {
+		t.Fatalf("decoded null list = %#v, want nil", got)
+	}
 }
 
 func TestParamUnionListRootsPreserveUnknownElements(t *testing.T) {
@@ -71,6 +77,9 @@ func TestParamUnionListRootsPreserveUnknownElements(t *testing.T) {
 	})
 	t.Run("beta response input", func(t *testing.T) {
 		assertUnknownUnionListRoot[openai.BetaResponseInputParam, openai.BetaResponseInputItemUnionParam](t)
+	})
+	t.Run("beta websocket input", func(t *testing.T) {
+		assertUnknownUnionListRoot[openai.BetaWebSocketInputItemListParam, openai.BetaResponseWebsocketInputItemUnionParam](t)
 	})
 	t.Run("beta response input message content", func(t *testing.T) {
 		assertUnknownUnionListRoot[openai.BetaResponseInputMessageContentListParam, openai.BetaResponseInputContentUnionParam](t)
@@ -84,22 +93,15 @@ func TestParamUnionListRootsPreserveUnknownElements(t *testing.T) {
 	t.Run("response input", func(t *testing.T) {
 		assertUnknownUnionListRoot[responses.ResponseInputParam, responses.ResponseInputItemUnionParam](t)
 	})
+	t.Run("websocket input", func(t *testing.T) {
+		assertUnknownUnionListRoot[responses.WebSocketInputItemListParam, responses.ResponseWebsocketInputItemUnionParam](t)
+	})
 	t.Run("response input message content", func(t *testing.T) {
 		assertUnknownUnionListRoot[responses.ResponseInputMessageContentListParam, responses.ResponseInputContentUnionParam](t)
 	})
 	t.Run("realtime tools", func(t *testing.T) {
 		assertUnknownUnionListRoot[realtime.RealtimeToolsConfigParam, realtime.RealtimeToolsConfigUnionParam](t)
 	})
-}
-
-func TestParamUnionListRootPreservesNullSliceSemantics(t *testing.T) {
-	got := responses.ResponseInputParam{{OfMessage: &responses.EasyInputMessageParam{}}}
-	if err := json.Unmarshal([]byte(`null`), &got); err != nil {
-		t.Fatalf("unmarshal null: %v", err)
-	}
-	if got != nil {
-		t.Fatalf("decoded null list = %#v, want nil", got)
-	}
 }
 
 func TestStandaloneParamUnionStillRejectsUnknownVariant(t *testing.T) {
@@ -110,11 +112,38 @@ func TestStandaloneParamUnionStillRejectsUnknownVariant(t *testing.T) {
 }
 
 func TestParamUnionListRootStillRejectsMalformedElement(t *testing.T) {
-	var got responses.ResponseInputParam
-	if err := json.Unmarshal([]byte(`[{"type":42}]`), &got); err == nil {
-		t.Fatal("wrong-typed list discriminator unexpectedly decoded without an error")
+	for _, target := range []any{
+		&responses.ResponseInputParam{},
+		&openai.BetaResponseInputParam{},
+		&responses.WebSocketInputItemListParam{},
+		&openai.BetaWebSocketInputItemListParam{},
+		&responses.ResponseNewParamsInputUnion{},
+		&openai.BetaResponseNewParamsInputUnion{},
+		&responses.ResponsesClientEventResponseCreateInputUnionParam{},
+		&openai.BetaResponsesClientEventResponseCreateInputUnionParam{},
+	} {
+		for _, raw := range []string{
+			`[{"type":42}]`,
+			`[{"metadata":{"source":"fixture"}}]`,
+			`[{"role":"user"}]`,
+			`[{"content":[]}]`,
+			`[{"type":42,"role":"user","content":[]}]`,
+			`[{"type":null,"role":"user","content":[]}]`,
+			`[{"type":"future_item"},{"role":"user"}]`,
+		} {
+			if err := json.Unmarshal([]byte(raw), target); err == nil {
+				t.Errorf("%T accepted malformed input %s", target, raw)
+			}
+		}
 	}
-	if err := json.Unmarshal([]byte(`[{"metadata":{"source":"fixture"}}]`), &got); err == nil {
-		t.Fatal("missing list discriminator unexpectedly decoded without an error")
-	}
+}
+
+func TestCreateInputListAllowsOmittedMessageTag(t *testing.T) {
+	checkMediaRoundTrips(t, []any{
+		&responses.ResponseNewParamsInputUnion{},
+		&openai.BetaResponseNewParamsInputUnion{},
+		&responses.ResponsesClientEventResponseCreateInputUnionParam{},
+		&openai.BetaResponsesClientEventResponseCreateInputUnionParam{},
+	}, `[{"role":"user","content":[{"type":"input_audio","file_id":"file_123"}]}]`,
+		`[{"role":"developer","content":"rules"},{"role":"user","content":"hello"}]`)
 }

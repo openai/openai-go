@@ -181,6 +181,15 @@ const AllModelsGPT6_2AstraHealthcare = shared.AllModelsGPT6_2AstraHealthcare
 // Equals "gpt-6.2-sol-healthcare"
 const AllModelsGPT6_2SolHealthcare = shared.AllModelsGPT6_2SolHealthcare
 
+// Equals "gpt-6.3-astra-healthcare"
+const AllModelsGPT6_3AstraHealthcare = shared.AllModelsGPT6_3AstraHealthcare
+
+// Equals "gpt-6.1-terra-healthcare"
+const AllModelsGPT6_1TerraHealthcare = shared.AllModelsGPT6_1TerraHealthcare
+
+// Equals "gpt-6-luna-healthcare"
+const AllModelsGPT6LunaHealthcare = shared.AllModelsGPT6LunaHealthcare
+
 // This is an alias to an internal type.
 type ChatModel = shared.ChatModel
 
@@ -189,6 +198,9 @@ const ChatModelGPT6Astra = shared.ChatModelGPT6Astra
 
 // Equals "gpt-6.2-astra"
 const ChatModelGPT6_2Astra = shared.ChatModelGPT6_2Astra
+
+// Equals "gpt-6.3-astra"
+const ChatModelGPT6_3Astra = shared.ChatModelGPT6_3Astra
 
 // Equals "gpt-6.1-sol"
 const ChatModelGPT6_1Sol = shared.ChatModelGPT6_1Sol
@@ -1114,6 +1126,19 @@ const ReasoningContextCurrentTurn = shared.ReasoningContextCurrentTurn
 // Equals "all_turns"
 const ReasoningContextAllTurns = shared.ReasoningContextAllTurns
 
+// Experimental reasoning capabilities.
+//
+// This is an alias to an internal type.
+type ReasoningExperimental = shared.ReasoningExperimental
+
+// To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+// tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+// instructions keep the existing deadline. A new user turn after a final answer
+// starts another 24 hours.
+//
+// This is an alias to an internal type.
+type ReasoningExperimentalPersistent = shared.ReasoningExperimentalPersistent
+
 // **Deprecated:** use `summary` instead.
 //
 // A summary of the reasoning performed by the model. This can be useful for
@@ -1169,6 +1194,19 @@ const ReasoningSummaryDetailed = shared.ReasoningSummaryDetailed
 //
 // This is an alias to an internal type.
 type ReasoningParam = shared.ReasoningParam
+
+// Experimental reasoning capabilities.
+//
+// This is an alias to an internal type.
+type ReasoningExperimentalParam = shared.ReasoningExperimentalParam
+
+// To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+// tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+// instructions keep the existing deadline. A new user turn after a final answer
+// starts another 24 hours.
+//
+// This is an alias to an internal type.
+type ReasoningExperimentalPersistentParam = shared.ReasoningExperimentalPersistentParam
 
 // Constrains effort on reasoning for reasoning models. Currently supported values
 // are `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`. Reducing
@@ -1416,3 +1454,12 @@ const ResponsesModelGPT6_2AstraHealthcare = shared.ResponsesModelGPT6_2AstraHeal
 
 // Equals "gpt-6.2-sol-healthcare"
 const ResponsesModelGPT6_2SolHealthcare = shared.ResponsesModelGPT6_2SolHealthcare
+
+// Equals "gpt-6.3-astra-healthcare"
+const ResponsesModelGPT6_3AstraHealthcare = shared.ResponsesModelGPT6_3AstraHealthcare
+
+// Equals "gpt-6.1-terra-healthcare"
+const ResponsesModelGPT6_1TerraHealthcare = shared.ResponsesModelGPT6_1TerraHealthcare
+
+// Equals "gpt-6-luna-healthcare"
+const ResponsesModelGPT6LunaHealthcare = shared.ResponsesModelGPT6LunaHealthcare

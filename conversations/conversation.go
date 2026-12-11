@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"slices"
 
@@ -17,6 +18,7 @@ import (
 	"github.com/openai/openai-go/v4/responses"
 	"github.com/openai/openai-go/v4/shared"
 	"github.com/openai/openai-go/v4/shared/constant"
+	"github.com/tidwall/gjson"
 )
 
 // Manage conversations and conversation items.
@@ -547,7 +549,27 @@ type ConversationNewParams struct {
 
 func (r ConversationNewParams) MarshalJSON() (data []byte, err error) {
 	type shadow ConversationNewParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	// ToParam may preserve a raw JSON override instead of populating the
+	// typed fields. Check the tags on the actual request in either case.
+	data, err = param.MarshalObject(r, (*shadow)(&r))
+	if err != nil {
+		return nil, err
+	}
+	for _, kind := range gjson.GetBytes(data, "items.#.type").Array() {
+		switch kind.Str {
+		case "configuration_update", "clock_call", "clock_call_output", "current_time_reminder", "reasoning_deadline":
+			return nil, fmt.Errorf("ConversationNewParams.Items: %s is not supported in Conversations", kind.Str)
+		case "video_metadata_call", "video_metadata_call_output", "video_read_call", "video_read_call_output":
+			return nil, fmt.Errorf("ConversationNewParams: %s is not supported here", kind.Str)
+		}
+	}
+	if gjson.GetBytes(data, `items.#(content.#(type=="input_audio")).content.#`).Exists() {
+		return nil, fmt.Errorf("ConversationNewParams: input_audio is not supported here")
+	}
+	if gjson.GetBytes(data, `items.#(content.#(type=="input_video_reference")).content.#`).Exists() {
+		return nil, fmt.Errorf("ConversationNewParams: input_video_reference is not supported here")
+	}
+	return data, nil
 }
 func (r *ConversationNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

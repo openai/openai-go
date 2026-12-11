@@ -3,6 +3,8 @@ package apijson
 import (
 	"errors"
 	"reflect"
+	"slices"
+	"strings"
 
 	"github.com/tidwall/gjson"
 
@@ -50,12 +52,34 @@ func RegisterDiscriminatedUnion[T any](key string, mappings map[string]reflect.T
 	unionRegistry[reflect.TypeOf(t)] = entry
 }
 
+// Tagged lists compare item counts first. For both lists and objects that
+// extend a tagged union, prefer the match that drops fewer fields.
+func (s *decoderState) betterUnionMatch(best *decoderState, compositeObject bool) bool {
+	if s.exactness != best.exactness {
+		return s.exactness > best.exactness
+	}
+	if s.listScore != nil && best.listScore != nil {
+		if order := slices.Compare(s.listScore[:], best.listScore[:]); order != 0 {
+			return order < 0
+		}
+	} else if !compositeObject {
+		return false
+	}
+	return s.unmatchedFields < best.unmatchedFields
+}
+
 func (d *decoderBuilder) newStructUnionDecoder(t reflect.Type) decoderFunc {
 	type variantDecoder struct {
-		decoder decoderFunc
-		field   reflect.StructField
+		decoder    decoderFunc
+		field      reflect.StructField
+		taggedList bool
+		tag        string
+		fields     []unionObjectField
 	}
+	registration, discriminated := unionRegistry[t]
 	decoders := []variantDecoder{}
+	var fallbacks []variantDecoder
+	var inheritedKey string
 	for i := 0; i < t.NumField(); i++ {
 		field := t.Field(i)
 
@@ -63,20 +87,76 @@ func (d *decoderBuilder) newStructUnionDecoder(t reflect.Type) decoderFunc {
 			continue
 		}
 
-		decoder := d.typeDecoder(field.Type)
-		decoders = append(decoders, variantDecoder{
-			decoder: decoder,
-			field:   field,
-		})
+		// Generated parameter and union-list unmarshallers start a fresh
+		// decoder state. Decode in this candidate's state so extra fields
+		// and mismatched enums lower its score, including inside lists.
+		candidate := *d
+		typ := field.Type
+		if typ.Kind() == reflect.Pointer {
+			typ = typ.Elem()
+		}
+		taggedList := isTaggedUnionSlice(typ)
+		if !discriminated && field.Type.Kind() == reflect.Pointer &&
+			(field.Type.Implements(reflect.TypeFor[param.ParamStruct]()) || taggedList) {
+			candidate.root = true
+		}
+		variant := variantDecoder{decoder: candidate.typeDecoder(field.Type), field: field, taggedList: taggedList}
+		// A composite union may extend an existing tagged union. Try its
+		// concrete variants first: the nested union can also accept their
+		// broader shape and silently discard the extension's fields.
+		if !discriminated && field.Type.Kind() == reflect.Pointer {
+			if entry, nested := unionRegistry[field.Type.Elem()]; nested && isStructUnion(field.Type.Elem()) {
+				inheritedKey = entry.discriminatorKey
+				variant.decoder = candidate.withOptionalUnionTag(field.Type.Elem(), inheritedKey, variant.decoder)
+				fallbacks = append(fallbacks, variant)
+				continue
+			}
+		}
+		decoders = append(decoders, variant)
 	}
+	// A declared extension of the nested discriminator takes precedence
+	// over structural matches, even for input with extra fields.
+	// Each inherited tag records whether one of its variants allows omission.
+	var optionalByTag map[string]bool
+	if len(fallbacks) == 1 && inheritedKey != "" {
+		optionalByTag = make(map[string]bool)
+		for _, variant := range unionRegistry[fallbacks[0].field.Type.Elem()].variants {
+			if tag, ok := variant.DiscriminatorValue.(string); ok {
+				_, canOmit := unionObjectFields(variant.Type, inheritedKey)
+				optionalByTag[tag] = optionalByTag[tag] || canOmit
+			}
+		}
+		for i, variant := range decoders {
+			typ := variant.field.Type
+			if typ.Kind() != reflect.Pointer || typ.Elem().Kind() != reflect.Struct {
+				continue
+			}
+			if fields, canOmit := unionObjectFields(typ.Elem(), inheritedKey); canOmit {
+				decoders[i].fields = fields
+			}
+			for field := range typ.Elem().Fields() {
+				if key, value, ok := unionStringConstant(field); ok && key == inheritedKey {
+					decoders[i].tag = value
+					break
+				}
+			}
+		}
+		inheritedKey = EscapeSJSONKey(inheritedKey)
+	} else {
+		inheritedKey = ""
+	}
+	decoders = append(decoders, fallbacks...)
 
 	type discriminatedDecoder struct {
 		variantDecoder
 		discriminator any
 	}
 	discriminatedDecoders := []discriminatedDecoder{}
-	unionEntry, discriminated := unionRegistry[t]
-	for _, variant := range unionEntry.variants {
+	var nullable []reflect.Type
+	for _, variant := range registration.variants {
+		if nullableDiscriminators[variant.Type] {
+			nullable = append(nullable, variant.Type)
+		}
 		// For each union variant, find a matching decoder and save it
 		for _, decoder := range decoders {
 			if decoder.field.Type.Elem() == variant.Type {
@@ -88,14 +168,19 @@ func (d *decoderBuilder) newStructUnionDecoder(t reflect.Type) decoderFunc {
 			}
 		}
 	}
-	// Some variants share a primary tag (for example, messages with different
-	// roles). A shared constant field can distinguish them without trying every
-	// decoder. Keep first-match behavior when no such field or value is present.
+	var nullableVariants []unionObjectVariant
+	if len(nullable) > 0 {
+		nullableVariants = d.unionObjectVariants(t, registration.discriminatorKey, nullable)
+	}
+	// For variants sharing a primary tag, prefer a second constant (such as
+	// a message role). Otherwise look for mutually exclusive required fields.
 	type secondaryDiscriminator struct {
 		key      string
 		variants map[string]int
 	}
 	secondaryDiscriminators := map[any]secondaryDiscriminator{}
+	requiredFields := map[any]map[string]int{}
+	overlapping := map[any][]unionObjectVariant{}
 	groups := map[any][]int{}
 	for i, decoder := range discriminatedDecoders {
 		groups[decoder.discriminator] = append(groups[decoder.discriminator], i)
@@ -108,8 +193,26 @@ func (d *decoderBuilder) newStructUnionDecoder(t reflect.Type) decoderFunc {
 		for i, index := range indices {
 			types[i] = discriminatedDecoders[index].field.Type.Elem()
 		}
-		key, values := sharedUnionConstant(types, unionEntry.discriminatorKey)
+		key, values := sharedUnionConstant(types, registration.discriminatorKey)
+		fields := distinctUnionFields(types, indices)
+		// A secondary discriminator can select a variant without its required
+		// payload. Score distinct required fields so an enclosing union can
+		// prefer a complete match. With only a secondary discriminator, keep
+		// the variant's own UnmarshalJSON to preserve extension fields.
+		if key == "" || fields != nil {
+			for i, index := range indices {
+				if types[i].Implements(reflect.TypeFor[param.ParamStruct]()) {
+					candidate := *d
+					candidate.root = true
+					discriminatedDecoders[index].decoder = candidate.typeDecoder(discriminatedDecoders[index].field.Type)
+				}
+			}
+		}
 		if key == "" {
+			requiredFields[primary] = fields
+			if fields == nil {
+				overlapping[primary] = d.unionObjectVariants(t, registration.discriminatorKey, types)
+			}
 			continue
 		}
 		secondary := secondaryDiscriminator{key: EscapeSJSONKey(key), variants: map[string]int{}}
@@ -120,15 +223,66 @@ func (d *decoderBuilder) newStructUnionDecoder(t reflect.Type) decoderFunc {
 	}
 
 	return func(n gjson.Result, v reflect.Value, state *decoderState) error {
-		if discriminated && n.Type == gjson.JSON && len(unionEntry.discriminatorKey) != 0 {
-			discriminatorNode := n.Get(EscapeSJSONKey(unionEntry.discriminatorKey))
+		if discriminated && n.Type == gjson.JSON && len(registration.discriminatorKey) != 0 {
+			discriminatorNode := n.Get(EscapeSJSONKey(registration.discriminatorKey))
+			if len(nullableVariants) > 0 && discriminatorNode.Type == gjson.Null && discriminatorNode.Exists() {
+				sub := decoderState{exactness: exact}
+				best, err := matchUnionObject(t, nullableVariants, n, &sub)
+				if err != nil {
+					return err
+				}
+				if best.IsValid() && sub.exactness == exact {
+					// Preserve the explicit null on the selected object. The
+					// generated optional string alone would drop the key.
+					for _, variant := range nullableVariants {
+						field := best.Elem().FieldByIndex(variant.index)
+						if !field.IsNil() {
+							if obj, ok := field.Interface().(interface{ SetExtraFields(map[string]any) }); ok {
+								obj.SetExtraFields(map[string]any{registration.discriminatorKey: nil})
+							}
+						}
+					}
+					v.Set(best.Elem())
+					return nil
+				}
+			}
 			discriminator := discriminatorNode.Value()
 			preferred := -1
 			if discriminatorNode.Type != gjson.JSON {
+				if variants := overlapping[discriminator]; len(variants) > 1 {
+					best, err := matchUnionObject(t, variants, n, state)
+					if err != nil {
+						return err
+					}
+					if best.IsValid() {
+						v.Set(best.Elem())
+						return nil
+					}
+				}
 				if secondary, ok := secondaryDiscriminators[discriminator]; ok {
 					value := n.Get(secondary.key)
 					if index, ok := secondary.variants[value.Str]; ok && value.Type == gjson.String {
 						preferred = index
+					}
+				} else {
+					fields := requiredFields[discriminator]
+					matched := false
+					for key, index := range fields {
+						if !n.Get(key).Exists() {
+							continue
+						}
+						if matched {
+							// Ambiguous input retains the original first-match behavior.
+							preferred = -1
+							break
+						}
+						matched = true
+						preferred = index
+					}
+					if len(fields) != 0 && !matched {
+						// No variant has its required key. Keep the first-match fallback,
+						// but let an enclosing union prefer a complete stored item.
+						state.exactness = loose
 					}
 				}
 			}
@@ -156,44 +310,73 @@ func (d *decoderBuilder) newStructUnionDecoder(t reflect.Type) decoderFunc {
 				}
 			}
 			if state.preserveUnknownDiscriminatedUnion && discriminatorNode.Exists() && compatibleDiscriminatorType && preserveParamJSON(v, n.Raw) {
+				state.opaqueUnionItem = true
 				return nil
 			}
 			return errors.New("apijson: was not able to find discriminated union variant")
 		}
 
-		// Set bestExactness to worse than loose
-		bestExactness := loose - 1
+		// Start below the loosest successful match.
+		best := decoderState{exactness: loose - 1}
 		bestVariant := -1
+		var tagNode gjson.Result
+		compositeObject := inheritedKey != "" && n.IsObject()
+		if compositeObject {
+			tagNode = n.Get(inheritedKey)
+		}
+		tag := tagNode.Str
+		optional, known := optionalByTag[tag]
+		tagged := tag != "" && slices.ContainsFunc(decoders, func(candidate variantDecoder) bool { return candidate.tag == tag })
+		// A future tag belongs to neither the nested union nor its extensions.
+		// Preserve it before an optional-tag variant can accept it structurally.
+		if state.preserveUnknownDiscriminatedUnion && tagNode.Type == gjson.String && !tagged &&
+			len(optionalByTag) != 0 && !known && preserveParamJSON(v, n.Raw) {
+			state.opaqueUnionItem = true
+			return nil
+		}
 		for i, decoder := range decoders {
+			if (decoder.tag != "" && decoder.tag != tag) || (tagged && decoder.tag == "") {
+				continue
+			}
+			// A loose object decoder can succeed on an empty object. Only try
+			// an optional-tag extension for its own shape and a compatible tag.
+			if len(decoder.fields) != 0 && ((tagNode.Exists() && !optional) ||
+				!hasUnionObjectFields(n, decoder.fields)) {
+				continue
+			}
 			// Pointers are used to discern JSON object variants from value variants
 			if n.Type != gjson.JSON && decoder.field.Type.Kind() == reflect.Pointer {
 				continue
 			}
 
-			sub := decoderState{strict: state.strict, exactness: exact}
+			sub := decoderState{strict: state.strict, exactness: exact, checkRequiredFields: state.checkRequiredFields || len(decoder.fields) != 0}
+			sub.scoreOpaqueItems = state.scoreOpaqueItems || decoder.taggedList
+			if decoder.taggedList {
+				sub.listScore = &unionListScore{}
+			}
 			inner := v.FieldByIndex(decoder.field.Index)
 			err := decoder.decoder(n, inner, &sub)
 			if err != nil {
 				continue
 			}
-			if sub.exactness == exact {
-				bestExactness = exact
+			if sub.betterUnionMatch(&best, compositeObject) {
+				best = sub
 				bestVariant = i
-				break
-			}
-			if sub.exactness > bestExactness {
-				bestExactness = sub.exactness
-				bestVariant = i
+				if best.exactness == exact {
+					break
+				}
 			}
 		}
 
-		if bestExactness < loose {
+		if best.exactness < loose {
 			return errors.New("apijson: was not able to coerce type as union")
 		}
 
-		if guardStrict(state, bestExactness != exact) {
+		if state.strict && best.exactness != exact {
 			return errors.New("apijson: was not able to coerce type as union strictly")
 		}
+		state.exactness = min(state.exactness, best.exactness)
+		state.unmatchedFields += best.unmatchedFields
 
 		for i := 0; i < len(decoders); i++ {
 			if i == bestVariant {
@@ -204,6 +387,183 @@ func (d *decoderBuilder) newStructUnionDecoder(t reflect.Type) decoderFunc {
 
 		return nil
 	}
+}
+
+type unionObjectVariant struct {
+	index  []int
+	fields []unionObjectField
+	decode decoderFunc
+}
+
+type unionObjectField struct {
+	key      string
+	required bool
+	constant *string
+}
+
+func unionObjectFields(typ reflect.Type, key string) ([]unionObjectField, bool) {
+	if typ.Kind() != reflect.Struct {
+		return nil, false
+	}
+	var fields []unionObjectField
+	hasRequired := false
+	optional := false
+	for field := range typ.Fields() {
+		tag, ok := parseJSONStructTag(field)
+		if !ok {
+			continue
+		}
+		if tag.name == key {
+			optional = !tag.required && tag.defaultValue == nil && strings.Contains(field.Tag.Get("json"), ",omitzero")
+			continue
+		}
+		var expected *string
+		if tag.defaultValue != nil {
+			if _, value, ok := unionStringConstant(field); ok {
+				expected = &value
+			}
+		}
+		if tag.required || expected != nil {
+			fields = append(fields, unionObjectField{EscapeSJSONKey(tag.name), tag.required, expected})
+			hasRequired = hasRequired || tag.required
+		}
+	}
+
+	return fields, optional && hasRequired
+}
+
+// With a tag, consider only its registered variants. Without one, only a
+// nested union can accept variants that explicitly allow the tag to be omitted.
+func (d *decoderBuilder) unionObjectVariants(t reflect.Type, key string, tagged []reflect.Type) []unionObjectVariant {
+	var variants []unionObjectVariant
+	hasOptionalTag := false
+	for member := range t.Fields() {
+		if member.Type.Kind() != reflect.Pointer || member.Type.Elem().Kind() != reflect.Struct {
+			continue
+		}
+		if tagged != nil && !slices.Contains(tagged, member.Type.Elem()) {
+			continue
+		}
+		fields, canOmit := unionObjectFields(member.Type.Elem(), key)
+		if tagged == nil && !canOmit {
+			continue
+		}
+		hasOptionalTag = hasOptionalTag || canOmit
+		candidate := *d
+		candidate.root = true
+		variants = append(variants, unionObjectVariant{member.Index, fields, candidate.typeDecoder(member.Type)})
+	}
+	if !hasOptionalTag {
+		return nil
+	}
+	return variants
+}
+
+// A missing key and an explicit null both have type Null. Neither supplies
+// a value the struct decoder can use to infer an optional-tag variant.
+func hasUnionObjectFields(n gjson.Result, fields []unionObjectField) bool {
+	for _, field := range fields {
+		value := n.Get(field.key)
+		if field.required && value.Type == gjson.Null {
+			return false
+		}
+		// A default can supply a missing constant, never override a conflict.
+		if field.constant != nil && value.Exists() && (value.Type != gjson.String || value.Str != *field.constant) {
+			return false
+		}
+	}
+	return true
+}
+
+// Overlapping variants may accept the same required fields but retain
+// different optional fields. Break exactness ties by unmatched field count.
+func matchUnionObject(t reflect.Type, variants []unionObjectVariant, n gjson.Result, state *decoderState) (reflect.Value, error) {
+	var best reflect.Value
+	bestExactness := loose - 1
+	var bestUnmatched int
+	var firstErr error
+	for _, variant := range variants {
+		if !hasUnionObjectFields(n, variant.fields) {
+			continue
+		}
+		sub := *state
+		sub.exactness = exact
+		sub.unmatchedFields = 0
+		sub.checkRequiredFields = true
+		sub.preserveUnknownDiscriminatedUnion = false
+		inner := reflect.New(t)
+		if err := variant.decode(n, inner.Elem().FieldByIndex(variant.index), &sub); err != nil {
+			if firstErr == nil {
+				firstErr = err
+			}
+			continue
+		}
+		if sub.exactness > bestExactness ||
+			(sub.exactness == bestExactness && sub.unmatchedFields < bestUnmatched) {
+			best, bestExactness = inner, sub.exactness
+			bestUnmatched = sub.unmatchedFields
+			if bestExactness == exact {
+				break
+			}
+		}
+	}
+
+	if !best.IsValid() {
+		return best, firstErr
+	}
+	state.exactness = min(state.exactness, bestExactness)
+	state.unmatchedFields += bestUnmatched
+	return best, nil
+}
+
+func (d *decoderBuilder) withOptionalUnionTag(t reflect.Type, key string, tagged decoderFunc) decoderFunc {
+	variants := d.unionObjectVariants(t, key, nil)
+	if len(variants) == 0 {
+		return tagged
+	}
+	escapedKey := EscapeSJSONKey(key)
+	return func(n gjson.Result, v reflect.Value, state *decoderState) error {
+		if n.Get(escapedKey).Exists() {
+			return tagged(n, v, state)
+		}
+		best, err := matchUnionObject(t, variants, n, state)
+		if err != nil {
+			return err
+		}
+		if !best.IsValid() {
+			return tagged(n, v, state)
+		}
+		v.Set(best)
+		return nil
+	}
+}
+
+// distinctUnionFields finds one required JSON key per variant that no other
+// variant declares, even as optional. For example, input_audio uses either
+// audio_url or file_id. Compute the keys once when building the decoder.
+func distinctUnionFields(types []reflect.Type, indices []int) map[string]int {
+	counts := make(map[string]int)
+	for _, typ := range types {
+		for field := range typ.Fields() {
+			if tag, ok := parseJSONStructTag(field); ok {
+				counts[tag.name]++
+			}
+		}
+	}
+	fields := make(map[string]int, len(types))
+	for i, typ := range types {
+		for field := range typ.Fields() {
+			tag, ok := parseJSONStructTag(field)
+			if ok && tag.required && tag.name != "" && tag.name != "-" && counts[tag.name] == 1 {
+				fields[EscapeSJSONKey(tag.name)] = indices[i]
+				break
+			}
+		}
+	}
+	if len(fields) != len(types) {
+		return nil
+	}
+	return fields
 }
 
 // sharedUnionConstant finds a constant field with a distinct value in every
@@ -247,9 +607,8 @@ func unionStringConstant(field reflect.StructField) (string, string, bool) {
 	return tag.name, value, true
 }
 
-// Inline response variants can share a primary tag. Select a single variant
-// only when another declared constant distinguishes it; retain loose decoding
-// for unknown or absent discriminators.
+// Select an inline response variant by a shared required string enum or
+// a pair of constants. Leave unknown and ambiguous tags to loose decoding.
 func inlineUnionSelector(t reflect.Type, fields []decoderField) func(gjson.Result) int {
 	type constant struct{ key, value string }
 	type selector struct {
@@ -258,10 +617,31 @@ func inlineUnionSelector(t reflect.Type, fields []decoderField) func(gjson.Resul
 		variants  map[string]int
 	}
 	groups := map[constant][]int{}
+	enumCounts := map[string]int{}
+	enums := map[string]map[string]int{}
 	for i, field := range fields {
 		typ := t.FieldByIndex(field.idx).Type
 		if typ.Kind() != reflect.Struct {
 			continue
+		}
+		// A generated parameter used as a response variant may accept
+		// several values for its tag. Its UnmarshalJSON is intentionally loose.
+		for _, entry := range validationRegistry[typ] {
+			tag, ok := parseJSONStructTag(entry.field)
+			if !ok || !tag.required || len(entry.legalValues.strings) == 0 {
+				continue
+			}
+			enumCounts[tag.name]++
+			if enums[tag.name] == nil {
+				enums[tag.name] = map[string]int{}
+			}
+			for _, value := range entry.legalValues.strings {
+				if _, exists := enums[tag.name][value]; exists {
+					enums[tag.name][value] = -1
+				} else {
+					enums[tag.name][value] = i
+				}
+			}
 		}
 		for j := 0; j < typ.NumField(); j++ {
 			if key, value, ok := unionStringConstant(typ.Field(j)); ok {
@@ -271,6 +651,11 @@ func inlineUnionSelector(t reflect.Type, fields []decoderField) func(gjson.Resul
 		}
 	}
 	var selectors []selector
+	for key, variants := range enums {
+		if len(fields) > 1 && enumCounts[key] == len(fields) {
+			selectors = append(selectors, selector{secondary: EscapeSJSONKey(key), variants: variants})
+		}
+	}
 	for primary, indices := range groups {
 		if len(indices) < 2 {
 			continue
@@ -292,11 +677,14 @@ func inlineUnionSelector(t reflect.Type, fields []decoderField) func(gjson.Resul
 	return func(node gjson.Result) int {
 		selected := -1
 		for _, s := range selectors {
-			primary, secondary := node.Get(s.primary.key), node.Get(s.secondary)
-			if primary.Type != gjson.String || primary.Str != s.primary.value || secondary.Type != gjson.String {
-				continue
+			if s.primary.key != "" {
+				primary := node.Get(s.primary.key)
+				if primary.Type != gjson.String || primary.Str != s.primary.value {
+					continue
+				}
 			}
-			if index, ok := s.variants[secondary.Str]; ok {
+			secondary := node.Get(s.secondary)
+			if index, ok := s.variants[secondary.Str]; ok && index >= 0 && secondary.Type == gjson.String {
 				if selected >= 0 && selected != index {
 					return -1
 				}
