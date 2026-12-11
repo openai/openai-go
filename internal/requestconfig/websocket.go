@@ -219,7 +219,7 @@ func (cfg *RequestConfig) PrepareWebSocketWithRecovery(recoveryEnabled bool, exc
 				if err == nil && response != nil && response.StatusCode == http.StatusUnauthorized &&
 					response.Header.Get("X-Should-Retry") == "true" &&
 					RequestRetryScopeFromContext(req.Context()) != nil && retryCount < cfg.MaxRetries {
-					if delay, retry := retryDelay(response, retryCount, cfg.MaxRetryDelay); retry {
+					if delay, _, retry := retryDelay(response, retryCount, cfg.MaxRetryDelay); retry {
 						if response.Body != nil {
 							_ = response.Body.Close()
 						}

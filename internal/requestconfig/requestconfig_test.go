@@ -276,7 +276,8 @@ func TestParseRetryAfterHeaderBoundsRemoteDelays(t *testing.T) {
 
 	for name, test := range tests {
 		t.Run(name, func(t *testing.T) {
-			got, ok, exceedsLimit := parseRetryAfterHeader(&http.Response{Header: test.header}, DefaultMaxServerDelay)
+			got, source, exceedsLimit := parseRetryAfterHeader(&http.Response{Header: test.header}, DefaultMaxServerDelay)
+			ok := source != ""
 			if ok != test.ok || got != test.want || exceedsLimit != test.exceedsLimit {
 				t.Fatalf("parseRetryAfterHeader() = (%s, %t, %t), want (%s, %t, %t)", got, ok, exceedsLimit, test.want, test.ok, test.exceedsLimit)
 			}
@@ -292,8 +293,8 @@ func TestRetryDelayFallback(t *testing.T) {
 				if wantMax == 0 {
 					wantMax = 8 * time.Second
 				}
-				delay, retry := retryDelay(&http.Response{Header: http.Header{"Retry-After": {header}}}, 1000, maximum)
-				if !retry || delay < wantMax*3/4 || delay > wantMax {
+				delay, source, retry := retryDelay(&http.Response{Header: http.Header{"Retry-After": {header}}}, 1000, maximum)
+				if source != "backoff" || !retry || delay < wantMax*3/4 || delay > wantMax {
 					t.Fatalf("retryDelay(%q, %s) = (%s, %t), want jittered backoff capped at %s", header, maximum, delay, retry, wantMax)
 				}
 			}
@@ -303,7 +304,8 @@ func TestRetryDelayFallback(t *testing.T) {
 
 func TestRetryAfterLargestConfiguredDelay(t *testing.T) {
 	const maximum = time.Duration(1<<63 - 1)
-	delay, ok, exceedsLimit := parseRetryAfterHeader(&http.Response{Header: http.Header{"Retry-After": {"9223372036.854776"}}}, maximum)
+	delay, source, exceedsLimit := parseRetryAfterHeader(&http.Response{Header: http.Header{"Retry-After": {"9223372036.854776"}}}, maximum)
+	ok := source == "retry-after"
 	if delay != maximum || !ok || exceedsLimit {
 		t.Fatalf("parseRetryAfterHeader() = (%s, %t, %t), want (%s, true, false)", delay, ok, exceedsLimit, maximum)
 	}

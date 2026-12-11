@@ -250,7 +250,7 @@ func (cfg *RequestConfig) credentialTransportForDispatch(req *http.Request) (htt
 }
 
 // newHTTPHandler composes the per-attempt middleware and transport guards.
-func (cfg *RequestConfig) newHTTPHandler(rejected *rejectedBodies) middlewareNext {
+func (cfg *RequestConfig) newHTTPHandler(rejected *rejectedBodies, observation *callObservation) middlewareNext {
 	client := *cfg.HTTPClient
 	transport := client.Transport
 	if transport == nil {
@@ -275,6 +275,10 @@ func (cfg *RequestConfig) newHTTPHandler(rejected *rejectedBodies) middlewareNex
 		direct, transportErr := cfg.credentialTransportForDispatch(req)
 		if transportErr != nil {
 			return nil, transportErr
+		}
+		// Mark this SDK attempt only after middleware and transport validation.
+		if observation != nil && req.Context().Err() == nil {
+			observation.dispatched.Store(true)
 		}
 		selected := client
 		if direct != nil {
