@@ -1,5 +1,16 @@
 # Changelog
 
+## [4.6.0](https://github.com/openai/openai-go/compare/v4.5.0...v4.6.0) (2026-12-11)
+
+
+### Features
+
+* **api:** add GPT-6.3 Astra to Responses and Chat Completions ([161533e](https://github.com/openai/openai-go/commit/161533ea64f46909ee7b218169444983240f0e9d))
+* **api:** add hosted and client-side video reads ([161533e](https://github.com/openai/openai-go/commit/161533ea64f46909ee7b218169444983240f0e9d))
+* **api:** add persistent reasoning and clock tools to Responses ([161533e](https://github.com/openai/openai-go/commit/161533ea64f46909ee7b218169444983240f0e9d))
+* **api:** add Responses audio inputs and WebSocket audio buffering ([161533e](https://github.com/openai/openai-go/commit/161533ea64f46909ee7b218169444983240f0e9d))
+* **api:** add three Healthcare models for Responses ([161533e](https://github.com/openai/openai-go/commit/161533ea64f46909ee7b218169444983240f0e9d))
+
 ## [4.5.0](https://github.com/openai/openai-go/compare/v4.4.0...v4.5.0) (2026-12-11)
 
 
