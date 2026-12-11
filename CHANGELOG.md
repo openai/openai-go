@@ -1,5 +1,41 @@
 # Changelog
 
+## [4.5.0](https://github.com/openai/openai-go/compare/v4.4.0...v4.5.0) (2026-12-11)
+
+
+### Features
+
+* add Embedding.Float32 for numeric vectors ([#1377](https://github.com/openai/openai-go/issues/1377)) ([ba22c3b](https://github.com/openai/openai-go/commit/ba22c3b84fa9dae7fe567100a18fb3f494ace69b))
+* **api:** add organization and project text watermarking settings ([#1386](https://github.com/openai/openai-go/issues/1386)) ([495eaa2](https://github.com/openai/openai-go/commit/495eaa237e6e24ebee381ac67105d4920b2cdd5e))
+* **api:** expose image model IDs in responses ([#1369](https://github.com/openai/openai-go/issues/1369)) ([4208538](https://github.com/openai/openai-go/commit/42085381fc2f1622945bf76c8111ac9cc20ff916))
+* **responses:** add a function tool constructor with a description ([#1379](https://github.com/openai/openai-go/issues/1379)) ([1890f03](https://github.com/openai/openai-go/commit/1890f030d23591b37801e6a2992f8138ff415100))
+* **responses:** decode structured output from the final answer ([#1382](https://github.com/openai/openai-go/issues/1382)) ([0a38cb0](https://github.com/openai/openai-go/commit/0a38cb077209d6d8122cb349acf8a7186ff1f58c))
+* **responses:** expose output text parts with annotations ([#1378](https://github.com/openai/openai-go/issues/1378)) ([558bd42](https://github.com/openai/openai-go/commit/558bd427191fb0ab8b24a40773cd9d1ee58c21d3))
+
+
+### Bug Fixes
+
+* **azure:** omit model from deployment-scoped image requests ([#1383](https://github.com/openai/openai-go/issues/1383)) ([3ba5e58](https://github.com/openai/openai-go/commit/3ba5e58fcefdd530f834108616067fc37413d1f2))
+* **examples:** preserve recursive references in Structured Outputs schemas ([#1373](https://github.com/openai/openai-go/issues/1373)) ([be7d55e](https://github.com/openai/openai-go/commit/be7d55e0b5b141a26f78f5ba607200e507b02b37))
+* follow next cursors through empty pages ([#1381](https://github.com/openai/openai-go/issues/1381)) ([7c1d9fe](https://github.com/openai/openai-go/commit/7c1d9fee10d7022fd5f77c252e3d2e3c64388973))
+* guard API error dumps when HTTP metadata is missing ([#1380](https://github.com/openai/openai-go/issues/1380)) ([63b8c15](https://github.com/openai/openai-go/commit/63b8c15e45e80e06ee5f9a2dfb06e6b8415dd3b2))
+* honor per-attempt timeouts across retries ([#1385](https://github.com/openai/openai-go/issues/1385)) ([915613b](https://github.com/openai/openai-go/commit/915613b2c0816dfbdb50873c60b4cf0fe945a811))
+* preserve bytes.Reader offsets across request retries ([#1384](https://github.com/openai/openai-go/issues/1384)) ([e193aa9](https://github.com/openai/openai-go/commit/e193aa91e3f6ee5e88e7d8caea1904c3f76d0d41))
+* **ssestream:** ignore one leading UTF-8 BOM ([#1376](https://github.com/openai/openai-go/issues/1376)) ([b7aa1aa](https://github.com/openai/openai-go/commit/b7aa1aac6461f9dbec6b47fecea4a54ac207ab62))
+* **ssestream:** synchronize decoder registration and lookup ([#1375](https://github.com/openai/openai-go/issues/1375)) ([ecb637d](https://github.com/openai/openai-go/commit/ecb637deeb075c440c817c8b246d22e4e40a2865))
+
+
+### Documentation
+
+* **bedrock:** explain how to choose the Mantle base URL ([#1372](https://github.com/openai/openai-go/issues/1372)) ([2921a21](https://github.com/openai/openai-go/commit/2921a213915e6dd4b4230185dc739d8faebb3f3d))
+* explain omitempty in the Structured Outputs example ([#1370](https://github.com/openai/openai-go/issues/1370)) ([0818685](https://github.com/openai/openai-go/commit/08186856c6ff5abed33d10f75091be0da81d280e))
+* fix middleware timing and union tags in README examples ([#1371](https://github.com/openai/openai-go/issues/1371)) ([826c4aa](https://github.com/openai/openai-go/commit/826c4aa840fe0721ee049ef94c0a24b820827bcc))
+
+
+### Build System
+
+* **deps:** bump github.com/aws/aws-sdk-go-v2/config in / ([#1344](https://github.com/openai/openai-go/issues/1344)) ([fa2628e](https://github.com/openai/openai-go/commit/fa2628e7be9a58de514328d2863b4c9c4e5f968a))
+
 ## [4.4.0](https://github.com/openai/openai-go/compare/v4.3.0...v4.4.0) (2026-12-08)
 
 
