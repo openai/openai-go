@@ -197,6 +197,21 @@ func (s RequestOptionFunc) Apply(r *RequestConfig) error    { return s(r) }
 func (s PreRequestOptionFunc) Apply(r *RequestConfig) error { return s(r) }
 
 func NewRequestConfig(ctx context.Context, method string, u string, body any, dst any, opts ...RequestOption) (*RequestConfig, error) {
+	started := time.Now()
+	cfg, err := newRequestConfig(ctx, method, u, body, dst, opts...)
+	if err != nil {
+		if f, _ := completionOption(opts); f != nil {
+			newCallObservation().finish(ctx, f, started, err)
+		}
+		return nil, err
+	}
+	if cfg.onCallFinished != nil {
+		cfg.started = started
+	}
+	return cfg, nil
+}
+
+func newRequestConfig(ctx context.Context, method string, u string, body any, dst any, opts ...RequestOption) (*RequestConfig, error) {
 	if err := validateRequestReference(u); err != nil {
 		return nil, err
 	}
@@ -341,6 +356,9 @@ type HTTPDoer interface {
 // Editing the variables inside RequestConfig directly is unstable api. Prefer
 // composing the RequestOption instead if possible.
 type RequestConfig struct {
+	onRetry                    OnRetry
+	onCallFinished             OnCallFinished
+	started                    time.Time
 	WebSocketRecovery          websocket.RecoveryOptions
 	MaxRetries                 int
 	MaxRetryDelay              time.Duration
@@ -431,9 +449,9 @@ func requestBodyReplayable(request *http.Request) bool {
 	return request.Body == nil || request.Body == http.NoBody || request.GetBody != nil
 }
 
-func parseRetryAfterHeader(resp *http.Response, maxDelay time.Duration) (delay time.Duration, ok bool, exceedsLimit bool) {
+func parseRetryAfterHeader(resp *http.Response, maxDelay time.Duration) (delay time.Duration, source string, exceedsLimit bool) {
 	if resp == nil {
-		return 0, false, false
+		return 0, "", false
 	}
 	if maxDelay <= 0 {
 		maxDelay = defaultMaxRetryAfterDelay
@@ -453,12 +471,12 @@ func parseRetryAfterHeader(resp *http.Response, maxDelay time.Duration) (delay t
 	// the headers are listed in order of preference
 	retries := []retryData{
 		{
-			header: "Retry-After-Ms",
+			header: "retry-after-ms",
 			units:  time.Millisecond,
 			custom: nop,
 		},
 		{
-			header: "Retry-After",
+			header: "retry-after",
 			units:  time.Second,
 
 			// retry-after values are expressed in either number of
@@ -481,7 +499,7 @@ func parseRetryAfterHeader(resp *http.Response, maxDelay time.Duration) (delay t
 		retryAfter, err := strconv.ParseFloat(v, 64)
 		if errors.Is(err, strconv.ErrRange) && math.IsInf(retryAfter, 1) {
 			// Numeric overflow is an excessive delay, not a missing header.
-			return 0, true, true
+			return 0, retry.header, true
 		}
 		if err == nil {
 			if math.IsNaN(retryAfter) || math.IsInf(retryAfter, 0) || retryAfter < 0 {
@@ -489,26 +507,26 @@ func parseRetryAfterHeader(resp *http.Response, maxDelay time.Duration) (delay t
 			}
 			maximum := float64(maxDelay) / float64(retry.units)
 			if retryAfter > maximum {
-				return 0, true, true
+				return 0, retry.header, true
 			}
 			if retryAfter == maximum {
 				// Avoid overflowing time.Duration when maxDelay is its largest value.
-				return maxDelay, true, false
+				return maxDelay, retry.header, false
 			}
-			return time.Duration(retryAfter * float64(retry.units)), true, false
+			return time.Duration(retryAfter * float64(retry.units)), retry.header, false
 		}
 		if d, ok := retry.custom(v); ok {
 			if d <= 0 {
-				return 0, true, false
+				return 0, retry.header, false
 			}
 			if d > maxDelay {
-				return 0, true, true
+				return 0, retry.header, true
 			}
-			return d, true, false
+			return d, retry.header, false
 		}
 	}
 
-	return 0, false, false
+	return 0, "", false
 }
 
 // isBeforeContextDeadline reports whether the non-zero Time t is
@@ -562,10 +580,10 @@ func (b *closeOnceReadCloser) Close() error {
 	return b.err
 }
 
-// retryDelay returns the retry wait and whether another attempt is allowed.
-func retryDelay(res *http.Response, retryCount int, maxDelay time.Duration) (time.Duration, bool) {
-	if retryAfterDelay, ok, exceedsLimit := parseRetryAfterHeader(res, maxDelay); ok {
-		return retryAfterDelay, !exceedsLimit
+// retryDelay returns the retry wait, its source and whether another attempt is allowed.
+func retryDelay(res *http.Response, retryCount int, maxDelay time.Duration) (time.Duration, string, bool) {
+	if retryAfterDelay, source, exceedsLimit := parseRetryAfterHeader(res, maxDelay); source != "" {
+		return retryAfterDelay, source, !exceedsLimit
 	}
 
 	if maxDelay <= 0 {
@@ -583,7 +601,7 @@ func retryDelay(res *http.Response, retryCount int, maxDelay time.Duration) (tim
 	if jitterRange := int64(delay / 4); jitterRange > 0 {
 		delay -= time.Duration(rand.Int63n(jitterRange))
 	}
-	return delay, true
+	return delay, "backoff", true
 }
 
 // WaitForDelay waits for delay to elapse or for ctx to be cancelled, whichever
@@ -604,7 +622,24 @@ func WaitForDelay(ctx context.Context, delay time.Duration) error {
 	}
 }
 
-func (cfg *RequestConfig) Execute() (err error) {
+func (cfg *RequestConfig) Execute() error {
+	if cfg.onRetry == nil && cfg.onCallFinished == nil {
+		return cfg.execute(nil)
+	}
+	started := cfg.started
+	cfg.started = time.Time{} // Subsequent pages start their own clocks.
+	if started.IsZero() {
+		started = time.Now()
+	}
+	observation := newCallObservation()
+	err := cfg.execute(observation)
+	if cfg.onCallFinished != nil {
+		observation.finish(cfg.Context, cfg.onCallFinished, started, err)
+	}
+	return err
+}
+
+func (cfg *RequestConfig) execute(observation *callObservation) (err error) {
 	if cfg.cloneError != nil {
 		return cfg.cloneError
 	}
@@ -646,7 +681,7 @@ func (cfg *RequestConfig) Execute() (err error) {
 	}
 
 	var rejected rejectedBodies
-	handler := cfg.newHTTPHandler(&rejected)
+	handler := cfg.newHTTPHandler(&rejected, observation)
 
 	// Don't send the current retry count in the headers if the caller modified the header defaults.
 	shouldSendRetryCount := cfg.Request.Header.Get("X-Stainless-Retry-Count") == "0"
@@ -680,9 +715,25 @@ func (cfg *RequestConfig) Execute() (err error) {
 		// An expired attempt can still retry while the caller's context is live.
 		var delay time.Duration
 		var retry bool
+		var source, reason string
 		contextErr := parent.Err()
-		if contextErr == nil && retryCount < cfg.MaxRetries && shouldRetry(cfg.Request, res, err) {
-			delay, retry = retryDelay(res, retryCount, cfg.MaxRetryDelay)
+		canRetry := retryCount < cfg.MaxRetries
+		retryable := contextErr == nil && (canRetry || observation != nil) && shouldRetry(cfg.Request, res, err)
+		if canRetry && retryable {
+			delay, source, retry = retryDelay(res, retryCount, cfg.MaxRetryDelay)
+		}
+		if observation != nil {
+			dispatched := observation.response(res)
+			switch {
+			case retry:
+				if cfg.onRetry != nil {
+					reason = retryReason(ctx, res, err, dispatched)
+				}
+			case canRetry && retryable:
+				observation.StopReason = "retry_delay_exceeded"
+			case err != nil || res != nil && res.StatusCode >= 400:
+				observation.stopped(requestBodyReplayable(cfg.Request), retryable)
+			}
 		}
 		if !retry {
 			if contextErr == nil {
@@ -719,7 +770,7 @@ func (cfg *RequestConfig) Execute() (err error) {
 			cancel()
 			cancel = nil
 		}
-		if waitErr := WaitForDelay(parent, delay); waitErr != nil {
+		if waitErr := observation.wait(parent, cfg, reason, source, delay); waitErr != nil {
 			return waitErr
 		}
 	}

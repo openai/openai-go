@@ -192,3 +192,23 @@ func TestAzureConfigurationFlags(t *testing.T) {
 	}
 	requireOutput(t, output, "Hello Azure fixture")
 }
+
+func TestRetryNotifications(t *testing.T) {
+	output, _, err := runExample(t, buildExample(t, "retries"), t.TempDir(), []string{})
+	if err != nil {
+		t.Fatalf("local retry example failed: %v", err)
+	}
+	lines := strings.Split(strings.TrimSpace(output), "\n")
+	if len(lines) != 3 {
+		t.Fatalf("got %d lines, want two retries and one summary", len(lines))
+	}
+	call, _, _ := strings.Cut(lines[0], " ")
+	for _, line := range lines {
+		if call == "call=" || !strings.HasPrefix(line, call+" ") {
+			t.Fatal("expected one shared call ID")
+		}
+	}
+	requireOutput(t, lines[0], "status=429 next=2/3 wait=25ms source=retry-after-ms")
+	requireOutput(t, lines[1], "status=503 next=3/3 wait=50ms source=retry-after$")
+	requireOutput(t, lines[2], "status=200 outcome=success sends=3 retries=2 waited=")
+}

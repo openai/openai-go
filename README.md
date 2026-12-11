@@ -1246,6 +1246,53 @@ client.Responses.New(
 )
 ```
 
+#### Observing retries
+
+Register `option.WithOnRetry` to observe each retry before the SDK waits.
+Use `option.WithOnCallFinished` for one summary per HTTP call. You can set
+either callback on a client, a service, or an individual request. Both receive
+the caller's context so a shared client can log against the current trace.
+The context may already be cancelled when the call finishes.
+
+```go
+client := openai.NewClient(
+	option.WithOnRetry(func(ctx context.Context, e option.RetryEvent) {
+		slog.InfoContext(ctx, "OpenAI retry scheduled", "call", e.CallID,
+			"status", e.StatusCode, "next", e.NextAttempt, "wait", e.PlannedDelay)
+	}),
+	option.WithOnCallFinished(func(ctx context.Context, e option.CallFinishedEvent) {
+		slog.InfoContext(ctx, "OpenAI call finished", "call", e.CallID,
+			"outcome", e.Outcome, "retries", e.RetriesSent, "waited", e.TotalWait)
+	}),
+)
+```
+
+The SDK generates a local `CallID` and never sends it to the API. `RequestID`
+comes from the current response's `x-request-id` header when available.
+Treat it as server-supplied data when exporting telemetry.
+`ServerDelay` is nil for local backoff. An explicit zero delay still produces a
+notification. A server delay above the configured limit stops retries with
+`retry_delay_exceeded` and produces no wait notification.
+
+Cancellation during backoff can prevent the next send. `TotalWait` measures
+time actually spent waiting, including interrupted waits. `AttemptsSent` counts
+each SDK attempt once when it reaches the HTTP client. Middleware retries,
+transport retries, redirects, and provider-internal token exchanges do not
+consume this counter. For individual HTTP writes, use Go's `net/http/httptrace`.
+A failed token exchange can trigger an authentication retry before the first
+API send (`Attempt == 0`).
+
+Each page and each new SDK call has its own summary and `CallID`. If your
+application already retries calls, use `option.WithMaxRetries(0)` to disable
+SDK retries. JSON calls finish after decoding.
+Raw responses and streams finish at handoff, before the caller reads the body.
+
+Callbacks run inline. Keep them fast and safe for concurrent calls. The SDK
+recovers callback panics. Per-request options replace the corresponding callback
+independently, so `option.WithOnRetry(nil)` leaves the completion callback active.
+
+Try the [local retry example](examples/retries/README.md) without an API key.
+
 ### Accessing raw response data (e.g. response headers)
 
 You can access the raw HTTP response data by using the `option.WithResponseInto()` request option. This is useful when

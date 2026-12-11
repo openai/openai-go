@@ -1,0 +1,396 @@
+package openai_test
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"strings"
+	"sync"
+	"testing"
+	"testing/synctest"
+	"time"
+
+	"github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/auth"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/responses"
+)
+
+type retryDoer func(*http.Request) (*http.Response, error)
+
+func (do retryDoer) Do(r *http.Request) (*http.Response, error) { return do(r) }
+
+func retryResponse(status int, body string) *http.Response {
+	return &http.Response{
+		StatusCode: status,
+		Header:     http.Header{"Content-Type": {"application/json"}},
+		Body:       io.NopCloser(strings.NewReader(body)),
+	}
+}
+
+func TestRetryObserverSequence(t *testing.T) {
+	clearOpenAIEnvironment(t)
+	synctest.Test(t, func(t *testing.T) {
+		var retries []option.RetryEvent
+		var finished []option.CallFinishedEvent
+		var wire []string
+		client := openai.NewClient(
+			option.WithAPIKey("secret-key"),
+			option.WithHTTPClient(retryDoer(func(req *http.Request) (*http.Response, error) {
+				i := len(wire)
+				if i != len(retries) || i >= 3 {
+					t.Fatalf("unexpected send %d after %d notifications", i+1, len(retries))
+				}
+				wire = append(wire, fmt.Sprint(req.Header, req.URL))
+				res := retryResponse([]int{429, 503, 200}[i], `{"data":[],"private":"secret-body"}`)
+				res.Header.Set("X-Request-Id", fmt.Sprintf("req_%d", i+1))
+				res.Header.Set("Set-Cookie", "secret-cookie")
+				res.Header.Set("Retry-After", "0.5")
+				res.Header.Set("Retry-After-Ms", []string{"0", "invalid", ""}[i])
+				return res, nil
+			})),
+			option.WithOnRetry(func(_ context.Context, e option.RetryEvent) {
+				retries = append(retries, e)
+				time.Sleep(time.Second) // Callback time must be excluded from TotalWait.
+				panic("observer failure")
+			}),
+			option.WithOnCallFinished(func(_ context.Context, e option.CallFinishedEvent) {
+				finished = append(finished, e)
+				panic("observer failure")
+			}),
+		)
+		page, err := client.Models.List(t.Context(), option.WithQuery("test", "secret-query"))
+		if err != nil || page == nil || len(retries) != 2 || len(finished) != 1 {
+			t.Fatalf("unexpected outcome: err=%v retries=%d finished=%d", err, len(retries), len(finished))
+		}
+		f := finished[0]
+		if f.CallID == "" || f.StatusCode != 200 || f.RequestID != "req_3" || f.Outcome != "success" || f.StopReason != "success" ||
+			f.AttemptsSent != 3 || f.RetriesSent != 2 || f.TotalWait != 500*time.Millisecond || f.Elapsed != 2500*time.Millisecond {
+			t.Fatalf("unexpected summary: %+v", f)
+		}
+		for i, e := range retries {
+			want := time.Duration(i) * 500 * time.Millisecond
+			if e.CallID != f.CallID || e.Attempt != i+1 || e.NextAttempt != i+2 || e.MaxAttempts != 3 ||
+				e.StatusCode != []int{429, 503}[i] || e.RequestID != fmt.Sprintf("req_%d", i+1) || e.Reason != "http" ||
+				e.DelaySource != []string{"retry-after-ms", "retry-after"}[i] || e.PlannedDelay != want ||
+				e.ServerDelay == nil || *e.ServerDelay != want {
+				t.Fatalf("unexpected retry: %+v", e)
+			}
+		}
+		events, err := json.Marshal([]any{retries, finished})
+		if err != nil || strings.Contains(string(events), "secret-") || strings.Contains(strings.Join(wire, ""), f.CallID) {
+			t.Fatal("unexpected private data in events or local ID on wire")
+		}
+	})
+}
+
+func TestRetryObserverInterruptedWait(t *testing.T) {
+	clearOpenAIEnvironment(t)
+	synctest.Test(t, func(t *testing.T) {
+		ctx, cancel := context.WithCancel(t.Context())
+		defer cancel()
+		var summary option.CallFinishedEvent
+		sends, waits, completions := 0, 0, 0
+		client := openai.NewClient(
+			option.WithHTTPClient(retryDoer(func(*http.Request) (*http.Response, error) {
+				sends++
+				res := retryResponse(429, "")
+				res.Header.Set("Retry-After", "30")
+				return res, nil
+			})),
+			option.WithOnRetry(func(_ context.Context, e option.RetryEvent) {
+				waits++
+				if e.PlannedDelay != 30*time.Second {
+					t.Errorf("planned %v", e.PlannedDelay)
+				}
+				*e.ServerDelay = 0 // A snapshot cannot shorten the actual wait.
+				time.AfterFunc(3*time.Second, cancel)
+			}),
+			option.WithOnCallFinished(func(_ context.Context, e option.CallFinishedEvent) { completions++; summary = e }),
+		)
+		_, err := client.Models.List(ctx)
+		if !errors.Is(err, context.Canceled) || sends != 1 || waits != 1 || completions != 1 ||
+			summary.Outcome != "cancelled" || summary.StopReason != "cancelled" || summary.AttemptsSent != 1 ||
+			summary.RetriesSent != 0 || summary.StatusCode != 429 || summary.TotalWait != 3*time.Second {
+			t.Fatalf("interrupted wait: %+v, err=%v", summary, err)
+		}
+	})
+}
+
+func TestRetryObserverTerminal(t *testing.T) {
+	clearOpenAIEnvironment(t)
+	for _, tc := range []struct {
+		name, stop              string
+		status, maxRetries      int
+		veto, excessive, stream bool
+	}{
+		{name: "disabled", status: 429, stop: "retries_exhausted"},
+		{name: "bad request", status: 400, stop: "non_retryable"},
+		{name: "server veto", status: 503, maxRetries: 2, veto: true, stop: "non_retryable"},
+		{name: "excessive delay", status: 429, maxRetries: 2, excessive: true, stop: "retry_delay_exceeded"},
+		{name: "unsafe replay", status: 503, maxRetries: 2, stream: true, stop: "streaming_body"},
+		{name: "decode failure", status: 200, maxRetries: 2, stop: "error"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var finished []option.CallFinishedEvent
+			client := openai.NewClient(
+				option.WithMaxRetries(tc.maxRetries),
+				option.WithHTTPClient(retryDoer(func(req *http.Request) (*http.Response, error) {
+					if req.Body != nil {
+						_ = req.Body.Close()
+					}
+					if tc.status == 200 {
+						return retryResponse(200, "{"), nil
+					}
+					res := retryResponse(tc.status, `{"error":{"message":"fixture"}}`)
+					if tc.veto {
+						res.Header.Set("x-should-retry", "false")
+					}
+					if tc.excessive {
+						res.Header.Set("Retry-After", "300")
+					}
+					return res, nil
+				})),
+				option.WithOnRetry(func(context.Context, option.RetryEvent) { t.Error("unexpected wait") }),
+				option.WithOnCallFinished(func(_ context.Context, e option.CallFinishedEvent) {
+					finished = append(finished, e)
+					panic("observer failure")
+				}),
+			)
+			var body io.Reader
+			if tc.stream {
+				body = io.NopCloser(strings.NewReader("stream"))
+			}
+			var result any
+			err := client.Post(t.Context(), "fixture", body, &result)
+			var apiErr *openai.Error
+			if err == nil || tc.status >= 400 && (!errors.As(err, &apiErr) || apiErr.StatusCode != tc.status) {
+				t.Fatalf("expected original error for status %d, got %v", tc.status, err)
+			}
+			if len(finished) != 1 {
+				t.Fatalf("got %d summaries", len(finished))
+			}
+			f := finished[0]
+			if f.Outcome != "error" || f.StopReason != tc.stop || f.StatusCode != tc.status ||
+				f.TotalWait != 0 || f.AttemptsSent != 1 || f.RetriesSent != 0 {
+				t.Fatalf("unexpected completion: %+v", f)
+			}
+		})
+	}
+}
+
+func TestRetryObserverTransport(t *testing.T) {
+	clearOpenAIEnvironment(t)
+	failure := errors.New("private transport error")
+	var waits []option.RetryEvent
+	var finished []option.CallFinishedEvent
+	sends := 0
+	client := openai.NewClient(
+		option.WithMaxRetryDelay(time.Millisecond),
+		option.WithHTTPClient(retryDoer(func(*http.Request) (*http.Response, error) {
+			sends++
+			if sends == 1 {
+				return nil, context.DeadlineExceeded
+			}
+			return nil, failure
+		})),
+		option.WithOnRetry(func(_ context.Context, e option.RetryEvent) { waits = append(waits, e) }),
+		option.WithOnCallFinished(func(_ context.Context, e option.CallFinishedEvent) { finished = append(finished, e) }),
+	)
+	_, err := client.Models.List(t.Context())
+	if !errors.Is(err, failure) || len(waits) != 2 || len(finished) != 1 {
+		t.Fatal("expected original connection error after two retries")
+	}
+	for i, e := range waits {
+		if e.Reason != []string{"timeout", "connection"}[i] || e.ServerDelay != nil || e.DelaySource != "backoff" ||
+			e.PlannedDelay <= 0 || e.PlannedDelay > time.Millisecond || e.RequestID != "" || e.StatusCode != 0 {
+			t.Fatalf("unexpected transport wait: %+v", e)
+		}
+	}
+	f := finished[0]
+	if f.StopReason != "retries_exhausted" || f.AttemptsSent != 3 || f.RetriesSent != 2 || f.RequestID != "" || f.StatusCode != 0 {
+		t.Fatalf("unexpected transport failure: %+v", f)
+	}
+}
+
+func TestRetryObserverAuthentication(t *testing.T) {
+	clearOpenAIEnvironment(t)
+	var retries []option.RetryEvent
+	var summary option.CallFinishedEvent
+	issuer, api := 0, 0
+	client := openai.NewClient(
+		option.WithMaxRetryDelay(time.Millisecond),
+		option.WithWorkloadIdentity(testWorkloadIdentity(&mockSubjectTokenProvider{
+			token: "synthetic", tokenType: auth.SubjectTokenTypeJWT,
+		})),
+		option.WithHTTPClient(retryDoer(func(req *http.Request) (*http.Response, error) {
+			if req.URL.Host == "auth.openai.com" {
+				issuer++
+				if issuer == 1 {
+					return retryResponse(503, ""), nil
+				}
+				return retryResponse(200, fmt.Sprintf(`{"access_token":"synthetic-%d","expires_in":3600}`, issuer)), nil
+			}
+			api++
+			if api == 1 {
+				return retryResponse(401, ""), nil
+			}
+			return retryResponse(200, `{"data":[]}`), nil
+		})),
+		option.WithOnRetry(func(_ context.Context, e option.RetryEvent) { retries = append(retries, e) }),
+		option.WithOnCallFinished(func(_ context.Context, e option.CallFinishedEvent) { summary = e }),
+	)
+	if _, err := client.Models.List(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if len(retries) != 2 || issuer != 3 || api != 2 || summary.AttemptsSent != 2 || summary.RetriesSent != 1 {
+		t.Fatal("token exchanges must not count as API dispatches")
+	}
+	for i, e := range retries {
+		if e.Reason != "authentication" || e.Attempt != i || e.NextAttempt != i+1 || e.ServerDelay != nil ||
+			e.StatusCode != []int{0, 401}[i] || e.CallID != summary.CallID {
+			t.Fatalf("unexpected authentication retry: %+v", e)
+		}
+	}
+}
+
+func TestRetryObserverOverrides(t *testing.T) {
+	clearOpenAIEnvironment(t)
+	var inheritedRetry, inheritedFinish, localRetry, localFinish int
+	sends := 0
+	client := openai.NewClient(
+		option.WithHTTPClient(retryDoer(func(*http.Request) (*http.Response, error) {
+			sends++
+			if sends%2 == 1 {
+				res := retryResponse(429, "")
+				res.Header.Set("Retry-After", "0")
+				return res, nil
+			}
+			return retryResponse(200, `{"data":[]}`), nil
+		})),
+		option.WithOnRetry(func(context.Context, option.RetryEvent) { inheritedRetry++ }),
+		option.WithOnCallFinished(func(context.Context, option.CallFinishedEvent) { inheritedFinish++ }),
+	)
+	for _, opts := range [][]option.RequestOption{
+		{option.WithOnRetry(func(context.Context, option.RetryEvent) { localRetry++ })},
+		{option.WithOnCallFinished(func(context.Context, option.CallFinishedEvent) { localFinish++ })},
+		{option.WithOnRetry(nil), option.WithOnCallFinished(nil)},
+	} {
+		if _, err := client.Models.List(t.Context(), opts...); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if inheritedRetry != 1 || inheritedFinish != 1 || localRetry != 1 || localFinish != 1 || sends != 6 {
+		t.Fatal("overrides must be independent and scoped to one request")
+	}
+}
+
+func TestRetryObserverBeforeDispatch(t *testing.T) {
+	clearOpenAIEnvironment(t)
+	var finished []option.CallFinishedEvent
+	client := openai.NewClient(
+		option.WithMaxRetries(0),
+		option.WithHTTPClient(retryDoer(func(req *http.Request) (*http.Response, error) {
+			if req.Context().Err() == nil {
+				t.Fatal("unexpected live dispatch")
+			}
+			return nil, req.Context().Err()
+		})),
+		option.WithOnCallFinished(func(_ context.Context, e option.CallFinishedEvent) { finished = append(finished, e) }),
+	)
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	if _, err := client.Models.List(ctx); !errors.Is(err, context.Canceled) {
+		t.Fatalf("expected cancellation, got %v", err)
+	}
+	if err := client.Post(t.Context(), "fixture", make(chan int), nil); err == nil {
+		t.Fatal("expected serialization error")
+	}
+	if err := client.Post(t.Context(), "fixture", make(chan int), nil, option.WithOnCallFinished(nil)); err == nil {
+		t.Fatal("expected serialization error even with completion disabled")
+	}
+	failure := errors.New("middleware stopped request")
+	_, err := client.Models.List(t.Context(), option.WithMiddleware(func(*http.Request, option.MiddlewareNext) (*http.Response, error) {
+		return nil, failure
+	}))
+	if !errors.Is(err, failure) || len(finished) != 3 {
+		t.Fatalf("unexpected middleware result or event count: %v, %d", err, len(finished))
+	}
+	for i, f := range finished {
+		if f.Outcome != []string{"cancelled", "error", "error"}[i] || f.AttemptsSent != 0 || f.RetriesSent != 0 || f.TotalWait != 0 {
+			t.Fatalf("unexpected pre-dispatch event: %+v", f)
+		}
+	}
+}
+
+func TestRetryObserverHandoff(t *testing.T) {
+	clearOpenAIEnvironment(t)
+	var finished []option.CallFinishedEvent
+	client := openai.NewClient(
+		option.WithHTTPClient(retryDoer(func(req *http.Request) (*http.Response, error) {
+			if req.Body != nil {
+				_ = req.Body.Close()
+			}
+			res := retryResponse(200, "data: {\n\n")
+			res.Header.Set("Content-Type", "text/event-stream")
+			return res, nil
+		})),
+		option.WithOnCallFinished(func(_ context.Context, e option.CallFinishedEvent) { finished = append(finished, e) }),
+	)
+	var raw *http.Response
+	if err := client.Get(t.Context(), "fixture", nil, &raw); err != nil || len(finished) != 1 {
+		t.Fatalf("expected completion at raw handoff: %v", err)
+	}
+	_ = raw.Body.Close()
+	stream := client.Responses.NewStreaming(t.Context(), responses.ResponseNewParams{})
+	defer func() { _ = stream.Close() }()
+	if len(finished) != 2 {
+		t.Fatal("missing completion at stream handoff")
+	}
+	if stream.Next() || stream.Err() == nil || len(finished) != 2 {
+		t.Fatal("a late SSE decoding error must not replay or finish twice")
+	}
+	for _, f := range finished {
+		if f.Outcome != "success" || f.AttemptsSent != 1 || f.RetriesSent != 0 || f.TotalWait != 0 {
+			t.Fatalf("unexpected handoff: %+v", f)
+		}
+	}
+}
+
+func TestRetryObserverConcurrentPages(t *testing.T) {
+	clearOpenAIEnvironment(t)
+	var ids sync.Map
+	client := openai.NewClient(
+		option.WithHTTPClient(retryDoer(func(r *http.Request) (*http.Response, error) {
+			if r.URL.Query().Get("after") == "" {
+				return retryResponse(200, `{"data":[{"id":"job-1"}],"has_more":true}`), nil
+			}
+			return retryResponse(200, `{"data":[{"id":"job-2"}],"has_more":false}`), nil
+		})),
+		option.WithOnCallFinished(func(_ context.Context, e option.CallFinishedEvent) {
+			if _, duplicate := ids.LoadOrStore(e.CallID, true); duplicate || e.CallID == "" || e.AttemptsSent != 1 {
+				t.Errorf("unexpected page summary: %+v", e)
+			}
+		}),
+	)
+	var wg sync.WaitGroup
+	for range 4 {
+		wg.Go(func() {
+			pager := client.FineTuning.Jobs.ListAutoPaging(t.Context(), openai.FineTuningJobListParams{})
+			for pager.Next() {
+			}
+			if err := pager.Err(); err != nil {
+				t.Error(err)
+			}
+		})
+	}
+	wg.Wait()
+	count := 0
+	ids.Range(func(_, _ any) bool { count++; return true })
+	if count != 8 {
+		t.Fatalf("got %d call IDs for eight pages", count)
+	}
+}

@@ -21,6 +21,7 @@ expected results, and live-test commands are documented in each folder.
 - [Responses](responses/README.md): Request a haiku using `gpt-6.2-sol`.
 - [Streaming Responses](responses-streaming/README.md): Print text deltas from `gpt-6.2-sol` and consume the stream through its final completion event.
 - [Responses over WebSocket](responses-websocket/README.md): Run two turns on one WebSocket, continuing the first response in French.
+- [Retry notifications](retries/README.md) shows two retries and one summary over local HTTPS. A live Models request is optional.
 - [Structured Outputs](structured-outputs/README.md): Generate a strict JSON schema from Go types and decode a `gpt-6.2-sol` response into a Go struct.
 - [Vector store file batches](vectorstorefilebatch/README.md): Upload files, index a batch, verify the complete listing, then delete the store and uploaded Files API objects.
 

@@ -19,7 +19,7 @@ import (
 var exampleNames = []string{
 	"audio-transcriptions", "azure", "azure-identity", "bedrock", "bedrock-runtime", "beta-agents",
 	"deferred-tools", "image-generation", "image-streaming", "mutual-tls",
-	"responses", "responses-streaming", "responses-websocket", "structured-outputs",
+	"responses", "responses-streaming", "responses-websocket", "retries", "structured-outputs",
 	"vectorstorefilebatch",
 }
 
@@ -146,6 +146,9 @@ func TestLiveExamples(t *testing.T) {
 			}
 			dir := t.TempDir()
 			var args []string
+			if name == "retries" {
+				args = []string{"-live"}
+			}
 			if name == "azure" {
 				args = []string{"-endpoint", os.Getenv("AZURE_OPENAI_ENDPOINT"), "-api-version", os.Getenv("AZURE_OPENAI_API_VERSION"), "-deployment", os.Getenv("AZURE_OPENAI_DEPLOYMENT")}
 			}
@@ -183,6 +186,8 @@ func TestLiveExamples(t *testing.T) {
 					checkPNG(t, dir, filepath.Base(path))
 				}
 				requireOutput(t, output, "Final image completed")
+			case "retries":
+				requireOutput(t, output, "status=200 outcome=success sends=")
 			case "structured-outputs":
 				requireOutput(t, output, `Name: \S`, `Year: [12][0-9]{3}`, `Org: \S`, `Legacy: (positive|neutral|negative)`, `1\. \S`)
 			case "beta-agents", "deferred-tools":
