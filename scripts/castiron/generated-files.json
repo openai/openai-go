@@ -7,7 +7,7 @@
     },
     "adminorganization.go": {
       "mode": "100644",
-      "sha256": "eca517302959ef263638733245f6e0f34cf03b38970f726b6585a50df55c76c8"
+      "sha256": "e9c91176b83941883336757f257271a7324c55f04e5c6717dbf8cae51fe2cc32"
     },
     "adminorganization_test.go": {
       "mode": "100644",
@@ -119,7 +119,7 @@
     },
     "adminorganizationproject.go": {
       "mode": "100644",
-      "sha256": "6e22e9c1c15b1a61f119ffdea18059b60ec0ce31187bef1e323443f9fafcee25"
+      "sha256": "04fcba07a04114d5be525faa0fc4dcc18b759abf77b4096d8c557987678a28e8"
     },
     "adminorganizationproject_test.go": {
       "mode": "100644",
@@ -257,6 +257,14 @@
       "mode": "100644",
       "sha256": "7f289ed667300dc7781a81a71dddf94533e0d4b93cf80e3f2af3f45052db0713"
     },
+    "adminorganizationprojecttextwatermarking.go": {
+      "mode": "100644",
+      "sha256": "47750e93b0caae2e2f113a7635ed06eeefbb3614b3ec84d8fe103c91a17624ad"
+    },
+    "adminorganizationprojecttextwatermarking_test.go": {
+      "mode": "100644",
+      "sha256": "55e42ed4f2a95d9fc8fa8258b428bcdc60684ca561329db80a2cf67c64b23e55"
+    },
     "adminorganizationprojectuser.go": {
       "mode": "100644",
       "sha256": "c63f71b40335466cbe6c20ec39b323a580346b06e169d296b00bef0ab5725ed2"
@@ -300,6 +308,14 @@
     "adminorganizationspendlimit_test.go": {
       "mode": "100644",
       "sha256": "672ee87227c8597b8fae2dc9b76c02d3ca010b9c5c184e4a409b50fcbc1f5c4b"
+    },
+    "adminorganizationtextwatermarking.go": {
+      "mode": "100644",
+      "sha256": "e7524e976feb9a7280bf890d83034e9085ded7499ddba97ddd00725543a56e91"
+    },
+    "adminorganizationtextwatermarking_test.go": {
+      "mode": "100644",
+      "sha256": "85ebd1b6383b435b7cc09b3843d65a57e90f618647dcbbb3a6d77809761e57a9"
     },
     "adminorganizationusage.go": {
       "mode": "100644",
@@ -347,7 +363,7 @@
     },
     "api.md": {
       "mode": "100644",
-      "sha256": "2b585004df42f3f471d157883b729363c60690d6c6ca580ac223b0556970de55"
+      "sha256": "4b75595199b7813a466998d6e88b3dbb7a6b035234de3b782def7c6eddf75d25"
     },
     "audio.go": {
       "mode": "100644",
@@ -1047,7 +1063,7 @@
     },
     "shared/constant/constants.go": {
       "mode": "100644",
-      "sha256": "0c118a3c44827234c34a000cad1f0c7178d0f2879d93f8b7cc7588ed66ce1a43"
+      "sha256": "5620e9f7e983049612eda0048674cd410f0453ec711e1ef9741aadde77daa7d4"
     },
     "shared/shared.go": {
       "mode": "100644",
