@@ -6932,6 +6932,8 @@ func (r *BetaResponseAudioTranscriptDoneEventAgent) UnmarshalJSON(data []byte) e
 type BetaResponseClientVideoReferenceParam struct {
 	// The client video ID, 1 to 64 UTF-8 bytes.
 	VideoID string `json:"video_id" api:"required"`
+	// Marks the end of the prompt prefix through this reference, before any reads.
+	PromptCacheBreakpoint BetaResponseClientVideoReferencePromptCacheBreakpointParam `json:"prompt_cache_breakpoint,omitzero"`
 	// This field can be elided, and will marshal its zero value as "client".
 	Execution constant.Client `json:"execution" default:"client"`
 	// This field can be elided, and will marshal its zero value as
@@ -6946,6 +6948,35 @@ func (r BetaResponseClientVideoReferenceParam) MarshalJSON() (data []byte, err e
 }
 func (r *BetaResponseClientVideoReferenceParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+// Marks the end of the prompt prefix through this reference, before any reads.
+//
+// The property Mode is required.
+type BetaResponseClientVideoReferencePromptCacheBreakpointParam struct {
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl,omitzero"`
+	// The breakpoint mode. Always `explicit`.
+	//
+	// This field can be elided, and will marshal its zero value as "explicit".
+	Mode constant.Explicit `json:"mode" default:"explicit"`
+	paramObj
+}
+
+func (r BetaResponseClientVideoReferencePromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseClientVideoReferencePromptCacheBreakpointParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseClientVideoReferencePromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaResponseClientVideoReferencePromptCacheBreakpointParam](
+		"ttl", "30m", "12h",
+	)
 }
 
 // A call to the hosted clock. The server provides the result automatically.
@@ -14235,6 +14266,8 @@ func (r *BetaResponseFunctionWebSearchAgentParam) UnmarshalJSON(data []byte) err
 type BetaResponseHostedVideoReferenceParam struct {
 	// The ID of the uploaded video file, 1 to 64 UTF-8 bytes.
 	FileID string `json:"file_id" api:"required"`
+	// Marks the end of the prompt prefix through this reference, before any reads.
+	PromptCacheBreakpoint BetaResponseHostedVideoReferencePromptCacheBreakpointParam `json:"prompt_cache_breakpoint,omitzero"`
 	// This field can be elided, and will marshal its zero value as "server".
 	Execution constant.Server `json:"execution" default:"server"`
 	// This field can be elided, and will marshal its zero value as
@@ -14249,6 +14282,35 @@ func (r BetaResponseHostedVideoReferenceParam) MarshalJSON() (data []byte, err e
 }
 func (r *BetaResponseHostedVideoReferenceParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+// Marks the end of the prompt prefix through this reference, before any reads.
+//
+// The property Mode is required.
+type BetaResponseHostedVideoReferencePromptCacheBreakpointParam struct {
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl,omitzero"`
+	// The breakpoint mode. Always `explicit`.
+	//
+	// This field can be elided, and will marshal its zero value as "explicit".
+	Mode constant.Explicit `json:"mode" default:"explicit"`
+	paramObj
+}
+
+func (r BetaResponseHostedVideoReferencePromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseHostedVideoReferencePromptCacheBreakpointParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseHostedVideoReferencePromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaResponseHostedVideoReferencePromptCacheBreakpointParam](
+		"ttl", "30m", "12h",
+	)
 }
 
 // Emitted when an image generation tool call has completed and the final image is
@@ -15108,7 +15170,8 @@ type BetaResponseInputContentUnion struct {
 	// This field is a union of [BetaResponseInputTextPromptCacheBreakpoint],
 	// [BetaResponseInputImagePromptCacheBreakpoint],
 	// [BetaResponseInputFilePromptCacheBreakpoint],
-	// [BetaResponseReturnedInputAudioPromptCacheBreakpoint]
+	// [BetaResponseReturnedInputAudioPromptCacheBreakpoint],
+	// [BetaResponseReturnedVideoReferencePromptCacheBreakpoint]
 	PromptCacheBreakpoint BetaResponseInputContentUnionPromptCacheBreakpoint `json:"prompt_cache_breakpoint"`
 	Detail                string                                             `json:"detail"`
 	FileID                string                                             `json:"file_id"`
@@ -15415,6 +15478,8 @@ func (u BetaResponseInputContentUnionParam) GetPromptCacheBreakpoint() (res beta
 		res.any = &vt.PromptCacheBreakpoint
 	} else if vt := u.OfInputAudio; vt != nil {
 		res.any = &vt.PromptCacheBreakpoint
+	} else if vt := u.OfInputVideoReference; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
 	}
 	return
 }
@@ -15422,7 +15487,8 @@ func (u BetaResponseInputContentUnionParam) GetPromptCacheBreakpoint() (res beta
 // Can have the runtime types [*BetaResponseInputTextPromptCacheBreakpointParam],
 // [*BetaResponseInputImagePromptCacheBreakpointParam],
 // [*BetaResponseInputFilePromptCacheBreakpointParam],
-// [*BetaResponseReturnedInputAudioPromptCacheBreakpointParam]
+// [*BetaResponseReturnedInputAudioPromptCacheBreakpointParam],
+// [*BetaResponseReturnedVideoReferencePromptCacheBreakpointParam]
 type betaResponseInputContentUnionParamPromptCacheBreakpoint struct{ any }
 
 // Use the following switch statement to get the type of the union:
@@ -15432,6 +15498,7 @@ type betaResponseInputContentUnionParamPromptCacheBreakpoint struct{ any }
 //	case *openai.BetaResponseInputImagePromptCacheBreakpointParam:
 //	case *openai.BetaResponseInputFilePromptCacheBreakpointParam:
 //	case *openai.BetaResponseReturnedInputAudioPromptCacheBreakpointParam:
+//	case *openai.BetaResponseReturnedVideoReferencePromptCacheBreakpointParam:
 //	default:
 //	    fmt.Errorf("not present")
 //	}
@@ -15448,6 +15515,8 @@ func (u betaResponseInputContentUnionParamPromptCacheBreakpoint) GetMode() *stri
 		return (*string)(&vt.Mode)
 	case *BetaResponseReturnedInputAudioPromptCacheBreakpointParam:
 		return (*string)(&vt.Mode)
+	case *BetaResponseReturnedVideoReferencePromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
 	}
 	return nil
 }
@@ -15462,6 +15531,8 @@ func (u betaResponseInputContentUnionParamPromptCacheBreakpoint) GetTtl() *strin
 	case *BetaResponseInputFilePromptCacheBreakpointParam:
 		return (*string)(&vt.Ttl)
 	case *BetaResponseReturnedInputAudioPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *BetaResponseReturnedVideoReferencePromptCacheBreakpointParam:
 		return (*string)(&vt.Ttl)
 	}
 	return nil
@@ -24416,6 +24487,55 @@ func (u BetaResponseInputVideoReferenceUnionParam) GetType() *string {
 	return nil
 }
 
+// Returns a subunion which exports methods to access subproperties
+//
+// Or use AsAny() to get the underlying value
+func (u BetaResponseInputVideoReferenceUnionParam) GetPromptCacheBreakpoint() (res betaResponseInputVideoReferenceUnionParamPromptCacheBreakpoint) {
+	if vt := u.OfClient; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	} else if vt := u.OfServer; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	}
+	return
+}
+
+// Can have the runtime types
+// [*BetaResponseClientVideoReferencePromptCacheBreakpointParam],
+// [*BetaResponseHostedVideoReferencePromptCacheBreakpointParam]
+type betaResponseInputVideoReferenceUnionParamPromptCacheBreakpoint struct{ any }
+
+// Use the following switch statement to get the type of the union:
+//
+//	switch u.AsAny().(type) {
+//	case *openai.BetaResponseClientVideoReferencePromptCacheBreakpointParam:
+//	case *openai.BetaResponseHostedVideoReferencePromptCacheBreakpointParam:
+//	default:
+//	    fmt.Errorf("not present")
+//	}
+func (u betaResponseInputVideoReferenceUnionParamPromptCacheBreakpoint) AsAny() any { return u.any }
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u betaResponseInputVideoReferenceUnionParamPromptCacheBreakpoint) GetMode() *string {
+	switch vt := u.any.(type) {
+	case *BetaResponseClientVideoReferencePromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	case *BetaResponseHostedVideoReferencePromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u betaResponseInputVideoReferenceUnionParamPromptCacheBreakpoint) GetTtl() *string {
+	switch vt := u.any.(type) {
+	case *BetaResponseClientVideoReferencePromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *BetaResponseHostedVideoReferencePromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	}
+	return nil
+}
+
 func init() {
 	apijson.RegisterUnion[BetaResponseInputVideoReferenceUnionParam](
 		"execution",
@@ -25263,7 +25383,9 @@ type BetaResponseItemUnionOutput struct {
 	Audio BetaResponseVideoMediaAudio `json:"audio"`
 	// This field is from variant [BetaResponseVideoReadCallOutputOutputUnion].
 	Frames []BetaResponseVideoMediaFrame `json:"frames"`
-	JSON   struct {
+	// This field is from variant [BetaResponseVideoReadCallOutputOutputUnion].
+	PromptCacheBreakpoint BetaResponseVideoMediaPromptCacheBreakpoint `json:"prompt_cache_breakpoint"`
+	JSON                  struct {
 		OfString                                                                            respjson.Field
 		OfOutputContentList                                                                 respjson.Field
 		OfBetaResponseOutputTextArray                                                       respjson.Field
@@ -25279,6 +25401,7 @@ type BetaResponseItemUnionOutput struct {
 		SourceFps                                                                           respjson.Field
 		Audio                                                                               respjson.Field
 		Frames                                                                              respjson.Field
+		PromptCacheBreakpoint                                                               respjson.Field
 		raw                                                                                 string
 	} `json:"-"`
 }
@@ -27904,7 +28027,9 @@ type BetaResponseOutputItemUnionOutput struct {
 	Audio BetaResponseVideoMediaAudio `json:"audio"`
 	// This field is from variant [BetaResponseVideoReadCallOutputOutputUnion].
 	Frames []BetaResponseVideoMediaFrame `json:"frames"`
-	JSON   struct {
+	// This field is from variant [BetaResponseVideoReadCallOutputOutputUnion].
+	PromptCacheBreakpoint BetaResponseVideoMediaPromptCacheBreakpoint `json:"prompt_cache_breakpoint"`
+	JSON                  struct {
 		OfString                                                                            respjson.Field
 		OfOutputContentList                                                                 respjson.Field
 		OfBetaResponseOutputTextArray                                                       respjson.Field
@@ -27920,6 +28045,7 @@ type BetaResponseOutputItemUnionOutput struct {
 		SourceFps                                                                           respjson.Field
 		Audio                                                                               respjson.Field
 		Frames                                                                              respjson.Field
+		PromptCacheBreakpoint                                                               respjson.Field
 		raw                                                                                 string
 	} `json:"-"`
 }
@@ -31994,16 +32120,21 @@ type BetaResponseReturnedVideoReference struct {
 	Type      constant.InputVideoReference                `json:"type" default:"input_video_reference"`
 	// The uploaded file ID returned for server execution.
 	FileID string `json:"file_id"`
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
+	PromptCacheBreakpoint BetaResponseReturnedVideoReferencePromptCacheBreakpoint `json:"prompt_cache_breakpoint"`
 	// The local identifier returned for client execution.
 	VideoID string `json:"video_id"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Execution   respjson.Field
-		Type        respjson.Field
-		FileID      respjson.Field
-		VideoID     respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		Execution             respjson.Field
+		Type                  respjson.Field
+		FileID                respjson.Field
+		PromptCacheBreakpoint respjson.Field
+		VideoID               respjson.Field
+		ExtraFields           map[string]respjson.Field
+		raw                   string
 	} `json:"-"`
 }
 
@@ -32030,6 +32161,31 @@ const (
 	BetaResponseReturnedVideoReferenceExecutionServer BetaResponseReturnedVideoReferenceExecution = "server"
 )
 
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
+type BetaResponseReturnedVideoReferencePromptCacheBreakpoint struct {
+	// The breakpoint mode. Always `explicit`.
+	Mode constant.Explicit `json:"mode" default:"explicit"`
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Mode        respjson.Field
+		Ttl         respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseReturnedVideoReferencePromptCacheBreakpoint) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseReturnedVideoReferencePromptCacheBreakpoint) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // A stored video reference with its resolved execution mode and source ID.
 //
 // The properties Execution, Type are required.
@@ -32040,6 +32196,10 @@ type BetaResponseReturnedVideoReferenceParam struct {
 	FileID param.Opt[string] `json:"file_id,omitzero"`
 	// The local identifier returned for client execution.
 	VideoID param.Opt[string] `json:"video_id,omitzero"`
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
+	PromptCacheBreakpoint BetaResponseReturnedVideoReferencePromptCacheBreakpointParam `json:"prompt_cache_breakpoint,omitzero"`
 	// This field can be elided, and will marshal its zero value as
 	// "input_video_reference".
 	Type constant.InputVideoReference `json:"type" default:"input_video_reference"`
@@ -32052,6 +32212,42 @@ func (r BetaResponseReturnedVideoReferenceParam) MarshalJSON() (data []byte, err
 }
 func (r *BetaResponseReturnedVideoReferenceParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+func NewBetaResponseReturnedVideoReferencePromptCacheBreakpointParam() BetaResponseReturnedVideoReferencePromptCacheBreakpointParam {
+	return BetaResponseReturnedVideoReferencePromptCacheBreakpointParam{
+		Mode: "explicit",
+	}
+}
+
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
+//
+// Use [NewBetaResponseReturnedVideoReferencePromptCacheBreakpointParam] to
+// initialize the constant fields.
+type BetaResponseReturnedVideoReferencePromptCacheBreakpointParam struct {
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl,omitzero"`
+	// The breakpoint mode. Always `explicit`.
+	Mode constant.Explicit `json:"mode" default:"explicit"`
+	paramObj
+}
+
+func (r BetaResponseReturnedVideoReferencePromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseReturnedVideoReferencePromptCacheBreakpointParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseReturnedVideoReferencePromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaResponseReturnedVideoReferencePromptCacheBreakpointParam](
+		"ttl", "30m", "12h",
+	)
 }
 
 // A streaming event that indicated a shell command was added to a tool call.
@@ -38404,6 +38600,10 @@ func (u BetaResponseUserInputContentUnionParam) GetPromptCacheBreakpoint() (res 
 		res.any = &vt.PromptCacheBreakpoint
 	} else if vt := u.OfAudioFile; vt != nil {
 		res.any = &vt.PromptCacheBreakpoint
+	} else if vt := u.OfClientVideoReference; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	} else if vt := u.OfHostedVideoReference; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
 	}
 	return
 }
@@ -38413,7 +38613,9 @@ func (u BetaResponseUserInputContentUnionParam) GetPromptCacheBreakpoint() (res 
 // [*BetaResponseInputImageContentPromptCacheBreakpointParam],
 // [*BetaResponseInputFileContentPromptCacheBreakpointParam],
 // [*BetaResponseInputAudioURLPromptCacheBreakpointParam],
-// [*BetaResponseInputAudioFilePromptCacheBreakpointParam]
+// [*BetaResponseInputAudioFilePromptCacheBreakpointParam],
+// [*BetaResponseClientVideoReferencePromptCacheBreakpointParam],
+// [*BetaResponseHostedVideoReferencePromptCacheBreakpointParam]
 type betaResponseUserInputContentUnionParamPromptCacheBreakpoint struct{ any }
 
 // Use the following switch statement to get the type of the union:
@@ -38424,6 +38626,8 @@ type betaResponseUserInputContentUnionParamPromptCacheBreakpoint struct{ any }
 //	case *openai.BetaResponseInputFileContentPromptCacheBreakpointParam:
 //	case *openai.BetaResponseInputAudioURLPromptCacheBreakpointParam:
 //	case *openai.BetaResponseInputAudioFilePromptCacheBreakpointParam:
+//	case *openai.BetaResponseClientVideoReferencePromptCacheBreakpointParam:
+//	case *openai.BetaResponseHostedVideoReferencePromptCacheBreakpointParam:
 //	default:
 //	    fmt.Errorf("not present")
 //	}
@@ -38442,6 +38646,10 @@ func (u betaResponseUserInputContentUnionParamPromptCacheBreakpoint) GetMode() *
 		return (*string)(&vt.Mode)
 	case *BetaResponseInputAudioFilePromptCacheBreakpointParam:
 		return (*string)(&vt.Mode)
+	case *BetaResponseClientVideoReferencePromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	case *BetaResponseHostedVideoReferencePromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
 	}
 	return nil
 }
@@ -38458,6 +38666,10 @@ func (u betaResponseUserInputContentUnionParamPromptCacheBreakpoint) GetTtl() *s
 	case *BetaResponseInputAudioURLPromptCacheBreakpointParam:
 		return (*string)(&vt.Ttl)
 	case *BetaResponseInputAudioFilePromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *BetaResponseClientVideoReferencePromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *BetaResponseHostedVideoReferencePromptCacheBreakpointParam:
 		return (*string)(&vt.Ttl)
 	}
 	return nil
@@ -38617,12 +38829,17 @@ func (r *BetaResponseVideoFrameOptionsSizeParam) UnmarshalJSON(data []byte) erro
 type BetaResponseVideoMedia struct {
 	Audio  BetaResponseVideoMediaAudio   `json:"audio"`
 	Frames []BetaResponseVideoMediaFrame `json:"frames"`
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
+	PromptCacheBreakpoint BetaResponseVideoMediaPromptCacheBreakpoint `json:"prompt_cache_breakpoint"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Audio       respjson.Field
-		Frames      respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		Audio                 respjson.Field
+		Frames                respjson.Field
+		PromptCacheBreakpoint respjson.Field
+		ExtraFields           map[string]respjson.Field
+		raw                   string
 	} `json:"-"`
 }
 
@@ -38668,6 +38885,31 @@ func (r *BetaResponseVideoMediaFrame) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
+type BetaResponseVideoMediaPromptCacheBreakpoint struct {
+	// The breakpoint mode. Always `explicit`.
+	Mode constant.Explicit `json:"mode" default:"explicit"`
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Mode        respjson.Field
+		Ttl         respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseVideoMediaPromptCacheBreakpoint) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseVideoMediaPromptCacheBreakpoint) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // Timestamped frames and audio for a requested video interval.
 type BetaResponseVideoMediaInputParam struct {
 	Audio BetaResponseVideoMediaInputAudioParam `json:"audio,omitzero"`
@@ -38676,6 +38918,8 @@ type BetaResponseVideoMediaInputParam struct {
 	// media unchanged. The requested interval may contain only audio or only frames,
 	// even when both were requested.
 	Frames []BetaResponseVideoMediaInputFrameParam `json:"frames,omitzero"`
+	// Marks the end of the prompt prefix through all frames and audio in this read.
+	PromptCacheBreakpoint BetaResponseVideoMediaInputPromptCacheBreakpointParam `json:"prompt_cache_breakpoint,omitzero"`
 	paramObj
 }
 
@@ -38725,6 +38969,35 @@ func (r BetaResponseVideoMediaInputFrameParam) MarshalJSON() (data []byte, err e
 }
 func (r *BetaResponseVideoMediaInputFrameParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+// Marks the end of the prompt prefix through all frames and audio in this read.
+//
+// The property Mode is required.
+type BetaResponseVideoMediaInputPromptCacheBreakpointParam struct {
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl,omitzero"`
+	// The breakpoint mode. Always `explicit`.
+	//
+	// This field can be elided, and will marshal its zero value as "explicit".
+	Mode constant.Explicit `json:"mode" default:"explicit"`
+	paramObj
+}
+
+func (r BetaResponseVideoMediaInputPromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseVideoMediaInputPromptCacheBreakpointParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseVideoMediaInputPromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaResponseVideoMediaInputPromptCacheBreakpointParam](
+		"ttl", "30m", "12h",
+	)
 }
 
 // Properties of the source video.
@@ -39270,13 +39543,16 @@ type BetaResponseVideoReadCallOutputOutputUnion struct {
 	Audio BetaResponseVideoMediaAudio `json:"audio"`
 	// This field is from variant [BetaResponseVideoMedia].
 	Frames []BetaResponseVideoMediaFrame `json:"frames"`
+	// This field is from variant [BetaResponseVideoMedia].
+	PromptCacheBreakpoint BetaResponseVideoMediaPromptCacheBreakpoint `json:"prompt_cache_breakpoint"`
 	// This field will be present if the value is a [string] instead of an object.
 	OfString string `json:",inline"`
 	JSON     struct {
-		Audio    respjson.Field
-		Frames   respjson.Field
-		OfString respjson.Field
-		raw      string
+		Audio                 respjson.Field
+		Frames                respjson.Field
+		PromptCacheBreakpoint respjson.Field
+		OfString              respjson.Field
+		raw                   string
 	} `json:"-"`
 }
 
@@ -39946,6 +40222,10 @@ func (u BetaResponseWebsocketUserMessageContentContentPartUnionParam) GetPromptC
 		res.any = &vt.PromptCacheBreakpoint
 	} else if vt := u.OfInputAudio2; vt != nil {
 		res.any = &vt.PromptCacheBreakpoint
+	} else if vt := u.OfClient; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	} else if vt := u.OfServer; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
 	}
 	return
 }
@@ -39955,7 +40235,9 @@ func (u BetaResponseWebsocketUserMessageContentContentPartUnionParam) GetPromptC
 // [*BetaResponseInputImageContentPromptCacheBreakpointParam],
 // [*BetaResponseInputFileContentPromptCacheBreakpointParam],
 // [*BetaResponseInputAudioURLPromptCacheBreakpointParam],
-// [*BetaResponseInputAudioFilePromptCacheBreakpointParam]
+// [*BetaResponseInputAudioFilePromptCacheBreakpointParam],
+// [*BetaResponseClientVideoReferencePromptCacheBreakpointParam],
+// [*BetaResponseHostedVideoReferencePromptCacheBreakpointParam]
 type betaResponseWebsocketUserMessageContentContentPartUnionParamPromptCacheBreakpoint struct{ any }
 
 // Use the following switch statement to get the type of the union:
@@ -39966,6 +40248,8 @@ type betaResponseWebsocketUserMessageContentContentPartUnionParamPromptCacheBrea
 //	case *openai.BetaResponseInputFileContentPromptCacheBreakpointParam:
 //	case *openai.BetaResponseInputAudioURLPromptCacheBreakpointParam:
 //	case *openai.BetaResponseInputAudioFilePromptCacheBreakpointParam:
+//	case *openai.BetaResponseClientVideoReferencePromptCacheBreakpointParam:
+//	case *openai.BetaResponseHostedVideoReferencePromptCacheBreakpointParam:
 //	default:
 //	    fmt.Errorf("not present")
 //	}
@@ -39986,6 +40270,10 @@ func (u betaResponseWebsocketUserMessageContentContentPartUnionParamPromptCacheB
 		return (*string)(&vt.Mode)
 	case *BetaResponseInputAudioFilePromptCacheBreakpointParam:
 		return (*string)(&vt.Mode)
+	case *BetaResponseClientVideoReferencePromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	case *BetaResponseHostedVideoReferencePromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
 	}
 	return nil
 }
@@ -40002,6 +40290,10 @@ func (u betaResponseWebsocketUserMessageContentContentPartUnionParamPromptCacheB
 	case *BetaResponseInputAudioURLPromptCacheBreakpointParam:
 		return (*string)(&vt.Ttl)
 	case *BetaResponseInputAudioFilePromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *BetaResponseClientVideoReferencePromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *BetaResponseHostedVideoReferencePromptCacheBreakpointParam:
 		return (*string)(&vt.Ttl)
 	}
 	return nil
@@ -48823,6 +49115,10 @@ type BetaWebSearchPreviewTool struct {
 	//
 	// Any of "web_search_preview", "web_search_preview_2025_03_11".
 	Type BetaWebSearchPreviewToolType `json:"type" api:"required"`
+	// Response only. Omit this field when using `web_search_preview` or
+	// `web_search_preview_2025_03_11`. To choose which content types to search, use
+	// `web_search`.
+	//
 	// Any of "text", "image".
 	SearchContentTypes []string `json:"search_content_types"`
 	// High level guidance for the amount of context window space to use for the
@@ -48929,6 +49225,10 @@ type BetaWebSearchPreviewToolParam struct {
 	// States. To avoid this fallback, pass `{"type": "approximate"}` without location
 	// fields. To localize results, provide the relevant location fields.
 	UserLocation BetaWebSearchPreviewToolUserLocationParam `json:"user_location,omitzero"`
+	// Response only. Omit this field when using `web_search_preview` or
+	// `web_search_preview_2025_03_11`. To choose which content types to search, use
+	// `web_search`.
+	//
 	// Any of "text", "image".
 	SearchContentTypes []string `json:"search_content_types,omitzero"`
 	// High level guidance for the amount of context window space to use for the
