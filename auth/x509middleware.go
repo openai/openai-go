@@ -38,7 +38,7 @@ func X509WorkloadIdentityMiddleware(
 	hadBody := request.Body != nil && request.Body != http.NoBody
 	token, err := identity.GetToken(request.Context(), httpClient)
 	if err != nil {
-		return nil, err
+		return nil, requestconfig.MarkAuthenticationFailure(request.Context(), err)
 	}
 	authenticated := request.Clone(request.Context())
 	authenticated.Header.Set("Authorization", "Bearer "+token)
@@ -52,7 +52,7 @@ func X509WorkloadIdentityMiddleware(
 	if scope != nil {
 		replayable := !hadBody || (request.GetBody != nil && scope.AllowBodyReplay())
 		if replayable && scope.TryOuterReplay() {
-			return unauthorizedRetryResponse(response, true), nil
+			return requestconfig.MarkAuthenticationReplay(request.Context(), unauthorizedRetryResponse(response, true)), nil
 		}
 		if response.Header.Get("x-should-retry") == "true" {
 			return unauthorizedRetryResponse(response, false), nil

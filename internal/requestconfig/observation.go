@@ -5,6 +5,9 @@ import (
 	"crypto/rand"
 	"errors"
 	"net/http"
+	"reflect"
+	"slices"
+	"sync"
 	"sync/atomic"
 	"time"
 )
@@ -85,11 +88,10 @@ func notify[T any](ctx context.Context, f func(context.Context, T), event T) {
 	f(ctx, event)
 }
 
-func (o *callObservation) response(res *http.Response) bool {
+func (o *callObservation) response(res *http.Response) {
 	// A middleware may call next more than once. Its own retries do not
 	// consume the SDK retry budget or advance the SDK attempt number.
-	dispatched := o.dispatched.Swap(false)
-	if dispatched {
+	if o.dispatched.Swap(false) {
 		o.AttemptsSent++
 	}
 	o.StatusCode, o.RequestID = 0, ""
@@ -97,7 +99,6 @@ func (o *callObservation) response(res *http.Response) bool {
 		o.StatusCode = res.StatusCode
 		o.RequestID = res.Header.Get("X-Request-Id")
 	}
-	return dispatched
 }
 
 func (o *callObservation) stopped(replayable, retryable bool) {
@@ -111,12 +112,80 @@ func (o *callObservation) stopped(replayable, retryable bool) {
 	}
 }
 
-func retryReason(ctx context.Context, res *http.Response, err error, dispatched bool) string {
-	if RequestRetryScopeFromContext(ctx) != nil && (!dispatched || res != nil && res.StatusCode == http.StatusUnauthorized) {
-		return "authentication"
+type authenticationRetryKey struct{}
+
+// Caller middleware may call next more than once, including concurrently.
+// Only the result it returns should determine the retry reason.
+type authenticationRetry struct {
+	mu      sync.Mutex
+	results authenticationResults
+}
+
+// As with rejectedBodies, compare the boxed values by identity. Provider
+// errors may be non-comparable, and their text can contain sensitive data.
+type authenticationResults map[reflect.Value]struct{}
+
+func authenticationRetryFrom(ctx context.Context) *authenticationRetry {
+	state, _ := ctx.Value(authenticationRetryKey{}).(*authenticationRetry)
+	return state
+}
+
+func markAuthenticationResult(ctx context.Context, result any) {
+	if state := authenticationRetryFrom(ctx); state != nil {
+		state.mu.Lock()
+		defer state.mu.Unlock()
+		if state.results != nil {
+			state.results[reflect.ValueOf(result)] = struct{}{}
+		}
 	}
+}
+
+// MarkAuthenticationFailure returns the original credential error unchanged.
+func MarkAuthenticationFailure(ctx context.Context, err error) error {
+	markAuthenticationResult(ctx, err)
+	return err
+}
+
+// MarkAuthenticationReplay records the specific 401 returned for SDK replay.
+func MarkAuthenticationReplay(ctx context.Context, res *http.Response) *http.Response {
+	markAuthenticationResult(ctx, res)
+	return res
+}
+
+// Detach results before the request context can outlive the middleware call.
+func (state *authenticationRetry) take() authenticationResults {
+	if state == nil {
+		return nil
+	}
+	state.mu.Lock()
+	defer state.mu.Unlock()
+	results := state.results
+	state.results = nil
+	return results
+}
+
+func (results authenticationResults) containsError(err error) bool {
+	for err != nil {
+		if _, ok := results[reflect.ValueOf(err)]; ok {
+			return true
+		}
+		if joined, ok := err.(interface{ Unwrap() []error }); ok {
+			return slices.ContainsFunc(joined.Unwrap(), results.containsError)
+		}
+		err = errors.Unwrap(err)
+	}
+	return false
+}
+
+func retryReason(ctx context.Context, res *http.Response, err error, results authenticationResults) string {
 	if res != nil {
+		if _, replay := results[reflect.ValueOf(res)]; replay && res.StatusCode == http.StatusUnauthorized {
+			return "authentication"
+		}
 		return "http"
+	}
+	if len(results) != 0 && results.containsError(err) {
+		return "authentication"
 	}
 	var timeout interface{ Timeout() bool }
 	if ctx.Err() == context.DeadlineExceeded || errors.As(err, &timeout) && timeout.Timeout() {
@@ -159,7 +228,7 @@ func (o *callObservation) finish(ctx context.Context, f OnCallFinished, started 
 	o.Outcome = "error"
 	if err == nil {
 		o.Outcome, o.StopReason = "success", "success"
-	} else if ctx != nil && ctx.Err() != nil && errors.Is(err, ctx.Err()) {
+	} else if ctx != nil && ctx.Err() != nil && (errors.Is(err, ctx.Err()) || errors.Is(err, context.Cause(ctx))) {
 		o.Outcome, o.StopReason = "cancelled", "cancelled"
 	}
 	o.RetriesSent = max(0, o.AttemptsSent-1)

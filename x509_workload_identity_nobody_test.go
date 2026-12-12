@@ -1,6 +1,7 @@
 package openai_test
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"net/http"
@@ -36,7 +37,9 @@ func TestX509WorkloadIdentityReplaysConfiguredHTTPNoBody(t *testing.T) {
 		}
 		_, _ = io.WriteString(w, `{"data":[]}`)
 	})
+	var retries []option.RetryEvent
 	client := openai.NewClient(
+		option.WithOnRetry(func(_ context.Context, e option.RetryEvent) { retries = append(retries, e) }),
 		option.WithX509WorkloadIdentity(config),
 		option.WithMaxRetries(1),
 		option.WithMiddleware(func(request *http.Request, next option.MiddlewareNext) (*http.Response, error) {
@@ -51,6 +54,10 @@ func TestX509WorkloadIdentityReplaysConfiguredHTTPNoBody(t *testing.T) {
 	if err := client.Execute(t.Context(), http.MethodPost, "models", nil, &result,
 		option.WithRequestBody("application/json", http.NoBody)); err != nil {
 		t.Fatalf("configured http.NoBody request was not replayed after authentication failure: %v", err)
+	}
+	if len(retries) != 1 || retries[0].Reason != "authentication" || retries[0].StatusCode != http.StatusUnauthorized ||
+		retries[0].DelaySource != "backoff" || retries[0].ServerDelay != nil || retries[0].PlannedDelay != 0 {
+		t.Fatalf("unexpected X.509 authentication replay: %+v", retries)
 	}
 	if attempts.Load() != 2 || observations.Load() != 2 || exchanges.Load() != 2 {
 		t.Errorf("configured empty request API/middleware/issuer attempts = %d/%d/%d, want 2/2/2",

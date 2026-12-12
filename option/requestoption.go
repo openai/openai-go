@@ -396,7 +396,7 @@ func WithWorkloadIdentity(config auth.WorkloadIdentity) RequestOption {
 				})
 
 				if initErr != nil {
-					return nil, initErr
+					return nil, requestconfig.MarkAuthenticationFailure(req.Context(), initErr)
 				}
 
 				var httpDoer auth.HTTPDoer

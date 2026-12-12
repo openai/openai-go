@@ -190,8 +190,21 @@ func WithTokenCredential(tokenCredential azcore.TokenCredential, options ...Toke
 			}
 		}
 
-		bearerTokenPolicy := runtime.NewBearerTokenPolicy(tokenCredential, tc.Scopes, nil)
+		// Observe the outcome of authorization, after Azure has had a chance
+		// to reuse a valid cached token if an eager refresh failed.
+		handler := policy.AuthorizationHandler{
+			OnRequest: func(req *policy.Request, authorize func(policy.TokenRequestOptions) error) error {
+				if err := authorize(policy.TokenRequestOptions{Scopes: tc.Scopes}); err != nil {
+					return requestconfig.MarkAuthenticationFailure(req.Raw().Context(), err)
+				}
+				return nil
+			},
+		}
+		bearerTokenPolicy := runtime.NewBearerTokenPolicy(tokenCredential, tc.Scopes, &policy.BearerTokenOptions{
+			AuthorizationHandler: handler,
+		})
 		unsafeBearerTokenPolicy := runtime.NewBearerTokenPolicy(tokenCredential, tc.Scopes, &policy.BearerTokenOptions{
+			AuthorizationHandler:            handler,
 			InsecureAllowCredentialWithHTTP: true,
 		})
 
