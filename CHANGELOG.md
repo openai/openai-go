@@ -1,5 +1,18 @@
 # Changelog
 
+## [4.7.0](https://github.com/openai/openai-go/compare/v4.6.0...v4.7.0) (2026-12-12)
+
+
+### Features
+
+* **api:** support agent session expiration ([#1392](https://github.com/openai/openai-go/issues/1392)) ([8f3ebc0](https://github.com/openai/openai-go/commit/8f3ebc0a6c20348e4b40764c78c1a6d86718f423))
+* expose retry waits and call summaries in Go ([#1389](https://github.com/openai/openai-go/issues/1389)) ([d46d7a5](https://github.com/openai/openai-go/commit/d46d7a5e44fca77117fbc96bdc3734c8977c3ee7))
+
+
+### Bug Fixes
+
+* report authentication retries and caller cancellation causes accurately ([#1391](https://github.com/openai/openai-go/issues/1391)) ([79f143d](https://github.com/openai/openai-go/commit/79f143d2463bca841fe9183ef0ef31292fffd222))
+
 ## [4.6.0](https://github.com/openai/openai-go/compare/v4.5.0...v4.6.0) (2026-12-11)
 
 
