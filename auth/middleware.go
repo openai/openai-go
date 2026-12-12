@@ -42,7 +42,7 @@ func WorkloadIdentityMiddleware(
 	hadBody := req.Body != nil && req.Body != http.NoBody
 	token, err := cache.getToken(req.Context(), httpClient)
 	if err != nil {
-		return nil, err
+		return nil, requestconfig.MarkAuthenticationFailure(req.Context(), err)
 	}
 
 	authenticated := req.Clone(req.Context())
@@ -59,7 +59,7 @@ func WorkloadIdentityMiddleware(
 	if scope := requestconfig.RequestRetryScopeFromContext(req.Context()); scope != nil {
 		replayable := !hadBody || (req.GetBody != nil && scope.AllowBodyReplay())
 		if replayable && scope.TryOuterReplay() {
-			return unauthorizedRetryResponse(resp, true), nil
+			return requestconfig.MarkAuthenticationReplay(req.Context(), unauthorizedRetryResponse(resp, true)), nil
 		}
 		if resp.Header.Get("x-should-retry") == "true" {
 			return unauthorizedRetryResponse(resp, false), nil

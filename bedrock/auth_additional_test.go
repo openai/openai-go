@@ -3,6 +3,7 @@ package bedrock
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"net/url"
@@ -327,6 +328,7 @@ func TestBearerProviderFailuresAreSafe(t *testing.T) {
 
 func TestBearerProviderFailuresRemainRetryable(t *testing.T) {
 	var providerCalls, transportCalls int
+	var retries []option.RetryEvent
 	client, err := NewClient(context.Background(), Config{
 		BaseURL: "https://bedrock.example/openai/v1",
 		BedrockTokenProvider: func(context.Context) (string, error) {
@@ -338,6 +340,8 @@ func TestBearerProviderFailuresRemainRetryable(t *testing.T) {
 		},
 	},
 		option.WithMaxRetries(1),
+		option.WithMaxRetryDelay(time.Millisecond),
+		option.WithOnRetry(func(_ context.Context, e option.RetryEvent) { retries = append(retries, e) }),
 		option.WithHTTPClient(&http.Client{Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
 			transportCalls++
 			return successfulResponse(req), nil
@@ -349,6 +353,9 @@ func TestBearerProviderFailuresRemainRetryable(t *testing.T) {
 	var response *http.Response
 	if err := client.Get(context.Background(), "/models", nil, &response); err != nil {
 		t.Fatal(err)
+	}
+	if len(retries) != 1 || retries[0].Reason != "authentication" || retries[0].Attempt != 0 || retries[0].NextAttempt != 1 {
+		t.Fatalf("unexpected bearer retry: %+v", retries)
 	}
 	if providerCalls != 2 || transportCalls != 1 {
 		t.Fatalf("provider calls = %d, transport calls = %d", providerCalls, transportCalls)
@@ -669,5 +676,101 @@ func TestBaseURLHelpers(t *testing.T) {
 	}
 	if !sameBaseURL(nil, nil) || sameBaseURL(nil, &url.URL{}) {
 		t.Fatal("unexpected nil base URL comparison")
+	}
+}
+
+func TestRetryObserverAfterRecoveredBearerFailure(t *testing.T) {
+	var providerCalls, sends int
+	var retries []option.RetryEvent
+	client, err := NewClient(t.Context(), Config{
+		BaseURL: "https://bedrock.example/openai/v1",
+		BedrockTokenProvider: func(context.Context) (string, error) {
+			providerCalls++
+			if providerCalls == 1 {
+				return "", errors.New("temporary provider failure")
+			}
+			return "synthetic", nil
+		},
+	},
+		option.WithMaxRetries(1),
+		option.WithMaxRetryDelay(time.Millisecond),
+		option.WithMiddleware(func(req *http.Request, next option.MiddlewareNext) (*http.Response, error) {
+			// The caller recovers from a token failure within the first SDK attempt.
+			if providerCalls == 0 {
+				if res, err := next(req.Clone(req.Context())); err == nil || res != nil {
+					return res, err
+				}
+			}
+			return next(req)
+		}),
+		option.WithHTTPClient(&http.Client{Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
+			sends++
+			if sends == 1 {
+				return nil, context.DeadlineExceeded
+			}
+			return successfulResponse(req), nil
+		})}),
+		option.WithOnRetry(func(_ context.Context, e option.RetryEvent) { retries = append(retries, e) }),
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := client.Models.List(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if len(retries) != 1 || retries[0].Reason != "timeout" || retries[0].Attempt != 1 || sends != 2 {
+		t.Fatalf("unexpected transport retry: %+v", retries)
+	}
+}
+
+func TestRetryObserverMiddlewareReplacesBearerFailure(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		replace error
+		want    string
+	}{
+		{"caller timeout", context.DeadlineExceeded, "timeout"},
+		{"caller error", errors.New("unavailable"), "connection"},
+		{"wrapped provider failure", nil, "authentication"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var retries []option.RetryEvent
+			providerErr := errors.New("unavailable")
+			client, err := NewClient(t.Context(), Config{
+				BaseURL: "https://bedrock.example/openai/v1",
+				BedrockTokenProvider: func(context.Context) (string, error) {
+					return "", providerErr
+				},
+			},
+				option.WithMaxRetries(1),
+				option.WithMaxRetryDelay(time.Millisecond),
+				option.WithMiddleware(func(req *http.Request, next option.MiddlewareNext) (*http.Response, error) {
+					res, err := next(req)
+					if res != nil || !errors.Is(err, providerErr) {
+						t.Fatal("expected credential failure")
+					}
+					if tc.replace != nil {
+						return nil, tc.replace
+					}
+					return nil, fmt.Errorf("middleware: %w", err)
+				}),
+				option.WithHTTPClient(&http.Client{Transport: roundTripFunc(func(*http.Request) (*http.Response, error) {
+					t.Fatal("unexpected transport call")
+					return nil, nil
+				})}),
+				option.WithOnRetry(func(_ context.Context, e option.RetryEvent) { retries = append(retries, e) }),
+			)
+			if err != nil {
+				t.Fatal(err)
+			}
+			_, err = client.Models.List(t.Context())
+			wantErr := tc.replace
+			if wantErr == nil {
+				wantErr = providerErr
+			}
+			if !errors.Is(err, wantErr) || len(retries) != 1 || retries[0].Attempt != 0 || retries[0].Reason != tc.want {
+				t.Fatalf("unexpected error or retry: err=%v retries=%+v", err, retries)
+			}
+		})
 	}
 }

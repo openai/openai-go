@@ -701,6 +701,15 @@ func (cfg *RequestConfig) execute(observation *callObservation) (err error) {
 			}()
 		}
 
+		// Nested calls can inherit a request context from caller middleware.
+		// Shadow its marker even if the nested client has no observer.
+		var authRetry *authenticationRetry
+		if cfg.onRetry != nil {
+			authRetry = &authenticationRetry{results: make(authenticationResults)}
+		}
+		if authRetry != nil || authenticationRetryFrom(ctx) != nil {
+			ctx = context.WithValue(ctx, authenticationRetryKey{}, authRetry)
+		}
 		req := cfg.Request.Clone(ctx)
 		if req.Body != nil && req.Body != http.NoBody {
 			req.Body = &closeOnceReadCloser{ReadCloser: req.Body}
@@ -711,6 +720,7 @@ func (cfg *RequestConfig) execute(observation *callObservation) (err error) {
 
 		attemptBody := req.Body
 		res, err = handler(req)
+		authResults := authRetry.take()
 		rejected.finishAttempt(err, req.Body, attemptBody)
 		// An expired attempt can still retry while the caller's context is live.
 		var delay time.Duration
@@ -723,11 +733,11 @@ func (cfg *RequestConfig) execute(observation *callObservation) (err error) {
 			delay, source, retry = retryDelay(res, retryCount, cfg.MaxRetryDelay)
 		}
 		if observation != nil {
-			dispatched := observation.response(res)
+			observation.response(res)
 			switch {
 			case retry:
 				if cfg.onRetry != nil {
-					reason = retryReason(ctx, res, err, dispatched)
+					reason = retryReason(ctx, res, err, authResults)
 				}
 			case canRetry && retryable:
 				observation.StopReason = "retry_delay_exceeded"

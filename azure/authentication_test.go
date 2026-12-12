@@ -8,6 +8,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/Azure/azure-sdk-for-go/sdk/azcore"
@@ -593,4 +594,74 @@ func withWorkloadIdentity(provider *countingSubjectTokenProvider) option.Request
 func (c *countingTokenCredential) GetToken(context.Context, policy.TokenRequestOptions) (azcore.AccessToken, error) {
 	c.calls.Add(1)
 	return azcore.AccessToken{Token: "counting_token", ExpiresOn: time.Unix(1<<31, 0)}, nil
+}
+
+func TestAzureTokenFailureRetryReason(t *testing.T) {
+	credential := &fake.TokenCredential{}
+	credential.SetError(context.DeadlineExceeded)
+	var retries []option.RetryEvent
+	client := openai.NewClient(
+		WithEndpoint("https://my-resource.openai.azure.com", "2024-10-21"),
+		WithTokenCredential(credential),
+		option.WithMaxRetries(1),
+		option.WithMaxRetryDelay(time.Millisecond),
+		option.WithHTTPClient(&http.Client{Transport: roundTripFunc(func(*http.Request) (*http.Response, error) {
+			t.Fatal("unexpected dispatch after credential failure")
+			return nil, nil
+		})}),
+		option.WithOnRetry(func(_ context.Context, e option.RetryEvent) { retries = append(retries, e) }),
+	)
+	if _, err := client.Models.List(t.Context()); err == nil {
+		t.Fatal("expected token failure")
+	}
+	if len(retries) != 1 || retries[0].Reason != "authentication" || retries[0].Attempt != 0 {
+		t.Fatalf("unexpected Azure token retry: %+v", retries)
+	}
+}
+
+type refreshFailureCredential struct {
+	calls int
+}
+
+func (c *refreshFailureCredential) GetToken(context.Context, policy.TokenRequestOptions) (azcore.AccessToken, error) {
+	c.calls++
+	if c.calls > 1 {
+		return azcore.AccessToken{}, context.DeadlineExceeded
+	}
+	return azcore.AccessToken{Token: "synthetic", ExpiresOn: time.Now().Add(3 * time.Minute)}, nil
+}
+
+func TestRetryObserverAzureCachedTokenAfterRefreshFailure(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		credential := &refreshFailureCredential{}
+		var retries []option.RetryEvent
+		sends := 0
+		client := openai.NewClient(
+			WithEndpoint("https://my-resource.openai.azure.com", "2024-10-21"),
+			WithTokenCredential(credential),
+			option.WithMaxRetries(2),
+			option.WithHTTPClient(&http.Client{Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
+				sends++
+				switch sends {
+				case 1:
+					// Let Azure's 30-second refresh cooldown expire while the token is valid.
+					res := successfulAzureResponse(req)
+					res.StatusCode = http.StatusTooManyRequests
+					res.Header.Set("Retry-After", "31")
+					return res, nil
+				case 2:
+					return nil, context.DeadlineExceeded
+				default:
+					return successfulAzureResponse(req), nil
+				}
+			})}),
+			option.WithOnRetry(func(_ context.Context, e option.RetryEvent) { retries = append(retries, e) }),
+		)
+		if _, err := client.Models.List(t.Context()); err != nil {
+			t.Fatal(err)
+		}
+		if credential.calls != 2 || sends != 3 || len(retries) != 2 || retries[0].Reason != "http" || retries[1].Reason != "timeout" {
+			t.Fatalf("token calls=%d sends=%d retries=%+v", credential.calls, sends, retries)
+		}
+	})
 }

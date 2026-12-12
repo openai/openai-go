@@ -394,3 +394,174 @@ func TestRetryObserverConcurrentPages(t *testing.T) {
 		t.Fatalf("got %d call IDs for eight pages", count)
 	}
 }
+
+func TestRetryObserverMiddlewareBeforeAuthentication(t *testing.T) {
+	clearOpenAIEnvironment(t)
+	var retries []option.RetryEvent
+	var calls int
+	nested := openai.NewClient(
+		option.WithMaxRetries(0),
+		option.WithWorkloadIdentity(auth.WorkloadIdentity{}),
+		option.WithHTTPClient(retryDoer(func(*http.Request) (*http.Response, error) {
+			t.Fatal("invalid nested credentials must fail before dispatch")
+			return nil, nil
+		})),
+	)
+	client := openai.NewClient(
+		option.WithMaxRetries(3),
+		option.WithMaxRetryDelay(time.Millisecond),
+		option.WithMiddleware(func(req *http.Request, _ option.MiddlewareNext) (*http.Response, error) {
+			calls++
+			switch calls {
+			case 1:
+				// A nested call without observers must not mark this attempt.
+				if _, err := nested.Models.List(req.Context()); err == nil {
+					t.Fatal("expected nested credential failure")
+				}
+				return nil, context.DeadlineExceeded
+			case 2:
+				return nil, errors.New("synthetic connection failure")
+			case 3:
+				response := retryResponse(http.StatusUnauthorized, "")
+				response.Header.Set("X-Should-Retry", "true")
+				response.Header.Set("Retry-After-Ms", "0")
+				return response, nil
+			default:
+				return retryResponse(http.StatusOK, `{"data":[]}`), nil
+			}
+		}),
+		option.WithWorkloadIdentity(testWorkloadIdentity(&mockSubjectTokenProvider{
+			token: "synthetic", tokenType: auth.SubjectTokenTypeJWT,
+		})),
+		option.WithHTTPClient(retryDoer(func(*http.Request) (*http.Response, error) {
+			t.Fatal("caller middleware must short-circuit authentication and dispatch")
+			return nil, nil
+		})),
+		option.WithOnRetry(func(_ context.Context, e option.RetryEvent) { retries = append(retries, e) }),
+	)
+	if _, err := client.Models.List(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if len(retries) != 3 {
+		t.Fatalf("expected three middleware retries, got %d", len(retries))
+	}
+	for i, reason := range []string{"timeout", "connection", "http"} {
+		if retries[i].Reason != reason || retries[i].Attempt != 0 {
+			t.Fatalf("expected %s before dispatch, got %+v", reason, retries[i])
+		}
+	}
+	if e := retries[2]; e.DelaySource != "retry-after-ms" || e.ServerDelay == nil || *e.ServerDelay != 0 {
+		t.Fatalf("lost the middleware's delay hint: %+v", e)
+	}
+}
+
+func TestRetryObserverBodyReadCancellationCause(t *testing.T) {
+	clearOpenAIEnvironment(t)
+	cause := errors.New("synthetic shutdown")
+	for _, tc := range []struct {
+		name    string
+		readErr error
+		want    string
+	}{
+		{"custom cause", cause, "cancelled"},
+		{"context error", context.Canceled, "cancelled"},
+		{"independent failure", io.ErrUnexpectedEOF, "error"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx, cancel := context.WithCancelCause(t.Context())
+			defer cancel(nil)
+			var finished []option.CallFinishedEvent
+			client := openai.NewClient(
+				option.WithHTTPClient(retryDoer(func(*http.Request) (*http.Response, error) {
+					response := retryResponse(http.StatusOK, "")
+					response.Body = io.NopCloser(readerFunc(func([]byte) (int, error) {
+						cancel(cause)
+						return 0, tc.readErr
+					}))
+					return response, nil
+				})),
+				option.WithOnCallFinished(func(_ context.Context, e option.CallFinishedEvent) { finished = append(finished, e) }),
+			)
+			_, err := client.Models.List(ctx)
+			if !errors.Is(err, tc.readErr) {
+				t.Fatal("lost the response body error")
+			}
+			if len(finished) != 1 || finished[0].Outcome != tc.want || finished[0].StopReason != tc.want || finished[0].AttemptsSent != 1 {
+				t.Fatalf("unexpected completion: %+v", finished)
+			}
+		})
+	}
+}
+
+func TestRetryObserverAuthenticationInitialization(t *testing.T) {
+	clearOpenAIEnvironment(t)
+	var retries []option.RetryEvent
+	client := openai.NewClient(
+		option.WithMaxRetries(1),
+		option.WithMaxRetryDelay(time.Millisecond),
+		option.WithWorkloadIdentity(auth.WorkloadIdentity{}),
+		option.WithHTTPClient(retryDoer(func(*http.Request) (*http.Response, error) {
+			t.Fatal("invalid workload identity must fail before dispatch")
+			return nil, nil
+		})),
+		option.WithOnRetry(func(_ context.Context, e option.RetryEvent) { retries = append(retries, e) }),
+	)
+	if _, err := client.Models.List(t.Context()); err == nil {
+		t.Fatal("expected invalid workload identity")
+	}
+	if len(retries) != 1 || retries[0].Reason != "authentication" || retries[0].Attempt != 0 {
+		t.Fatalf("unexpected initialization retry: %+v", retries)
+	}
+}
+
+func TestRetryObserverRecoveredUnauthorizedResponse(t *testing.T) {
+	for want, wantSends := range map[string]int{"timeout": 3, "http": 2} {
+		t.Run(want, func(t *testing.T) {
+			clearOpenAIEnvironment(t)
+			var retries []option.RetryEvent
+			sends := 0
+			client := openai.NewClient(
+				option.WithMaxRetryDelay(time.Millisecond),
+				option.WithMiddleware(func(req *http.Request, next option.MiddlewareNext) (*http.Response, error) {
+					res, err := next(req)
+					if err != nil || res == nil || res.StatusCode != http.StatusUnauthorized {
+						return res, err
+					}
+					_ = res.Body.Close()
+					if want == "http" {
+						r := retryResponse(http.StatusUnauthorized, "")
+						r.Header.Set("X-Should-Retry", "true")
+						r.Header.Set("Retry-After-Ms", "0")
+						return r, nil
+					}
+					return next(req)
+				}),
+				option.WithWorkloadIdentity(testWorkloadIdentity(&mockSubjectTokenProvider{
+					token: "synthetic", tokenType: auth.SubjectTokenTypeJWT,
+				})),
+				option.WithHTTPClient(retryDoer(func(req *http.Request) (*http.Response, error) {
+					if req.URL.Host == "auth.openai.com" {
+						return retryResponse(200, `{"access_token":"synthetic","expires_in":3600}`), nil
+					}
+					sends++
+					switch sends {
+					case 1:
+						return retryResponse(http.StatusUnauthorized, ""), nil
+					case 2:
+						if want == "timeout" {
+							return nil, context.DeadlineExceeded
+						}
+					}
+					return retryResponse(http.StatusOK, `{"data":[]}`), nil
+				})),
+				option.WithOnRetry(func(_ context.Context, e option.RetryEvent) { retries = append(retries, e) }),
+			)
+			if _, err := client.Models.List(t.Context()); err != nil {
+				t.Fatal(err)
+			}
+			if sends != wantSends || len(retries) != 1 || retries[0].Reason != want || retries[0].Attempt != 1 {
+				t.Fatalf("unexpected retry after middleware recovered a 401: %+v", retries)
+			}
+		})
+	}
+}
