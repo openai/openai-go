@@ -71,6 +71,9 @@ func TestBetaAgentSessionNewWithOptionalParams(t *testing.T) {
 			}},
 		},
 		AgentID: openai.String("agent_id"),
+		ExpiresAfter: openai.AgentSessionExpirationParam{
+			Minutes: 1,
+		},
 		Input: openai.BetaAgentSessionNewParamsInputUnion{
 			OfString: openai.String("string"),
 		},
@@ -160,6 +163,9 @@ func TestBetaAgentSessionUpdateWithOptionalParams(t *testing.T) {
 						DeferLoading: openai.Bool(true),
 					},
 				}},
+			},
+			ExpiresAfter: openai.AgentSessionExpirationParam{
+				Minutes: 1,
 			},
 			Metadata: map[string]string{
 				"foo": "string",

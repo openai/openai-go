@@ -206,6 +206,9 @@ type BetaAgentSessionNewParams struct {
 	// Agent configuration. With `agent_id`, supplied fields override the saved agent
 	// for this session. Without `agent_id`, `model` is required.
 	Agent BetaAgentSessionNewParamsAgent `json:"agent,omitzero"`
+	// Inactivity timeout. Send null to disable expiration. If session expiration is
+	// unavailable, omit this field. Even null is rejected.
+	ExpiresAfter AgentSessionExpirationParam `json:"expires_after,omitzero"`
 	// Action review mode. Omit to use none.
 	//
 	// Any of "none", "auto_review".
@@ -425,6 +428,9 @@ type BetaAgentSessionUpdateParams struct {
 	VaultIDs []string `json:"vault_ids,omitzero"`
 	// Agent settings to update on this session. Omitted fields stay unchanged.
 	Agent BetaAgentSessionUpdateParamsAgent `json:"agent,omitzero"`
+	// Inactivity timeout. Send null to disable expiration. If session expiration is
+	// unavailable, omit this field. Even null is rejected.
+	ExpiresAfter AgentSessionExpirationParam `json:"expires_after,omitzero"`
 	// Default action review for new root turns. Existing turns and their subagents
 	// keep their review mode.
 	//
