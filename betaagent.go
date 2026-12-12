@@ -1508,6 +1508,8 @@ type AgentSession struct {
 	// Access programs explicitly selected for this session. Omitted when the session
 	// uses the model default.
 	AccessPrograms AgentSessionAccessPrograms `json:"access_programs"`
+	// Inactivity timeout, or null if the session does not expire.
+	ExpiresAfter AgentSessionExpiration `json:"expires_after" api:"nullable"`
 	// Default prompt cache lifetime for turns in this session, when configured.
 	PromptCacheOptions AgentSessionPromptCacheOptions `json:"prompt_cache_options" api:"nullable"`
 	// Review applied to eligible actions in this session. Omitted when review is none
@@ -1531,6 +1533,7 @@ type AgentSession struct {
 		Usage              respjson.Field
 		VaultIDs           respjson.Field
 		AccessPrograms     respjson.Field
+		ExpiresAfter       respjson.Field
 		PromptCacheOptions respjson.Field
 		Review             respjson.Field
 		ExtraFields        map[string]respjson.Field
@@ -2650,10 +2653,10 @@ func (r *AgentSessionErrorEvent) UnmarshalJSON(data []byte) error {
 // [AgentSessionTurnCreatedEvent], [AgentSessionTurnInProgressEvent],
 // [AgentSessionTurnCompletedEvent], [AgentSessionTurnFailedEvent],
 // [AgentSessionTurnCancelledEvent], [AgentSessionTurnItemAddedEvent],
-// [AgentSessionIdleEvent], [AgentSessionBudgetReachedEvent],
-// [AgentSessionInProgressEvent], [AgentSessionRequiresActionEvent],
-// [AgentSessionFailedEvent], [AgentSessionEnvironmentPendingEvent],
-// [AgentSessionEnvironmentConnectedEvent],
+// [AgentSessionExpiredEvent], [AgentSessionIdleEvent],
+// [AgentSessionBudgetReachedEvent], [AgentSessionInProgressEvent],
+// [AgentSessionRequiresActionEvent], [AgentSessionFailedEvent],
+// [AgentSessionEnvironmentPendingEvent], [AgentSessionEnvironmentConnectedEvent],
 // [AgentSessionEnvironmentDisconnectedEvent],
 // [AgentSessionEnvironmentFailedEvent], [AgentSessionSubagentCreatedEvent],
 // [AgentSessionSubagentActiveEvent], [AgentSessionSubagentClosedEvent],
@@ -2680,7 +2683,7 @@ type AgentSessionEventUnion struct {
 	// "agent.session.turn.created", "agent.session.turn.in_progress",
 	// "agent.session.turn.completed", "agent.session.turn.failed",
 	// "agent.session.turn.cancelled", "agent.session.turn.item.added",
-	// "agent.session.idle", "agent.session.budget_reached",
+	// "agent.session.expired", "agent.session.idle", "agent.session.budget_reached",
 	// "agent.session.in_progress", "agent.session.requires_action",
 	// "agent.session.failed", "agent.session.environment.pending",
 	// "agent.session.environment.connected", "agent.session.environment.disconnected",
@@ -2768,6 +2771,7 @@ func (AgentSessionTurnCompletedEvent) implAgentSessionEventUnion()              
 func (AgentSessionTurnFailedEvent) implAgentSessionEventUnion()                    {}
 func (AgentSessionTurnCancelledEvent) implAgentSessionEventUnion()                 {}
 func (AgentSessionTurnItemAddedEvent) implAgentSessionEventUnion()                 {}
+func (AgentSessionExpiredEvent) implAgentSessionEventUnion()                       {}
 func (AgentSessionIdleEvent) implAgentSessionEventUnion()                          {}
 func (AgentSessionBudgetReachedEvent) implAgentSessionEventUnion()                 {}
 func (AgentSessionInProgressEvent) implAgentSessionEventUnion()                    {}
@@ -2806,6 +2810,7 @@ func (AgentSessionTurnReasoningSummaryTextDoneEvent) implAgentSessionEventUnion(
 //	case openai.AgentSessionTurnFailedEvent:
 //	case openai.AgentSessionTurnCancelledEvent:
 //	case openai.AgentSessionTurnItemAddedEvent:
+//	case openai.AgentSessionExpiredEvent:
 //	case openai.AgentSessionIdleEvent:
 //	case openai.AgentSessionBudgetReachedEvent:
 //	case openai.AgentSessionInProgressEvent:
@@ -2858,6 +2863,8 @@ func (u AgentSessionEventUnion) AsAny() anyAgentSessionEvent {
 		return u.AsAgentSessionTurnCancelled()
 	case "agent.session.turn.item.added":
 		return u.AsAgentSessionTurnItemAdded()
+	case "agent.session.expired":
+		return u.AsAgentSessionExpired()
 	case "agent.session.idle":
 		return u.AsAgentSessionIdle()
 	case "agent.session.budget_reached":
@@ -2965,6 +2972,11 @@ func (u AgentSessionEventUnion) AsAgentSessionTurnCancelled() (v AgentSessionTur
 }
 
 func (u AgentSessionEventUnion) AsAgentSessionTurnItemAdded() (v AgentSessionTurnItemAddedEvent) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u AgentSessionEventUnion) AsAgentSessionExpired() (v AgentSessionExpiredEvent) {
 	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -3389,6 +3401,72 @@ type AgentSessionEventUnionPart struct {
 }
 
 func (r *AgentSessionEventUnionPart) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type AgentSessionExpiration struct {
+	// Session timestamp from which to measure inactivity.
+	Anchor constant.LastActiveAt `json:"anchor" default:"last_active_at"`
+	// Minutes of inactivity before the session expires.
+	Minutes int64 `json:"minutes" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Anchor      respjson.Field
+		Minutes     respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentSessionExpiration) RawJSON() string { return r.JSON.raw }
+func (r *AgentSessionExpiration) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The properties Anchor, Minutes are required.
+type AgentSessionExpirationParam struct {
+	// Minutes of inactivity before the session expires.
+	Minutes int64 `json:"minutes" api:"required"`
+	// Session timestamp from which to measure inactivity.
+	//
+	// This field can be elided, and will marshal its zero value as "last_active_at".
+	Anchor constant.LastActiveAt `json:"anchor" default:"last_active_at"`
+	paramObj
+}
+
+func (r AgentSessionExpirationParam) MarshalJSON() (data []byte, err error) {
+	type shadow AgentSessionExpirationParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *AgentSessionExpirationParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Emitted before the stream closes when the session expires.
+type AgentSessionExpiredEvent struct {
+	// The unique ID of the event.
+	EventID string `json:"event_id" api:"required"`
+	// The final session snapshot.
+	Session AgentSession `json:"session" api:"required"`
+	// The type of the object. Always `agent.session.expired`.
+	Type constant.AgentSessionExpired `json:"type" default:"agent.session.expired"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		EventID     respjson.Field
+		Session     respjson.Field
+		Type        respjson.Field
+		Obfuscation respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentSessionExpiredEvent) RawJSON() string { return r.JSON.raw }
+func (r *AgentSessionExpiredEvent) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 

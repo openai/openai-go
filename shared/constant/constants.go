@@ -51,6 +51,7 @@ type AgentSessionEnvironmentPending string                    // Always "agent.s
 type AgentSessionEnvironmentReady string                      // Always "agent.session.environment.ready"
 type AgentSessionEnvironmentReset string                      // Always "agent.session.environment.reset"
 type AgentSessionEnvironmentSuspended string                  // Always "agent.session.environment.suspended"
+type AgentSessionExpired string                               // Always "agent.session.expired"
 type AgentSessionFailed string                                // Always "agent.session.failed"
 type AgentSessionIdle string                                  // Always "agent.session.idle"
 type AgentSessionInProgress string                            // Always "agent.session.in_progress"
@@ -697,6 +698,7 @@ func (c AgentSessionEnvironmentReset) Default() AgentSessionEnvironmentReset {
 func (c AgentSessionEnvironmentSuspended) Default() AgentSessionEnvironmentSuspended {
 	return "agent.session.environment.suspended"
 }
+func (c AgentSessionExpired) Default() AgentSessionExpired       { return "agent.session.expired" }
 func (c AgentSessionFailed) Default() AgentSessionFailed         { return "agent.session.failed" }
 func (c AgentSessionIdle) Default() AgentSessionIdle             { return "agent.session.idle" }
 func (c AgentSessionInProgress) Default() AgentSessionInProgress { return "agent.session.in_progress" }
@@ -1663,6 +1665,7 @@ func (c AgentSessionEnvironmentPending) MarshalJSON() ([]byte, error)      { ret
 func (c AgentSessionEnvironmentReady) MarshalJSON() ([]byte, error)        { return marshalString(c) }
 func (c AgentSessionEnvironmentReset) MarshalJSON() ([]byte, error)        { return marshalString(c) }
 func (c AgentSessionEnvironmentSuspended) MarshalJSON() ([]byte, error)    { return marshalString(c) }
+func (c AgentSessionExpired) MarshalJSON() ([]byte, error)                 { return marshalString(c) }
 func (c AgentSessionFailed) MarshalJSON() ([]byte, error)                  { return marshalString(c) }
 func (c AgentSessionIdle) MarshalJSON() ([]byte, error)                    { return marshalString(c) }
 func (c AgentSessionInProgress) MarshalJSON() ([]byte, error)              { return marshalString(c) }
