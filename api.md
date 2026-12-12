@@ -512,7 +512,13 @@ Params Types:
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AgentBrowserAuthenticationSubmitParam">AgentBrowserAuthenticationSubmitParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AgentBrowserOriginAccessParam">AgentBrowserOriginAccessParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AgentFunctionCallOutputParamUnion">AgentFunctionCallOutputParamUnion</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AgentInputTextPartParam">AgentInputTextPartParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AgentOutputTextPartParam">AgentOutputTextPartParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AgentReasoningParam">AgentReasoningParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AgentSessionCreateAssistantMessageParam">AgentSessionCreateAssistantMessageParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AgentSessionCreateDeveloperMessageParam">AgentSessionCreateDeveloperMessageParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AgentSessionCreateItemUnionParam">AgentSessionCreateItemUnionParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AgentSessionCreateUserMessageParam">AgentSessionCreateUserMessageParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AgentSessionExpirationParam">AgentSessionExpirationParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AgentSessionInputMessageParam">AgentSessionInputMessageParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AgentSessionInputParamUnion">AgentSessionInputParamUnion</a>

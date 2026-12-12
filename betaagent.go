@@ -671,6 +671,24 @@ const (
 	AgentFunctionCallStatusIncomplete AgentFunctionCallStatus = "incomplete"
 )
 
+// The properties Text, Type are required.
+type AgentInputTextPartParam struct {
+	Text string `json:"text" api:"required"`
+	// The type of the object. Always `input_text`.
+	//
+	// This field can be elided, and will marshal its zero value as "input_text".
+	Type constant.InputText `json:"type" default:"input_text"`
+	paramObj
+}
+
+func (r AgentInputTextPartParam) MarshalJSON() (data []byte, err error) {
+	type shadow AgentInputTextPartParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *AgentInputTextPartParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // A request to interrupt a subagent's current turn. The subagent remains
 // available.
 type AgentInterruptSubagentCallItem struct {
@@ -1273,6 +1291,24 @@ const (
 	AgentOutputItemStatusCompleted  AgentOutputItemStatus = "completed"
 	AgentOutputItemStatusIncomplete AgentOutputItemStatus = "incomplete"
 )
+
+// The properties Text, Type are required.
+type AgentOutputTextPartParam struct {
+	Text string `json:"text" api:"required"`
+	// The type of the object. Always `output_text`.
+	//
+	// This field can be elided, and will marshal its zero value as "output_text".
+	Type constant.OutputText `json:"type" default:"output_text"`
+	paramObj
+}
+
+func (r AgentOutputTextPartParam) MarshalJSON() (data []byte, err error) {
+	type shadow AgentOutputTextPartParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *AgentOutputTextPartParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
 
 // The reasoning configuration used by an agent.
 type AgentReasoning struct {
@@ -2226,6 +2262,418 @@ func (r AgentSessionBudgetReachedEvent) RawJSON() string { return r.JSON.raw }
 func (r *AgentSessionBudgetReachedEvent) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
+
+// The properties Content, Role are required.
+type AgentSessionCreateAssistantMessageParam struct {
+	Content AgentSessionCreateAssistantMessageContentUnionParam `json:"content,omitzero" api:"required"`
+	// The phase of an assistant message.
+	//
+	// Any of "commentary", "final_answer".
+	Phase AgentSessionCreateAssistantMessagePhase `json:"phase,omitzero"`
+	// The type of a message item.
+	//
+	// Any of "message".
+	Type AgentSessionCreateAssistantMessageType `json:"type,omitzero"`
+	// The type of the object. Always `assistant`.
+	//
+	// This field can be elided, and will marshal its zero value as "assistant".
+	Role constant.Assistant `json:"role" default:"assistant"`
+	paramObj
+}
+
+func (r AgentSessionCreateAssistantMessageParam) MarshalJSON() (data []byte, err error) {
+	type shadow AgentSessionCreateAssistantMessageParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *AgentSessionCreateAssistantMessageParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type AgentSessionCreateAssistantMessageContentUnionParam struct {
+	OfString                 param.Opt[string]          `json:",omitzero,inline"`
+	OfArrayOfInputTextParts  []AgentInputTextPartParam  `json:",omitzero,inline"`
+	OfArrayOfOutputTextParts []AgentOutputTextPartParam `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u AgentSessionCreateAssistantMessageContentUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfString, u.OfArrayOfInputTextParts, u.OfArrayOfOutputTextParts)
+}
+func (u *AgentSessionCreateAssistantMessageContentUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+func (u *AgentSessionCreateAssistantMessageContentUnionParam) asAny() any {
+	if !param.IsOmitted(u.OfString) {
+		return &u.OfString.Value
+	} else if !param.IsOmitted(u.OfArrayOfInputTextParts) {
+		return &u.OfArrayOfInputTextParts
+	} else if !param.IsOmitted(u.OfArrayOfOutputTextParts) {
+		return &u.OfArrayOfOutputTextParts
+	}
+	return nil
+}
+
+// The phase of an assistant message.
+type AgentSessionCreateAssistantMessagePhase string
+
+const (
+	AgentSessionCreateAssistantMessagePhaseCommentary  AgentSessionCreateAssistantMessagePhase = "commentary"
+	AgentSessionCreateAssistantMessagePhaseFinalAnswer AgentSessionCreateAssistantMessagePhase = "final_answer"
+)
+
+// The type of a message item.
+type AgentSessionCreateAssistantMessageType string
+
+const (
+	AgentSessionCreateAssistantMessageTypeMessage AgentSessionCreateAssistantMessageType = "message"
+)
+
+// The properties Content, Role are required.
+type AgentSessionCreateDeveloperMessageParam struct {
+	Content AgentSessionCreateDeveloperMessageContentUnionParam `json:"content,omitzero" api:"required"`
+	// The type of a message item.
+	//
+	// Any of "message".
+	Type AgentSessionCreateDeveloperMessageType `json:"type,omitzero"`
+	// The type of the object. Always `developer`.
+	//
+	// This field can be elided, and will marshal its zero value as "developer".
+	Role constant.Developer `json:"role" default:"developer"`
+	paramObj
+}
+
+func (r AgentSessionCreateDeveloperMessageParam) MarshalJSON() (data []byte, err error) {
+	type shadow AgentSessionCreateDeveloperMessageParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *AgentSessionCreateDeveloperMessageParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type AgentSessionCreateDeveloperMessageContentUnionParam struct {
+	OfString                param.Opt[string]         `json:",omitzero,inline"`
+	OfArrayOfInputTextParts []AgentInputTextPartParam `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u AgentSessionCreateDeveloperMessageContentUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfString, u.OfArrayOfInputTextParts)
+}
+func (u *AgentSessionCreateDeveloperMessageContentUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+func (u *AgentSessionCreateDeveloperMessageContentUnionParam) asAny() any {
+	if !param.IsOmitted(u.OfString) {
+		return &u.OfString.Value
+	} else if !param.IsOmitted(u.OfArrayOfInputTextParts) {
+		return &u.OfArrayOfInputTextParts
+	}
+	return nil
+}
+
+// The type of a message item.
+type AgentSessionCreateDeveloperMessageType string
+
+const (
+	AgentSessionCreateDeveloperMessageTypeMessage AgentSessionCreateDeveloperMessageType = "message"
+)
+
+func AgentSessionCreateItemParamOfUserMessage[T string | []InputContentParamUnion](content T) AgentSessionCreateItemUnionParam {
+	var user AgentSessionCreateUserMessageParam
+	switch v := any(content).(type) {
+	case string:
+		user.Content.OfString = param.NewOpt(v)
+	case []InputContentParamUnion:
+		user.Content.OfArrayOfContentInputs = v
+	}
+	return AgentSessionCreateItemUnionParam{OfUserMessage: &user}
+}
+
+func AgentSessionCreateItemParamOfDeveloperMessage[T string | []AgentInputTextPartParam](content T) AgentSessionCreateItemUnionParam {
+	var developer AgentSessionCreateDeveloperMessageParam
+	switch v := any(content).(type) {
+	case string:
+		developer.Content.OfString = param.NewOpt(v)
+	case []AgentInputTextPartParam:
+		developer.Content.OfArrayOfInputTextParts = v
+	}
+	return AgentSessionCreateItemUnionParam{OfDeveloperMessage: &developer}
+}
+
+func AgentSessionCreateItemParamOfAssistantMessage[
+	T string | []AgentInputTextPartParam | []AgentOutputTextPartParam,
+](content T) AgentSessionCreateItemUnionParam {
+	var assistant AgentSessionCreateAssistantMessageParam
+	switch v := any(content).(type) {
+	case string:
+		assistant.Content.OfString = param.NewOpt(v)
+	case []AgentInputTextPartParam:
+		assistant.Content.OfArrayOfInputTextParts = v
+	case []AgentOutputTextPartParam:
+		assistant.Content.OfArrayOfOutputTextParts = v
+	}
+	return AgentSessionCreateItemUnionParam{OfAssistantMessage: &assistant}
+}
+
+func AgentSessionCreateItemParamOfFunctionCall(arguments string, callID string, name string) AgentSessionCreateItemUnionParam {
+	var functionCall AgentSessionCreateItemFunctionCallParam
+	functionCall.Arguments = arguments
+	functionCall.CallID = callID
+	functionCall.Name = name
+	return AgentSessionCreateItemUnionParam{OfFunctionCall: &functionCall}
+}
+
+func AgentSessionCreateItemParamOfFunctionCallOutput(callID string, output string) AgentSessionCreateItemUnionParam {
+	var functionCallOutput AgentSessionCreateItemFunctionCallOutputParam
+	functionCallOutput.CallID = callID
+	functionCallOutput.Output = output
+	return AgentSessionCreateItemUnionParam{OfFunctionCallOutput: &functionCallOutput}
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type AgentSessionCreateItemUnionParam struct {
+	OfUserMessage        *AgentSessionCreateUserMessageParam            `json:",omitzero,inline"`
+	OfDeveloperMessage   *AgentSessionCreateDeveloperMessageParam       `json:",omitzero,inline"`
+	OfAssistantMessage   *AgentSessionCreateAssistantMessageParam       `json:",omitzero,inline"`
+	OfFunctionCall       *AgentSessionCreateItemFunctionCallParam       `json:",omitzero,inline"`
+	OfFunctionCallOutput *AgentSessionCreateItemFunctionCallOutputParam `json:",omitzero,inline"`
+	paramUnion           `default:"message"`
+}
+
+func (u AgentSessionCreateItemUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfUserMessage,
+		u.OfDeveloperMessage,
+		u.OfAssistantMessage,
+		u.OfFunctionCall,
+		u.OfFunctionCallOutput)
+}
+func (u *AgentSessionCreateItemUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u AgentSessionCreateItemUnionParam) GetPhase() *string {
+	if vt := u.OfAssistantMessage; vt != nil {
+		return (*string)(&vt.Phase)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u AgentSessionCreateItemUnionParam) GetArguments() *string {
+	if vt := u.OfFunctionCall; vt != nil {
+		return &vt.Arguments
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u AgentSessionCreateItemUnionParam) GetName() *string {
+	if vt := u.OfFunctionCall; vt != nil {
+		return &vt.Name
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u AgentSessionCreateItemUnionParam) GetOutput() *string {
+	if vt := u.OfFunctionCallOutput; vt != nil {
+		return &vt.Output
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u AgentSessionCreateItemUnionParam) GetRole() *string {
+	if vt := u.OfUserMessage; vt != nil {
+		return (*string)(&vt.Role)
+	} else if vt := u.OfDeveloperMessage; vt != nil {
+		return (*string)(&vt.Role)
+	} else if vt := u.OfAssistantMessage; vt != nil {
+		return (*string)(&vt.Role)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u AgentSessionCreateItemUnionParam) GetType() *string {
+	if vt := u.OfUserMessage; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfDeveloperMessage; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfAssistantMessage; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfFunctionCall; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfFunctionCallOutput; vt != nil {
+		return (*string)(&vt.Type)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u AgentSessionCreateItemUnionParam) GetCallID() *string {
+	if vt := u.OfFunctionCall; vt != nil {
+		return (*string)(&vt.CallID)
+	} else if vt := u.OfFunctionCallOutput; vt != nil {
+		return (*string)(&vt.CallID)
+	}
+	return nil
+}
+
+// Returns a subunion which exports methods to access subproperties
+//
+// Or use AsAny() to get the underlying value
+func (u AgentSessionCreateItemUnionParam) GetContent() (res agentSessionCreateItemUnionParamContent) {
+	if vt := u.OfUserMessage; vt != nil {
+		res.any = vt.Content.asAny()
+	} else if vt := u.OfDeveloperMessage; vt != nil {
+		res.any = vt.Content.asAny()
+	} else if vt := u.OfAssistantMessage; vt != nil {
+		res.any = vt.Content.asAny()
+	}
+	return
+}
+
+// Can have the runtime types [*string], [_[]InputContentParamUnion],
+// [_[]AgentInputTextPartParam], [\*[]AgentOutputTextPartParam]
+type agentSessionCreateItemUnionParamContent struct{ any }
+
+// Use the following switch statement to get the type of the union:
+//
+//	switch u.AsAny().(type) {
+//	case *string:
+//	case *[]openai.InputContentParamUnion:
+//	case *[]openai.AgentInputTextPartParam:
+//	case *[]openai.AgentOutputTextPartParam:
+//	default:
+//	    fmt.Errorf("not present")
+//	}
+func (u agentSessionCreateItemUnionParamContent) AsAny() any { return u.any }
+
+func init() {
+	apijson.RegisterUnion[AgentSessionCreateItemUnionParam](
+		"type",
+		apijson.Discriminator[AgentSessionCreateUserMessageParam]("message"),
+		apijson.Discriminator[AgentSessionCreateDeveloperMessageParam]("message"),
+		apijson.Discriminator[AgentSessionCreateAssistantMessageParam]("message"),
+		apijson.Discriminator[AgentSessionCreateItemFunctionCallParam]("function_call"),
+		apijson.Discriminator[AgentSessionCreateItemFunctionCallOutputParam]("function_call_output"),
+		apijson.Discriminator[AgentSessionCreateUserMessageParam](nil),
+		apijson.Discriminator[AgentSessionCreateDeveloperMessageParam](nil),
+		apijson.Discriminator[AgentSessionCreateAssistantMessageParam](nil),
+	)
+}
+
+// A historical call. If a result is supplied, it must follow the call and use its
+// ID.
+//
+// The properties Arguments, CallID, Name, Type are required.
+type AgentSessionCreateItemFunctionCallParam struct {
+	Arguments string `json:"arguments" api:"required"`
+	CallID    string `json:"call_id" api:"required"`
+	Name      string `json:"name" api:"required"`
+	// The type of the object. Always `function_call`.
+	//
+	// This field can be elided, and will marshal its zero value as "function_call".
+	Type constant.FunctionCall `json:"type" default:"function_call"`
+	paramObj
+}
+
+func (r AgentSessionCreateItemFunctionCallParam) MarshalJSON() (data []byte, err error) {
+	type shadow AgentSessionCreateItemFunctionCallParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *AgentSessionCreateItemFunctionCallParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The properties CallID, Output, Type are required.
+type AgentSessionCreateItemFunctionCallOutputParam struct {
+	CallID string `json:"call_id" api:"required"`
+	Output string `json:"output" api:"required"`
+	// The type of the object. Always `function_call_output`.
+	//
+	// This field can be elided, and will marshal its zero value as
+	// "function_call_output".
+	Type constant.FunctionCallOutput `json:"type" default:"function_call_output"`
+	paramObj
+}
+
+func (r AgentSessionCreateItemFunctionCallOutputParam) MarshalJSON() (data []byte, err error) {
+	type shadow AgentSessionCreateItemFunctionCallOutputParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *AgentSessionCreateItemFunctionCallOutputParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A user message with text or structured content.
+//
+// The properties Content, Role are required.
+type AgentSessionCreateUserMessageParam struct {
+	// The content of the message.
+	Content AgentSessionCreateUserMessageContentUnionParam `json:"content,omitzero" api:"required"`
+	// The type of a message item.
+	//
+	// Any of "message".
+	Type AgentSessionCreateUserMessageType `json:"type,omitzero"`
+	// The type of the object. Always `user`.
+	//
+	// This field can be elided, and will marshal its zero value as "user".
+	Role constant.User `json:"role" default:"user"`
+	paramObj
+}
+
+func (r AgentSessionCreateUserMessageParam) MarshalJSON() (data []byte, err error) {
+	type shadow AgentSessionCreateUserMessageParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *AgentSessionCreateUserMessageParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type AgentSessionCreateUserMessageContentUnionParam struct {
+	OfString               param.Opt[string]        `json:",omitzero,inline"`
+	OfArrayOfContentInputs []InputContentParamUnion `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u AgentSessionCreateUserMessageContentUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfString, u.OfArrayOfContentInputs)
+}
+func (u *AgentSessionCreateUserMessageContentUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+func (u *AgentSessionCreateUserMessageContentUnionParam) asAny() any {
+	if !param.IsOmitted(u.OfString) {
+		return &u.OfString.Value
+	} else if !param.IsOmitted(u.OfArrayOfContentInputs) {
+		return &u.OfArrayOfContentInputs
+	}
+	return nil
+}
+
+// The type of a message item.
+type AgentSessionCreateUserMessageType string
+
+const (
+	AgentSessionCreateUserMessageTypeMessage AgentSessionCreateUserMessageType = "message"
+)
 
 // Emitted when a session is created.
 type AgentSessionCreatedEvent struct {

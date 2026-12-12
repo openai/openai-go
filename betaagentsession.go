@@ -16,6 +16,7 @@ import (
 	"github.com/openai/openai-go/v4/packages/pagination"
 	"github.com/openai/openai-go/v4/packages/param"
 	"github.com/openai/openai-go/v4/packages/ssestream"
+	"github.com/openai/openai-go/v4/shared/constant"
 )
 
 // BetaAgentSessionService contains methods and other services that help with
@@ -332,13 +333,14 @@ func (r *BetaAgentSessionNewParamsAgentExperimental) UnmarshalJSON(data []byte) 
 //
 // Use [param.IsOmitted] to confirm if a field is set.
 type BetaAgentSessionNewParamsInputUnion struct {
-	OfString               param.Opt[string]               `json:",omitzero,inline"`
-	OfArrayOfInputMessages []AgentSessionInputMessageParam `json:",omitzero,inline"`
+	OfString               param.Opt[string]                  `json:",omitzero,inline"`
+	OfArrayOfInputMessages []AgentSessionInputMessageParam    `json:",omitzero,inline"`
+	OfArrayOfCreateItems   []AgentSessionCreateItemUnionParam `json:",omitzero,inline"`
 	paramUnion
 }
 
 func (u BetaAgentSessionNewParamsInputUnion) MarshalJSON() ([]byte, error) {
-	return param.MarshalUnion(u, u.OfString, u.OfArrayOfInputMessages)
+	return param.MarshalUnion(u, u.OfString, u.OfArrayOfInputMessages, u.OfArrayOfCreateItems)
 }
 func (u *BetaAgentSessionNewParamsInputUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
@@ -594,3 +596,227 @@ const (
 	BetaAgentSessionListParamsOrderAsc  BetaAgentSessionListParamsOrder = "asc"
 	BetaAgentSessionListParamsOrderDesc BetaAgentSessionListParamsOrder = "desc"
 )
+
+// A user message with text or structured content.
+//
+// The properties Content, Role are required.
+type BetaAgentSessionNewParamsInputSessionMessageParamUser struct {
+	// The content of the message.
+	Content BetaAgentSessionNewParamsInputSessionMessageParamUserContentUnion `json:"content,omitzero" api:"required"`
+	// The type of a message item.
+	//
+	// Any of "message".
+	Type string `json:"type,omitzero"`
+	// The type of the object. Always `user`.
+	//
+	// This field can be elided, and will marshal its zero value as "user".
+	Role constant.User `json:"role" default:"user"`
+	paramObj
+}
+
+func (r BetaAgentSessionNewParamsInputSessionMessageParamUser) MarshalJSON() (data []byte, err error) {
+	type shadow BetaAgentSessionNewParamsInputSessionMessageParamUser
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaAgentSessionNewParamsInputSessionMessageParamUser) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaAgentSessionNewParamsInputSessionMessageParamUser](
+		"type", "message",
+	)
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type BetaAgentSessionNewParamsInputSessionMessageParamUserContentUnion struct {
+	OfString               param.Opt[string]        `json:",omitzero,inline"`
+	OfArrayOfContentInputs []InputContentParamUnion `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u BetaAgentSessionNewParamsInputSessionMessageParamUserContentUnion) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfString, u.OfArrayOfContentInputs)
+}
+func (u *BetaAgentSessionNewParamsInputSessionMessageParamUserContentUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// The properties Content, Role are required.
+type BetaAgentSessionNewParamsInputSessionMessageParamDeveloper struct {
+	Content BetaAgentSessionNewParamsInputSessionMessageParamDeveloperContentUnion `json:"content,omitzero" api:"required"`
+	// The type of a message item.
+	//
+	// Any of "message".
+	Type string `json:"type,omitzero"`
+	// The type of the object. Always `developer`.
+	//
+	// This field can be elided, and will marshal its zero value as "developer".
+	Role constant.Developer `json:"role" default:"developer"`
+	paramObj
+}
+
+func (r BetaAgentSessionNewParamsInputSessionMessageParamDeveloper) MarshalJSON() (data []byte, err error) {
+	type shadow BetaAgentSessionNewParamsInputSessionMessageParamDeveloper
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaAgentSessionNewParamsInputSessionMessageParamDeveloper) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaAgentSessionNewParamsInputSessionMessageParamDeveloper](
+		"type", "message",
+	)
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type BetaAgentSessionNewParamsInputSessionMessageParamDeveloperContentUnion struct {
+	OfString                                                         param.Opt[string]                                                       `json:",omitzero,inline"`
+	OfArrayOfAgentSessionNewParamsInputSessionMessageParamDevelopers []BetaAgentSessionNewParamsInputSessionMessageParamDeveloperContentItem `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u BetaAgentSessionNewParamsInputSessionMessageParamDeveloperContentUnion) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfString, u.OfArrayOfAgentSessionNewParamsInputSessionMessageParamDevelopers)
+}
+func (u *BetaAgentSessionNewParamsInputSessionMessageParamDeveloperContentUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// The properties Text, Type are required.
+type BetaAgentSessionNewParamsInputSessionMessageParamDeveloperContentItem struct {
+	Text string `json:"text" api:"required"`
+	// The type of the object. Always `input_text`.
+	//
+	// This field can be elided, and will marshal its zero value as "input_text".
+	Type constant.InputText `json:"type" default:"input_text"`
+	paramObj
+}
+
+func (r BetaAgentSessionNewParamsInputSessionMessageParamDeveloperContentItem) MarshalJSON() (data []byte, err error) {
+	type shadow BetaAgentSessionNewParamsInputSessionMessageParamDeveloperContentItem
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaAgentSessionNewParamsInputSessionMessageParamDeveloperContentItem) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The properties Content, Role are required.
+type BetaAgentSessionNewParamsInputSessionMessageParamAssistant struct {
+	Content BetaAgentSessionNewParamsInputSessionMessageParamAssistantContentUnion `json:"content,omitzero" api:"required"`
+	// The phase of an assistant message.
+	//
+	// Any of "commentary", "final_answer".
+	Phase string `json:"phase,omitzero"`
+	// The type of a message item.
+	//
+	// Any of "message".
+	Type string `json:"type,omitzero"`
+	// The type of the object. Always `assistant`.
+	//
+	// This field can be elided, and will marshal its zero value as "assistant".
+	Role constant.Assistant `json:"role" default:"assistant"`
+	paramObj
+}
+
+func (r BetaAgentSessionNewParamsInputSessionMessageParamAssistant) MarshalJSON() (data []byte, err error) {
+	type shadow BetaAgentSessionNewParamsInputSessionMessageParamAssistant
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaAgentSessionNewParamsInputSessionMessageParamAssistant) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaAgentSessionNewParamsInputSessionMessageParamAssistant](
+		"phase", "commentary", "final_answer",
+	)
+	apijson.RegisterFieldValidator[BetaAgentSessionNewParamsInputSessionMessageParamAssistant](
+		"type", "message",
+	)
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type BetaAgentSessionNewParamsInputSessionMessageParamAssistantContentUnion struct {
+	OfString                                                         param.Opt[string]                                                       `json:",omitzero,inline"`
+	OfArrayOfAgentSessionNewParamsInputSessionMessageParamAssistants []BetaAgentSessionNewParamsInputSessionMessageParamAssistantContentItem `json:",omitzero,inline"`
+	// Check if union is this variant with
+	// !param.IsOmitted(union.OfArrayOfAgentSessionNewParamsInputSessionMessageParamAssistants2)
+	OfArrayOfAgentSessionNewParamsInputSessionMessageParamAssistants2 []BetaAgentSessionNewParamsInputSessionMessageParamAssistantContentItem `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u BetaAgentSessionNewParamsInputSessionMessageParamAssistantContentUnion) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfString, u.OfArrayOfAgentSessionNewParamsInputSessionMessageParamAssistants, u.OfArrayOfAgentSessionNewParamsInputSessionMessageParamAssistants2)
+}
+func (u *BetaAgentSessionNewParamsInputSessionMessageParamAssistantContentUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// The properties Text, Type are required.
+type BetaAgentSessionNewParamsInputSessionMessageParamAssistantContentItem struct {
+	Text string `json:"text" api:"required"`
+	// The type of the object. Always `input_text`.
+	//
+	// This field can be elided, and will marshal its zero value as "input_text".
+	Type constant.InputText `json:"type" default:"input_text"`
+	paramObj
+}
+
+func (r BetaAgentSessionNewParamsInputSessionMessageParamAssistantContentItem) MarshalJSON() (data []byte, err error) {
+	type shadow BetaAgentSessionNewParamsInputSessionMessageParamAssistantContentItem
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaAgentSessionNewParamsInputSessionMessageParamAssistantContentItem) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A historical call. If a result is supplied, it must follow the call and use its
+// ID.
+//
+// The properties Arguments, CallID, Name, Type are required.
+type BetaAgentSessionNewParamsInputFunctionCall struct {
+	Arguments string `json:"arguments" api:"required"`
+	CallID    string `json:"call_id" api:"required"`
+	Name      string `json:"name" api:"required"`
+	// The type of the object. Always `function_call`.
+	//
+	// This field can be elided, and will marshal its zero value as "function_call".
+	Type constant.FunctionCall `json:"type" default:"function_call"`
+	paramObj
+}
+
+func (r BetaAgentSessionNewParamsInputFunctionCall) MarshalJSON() (data []byte, err error) {
+	type shadow BetaAgentSessionNewParamsInputFunctionCall
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaAgentSessionNewParamsInputFunctionCall) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The properties CallID, Output, Type are required.
+type BetaAgentSessionNewParamsInputFunctionCallOutput struct {
+	CallID string `json:"call_id" api:"required"`
+	Output string `json:"output" api:"required"`
+	// The type of the object. Always `function_call_output`.
+	//
+	// This field can be elided, and will marshal its zero value as
+	// "function_call_output".
+	Type constant.FunctionCallOutput `json:"type" default:"function_call_output"`
+	paramObj
+}
+
+func (r BetaAgentSessionNewParamsInputFunctionCallOutput) MarshalJSON() (data []byte, err error) {
+	type shadow BetaAgentSessionNewParamsInputFunctionCallOutput
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaAgentSessionNewParamsInputFunctionCallOutput) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
