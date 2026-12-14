@@ -4527,6 +4527,13 @@ type BetaResponse struct {
 	// and price points. Refer to the
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
+	//
+	// The Daybreak Blue and Daybreak Red latest aliases are deprecated. For
+	// organizations with an approved exception, retirement is scheduled for
+	// 2026-12-14. Use a supported explicit model ID available to your project. For
+	// response creation requests, choose an access_programs.cyber value compatible
+	// with the model and your approved access. See
+	// https://developers.openai.com/api/docs/guides/daybreak.
 	Model BetaResponseModel `json:"model" api:"required"`
 	// The object type of this resource - always set to `response`.
 	Object constant.Response `json:"object" default:"response"`
@@ -4871,6 +4878,13 @@ func (r *BetaResponseInstructionsUnion) UnmarshalJSON(data []byte) error {
 // and price points. Refer to the
 // [model guide](https://developers.openai.com/api/docs/models) to browse and
 // compare available models.
+//
+// The Daybreak Blue and Daybreak Red latest aliases are deprecated. For
+// organizations with an approved exception, retirement is scheduled for
+// 2026-12-14. Use a supported explicit model ID available to your project. For
+// response creation requests, choose an access_programs.cyber value compatible
+// with the model and your approved access. See
+// https://developers.openai.com/api/docs/guides/daybreak.
 type BetaResponseModel string
 
 const (
@@ -5241,8 +5255,20 @@ const (
 	// Deprecated: Announced shutdown date: 2026-07-23. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
 	// replacements.
-	BetaResponseModelGPT5_1CodexMax        BetaResponseModel = "gpt-5.1-codex-max"
+	BetaResponseModelGPT5_1CodexMax BetaResponseModel = "gpt-5.1-codex-max"
+	// Deprecated: The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are
+	// deprecated. For organizations with an approved exception, retirement is
+	// scheduled for 2026-12-14. Use a supported explicit model ID available to your
+	// project. For response creation requests, choose an access_programs.cyber value
+	// compatible with the model and your approved access. See
+	// https://developers.openai.com/api/docs/guides/daybreak.
 	BetaResponseModelGPTDaybreakBlueLatest BetaResponseModel = "gpt-daybreak-blue-latest"
+	// Deprecated: The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are
+	// deprecated. For organizations with an approved exception, retirement is
+	// scheduled for 2026-12-14. Use a supported explicit model ID available to your
+	// project. For response creation requests, choose an access_programs.cyber value
+	// compatible with the model and your approved access. See
+	// https://developers.openai.com/api/docs/guides/daybreak.
 	BetaResponseModelGPTDaybreakRedLatest  BetaResponseModel = "gpt-daybreak-red-latest"
 	BetaResponseModelGPT5_6Cyber           BetaResponseModel = "gpt-5.6-cyber"
 	BetaResponseModelGPT6Cyber             BetaResponseModel = "gpt-6-cyber"
@@ -41049,6 +41075,13 @@ type BetaResponsesClientEventResponseCreateParam struct {
 	// and price points. Refer to the
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
+	//
+	// The Daybreak Blue and Daybreak Red latest aliases are deprecated. For
+	// organizations with an approved exception, retirement is scheduled for
+	// 2026-12-14. Use a supported explicit model ID available to your project. For
+	// response creation requests, choose an access_programs.cyber value compatible
+	// with the model and your approved access. See
+	// https://developers.openai.com/api/docs/guides/daybreak.
 	Model BetaResponsesClientEventResponseCreateModel `json:"model,omitzero"`
 	// Options for prompt caching. Supported for `gpt-5.6` and later models. By
 	// default, OpenAI automatically chooses one implicit cache breakpoint. You can add
@@ -41273,6 +41306,13 @@ func (u *BetaResponsesClientEventResponseCreateInputUnionParam) asAny() any {
 // and price points. Refer to the
 // [model guide](https://developers.openai.com/api/docs/models) to browse and
 // compare available models.
+//
+// The Daybreak Blue and Daybreak Red latest aliases are deprecated. For
+// organizations with an approved exception, retirement is scheduled for
+// 2026-12-14. Use a supported explicit model ID available to your project. For
+// response creation requests, choose an access_programs.cyber value compatible
+// with the model and your approved access. See
+// https://developers.openai.com/api/docs/guides/daybreak.
 type BetaResponsesClientEventResponseCreateModel = string
 
 const (
@@ -41643,8 +41683,20 @@ const (
 	// Deprecated: Announced shutdown date: 2026-07-23. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
 	// replacements.
-	BetaResponsesClientEventResponseCreateModelGPT5_1CodexMax        BetaResponsesClientEventResponseCreateModel = "gpt-5.1-codex-max"
+	BetaResponsesClientEventResponseCreateModelGPT5_1CodexMax BetaResponsesClientEventResponseCreateModel = "gpt-5.1-codex-max"
+	// Deprecated: The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are
+	// deprecated. For organizations with an approved exception, retirement is
+	// scheduled for 2026-12-14. Use a supported explicit model ID available to your
+	// project. For response creation requests, choose an access_programs.cyber value
+	// compatible with the model and your approved access. See
+	// https://developers.openai.com/api/docs/guides/daybreak.
 	BetaResponsesClientEventResponseCreateModelGPTDaybreakBlueLatest BetaResponsesClientEventResponseCreateModel = "gpt-daybreak-blue-latest"
+	// Deprecated: The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are
+	// deprecated. For organizations with an approved exception, retirement is
+	// scheduled for 2026-12-14. Use a supported explicit model ID available to your
+	// project. For response creation requests, choose an access_programs.cyber value
+	// compatible with the model and your approved access. See
+	// https://developers.openai.com/api/docs/guides/daybreak.
 	BetaResponsesClientEventResponseCreateModelGPTDaybreakRedLatest  BetaResponsesClientEventResponseCreateModel = "gpt-daybreak-red-latest"
 	BetaResponsesClientEventResponseCreateModelGPT5_6Cyber           BetaResponsesClientEventResponseCreateModel = "gpt-5.6-cyber"
 	BetaResponsesClientEventResponseCreateModelGPT6Cyber             BetaResponsesClientEventResponseCreateModel = "gpt-6-cyber"
@@ -49686,6 +49738,13 @@ type BetaResponseNewParams struct {
 	// and price points. Refer to the
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
+	//
+	// The Daybreak Blue and Daybreak Red latest aliases are deprecated. For
+	// organizations with an approved exception, retirement is scheduled for
+	// 2026-12-14. Use a supported explicit model ID available to your project. For
+	// response creation requests, choose an access_programs.cyber value compatible
+	// with the model and your approved access. See
+	// https://developers.openai.com/api/docs/guides/daybreak.
 	Model BetaResponseNewParamsModel `json:"model,omitzero"`
 	// Options for prompt caching. Supported for `gpt-5.6` and later models. By
 	// default, OpenAI automatically chooses one implicit cache breakpoint. You can add
@@ -49885,6 +49944,13 @@ func (u *BetaResponseNewParamsInputUnion) UnmarshalJSON(data []byte) error {
 // and price points. Refer to the
 // [model guide](https://developers.openai.com/api/docs/models) to browse and
 // compare available models.
+//
+// The Daybreak Blue and Daybreak Red latest aliases are deprecated. For
+// organizations with an approved exception, retirement is scheduled for
+// 2026-12-14. Use a supported explicit model ID available to your project. For
+// response creation requests, choose an access_programs.cyber value compatible
+// with the model and your approved access. See
+// https://developers.openai.com/api/docs/guides/daybreak.
 type BetaResponseNewParamsModel string
 
 const (
@@ -50255,8 +50321,20 @@ const (
 	// Deprecated: Announced shutdown date: 2026-07-23. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
 	// replacements.
-	BetaResponseNewParamsModelGPT5_1CodexMax        BetaResponseNewParamsModel = "gpt-5.1-codex-max"
+	BetaResponseNewParamsModelGPT5_1CodexMax BetaResponseNewParamsModel = "gpt-5.1-codex-max"
+	// Deprecated: The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are
+	// deprecated. For organizations with an approved exception, retirement is
+	// scheduled for 2026-12-14. Use a supported explicit model ID available to your
+	// project. For response creation requests, choose an access_programs.cyber value
+	// compatible with the model and your approved access. See
+	// https://developers.openai.com/api/docs/guides/daybreak.
 	BetaResponseNewParamsModelGPTDaybreakBlueLatest BetaResponseNewParamsModel = "gpt-daybreak-blue-latest"
+	// Deprecated: The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are
+	// deprecated. For organizations with an approved exception, retirement is
+	// scheduled for 2026-12-14. Use a supported explicit model ID available to your
+	// project. For response creation requests, choose an access_programs.cyber value
+	// compatible with the model and your approved access. See
+	// https://developers.openai.com/api/docs/guides/daybreak.
 	BetaResponseNewParamsModelGPTDaybreakRedLatest  BetaResponseNewParamsModel = "gpt-daybreak-red-latest"
 	BetaResponseNewParamsModelGPT5_6Cyber           BetaResponseNewParamsModel = "gpt-5.6-cyber"
 	BetaResponseNewParamsModelGPT6Cyber             BetaResponseNewParamsModel = "gpt-6-cyber"
@@ -50825,6 +50903,13 @@ type BetaResponseCompactParams struct {
 	// and price points. Refer to the
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
+	//
+	// The Daybreak Blue and Daybreak Red latest aliases are deprecated. For
+	// organizations with an approved exception, retirement is scheduled for
+	// 2026-12-14. Use a supported explicit model ID available to your project. For
+	// response creation requests, choose an access_programs.cyber value compatible
+	// with the model and your approved access. See
+	// https://developers.openai.com/api/docs/guides/daybreak.
 	Model BetaResponseCompactParamsModel `json:"model,omitzero" api:"required"`
 	// A system (or developer) message inserted into the model's context. When used
 	// along with `previous_response_id`, the instructions from a previous response
@@ -50905,6 +50990,13 @@ func (r *BetaResponseCompactParams) UnmarshalJSON(data []byte) error {
 // and price points. Refer to the
 // [model guide](https://developers.openai.com/api/docs/models) to browse and
 // compare available models.
+//
+// The Daybreak Blue and Daybreak Red latest aliases are deprecated. For
+// organizations with an approved exception, retirement is scheduled for
+// 2026-12-14. Use a supported explicit model ID available to your project. For
+// response creation requests, choose an access_programs.cyber value compatible
+// with the model and your approved access. See
+// https://developers.openai.com/api/docs/guides/daybreak.
 type BetaResponseCompactParamsModel string
 
 const (
@@ -51275,8 +51367,20 @@ const (
 	// Deprecated: Announced shutdown date: 2026-07-23. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
 	// replacements.
-	BetaResponseCompactParamsModelGPT5_1CodexMax        BetaResponseCompactParamsModel = "gpt-5.1-codex-max"
+	BetaResponseCompactParamsModelGPT5_1CodexMax BetaResponseCompactParamsModel = "gpt-5.1-codex-max"
+	// Deprecated: The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are
+	// deprecated. For organizations with an approved exception, retirement is
+	// scheduled for 2026-12-14. Use a supported explicit model ID available to your
+	// project. For response creation requests, choose an access_programs.cyber value
+	// compatible with the model and your approved access. See
+	// https://developers.openai.com/api/docs/guides/daybreak.
 	BetaResponseCompactParamsModelGPTDaybreakBlueLatest BetaResponseCompactParamsModel = "gpt-daybreak-blue-latest"
+	// Deprecated: The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are
+	// deprecated. For organizations with an approved exception, retirement is
+	// scheduled for 2026-12-14. Use a supported explicit model ID available to your
+	// project. For response creation requests, choose an access_programs.cyber value
+	// compatible with the model and your approved access. See
+	// https://developers.openai.com/api/docs/guides/daybreak.
 	BetaResponseCompactParamsModelGPTDaybreakRedLatest  BetaResponseCompactParamsModel = "gpt-daybreak-red-latest"
 	BetaResponseCompactParamsModelGPT5_6Cyber           BetaResponseCompactParamsModel = "gpt-5.6-cyber"
 	BetaResponseCompactParamsModelGPT6Cyber             BetaResponseCompactParamsModel = "gpt-6-cyber"
