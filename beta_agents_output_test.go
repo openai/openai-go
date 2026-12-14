@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	openai "github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/option"
+	openai "github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/option"
 )
 
 type betaReport struct {
@@ -222,5 +222,23 @@ func TestBetaAgentTypedOutputWithTypedToolHandler(t *testing.T) {
 	wire, err := json.Marshal(posts[1].body)
 	if err != nil || len(posts) != 2 || !strings.Contains(string(wire), `tool_result`) || !strings.Contains(string(wire), `found`) {
 		t.Fatalf("typed receipt not submitted: %s err=%v", wire, err)
+	}
+}
+
+func TestBetaAgentOutputDefinitionNamespaces(t *testing.T) {
+	for _, tt := range []struct {
+		name, schema string
+		valid        bool
+	}{
+		{"mixed namespaces", `{"type":"object","$defs":{"modern":{"type":"string"}},"definitions":{"legacy":{"type":"string"}},"properties":{"a":{"$ref":"#/$defs/modern"},"b":{"$ref":"#/definitions/legacy"}}}`, true},
+		{"legacy cannot use modern", `{"type":"object","$defs":{"name":{"type":"string"}},"properties":{"a":{"$ref":"#/definitions/name"}}}`, false},
+		{"modern cannot use legacy", `{"type":"object","definitions":{"name":{"type":"string"}},"properties":{"a":{"$ref":"#/$defs/name"}}}`, false},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := openai.NewBetaAgentOutput(json.RawMessage(tt.schema), betaReportParser)
+			if (err == nil) != tt.valid {
+				t.Fatalf("NewBetaAgentOutput() error = %v, want valid=%t", err, tt.valid)
+			}
+		})
 	}
 }

@@ -1,14 +1,25 @@
+// Decode a structured Responses final answer into a Go value.
+//
+// Usage (from this directory; requires Go 1.26 or later):
+// Set OPENAI_API_KEY.
+//
+//	go run .
+//
+// See README.md for setup, expected output, and live tests.
 package main
 
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"strings"
+	"time"
 
 	"github.com/invopop/jsonschema"
 	"github.com/openai/openai-go/examples/internal/errutil"
-	"github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/responses"
+	"github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/responses"
 )
 
 // A struct that will be converted to a Structured Outputs response schema.
@@ -24,20 +35,29 @@ type HistoricalComputer struct {
 	NotableFacts []string `json:"notable_facts" jsonschema_description:"A few key facts about the computer"`
 }
 
-type Origin struct {
+// Use an alias so the reflector keeps the description inline with the object.
+type Origin = struct {
 	YearBuilt    int64  `json:"year_of_construction" jsonschema_description:"The year it was made"`
 	Organization string `json:"organization" jsonschema_description:"The organization that was in charge of its development"`
 }
 
 func GenerateSchema[T any]() (map[string]any, error) {
-	// Structured Outputs uses a subset of JSON schema
-	// These flags are necessary to comply with the subset
-	reflector := jsonschema.Reflector{
-		AllowAdditionalProperties: false,
-		DoNotReference:            true,
-	}
+	reflector := jsonschema.Reflector{AllowAdditionalProperties: false}
 	var v T
 	schema := reflector.Reflect(v)
+
+	// Expand only the root object. Recursive fields still need its definition in $defs.
+	if name, ok := strings.CutPrefix(schema.Ref, "#/$defs/"); ok {
+		def := schema.Definitions[name]
+		if def == nil {
+			return nil, fmt.Errorf("missing schema definition for %q", name)
+		}
+		root := *def
+		root.Definitions = schema.Definitions
+		root.Version, root.ID, root.Anchor = schema.Version, schema.ID, schema.Anchor
+		schema = &root
+	}
+
 	data, err := json.Marshal(schema)
 	if err != nil {
 		return nil, fmt.Errorf("marshal JSON schema: %w", err)
@@ -57,7 +77,7 @@ func GenerateSchema[T any]() (map[string]any, error) {
 
 func historicalComputerParams(question string, schema map[string]any) responses.ResponseNewParams {
 	return responses.ResponseNewParams{
-		Model: openai.ChatModelGPT5_2,
+		Model: openai.ChatModelGPT6_2Sol,
 		Input: responses.ResponseNewParamsInputUnion{
 			OfString: openai.String(question),
 		},
@@ -74,14 +94,28 @@ func historicalComputerParams(question string, schema map[string]any) responses.
 	}
 }
 
+// This example expects one JSON text part from a completed final answer.
+func historicalComputerFromResponse(response *responses.Response) (*HistoricalComputer, error) {
+	var computer *HistoricalComputer
+	if err := response.DecodeStructuredOutput(&computer); err != nil {
+		return nil, fmt.Errorf("decode historical computer: %w", err)
+	}
+	// The SDK decodes JSON. This example requires a non-null object.
+	if computer == nil {
+		return nil, errors.New("expected a JSON object, received null")
+	}
+	return computer, nil
+}
+
 func main() {
 	client := openai.NewClient()
-	ctx := context.Background()
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+	defer cancel()
 
 	question := "What computer ran the first neural network?"
 
-	print("> ")
-	println(question)
+	fmt.Print("> ")
+	fmt.Println(question)
 
 	schema, err := GenerateSchema[HistoricalComputer]()
 	if err != nil {
@@ -93,9 +127,8 @@ func main() {
 		panic(errutil.Message(err))
 	}
 
-	// The model responds with a JSON string, so parse it into a struct
-	var historicalComputer HistoricalComputer
-	err = json.Unmarshal([]byte(response.OutputText()), &historicalComputer)
+	// Select the final answer before decoding its JSON into a Go struct.
+	historicalComputer, err := historicalComputerFromResponse(response)
 	if err != nil {
 		panic(errutil.Message(err))
 	}

@@ -5,12 +5,12 @@ package openai
 import (
 	"encoding/json"
 
-	"github.com/openai/openai-go/v3/internal/apijson"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/packages/respjson"
-	"github.com/openai/openai-go/v3/shared/constant"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/packages/respjson"
+	"github.com/openai/openai-go/v4/shared/constant"
 )
 
 // FineTuningMethodService contains methods and other services that help with
@@ -832,7 +832,7 @@ type ReinforcementMethodGraderUnion struct {
 	// This field is from variant [MultiGrader].
 	CalculateOutput string `json:"calculate_output"`
 	// This field is from variant [MultiGrader].
-	Graders MultiGraderGradersUnion `json:"graders"`
+	Graders map[string]MultiGraderGraderUnion `json:"graders"`
 	JSON    struct {
 		Input            respjson.Field
 		Name             respjson.Field
@@ -1016,9 +1016,9 @@ func (u ReinforcementMethodGraderUnionParam) GetCalculateOutput() *string {
 }
 
 // Returns a pointer to the underlying variant's property, if present.
-func (u ReinforcementMethodGraderUnionParam) GetGraders() *MultiGraderGradersUnionParam {
+func (u ReinforcementMethodGraderUnionParam) GetGraders() map[string]MultiGraderGraderUnionParam {
 	if vt := u.OfMultiGrader; vt != nil {
-		return &vt.Graders
+		return vt.Graders
 	}
 	return nil
 }

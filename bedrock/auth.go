@@ -18,8 +18,8 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	v4 "github.com/aws/aws-sdk-go-v2/aws/signer/v4"
 	awsconfig "github.com/aws/aws-sdk-go-v2/config"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
 )
 
 const (
@@ -85,7 +85,9 @@ func newClientOptions(
 	}
 	opts = append(opts, userOpts...)
 	opts = append(opts, requestconfig.WithRequestFinalizer(func(rc *requestconfig.RequestConfig) error {
-		if resolved.mode != authModeSkip && (rc.APIKey != "" || rc.AdminAPIKey != "") {
+		if resolved.mode == authModeSkip {
+			rc.UseSelectedOpenAIWorkloadTransport()
+		} else if rc.APIKey != "" || rc.AdminAPIKey != "" {
 			return errors.New("bedrock: provider authentication cannot be combined with an OpenAI API key; configure authentication in `bedrock.Config`")
 		}
 		if !sameBaseURL(rc.BaseURL, resolved.baseURL) {
@@ -479,7 +481,7 @@ func bearerMiddleware(baseURL *url.URL, provider TokenProvider) option.Middlewar
 
 		token, err := provider(req.Context())
 		if err != nil {
-			return nil, &safeError{message: "bedrock: failed to resolve a bearer credential", cause: err}
+			return nil, requestconfig.MarkAuthenticationFailure(req.Context(), &safeError{message: "bedrock: failed to resolve a bearer credential", cause: err})
 		}
 		token = strings.TrimSpace(token)
 		if token == "" {
@@ -520,7 +522,7 @@ func endpointSigV4Middleware(baseURL *url.URL, cfg aws.Config, signer httpSigner
 		}
 		credentials, err := cfg.Credentials.Retrieve(req.Context())
 		if err != nil {
-			return nil, &safeError{message: credentialResolutionMessage, cause: err}
+			return nil, requestconfig.MarkAuthenticationFailure(req.Context(), &safeError{message: credentialResolutionMessage, cause: err})
 		}
 		if strings.TrimSpace(credentials.AccessKeyID) == "" || strings.TrimSpace(credentials.SecretAccessKey) == "" {
 			return nil, requestconfig.WithNoRetryError(errors.New(credentialResolutionMessage))
@@ -542,7 +544,7 @@ func endpointSigV4Middleware(baseURL *url.URL, cfg aws.Config, signer httpSigner
 		signErr := signer.SignHTTP(req.Context(), credentials, req, encodedHash, service, cfg.Region, now().UTC())
 		req.ContentLength = contentLength
 		if signErr != nil {
-			return nil, &safeError{message: "bedrock: failed to sign request", cause: signErr}
+			return nil, requestconfig.MarkAuthenticationFailure(req.Context(), &safeError{message: "bedrock: failed to sign request", cause: signErr})
 		}
 		return next(req)
 	}

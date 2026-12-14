@@ -8,9 +8,9 @@ import (
 	"os"
 	"testing"
 
-	"github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/internal/testutil"
-	"github.com/openai/openai-go/v3/option"
+	"github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/internal/testutil"
+	"github.com/openai/openai-go/v4/option"
 )
 
 func TestBetaResponseNewWithOptionalParams(t *testing.T) {
@@ -32,6 +32,10 @@ func TestBetaResponseNewWithOptionalParams(t *testing.T) {
 			Cyber: "standard",
 		},
 		Background: openai.Bool(true),
+		BackgroundOptions: openai.BetaResponseNewParamsBackgroundOptions{
+			CompletionWindow: "soonest",
+			ContinuationID:   openai.String("continuation_id"),
+		},
 		ContextManagement: []openai.BetaResponseNewParamsContextManagement{{
 			Type:             "compaction",
 			CompactThreshold: openai.Int(1000),
@@ -39,9 +43,12 @@ func TestBetaResponseNewWithOptionalParams(t *testing.T) {
 		Conversation: openai.BetaResponseNewParamsConversationUnion{
 			OfString: openai.String("string"),
 		},
+		Image: openai.BetaResponseNewParamsImage{
+			ContextCompression: "auto",
+		},
 		Include: []openai.BetaResponseIncludable{openai.BetaResponseIncludableFileSearchCallResults},
 		Input: openai.BetaResponseNewParamsInputUnion{
-			OfString: openai.String("string"),
+			OfString: openai.String("Write a one-sentence bedtime story about a unicorn."),
 		},
 		Instructions:    openai.String("instructions"),
 		MaxOutputTokens: openai.Int(16),
@@ -49,7 +56,7 @@ func TestBetaResponseNewWithOptionalParams(t *testing.T) {
 		Metadata: map[string]string{
 			"foo": "string",
 		},
-		Model: openai.BetaResponseNewParamsModelGPT6Astra,
+		Model: openai.BetaResponseNewParamsModelGPT6_3Astra,
 		Moderation: openai.BetaResponseNewParamsModeration{
 			Model: "model",
 			Policy: openai.BetaResponseNewParamsModerationPolicy{
@@ -62,7 +69,7 @@ func TestBetaResponseNewWithOptionalParams(t *testing.T) {
 			},
 		},
 		MultiAgent: openai.BetaResponseNewParamsMultiAgent{
-			Enabled:                true,
+			Enabled:                openai.Bool(true),
 			MaxConcurrentSubagents: openai.Int(1),
 		},
 		ParallelToolCalls:  openai.Bool(true),
@@ -85,15 +92,23 @@ func TestBetaResponseNewWithOptionalParams(t *testing.T) {
 		},
 		PromptCacheRetention: openai.BetaResponseNewParamsPromptCacheRetentionInMemory,
 		Reasoning: openai.BetaResponseNewParamsReasoning{
-			Context:         "auto",
-			Effort:          "none",
+			Context: "auto",
+			Effort:  "none",
+			Experimental: openai.BetaResponseNewParamsReasoningExperimental{
+				Persistent: openai.BetaResponseNewParamsReasoningExperimentalPersistent{
+					Deadline: "24h",
+				},
+			},
 			GenerateSummary: "auto",
 			Mode:            "standard",
 			Summary:         "auto",
 		},
 		SafetyIdentifier: openai.String("safety-identifier-1234"),
 		ServiceTier:      openai.BetaResponseNewParamsServiceTierAuto,
-		Store:            openai.Bool(true),
+		StorageRouting: openai.BetaResponseNewParamsStorageRouting{
+			RoutingKey: openai.String("x"),
+		},
+		Store: openai.Bool(true),
 		StreamOptions: openai.BetaResponseNewParamsStreamOptions{
 			IncludeObfuscation: openai.Bool(true),
 		},
@@ -247,6 +262,9 @@ func TestBetaResponseCompactWithOptionalParams(t *testing.T) {
 	)
 	_, err := client.Beta.Responses.Compact(context.TODO(), openai.BetaResponseCompactParams{
 		Model: openai.BetaResponseCompactParamsModelGPT6Astra,
+		Image: openai.BetaResponseCompactParamsImage{
+			ContextCompression: "auto",
+		},
 		Input: openai.BetaResponseCompactParamsInputUnion{
 			OfString: openai.String("string"),
 		},
@@ -258,8 +276,37 @@ func TestBetaResponseCompactWithOptionalParams(t *testing.T) {
 			Ttl:  "30m",
 		},
 		PromptCacheRetention: openai.BetaResponseCompactParamsPromptCacheRetentionInMemory,
-		ServiceTier:          openai.BetaResponseCompactParamsServiceTierAuto,
-		Betas:                []string{"responses_multi_agent=v1"},
+		Reasoning: openai.BetaResponseCompactParamsReasoning{
+			Context: "auto",
+			Effort:  "none",
+			Experimental: openai.BetaResponseCompactParamsReasoningExperimental{
+				Persistent: openai.BetaResponseCompactParamsReasoningExperimentalPersistent{
+					Deadline: "24h",
+				},
+			},
+			GenerateSummary: "auto",
+			Mode:            "standard",
+			Summary:         "auto",
+		},
+		SafetyIdentifier: openai.String("safety_identifier"),
+		ServiceTier:      openai.BetaResponseCompactParamsServiceTierAuto,
+		Tools: []openai.BetaToolUnionParam{{
+			OfFunction: &openai.BetaFunctionToolParam{
+				Name: "name",
+				Parameters: map[string]any{
+					"foo": "bar",
+				},
+				Strict:         openai.Bool(true),
+				AllowedCallers: []string{"direct"},
+				Async:          openai.Bool(true),
+				DeferLoading:   openai.Bool(true),
+				Description:    openai.String("description"),
+				OutputSchema: map[string]any{
+					"foo": "bar",
+				},
+			},
+		}},
+		Betas: []string{"responses_multi_agent=v1"},
 	})
 	if err != nil {
 		var apierr *openai.Error

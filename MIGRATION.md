@@ -1,6 +1,25 @@
 # OpenAI Go Migration Guide
 
-<a href="https://pkg.go.dev/github.com/openai/openai-go/v3"><img src="https://pkg.go.dev/badge/github.com/openai/openai-go.svg" alt="Go Reference"></a>
+For changes from v3 to v4, read the [Go SDK v4 migration guide](docs/MIGRATION_4.0.0.md).
+
+These links preserve the previous v4 section URLs:
+
+- <a id="update-the-module-path"></a>[Upgrade from v3](docs/MIGRATION_4.0.0.md#upgrade-from-v3)
+- <a id="float-and-encoded-embeddings-in-v4"></a>[Embeddings](docs/MIGRATION_4.0.0.md#embeddings)
+- <a id="named-multigrader-entries-in-v4"></a>[Named graders](docs/MIGRATION_4.0.0.md#named-graders)
+- <a id="go-v4-breaking-change-azure-identity-version-selection"></a>[Azure Identity](docs/MIGRATION_4.0.0.md#azure-identity)
+- <a id="retired-chat-model-constants-in-v4"></a>[Retired Chat Completions models](docs/MIGRATION_4.0.0.md#retired-chat-completions-models)
+- <a id="assistants-and-threads-in-v4"></a>[Assistants and Threads](docs/MIGRATION_4.0.0.md#assistants-and-threads)
+- <a id="go-v4-removes-the-videos-api"></a>[Videos](docs/MIGRATION_4.0.0.md#videos)
+- <a id="typed-headers-and-per-call-options-in-v4"></a>[Typed headers and per-call options](docs/MIGRATION_4.0.0.md#typed-headers-and-per-call-options)
+- <a id="workload-identity-token-reuse"></a>[Workload identity token reuse](docs/MIGRATION_4.0.0.md#workload-identity-token-reuse)
+- <a id="live-responses-delegation-tool-choices"></a>[Live Responses delegation tool choices](docs/MIGRATION_4.0.0.md#live-responses-delegation-tool-choices)
+- <a id="retained-messages-in-compaction-output"></a>[Compaction output](docs/MIGRATION_4.0.0.md#compaction-output)
+- <a id="typed-live-decisions-items-and-questions"></a>[Live Decisions items and questions](docs/MIGRATION_4.0.0.md#live-decisions-items-and-questions)
+
+## Earlier SDK changes
+
+The following sections describe an older SDK migration. For v4 changes, use the guide above.
 
 This SDK includes breaking changes to improve the ergonomics of constructing parameters and accessing responses.
 
@@ -82,8 +101,9 @@ In all cases other than optional primitives, `openai.F()` can simply be removed.
 For optional primitive types, such as `param.Opt[string]`, you can use `openai.String(string)` to construct the value.
 Similar functions exist for other primitive types like `openai.Int(int)`, `openai.Bool(bool)`, etc.
 
-`omitzero` is used for fields whose type is either a struct, slice, map, string enum,
-or wrapped optional primitive (e.g. `param.Opt[T]`). Required primitive fields don't use `omitzero`.
+`omitzero` is used for optional structs, slices, maps, string enums, and wrapped
+optional primitives (e.g. `param.Opt[T]`). In v4, required objects and required
+primitive fields do not use `omitzero`.
 
 **Example User Code: Constructing a request**
 
@@ -130,7 +150,7 @@ type FooParams struct {
 +    Map map[string]BarParam              `json"map,omitzero"`
 
 -    RequiredObject param.Field[BarParam] `json:"required_object,required"`
-+    RequiredObject BarParam              `json:"required_object,omitzero,required"`
++    RequiredObject BarParam              `json:"required_object,required"`
 
 -    OptionalObject param.Field[BarParam] `json:"optional_object"`
 +    OptionalObject BarParam              `json:"optional_object,omitzero"`
@@ -281,4 +301,4 @@ The `.RawJSON()` method has moved to the parent of the `.JSON` property.
 + resp.Foo.RawJSON()
 ```
 
-[^1]: The SDK doesn't require Go 1.24, despite supporting the `omitzero` feature
+[^1]: Go added `omitzero` in Go 1.24. The current SDK requires Go 1.26 or later.

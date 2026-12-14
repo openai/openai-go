@@ -6,17 +6,19 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"slices"
 
-	"github.com/openai/openai-go/v3/internal/apijson"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/packages/respjson"
-	"github.com/openai/openai-go/v3/responses"
-	"github.com/openai/openai-go/v3/shared"
-	"github.com/openai/openai-go/v3/shared/constant"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/packages/respjson"
+	"github.com/openai/openai-go/v4/responses"
+	"github.com/openai/openai-go/v4/shared"
+	"github.com/openai/openai-go/v4/shared/constant"
+	"github.com/tidwall/gjson"
 )
 
 // Manage conversations and conversation items.
@@ -105,9 +107,9 @@ type ComputerScreenshotContent struct {
 	// Specifies the event type. For a computer screenshot, this property is always set
 	// to `computer_screenshot`.
 	Type constant.ComputerScreenshot `json:"type" default:"computer_screenshot"`
-	// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-	// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-	// token block.
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
 	PromptCacheBreakpoint ComputerScreenshotContentPromptCacheBreakpoint `json:"prompt_cache_breakpoint"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -138,15 +140,20 @@ const (
 	ComputerScreenshotContentDetailOriginal ComputerScreenshotContentDetail = "original"
 )
 
-// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-// token block.
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
 type ComputerScreenshotContentPromptCacheBreakpoint struct {
 	// The breakpoint mode. Always `explicit`.
 	Mode constant.Explicit `json:"mode" default:"explicit"`
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Mode        respjson.Field
+		Ttl         respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -416,8 +423,10 @@ func (r *MessageContentUnion) UnmarshalJSON(data []byte) error {
 type MessageContentUnionPromptCacheBreakpoint struct {
 	// This field is from variant [responses.ResponseInputTextPromptCacheBreakpoint].
 	Mode constant.Explicit `json:"mode"`
+	Ttl  string            `json:"ttl"`
 	JSON struct {
 		Mode respjson.Field
+		Ttl  respjson.Field
 		raw  string
 	} `json:"-"`
 }
@@ -524,12 +533,13 @@ func (r *TextContent) UnmarshalJSON(data []byte) error {
 }
 
 type ConversationNewParams struct {
+	// A stable identifier used for safety monitoring and abuse detection.
+	SafetyIdentifier param.Opt[string] `json:"safety_identifier,omitzero"`
 	// Initial items to include in the conversation context. You may add up to 20 items
 	// at a time.
 	Items []responses.ResponseInputItemUnionParam `json:"items,omitzero"`
 	// Set of 16 key-value pairs that can be attached to an object. This can be useful
-	// for storing additional information about the object in a structured format, and
-	// querying for objects via API or the dashboard.
+	// for storing additional information about the object in a structured format.
 	//
 	// Keys are strings with a maximum length of 64 characters. Values are strings with
 	// a maximum length of 512 characters.
@@ -539,7 +549,27 @@ type ConversationNewParams struct {
 
 func (r ConversationNewParams) MarshalJSON() (data []byte, err error) {
 	type shadow ConversationNewParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	// ToParam may preserve a raw JSON override instead of populating the
+	// typed fields. Check the tags on the actual request in either case.
+	data, err = param.MarshalObject(r, (*shadow)(&r))
+	if err != nil {
+		return nil, err
+	}
+	for _, kind := range gjson.GetBytes(data, "items.#.type").Array() {
+		switch kind.Str {
+		case "configuration_update", "clock_call", "clock_call_output", "current_time_reminder", "reasoning_deadline":
+			return nil, fmt.Errorf("ConversationNewParams.Items: %s is not supported in Conversations", kind.Str)
+		case "video_metadata_call", "video_metadata_call_output", "video_read_call", "video_read_call_output":
+			return nil, fmt.Errorf("ConversationNewParams: %s is not supported here", kind.Str)
+		}
+	}
+	if gjson.GetBytes(data, `items.#(content.#(type=="input_audio")).content.#`).Exists() {
+		return nil, fmt.Errorf("ConversationNewParams: input_audio is not supported here")
+	}
+	if gjson.GetBytes(data, `items.#(content.#(type=="input_video_reference")).content.#`).Exists() {
+		return nil, fmt.Errorf("ConversationNewParams: input_video_reference is not supported here")
+	}
+	return data, nil
 }
 func (r *ConversationNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

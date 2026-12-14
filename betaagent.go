@@ -12,14 +12,14 @@ import (
 	"net/url"
 	"slices"
 
-	"github.com/openai/openai-go/v3/internal/apijson"
-	"github.com/openai/openai-go/v3/internal/apiquery"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/pagination"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/packages/respjson"
-	"github.com/openai/openai-go/v3/shared/constant"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/apiquery"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/pagination"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/packages/respjson"
+	"github.com/openai/openai-go/v4/shared/constant"
 )
 
 // BetaAgentService contains methods and other services that help with interacting
@@ -29,10 +29,13 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewBetaAgentService] method instead.
 type BetaAgentService struct {
-	Options      []option.RequestOption
-	Environments BetaAgentEnvironmentService
-	Vaults       BetaAgentVaultService
-	Sessions     BetaAgentSessionService
+	Options       []option.RequestOption
+	Automations   BetaAgentAutomationService
+	Environments  BetaAgentEnvironmentService
+	HistoryStores BetaAgentHistoryStoreService
+	MemoryStores  BetaAgentMemoryStoreService
+	Vaults        BetaAgentVaultService
+	Sessions      BetaAgentSessionService
 }
 
 // NewBetaAgentService generates a new service that applies the given options to
@@ -41,7 +44,10 @@ type BetaAgentService struct {
 func NewBetaAgentService(opts ...option.RequestOption) (r BetaAgentService) {
 	r = BetaAgentService{}
 	r.Options = requestconfig.InheritedOptions(opts...)
+	r.Automations = NewBetaAgentAutomationService(opts...)
 	r.Environments = NewBetaAgentEnvironmentService(opts...)
+	r.HistoryStores = NewBetaAgentHistoryStoreService(opts...)
+	r.MemoryStores = NewBetaAgentMemoryStoreService(opts...)
 	r.Vaults = NewBetaAgentVaultService(opts...)
 	r.Sessions = NewBetaAgentSessionService(opts...)
 	return
@@ -160,6 +166,10 @@ type Agent struct {
 	Tools []PersistedAgentToolUnion `json:"tools" api:"required"`
 	// The Unix timestamp, in seconds, when the agent was last updated.
 	UpdatedAt int64 `json:"updated_at" api:"required"`
+	// The effective context compaction settings.
+	Compaction AgentCompaction `json:"compaction"`
+	// The effective experimental settings for the agent.
+	Experimental AgentExperimental `json:"experimental"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID           respjson.Field
@@ -175,6 +185,8 @@ type Agent struct {
 		Text         respjson.Field
 		Tools        respjson.Field
 		UpdatedAt    respjson.Field
+		Compaction   respjson.Field
+		Experimental respjson.Field
 		ExtraFields  map[string]respjson.Field
 		raw          string
 	} `json:"-"`
@@ -197,6 +209,42 @@ const (
 	AgentServiceTierFast      AgentServiceTier = "fast"
 	AgentServiceTierUltrafast AgentServiceTier = "ultrafast"
 )
+
+// The effective context compaction settings.
+type AgentCompaction struct {
+	// Always false. Context compaction is blocking.
+	Async bool `json:"async" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Async       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentCompaction) RawJSON() string { return r.JSON.raw }
+func (r *AgentCompaction) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The effective experimental settings for the agent.
+type AgentExperimental struct {
+	// Whether the model receives periodic current-time reminders.
+	TimeAwareness bool `json:"time_awareness" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		TimeAwareness respjson.Field
+		ExtraFields   map[string]respjson.Field
+		raw           string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentExperimental) RawJSON() string { return r.JSON.raw }
+func (r *AgentExperimental) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
 
 func NewAgentBrowserAuthenticationCancelParam() AgentBrowserAuthenticationCancelParam {
 	return AgentBrowserAuthenticationCancelParam{
@@ -623,6 +671,24 @@ const (
 	AgentFunctionCallStatusIncomplete AgentFunctionCallStatus = "incomplete"
 )
 
+// The properties Text, Type are required.
+type AgentInputTextPartParam struct {
+	Text string `json:"text" api:"required"`
+	// The type of the object. Always `input_text`.
+	//
+	// This field can be elided, and will marshal its zero value as "input_text".
+	Type constant.InputText `json:"type" default:"input_text"`
+	paramObj
+}
+
+func (r AgentInputTextPartParam) MarshalJSON() (data []byte, err error) {
+	type shadow AgentInputTextPartParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *AgentInputTextPartParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // A request to interrupt a subagent's current turn. The subagent remains
 // available.
 type AgentInterruptSubagentCallItem struct {
@@ -719,6 +785,8 @@ type AgentOutputCommandExecutionOutputDeltaEvent struct {
 	TurnID string `json:"turn_id" api:"required"`
 	// The type of the object. Always `agent.output.command_execution_output.delta`.
 	Type constant.AgentOutputCommandExecutionOutputDelta `json:"type" default:"agent.output.command_execution_output.delta"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Delta       respjson.Field
@@ -728,6 +796,7 @@ type AgentOutputCommandExecutionOutputDeltaEvent struct {
 		SessionID   respjson.Field
 		TurnID      respjson.Field
 		Type        respjson.Field
+		Obfuscation respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -1223,6 +1292,24 @@ const (
 	AgentOutputItemStatusIncomplete AgentOutputItemStatus = "incomplete"
 )
 
+// The properties Text, Type are required.
+type AgentOutputTextPartParam struct {
+	Text string `json:"text" api:"required"`
+	// The type of the object. Always `output_text`.
+	//
+	// This field can be elided, and will marshal its zero value as "output_text".
+	Type constant.OutputText `json:"type" default:"output_text"`
+	paramObj
+}
+
+func (r AgentOutputTextPartParam) MarshalJSON() (data []byte, err error) {
+	type shadow AgentOutputTextPartParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *AgentOutputTextPartParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // The reasoning configuration used by an agent.
 type AgentReasoning struct {
 	// The requested reasoning effort, or `null` when the model selects its own
@@ -1442,35 +1529,51 @@ type AgentSession struct {
 	Object constant.AgentSession `json:"object" default:"agent.session"`
 	// Actions that must be completed before the session can continue.
 	RequiredActions []AgentSessionRequiredActionUnion `json:"required_actions" api:"required"`
+	// Spending limit and best-effort consumption, in USD cents. The limit is null for
+	// an unlimited session. Consumption is null when unavailable.
+	SpendControl AgentSessionSpendControl `json:"spend_control" api:"required"`
 	// The current status of the session.
 	//
-	// Any of "idle", "in_progress", "requires_action", "failed".
+	// Any of "idle", "in_progress", "requires_action", "failed", "budget_reached".
 	Status AgentSessionStatus `json:"status" api:"required"`
-	// Best-effort token usage for the session, or null if unknown. Recorded usage may
-	// change.
+	// Best-effort token usage for the session, including its subagents, or null if
+	// unknown. Recorded usage may change.
 	Usage TokenUsage `json:"usage" api:"required"`
 	// The IDs of vaults made available to the session.
 	VaultIDs []string `json:"vault_ids" api:"required"`
-	// Configured spending limit and best-effort consumption, in USD cents. Unlimited
-	// sessions omit this object.
-	SpendControl AgentSessionSpendControl `json:"spend_control"`
+	// Access programs explicitly selected for this session. Omitted when the session
+	// uses the model default.
+	AccessPrograms AgentSessionAccessPrograms `json:"access_programs"`
+	// Inactivity timeout, or null if the session does not expire.
+	ExpiresAfter AgentSessionExpiration `json:"expires_after" api:"nullable"`
+	// Default prompt cache lifetime for turns in this session, when configured.
+	PromptCacheOptions AgentSessionPromptCacheOptions `json:"prompt_cache_options" api:"nullable"`
+	// Review applied to eligible actions in this session. Omitted when review is none
+	// and automatic review is not enabled. Omission means none.
+	//
+	// Any of "none", "auto_review".
+	Review AgentSessionReview `json:"review"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		ID              respjson.Field
-		Agent           respjson.Field
-		CreatedAt       respjson.Field
-		Environment     respjson.Field
-		Error           respjson.Field
-		LastActiveAt    respjson.Field
-		Metadata        respjson.Field
-		Object          respjson.Field
-		RequiredActions respjson.Field
-		Status          respjson.Field
-		Usage           respjson.Field
-		VaultIDs        respjson.Field
-		SpendControl    respjson.Field
-		ExtraFields     map[string]respjson.Field
-		raw             string
+		ID                 respjson.Field
+		Agent              respjson.Field
+		CreatedAt          respjson.Field
+		Environment        respjson.Field
+		Error              respjson.Field
+		LastActiveAt       respjson.Field
+		Metadata           respjson.Field
+		Object             respjson.Field
+		RequiredActions    respjson.Field
+		SpendControl       respjson.Field
+		Status             respjson.Field
+		Usage              respjson.Field
+		VaultIDs           respjson.Field
+		AccessPrograms     respjson.Field
+		ExpiresAfter       respjson.Field
+		PromptCacheOptions respjson.Field
+		Review             respjson.Field
+		ExtraFields        map[string]respjson.Field
+		raw                string
 	} `json:"-"`
 }
 
@@ -1503,6 +1606,10 @@ type AgentSessionAgent struct {
 	Text AgentText `json:"text" api:"required"`
 	// Tools available to the agent.
 	Tools []AgentToolUnion `json:"tools" api:"required"`
+	// The effective context compaction settings.
+	Compaction AgentSessionAgentCompaction `json:"compaction"`
+	// The effective experimental settings for the agent.
+	Experimental AgentSessionAgentExperimental `json:"experimental"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID           respjson.Field
@@ -1514,6 +1621,8 @@ type AgentSessionAgent struct {
 		ServiceTier  respjson.Field
 		Text         respjson.Field
 		Tools        respjson.Field
+		Compaction   respjson.Field
+		Experimental respjson.Field
 		ExtraFields  map[string]respjson.Field
 		raw          string
 	} `json:"-"`
@@ -1525,7 +1634,44 @@ func (r *AgentSessionAgent) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// The effective context compaction settings.
+type AgentSessionAgentCompaction struct {
+	// Always false. Context compaction is blocking.
+	Async bool `json:"async" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Async       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentSessionAgentCompaction) RawJSON() string { return r.JSON.raw }
+func (r *AgentSessionAgentCompaction) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The effective experimental settings for the agent.
+type AgentSessionAgentExperimental struct {
+	// Whether the model receives periodic current-time reminders.
+	TimeAwareness bool `json:"time_awareness" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		TimeAwareness respjson.Field
+		ExtraFields   map[string]respjson.Field
+		raw           string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentSessionAgentExperimental) RawJSON() string { return r.JSON.raw }
+func (r *AgentSessionAgentExperimental) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // AgentSessionRequiredActionUnion contains all possible properties and values from
+// [AgentSessionRequiredActionMcpApprovalRequest],
 // [AgentSessionRequiredActionComputerUseApprovalRequest],
 // [AgentSessionRequiredActionFunctionCall],
 // [AgentSessionRequiredActionEnvironmentConnection].
@@ -1534,14 +1680,13 @@ func (r *AgentSessionAgent) UnmarshalJSON(data []byte) error {
 //
 // Use the methods beginning with 'As' to cast the union to one of its variants.
 type AgentSessionRequiredActionUnion struct {
-	// This field is from variant
-	// [AgentSessionRequiredActionComputerUseApprovalRequest].
-	Request AgentSessionRequiredActionComputerUseApprovalRequestRequestUnion `json:"request"`
-	// This field is from variant
-	// [AgentSessionRequiredActionComputerUseApprovalRequest].
-	RequestID string `json:"request_id"`
-	TurnID    string `json:"turn_id"`
-	// Any of "computer_use_approval_request", "function_call",
+	// This field uses the type from
+	// [AgentSessionRequiredActionComputerUseApprovalRequest]. For the variant-specific
+	// Request, use [AgentSessionRequiredActionUnion.AsMcpApprovalRequest].
+	Request   AgentSessionRequiredActionComputerUseApprovalRequestRequestUnion `json:"request"`
+	RequestID string                                                           `json:"request_id"`
+	TurnID    string                                                           `json:"turn_id"`
+	// Any of "mcp_approval_request", "computer_use_approval_request", "function_call",
 	// "environment_connection".
 	Type string `json:"type"`
 	// This field is from variant [AgentSessionRequiredActionFunctionCall].
@@ -1572,6 +1717,7 @@ type anyAgentSessionRequiredAction interface {
 	implAgentSessionRequiredActionUnion()
 }
 
+func (AgentSessionRequiredActionMcpApprovalRequest) implAgentSessionRequiredActionUnion()         {}
 func (AgentSessionRequiredActionComputerUseApprovalRequest) implAgentSessionRequiredActionUnion() {}
 func (AgentSessionRequiredActionFunctionCall) implAgentSessionRequiredActionUnion()               {}
 func (AgentSessionRequiredActionEnvironmentConnection) implAgentSessionRequiredActionUnion()      {}
@@ -1579,6 +1725,7 @@ func (AgentSessionRequiredActionEnvironmentConnection) implAgentSessionRequiredA
 // Use the following switch statement to find the correct variant
 //
 //	switch variant := AgentSessionRequiredActionUnion.AsAny().(type) {
+//	case openai.AgentSessionRequiredActionMcpApprovalRequest:
 //	case openai.AgentSessionRequiredActionComputerUseApprovalRequest:
 //	case openai.AgentSessionRequiredActionFunctionCall:
 //	case openai.AgentSessionRequiredActionEnvironmentConnection:
@@ -1587,6 +1734,8 @@ func (AgentSessionRequiredActionEnvironmentConnection) implAgentSessionRequiredA
 //	}
 func (u AgentSessionRequiredActionUnion) AsAny() anyAgentSessionRequiredAction {
 	switch u.Type {
+	case "mcp_approval_request":
+		return u.AsMcpApprovalRequest()
 	case "computer_use_approval_request":
 		return u.AsComputerUseApprovalRequest()
 	case "function_call":
@@ -1595,6 +1744,11 @@ func (u AgentSessionRequiredActionUnion) AsAny() anyAgentSessionRequiredAction {
 		return u.AsEnvironmentConnection()
 	}
 	return nil
+}
+
+func (u AgentSessionRequiredActionUnion) AsMcpApprovalRequest() (v AgentSessionRequiredActionMcpApprovalRequest) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
 }
 
 func (u AgentSessionRequiredActionUnion) AsComputerUseApprovalRequest() (v AgentSessionRequiredActionComputerUseApprovalRequest) {
@@ -1616,6 +1770,61 @@ func (u AgentSessionRequiredActionUnion) AsEnvironmentConnection() (v AgentSessi
 func (u AgentSessionRequiredActionUnion) RawJSON() string { return u.JSON.raw }
 
 func (r *AgentSessionRequiredActionUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Respond to an MCP tool-call approval request.
+type AgentSessionRequiredActionMcpApprovalRequest struct {
+	// Information for presenting an MCP approval.
+	Request AgentSessionRequiredActionMcpApprovalRequestRequest `json:"request" api:"required"`
+	// The opaque approval ID to echo when responding.
+	RequestID string `json:"request_id" api:"required"`
+	// The turn that requested approval.
+	TurnID string `json:"turn_id" api:"required"`
+	// The type of the object. Always `mcp_approval_request`.
+	Type constant.McpApprovalRequest `json:"type" default:"mcp_approval_request"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Request     respjson.Field
+		RequestID   respjson.Field
+		TurnID      respjson.Field
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentSessionRequiredActionMcpApprovalRequest) RawJSON() string { return r.JSON.raw }
+func (r *AgentSessionRequiredActionMcpApprovalRequest) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Information for presenting an MCP approval.
+type AgentSessionRequiredActionMcpApprovalRequestRequest struct {
+	// The tool arguments as JSON, or null when CCA does not provide them.
+	Arguments any    `json:"arguments" api:"required"`
+	Message   string `json:"message" api:"required"`
+	// The tool name, or null when CCA does not provide it.
+	Name        string `json:"name" api:"required"`
+	ServerLabel string `json:"server_label" api:"required"`
+	// The type of the object. Always `mcp_tool_call`.
+	Type constant.McpToolCall `json:"type" default:"mcp_tool_call"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Arguments   respjson.Field
+		Message     respjson.Field
+		Name        respjson.Field
+		ServerLabel respjson.Field
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentSessionRequiredActionMcpApprovalRequestRequest) RawJSON() string { return r.JSON.raw }
+func (r *AgentSessionRequiredActionMcpApprovalRequestRequest) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -1897,22 +2106,13 @@ func (r *AgentSessionRequiredActionEnvironmentConnection) UnmarshalJSON(data []b
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// The current status of the session.
-type AgentSessionStatus string
-
-const (
-	AgentSessionStatusIdle           AgentSessionStatus = "idle"
-	AgentSessionStatusInProgress     AgentSessionStatus = "in_progress"
-	AgentSessionStatusRequiresAction AgentSessionStatus = "requires_action"
-	AgentSessionStatusFailed         AgentSessionStatus = "failed"
-)
-
-// Configured spending limit and best-effort consumption, in USD cents. Unlimited
-// sessions omit this object.
+// Spending limit and best-effort consumption, in USD cents. The limit is null for
+// an unlimited session. Consumption is null when unavailable.
 type AgentSessionSpendControl struct {
-	// Best-effort recorded spend floored to whole USD cents, or null when unavailable.
+	// Best-effort recorded spend for the session, including its subagents, floored to
+	// whole USD cents. Null when unavailable.
 	Consumed int64 `json:"consumed" api:"required"`
-	// The configured positive limit in USD cents.
+	// The configured positive limit in USD cents, or null when unlimited.
 	Limit int64 `json:"limit" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -1928,6 +2128,65 @@ func (r AgentSessionSpendControl) RawJSON() string { return r.JSON.raw }
 func (r *AgentSessionSpendControl) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
+
+// The current status of the session.
+type AgentSessionStatus string
+
+const (
+	AgentSessionStatusIdle           AgentSessionStatus = "idle"
+	AgentSessionStatusInProgress     AgentSessionStatus = "in_progress"
+	AgentSessionStatusRequiresAction AgentSessionStatus = "requires_action"
+	AgentSessionStatusFailed         AgentSessionStatus = "failed"
+	AgentSessionStatusBudgetReached  AgentSessionStatus = "budget_reached"
+)
+
+// Access programs explicitly selected for this session. Omitted when the session
+// uses the model default.
+type AgentSessionAccessPrograms struct {
+	// The cyber access program explicitly selected for this session.
+	//
+	// Any of "standard", "daybreak_blue", "daybreak_red".
+	Cyber string `json:"cyber" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Cyber       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentSessionAccessPrograms) RawJSON() string { return r.JSON.raw }
+func (r *AgentSessionAccessPrograms) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Default prompt cache lifetime for turns in this session, when configured.
+type AgentSessionPromptCacheOptions struct {
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Ttl         respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentSessionPromptCacheOptions) RawJSON() string { return r.JSON.raw }
+func (r *AgentSessionPromptCacheOptions) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Review applied to eligible actions in this session. Omitted when review is none
+// and automatic review is not enabled. Omission means none.
+type AgentSessionReview string
+
+const (
+	AgentSessionReviewNone       AgentSessionReview = "none"
+	AgentSessionReviewAutoReview AgentSessionReview = "auto_review"
+)
 
 // An assistant message produced by the agent.
 type AgentSessionAssistantMessage struct {
@@ -1977,6 +2236,445 @@ const (
 	AgentSessionAssistantMessagePhaseFinalAnswer AgentSessionAssistantMessagePhase = "final_answer"
 )
 
+// Emitted when a session pauses because its spending limit was reached.
+type AgentSessionBudgetReachedEvent struct {
+	// The unique ID of the event.
+	EventID string `json:"event_id" api:"required"`
+	// The paused session.
+	Session AgentSession `json:"session" api:"required"`
+	// The type of the object. Always `agent.session.budget_reached`.
+	Type constant.AgentSessionBudgetReached `json:"type" default:"agent.session.budget_reached"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		EventID     respjson.Field
+		Session     respjson.Field
+		Type        respjson.Field
+		Obfuscation respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentSessionBudgetReachedEvent) RawJSON() string { return r.JSON.raw }
+func (r *AgentSessionBudgetReachedEvent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The properties Content, Role are required.
+type AgentSessionCreateAssistantMessageParam struct {
+	Content AgentSessionCreateAssistantMessageContentUnionParam `json:"content,omitzero" api:"required"`
+	// The phase of an assistant message.
+	//
+	// Any of "commentary", "final_answer".
+	Phase AgentSessionCreateAssistantMessagePhase `json:"phase,omitzero"`
+	// The type of a message item.
+	//
+	// Any of "message".
+	Type AgentSessionCreateAssistantMessageType `json:"type,omitzero"`
+	// The type of the object. Always `assistant`.
+	//
+	// This field can be elided, and will marshal its zero value as "assistant".
+	Role constant.Assistant `json:"role" default:"assistant"`
+	paramObj
+}
+
+func (r AgentSessionCreateAssistantMessageParam) MarshalJSON() (data []byte, err error) {
+	type shadow AgentSessionCreateAssistantMessageParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *AgentSessionCreateAssistantMessageParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type AgentSessionCreateAssistantMessageContentUnionParam struct {
+	OfString                 param.Opt[string]          `json:",omitzero,inline"`
+	OfArrayOfInputTextParts  []AgentInputTextPartParam  `json:",omitzero,inline"`
+	OfArrayOfOutputTextParts []AgentOutputTextPartParam `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u AgentSessionCreateAssistantMessageContentUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfString, u.OfArrayOfInputTextParts, u.OfArrayOfOutputTextParts)
+}
+func (u *AgentSessionCreateAssistantMessageContentUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+func (u *AgentSessionCreateAssistantMessageContentUnionParam) asAny() any {
+	if !param.IsOmitted(u.OfString) {
+		return &u.OfString.Value
+	} else if !param.IsOmitted(u.OfArrayOfInputTextParts) {
+		return &u.OfArrayOfInputTextParts
+	} else if !param.IsOmitted(u.OfArrayOfOutputTextParts) {
+		return &u.OfArrayOfOutputTextParts
+	}
+	return nil
+}
+
+// The phase of an assistant message.
+type AgentSessionCreateAssistantMessagePhase string
+
+const (
+	AgentSessionCreateAssistantMessagePhaseCommentary  AgentSessionCreateAssistantMessagePhase = "commentary"
+	AgentSessionCreateAssistantMessagePhaseFinalAnswer AgentSessionCreateAssistantMessagePhase = "final_answer"
+)
+
+// The type of a message item.
+type AgentSessionCreateAssistantMessageType string
+
+const (
+	AgentSessionCreateAssistantMessageTypeMessage AgentSessionCreateAssistantMessageType = "message"
+)
+
+// The properties Content, Role are required.
+type AgentSessionCreateDeveloperMessageParam struct {
+	Content AgentSessionCreateDeveloperMessageContentUnionParam `json:"content,omitzero" api:"required"`
+	// The type of a message item.
+	//
+	// Any of "message".
+	Type AgentSessionCreateDeveloperMessageType `json:"type,omitzero"`
+	// The type of the object. Always `developer`.
+	//
+	// This field can be elided, and will marshal its zero value as "developer".
+	Role constant.Developer `json:"role" default:"developer"`
+	paramObj
+}
+
+func (r AgentSessionCreateDeveloperMessageParam) MarshalJSON() (data []byte, err error) {
+	type shadow AgentSessionCreateDeveloperMessageParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *AgentSessionCreateDeveloperMessageParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type AgentSessionCreateDeveloperMessageContentUnionParam struct {
+	OfString                param.Opt[string]         `json:",omitzero,inline"`
+	OfArrayOfInputTextParts []AgentInputTextPartParam `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u AgentSessionCreateDeveloperMessageContentUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfString, u.OfArrayOfInputTextParts)
+}
+func (u *AgentSessionCreateDeveloperMessageContentUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+func (u *AgentSessionCreateDeveloperMessageContentUnionParam) asAny() any {
+	if !param.IsOmitted(u.OfString) {
+		return &u.OfString.Value
+	} else if !param.IsOmitted(u.OfArrayOfInputTextParts) {
+		return &u.OfArrayOfInputTextParts
+	}
+	return nil
+}
+
+// The type of a message item.
+type AgentSessionCreateDeveloperMessageType string
+
+const (
+	AgentSessionCreateDeveloperMessageTypeMessage AgentSessionCreateDeveloperMessageType = "message"
+)
+
+func AgentSessionCreateItemParamOfUserMessage[T string | []InputContentParamUnion](content T) AgentSessionCreateItemUnionParam {
+	var user AgentSessionCreateUserMessageParam
+	switch v := any(content).(type) {
+	case string:
+		user.Content.OfString = param.NewOpt(v)
+	case []InputContentParamUnion:
+		user.Content.OfArrayOfContentInputs = v
+	}
+	return AgentSessionCreateItemUnionParam{OfUserMessage: &user}
+}
+
+func AgentSessionCreateItemParamOfDeveloperMessage[T string | []AgentInputTextPartParam](content T) AgentSessionCreateItemUnionParam {
+	var developer AgentSessionCreateDeveloperMessageParam
+	switch v := any(content).(type) {
+	case string:
+		developer.Content.OfString = param.NewOpt(v)
+	case []AgentInputTextPartParam:
+		developer.Content.OfArrayOfInputTextParts = v
+	}
+	return AgentSessionCreateItemUnionParam{OfDeveloperMessage: &developer}
+}
+
+func AgentSessionCreateItemParamOfAssistantMessage[
+	T string | []AgentInputTextPartParam | []AgentOutputTextPartParam,
+](content T) AgentSessionCreateItemUnionParam {
+	var assistant AgentSessionCreateAssistantMessageParam
+	switch v := any(content).(type) {
+	case string:
+		assistant.Content.OfString = param.NewOpt(v)
+	case []AgentInputTextPartParam:
+		assistant.Content.OfArrayOfInputTextParts = v
+	case []AgentOutputTextPartParam:
+		assistant.Content.OfArrayOfOutputTextParts = v
+	}
+	return AgentSessionCreateItemUnionParam{OfAssistantMessage: &assistant}
+}
+
+func AgentSessionCreateItemParamOfFunctionCall(arguments string, callID string, name string) AgentSessionCreateItemUnionParam {
+	var functionCall AgentSessionCreateItemFunctionCallParam
+	functionCall.Arguments = arguments
+	functionCall.CallID = callID
+	functionCall.Name = name
+	return AgentSessionCreateItemUnionParam{OfFunctionCall: &functionCall}
+}
+
+func AgentSessionCreateItemParamOfFunctionCallOutput(callID string, output string) AgentSessionCreateItemUnionParam {
+	var functionCallOutput AgentSessionCreateItemFunctionCallOutputParam
+	functionCallOutput.CallID = callID
+	functionCallOutput.Output = output
+	return AgentSessionCreateItemUnionParam{OfFunctionCallOutput: &functionCallOutput}
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type AgentSessionCreateItemUnionParam struct {
+	OfUserMessage        *AgentSessionCreateUserMessageParam            `json:",omitzero,inline"`
+	OfDeveloperMessage   *AgentSessionCreateDeveloperMessageParam       `json:",omitzero,inline"`
+	OfAssistantMessage   *AgentSessionCreateAssistantMessageParam       `json:",omitzero,inline"`
+	OfFunctionCall       *AgentSessionCreateItemFunctionCallParam       `json:",omitzero,inline"`
+	OfFunctionCallOutput *AgentSessionCreateItemFunctionCallOutputParam `json:",omitzero,inline"`
+	paramUnion           `default:"message"`
+}
+
+func (u AgentSessionCreateItemUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfUserMessage,
+		u.OfDeveloperMessage,
+		u.OfAssistantMessage,
+		u.OfFunctionCall,
+		u.OfFunctionCallOutput)
+}
+func (u *AgentSessionCreateItemUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u AgentSessionCreateItemUnionParam) GetPhase() *string {
+	if vt := u.OfAssistantMessage; vt != nil {
+		return (*string)(&vt.Phase)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u AgentSessionCreateItemUnionParam) GetArguments() *string {
+	if vt := u.OfFunctionCall; vt != nil {
+		return &vt.Arguments
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u AgentSessionCreateItemUnionParam) GetName() *string {
+	if vt := u.OfFunctionCall; vt != nil {
+		return &vt.Name
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u AgentSessionCreateItemUnionParam) GetOutput() *string {
+	if vt := u.OfFunctionCallOutput; vt != nil {
+		return &vt.Output
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u AgentSessionCreateItemUnionParam) GetRole() *string {
+	if vt := u.OfUserMessage; vt != nil {
+		return (*string)(&vt.Role)
+	} else if vt := u.OfDeveloperMessage; vt != nil {
+		return (*string)(&vt.Role)
+	} else if vt := u.OfAssistantMessage; vt != nil {
+		return (*string)(&vt.Role)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u AgentSessionCreateItemUnionParam) GetType() *string {
+	if vt := u.OfUserMessage; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfDeveloperMessage; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfAssistantMessage; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfFunctionCall; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfFunctionCallOutput; vt != nil {
+		return (*string)(&vt.Type)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u AgentSessionCreateItemUnionParam) GetCallID() *string {
+	if vt := u.OfFunctionCall; vt != nil {
+		return (*string)(&vt.CallID)
+	} else if vt := u.OfFunctionCallOutput; vt != nil {
+		return (*string)(&vt.CallID)
+	}
+	return nil
+}
+
+// Returns a subunion which exports methods to access subproperties
+//
+// Or use AsAny() to get the underlying value
+func (u AgentSessionCreateItemUnionParam) GetContent() (res agentSessionCreateItemUnionParamContent) {
+	if vt := u.OfUserMessage; vt != nil {
+		res.any = vt.Content.asAny()
+	} else if vt := u.OfDeveloperMessage; vt != nil {
+		res.any = vt.Content.asAny()
+	} else if vt := u.OfAssistantMessage; vt != nil {
+		res.any = vt.Content.asAny()
+	}
+	return
+}
+
+// Can have the runtime types [*string], [_[]InputContentParamUnion],
+// [_[]AgentInputTextPartParam], [\*[]AgentOutputTextPartParam]
+type agentSessionCreateItemUnionParamContent struct{ any }
+
+// Use the following switch statement to get the type of the union:
+//
+//	switch u.AsAny().(type) {
+//	case *string:
+//	case *[]openai.InputContentParamUnion:
+//	case *[]openai.AgentInputTextPartParam:
+//	case *[]openai.AgentOutputTextPartParam:
+//	default:
+//	    fmt.Errorf("not present")
+//	}
+func (u agentSessionCreateItemUnionParamContent) AsAny() any { return u.any }
+
+func init() {
+	apijson.RegisterUnion[AgentSessionCreateItemUnionParam](
+		"type",
+		apijson.Discriminator[AgentSessionCreateUserMessageParam]("message"),
+		apijson.Discriminator[AgentSessionCreateDeveloperMessageParam]("message"),
+		apijson.Discriminator[AgentSessionCreateAssistantMessageParam]("message"),
+		apijson.Discriminator[AgentSessionCreateItemFunctionCallParam]("function_call"),
+		apijson.Discriminator[AgentSessionCreateItemFunctionCallOutputParam]("function_call_output"),
+		apijson.Discriminator[AgentSessionCreateUserMessageParam](nil),
+		apijson.Discriminator[AgentSessionCreateDeveloperMessageParam](nil),
+		apijson.Discriminator[AgentSessionCreateAssistantMessageParam](nil),
+	)
+}
+
+// A historical call. If a result is supplied, it must follow the call and use its
+// ID.
+//
+// The properties Arguments, CallID, Name, Type are required.
+type AgentSessionCreateItemFunctionCallParam struct {
+	Arguments string `json:"arguments" api:"required"`
+	CallID    string `json:"call_id" api:"required"`
+	Name      string `json:"name" api:"required"`
+	// The type of the object. Always `function_call`.
+	//
+	// This field can be elided, and will marshal its zero value as "function_call".
+	Type constant.FunctionCall `json:"type" default:"function_call"`
+	paramObj
+}
+
+func (r AgentSessionCreateItemFunctionCallParam) MarshalJSON() (data []byte, err error) {
+	type shadow AgentSessionCreateItemFunctionCallParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *AgentSessionCreateItemFunctionCallParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The properties CallID, Output, Type are required.
+type AgentSessionCreateItemFunctionCallOutputParam struct {
+	CallID string `json:"call_id" api:"required"`
+	Output string `json:"output" api:"required"`
+	// The type of the object. Always `function_call_output`.
+	//
+	// This field can be elided, and will marshal its zero value as
+	// "function_call_output".
+	Type constant.FunctionCallOutput `json:"type" default:"function_call_output"`
+	paramObj
+}
+
+func (r AgentSessionCreateItemFunctionCallOutputParam) MarshalJSON() (data []byte, err error) {
+	type shadow AgentSessionCreateItemFunctionCallOutputParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *AgentSessionCreateItemFunctionCallOutputParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A user message with text or structured content.
+//
+// The properties Content, Role are required.
+type AgentSessionCreateUserMessageParam struct {
+	// The content of the message.
+	Content AgentSessionCreateUserMessageContentUnionParam `json:"content,omitzero" api:"required"`
+	// The type of a message item.
+	//
+	// Any of "message".
+	Type AgentSessionCreateUserMessageType `json:"type,omitzero"`
+	// The type of the object. Always `user`.
+	//
+	// This field can be elided, and will marshal its zero value as "user".
+	Role constant.User `json:"role" default:"user"`
+	paramObj
+}
+
+func (r AgentSessionCreateUserMessageParam) MarshalJSON() (data []byte, err error) {
+	type shadow AgentSessionCreateUserMessageParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *AgentSessionCreateUserMessageParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type AgentSessionCreateUserMessageContentUnionParam struct {
+	OfString               param.Opt[string]        `json:",omitzero,inline"`
+	OfArrayOfContentInputs []InputContentParamUnion `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u AgentSessionCreateUserMessageContentUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfString, u.OfArrayOfContentInputs)
+}
+func (u *AgentSessionCreateUserMessageContentUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+func (u *AgentSessionCreateUserMessageContentUnionParam) asAny() any {
+	if !param.IsOmitted(u.OfString) {
+		return &u.OfString.Value
+	} else if !param.IsOmitted(u.OfArrayOfContentInputs) {
+		return &u.OfArrayOfContentInputs
+	}
+	return nil
+}
+
+// The type of a message item.
+type AgentSessionCreateUserMessageType string
+
+const (
+	AgentSessionCreateUserMessageTypeMessage AgentSessionCreateUserMessageType = "message"
+)
+
 // Emitted when a session is created.
 type AgentSessionCreatedEvent struct {
 	// The unique ID of the event.
@@ -1985,11 +2683,14 @@ type AgentSessionCreatedEvent struct {
 	Session AgentSession `json:"session" api:"required"`
 	// The type of the object. Always `agent.session.created`.
 	Type constant.AgentSessionCreated `json:"type" default:"agent.session.created"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		EventID     respjson.Field
 		Session     respjson.Field
 		Type        respjson.Field
+		Obfuscation respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -2039,6 +2740,8 @@ type AgentSessionEnvironmentConnectedEvent struct {
 	TurnID string `json:"turn_id" api:"required"`
 	// The type of the object. Always `agent.session.environment.connected`.
 	Type constant.AgentSessionEnvironmentConnected `json:"type" default:"agent.session.environment.connected"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Environment respjson.Field
@@ -2046,6 +2749,7 @@ type AgentSessionEnvironmentConnectedEvent struct {
 		SessionID   respjson.Field
 		TurnID      respjson.Field
 		Type        respjson.Field
+		Obfuscation respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -2069,6 +2773,8 @@ type AgentSessionEnvironmentDisconnectedEvent struct {
 	TurnID string `json:"turn_id" api:"required"`
 	// The type of the object. Always `agent.session.environment.disconnected`.
 	Type constant.AgentSessionEnvironmentDisconnected `json:"type" default:"agent.session.environment.disconnected"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Environment respjson.Field
@@ -2076,6 +2782,7 @@ type AgentSessionEnvironmentDisconnectedEvent struct {
 		SessionID   respjson.Field
 		TurnID      respjson.Field
 		Type        respjson.Field
+		Obfuscation respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -2099,6 +2806,8 @@ type AgentSessionEnvironmentExpiredEvent struct {
 	TurnID string `json:"turn_id" api:"required"`
 	// The type of the object. Always `agent.session.environment.expired`.
 	Type constant.AgentSessionEnvironmentExpired `json:"type" default:"agent.session.environment.expired"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Environment respjson.Field
@@ -2106,6 +2815,7 @@ type AgentSessionEnvironmentExpiredEvent struct {
 		SessionID   respjson.Field
 		TurnID      respjson.Field
 		Type        respjson.Field
+		Obfuscation respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -2129,6 +2839,8 @@ type AgentSessionEnvironmentFailedEvent struct {
 	TurnID string `json:"turn_id" api:"required"`
 	// The type of the object. Always `agent.session.environment.failed`.
 	Type constant.AgentSessionEnvironmentFailed `json:"type" default:"agent.session.environment.failed"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Environment respjson.Field
@@ -2136,6 +2848,7 @@ type AgentSessionEnvironmentFailedEvent struct {
 		SessionID   respjson.Field
 		TurnID      respjson.Field
 		Type        respjson.Field
+		Obfuscation respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -2159,6 +2872,8 @@ type AgentSessionEnvironmentPendingEvent struct {
 	TurnID string `json:"turn_id" api:"required"`
 	// The type of the object. Always `agent.session.environment.pending`.
 	Type constant.AgentSessionEnvironmentPending `json:"type" default:"agent.session.environment.pending"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Environment respjson.Field
@@ -2166,6 +2881,7 @@ type AgentSessionEnvironmentPendingEvent struct {
 		SessionID   respjson.Field
 		TurnID      respjson.Field
 		Type        respjson.Field
+		Obfuscation respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -2189,6 +2905,8 @@ type AgentSessionEnvironmentReadyEvent struct {
 	TurnID string `json:"turn_id" api:"required"`
 	// The type of the object. Always `agent.session.environment.ready`.
 	Type constant.AgentSessionEnvironmentReady `json:"type" default:"agent.session.environment.ready"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Environment respjson.Field
@@ -2196,6 +2914,7 @@ type AgentSessionEnvironmentReadyEvent struct {
 		SessionID   respjson.Field
 		TurnID      respjson.Field
 		Type        respjson.Field
+		Obfuscation respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -2222,6 +2941,8 @@ type AgentSessionEnvironmentResetEvent struct {
 	TurnID string `json:"turn_id" api:"required"`
 	// The type of the object. Always `agent.session.environment.reset`.
 	Type constant.AgentSessionEnvironmentReset `json:"type" default:"agent.session.environment.reset"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		EnvironmentID respjson.Field
@@ -2230,6 +2951,7 @@ type AgentSessionEnvironmentResetEvent struct {
 		SessionID     respjson.Field
 		TurnID        respjson.Field
 		Type          respjson.Field
+		Obfuscation   respjson.Field
 		ExtraFields   map[string]respjson.Field
 		raw           string
 	} `json:"-"`
@@ -2320,6 +3042,8 @@ type AgentSessionEnvironmentSuspendedEvent struct {
 	TurnID string `json:"turn_id" api:"required"`
 	// The type of the object. Always `agent.session.environment.suspended`.
 	Type constant.AgentSessionEnvironmentSuspended `json:"type" default:"agent.session.environment.suspended"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Environment respjson.Field
@@ -2327,6 +3051,7 @@ type AgentSessionEnvironmentSuspendedEvent struct {
 		SessionID   respjson.Field
 		TurnID      respjson.Field
 		Type        respjson.Field
+		Obfuscation respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -2348,12 +3073,15 @@ type AgentSessionErrorEvent struct {
 	SessionID string `json:"session_id" api:"required"`
 	// The type of the object. Always `error`.
 	Type constant.Error `json:"type" default:"error"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Error       respjson.Field
 		EventID     respjson.Field
 		SessionID   respjson.Field
 		Type        respjson.Field
+		Obfuscation respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -2373,7 +3101,8 @@ func (r *AgentSessionErrorEvent) UnmarshalJSON(data []byte) error {
 // [AgentSessionTurnCreatedEvent], [AgentSessionTurnInProgressEvent],
 // [AgentSessionTurnCompletedEvent], [AgentSessionTurnFailedEvent],
 // [AgentSessionTurnCancelledEvent], [AgentSessionTurnItemAddedEvent],
-// [AgentSessionIdleEvent], [AgentSessionInProgressEvent],
+// [AgentSessionExpiredEvent], [AgentSessionIdleEvent],
+// [AgentSessionBudgetReachedEvent], [AgentSessionInProgressEvent],
 // [AgentSessionRequiresActionEvent], [AgentSessionFailedEvent],
 // [AgentSessionEnvironmentPendingEvent], [AgentSessionEnvironmentConnectedEvent],
 // [AgentSessionEnvironmentDisconnectedEvent],
@@ -2402,19 +3131,21 @@ type AgentSessionEventUnion struct {
 	// "agent.session.turn.created", "agent.session.turn.in_progress",
 	// "agent.session.turn.completed", "agent.session.turn.failed",
 	// "agent.session.turn.cancelled", "agent.session.turn.item.added",
-	// "agent.session.idle", "agent.session.in_progress",
-	// "agent.session.requires_action", "agent.session.failed",
-	// "agent.session.environment.pending", "agent.session.environment.connected",
-	// "agent.session.environment.disconnected", "agent.session.environment.failed",
-	// "agent.session.subagent.created", "agent.session.subagent.active",
-	// "agent.session.subagent.closed", "agent.session.turn.item.done",
-	// "agent.session.turn.content_part.added", "agent.session.turn.content_part.done",
-	// "agent.session.turn.output_text.delta", "agent.session.turn.output_text.done",
+	// "agent.session.expired", "agent.session.idle", "agent.session.budget_reached",
+	// "agent.session.in_progress", "agent.session.requires_action",
+	// "agent.session.failed", "agent.session.environment.pending",
+	// "agent.session.environment.connected", "agent.session.environment.disconnected",
+	// "agent.session.environment.failed", "agent.session.subagent.created",
+	// "agent.session.subagent.active", "agent.session.subagent.closed",
+	// "agent.session.turn.item.done", "agent.session.turn.content_part.added",
+	// "agent.session.turn.content_part.done", "agent.session.turn.output_text.delta",
+	// "agent.session.turn.output_text.done",
 	// "agent.session.turn.reasoning_summary_part.added",
 	// "agent.session.turn.reasoning_summary_part.done",
 	// "agent.session.turn.reasoning_summary_text.delta",
 	// "agent.session.turn.reasoning_summary_text.done".
-	Type string `json:"type"`
+	Type        string `json:"type"`
+	Obfuscation string `json:"obfuscation"`
 	// This field is from variant [AgentSessionEnvironmentReadyEvent].
 	Environment AgentSessionEnvironmentState `json:"environment"`
 	TurnID      string                       `json:"turn_id"`
@@ -2447,6 +3178,7 @@ type AgentSessionEventUnion struct {
 		EventID       respjson.Field
 		SessionID     respjson.Field
 		Type          respjson.Field
+		Obfuscation   respjson.Field
 		Environment   respjson.Field
 		TurnID        respjson.Field
 		EnvironmentID respjson.Field
@@ -2487,7 +3219,9 @@ func (AgentSessionTurnCompletedEvent) implAgentSessionEventUnion()              
 func (AgentSessionTurnFailedEvent) implAgentSessionEventUnion()                    {}
 func (AgentSessionTurnCancelledEvent) implAgentSessionEventUnion()                 {}
 func (AgentSessionTurnItemAddedEvent) implAgentSessionEventUnion()                 {}
+func (AgentSessionExpiredEvent) implAgentSessionEventUnion()                       {}
 func (AgentSessionIdleEvent) implAgentSessionEventUnion()                          {}
+func (AgentSessionBudgetReachedEvent) implAgentSessionEventUnion()                 {}
 func (AgentSessionInProgressEvent) implAgentSessionEventUnion()                    {}
 func (AgentSessionRequiresActionEvent) implAgentSessionEventUnion()                {}
 func (AgentSessionFailedEvent) implAgentSessionEventUnion()                        {}
@@ -2524,7 +3258,9 @@ func (AgentSessionTurnReasoningSummaryTextDoneEvent) implAgentSessionEventUnion(
 //	case openai.AgentSessionTurnFailedEvent:
 //	case openai.AgentSessionTurnCancelledEvent:
 //	case openai.AgentSessionTurnItemAddedEvent:
+//	case openai.AgentSessionExpiredEvent:
 //	case openai.AgentSessionIdleEvent:
+//	case openai.AgentSessionBudgetReachedEvent:
 //	case openai.AgentSessionInProgressEvent:
 //	case openai.AgentSessionRequiresActionEvent:
 //	case openai.AgentSessionFailedEvent:
@@ -2575,8 +3311,12 @@ func (u AgentSessionEventUnion) AsAny() anyAgentSessionEvent {
 		return u.AsAgentSessionTurnCancelled()
 	case "agent.session.turn.item.added":
 		return u.AsAgentSessionTurnItemAdded()
+	case "agent.session.expired":
+		return u.AsAgentSessionExpired()
 	case "agent.session.idle":
 		return u.AsAgentSessionIdle()
+	case "agent.session.budget_reached":
+		return u.AsAgentSessionBudgetReached()
 	case "agent.session.in_progress":
 		return u.AsAgentSessionInProgress()
 	case "agent.session.requires_action":
@@ -2684,7 +3424,17 @@ func (u AgentSessionEventUnion) AsAgentSessionTurnItemAdded() (v AgentSessionTur
 	return
 }
 
+func (u AgentSessionEventUnion) AsAgentSessionExpired() (v AgentSessionExpiredEvent) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
 func (u AgentSessionEventUnion) AsAgentSessionIdle() (v AgentSessionIdleEvent) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u AgentSessionEventUnion) AsAgentSessionBudgetReached() (v AgentSessionBudgetReachedEvent) {
 	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -3102,6 +3852,72 @@ func (r *AgentSessionEventUnionPart) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+type AgentSessionExpiration struct {
+	// Session timestamp from which to measure inactivity.
+	Anchor constant.LastActiveAt `json:"anchor" default:"last_active_at"`
+	// Minutes of inactivity before the session expires.
+	Minutes int64 `json:"minutes" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Anchor      respjson.Field
+		Minutes     respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentSessionExpiration) RawJSON() string { return r.JSON.raw }
+func (r *AgentSessionExpiration) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The properties Anchor, Minutes are required.
+type AgentSessionExpirationParam struct {
+	// Minutes of inactivity before the session expires.
+	Minutes int64 `json:"minutes" api:"required"`
+	// Session timestamp from which to measure inactivity.
+	//
+	// This field can be elided, and will marshal its zero value as "last_active_at".
+	Anchor constant.LastActiveAt `json:"anchor" default:"last_active_at"`
+	paramObj
+}
+
+func (r AgentSessionExpirationParam) MarshalJSON() (data []byte, err error) {
+	type shadow AgentSessionExpirationParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *AgentSessionExpirationParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Emitted before the stream closes when the session expires.
+type AgentSessionExpiredEvent struct {
+	// The unique ID of the event.
+	EventID string `json:"event_id" api:"required"`
+	// The final session snapshot.
+	Session AgentSession `json:"session" api:"required"`
+	// The type of the object. Always `agent.session.expired`.
+	Type constant.AgentSessionExpired `json:"type" default:"agent.session.expired"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		EventID     respjson.Field
+		Session     respjson.Field
+		Type        respjson.Field
+		Obfuscation respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentSessionExpiredEvent) RawJSON() string { return r.JSON.raw }
+func (r *AgentSessionExpiredEvent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // Emitted when a session fails.
 type AgentSessionFailedEvent struct {
 	// The unique ID of the event.
@@ -3110,11 +3926,14 @@ type AgentSessionFailedEvent struct {
 	Session AgentSession `json:"session" api:"required"`
 	// The type of the object. Always `agent.session.failed`.
 	Type constant.AgentSessionFailed `json:"type" default:"agent.session.failed"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		EventID     respjson.Field
 		Session     respjson.Field
 		Type        respjson.Field
+		Obfuscation respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -3134,11 +3953,14 @@ type AgentSessionIdleEvent struct {
 	Session AgentSession `json:"session" api:"required"`
 	// The type of the object. Always `agent.session.idle`.
 	Type constant.AgentSessionIdle `json:"type" default:"agent.session.idle"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		EventID     respjson.Field
 		Session     respjson.Field
 		Type        respjson.Field
+		Obfuscation respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -3158,11 +3980,14 @@ type AgentSessionInProgressEvent struct {
 	Session AgentSession `json:"session" api:"required"`
 	// The type of the object. Always `agent.session.in_progress`.
 	Type constant.AgentSessionInProgress `json:"type" default:"agent.session.in_progress"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		EventID     respjson.Field
 		Session     respjson.Field
 		Type        respjson.Field
+		Obfuscation respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -3206,6 +4031,13 @@ const (
 	AgentSessionInputMessageParamTypeMessage AgentSessionInputMessageParamType = "message"
 )
 
+func AgentSessionInputParamOfParamAgentSessionInputMcpApprovalRequestResult(requestID string, response AgentSessionInputParamAgentSessionInputMcpApprovalRequestResultResponse) AgentSessionInputParamUnion {
+	var paramAgentSessionInputMcpApprovalRequestResult AgentSessionInputParamAgentSessionInputMcpApprovalRequestResult
+	paramAgentSessionInputMcpApprovalRequestResult.RequestID = requestID
+	paramAgentSessionInputMcpApprovalRequestResult.Response = response
+	return AgentSessionInputParamUnion{OfParamAgentSessionInputMcpApprovalRequestResult: &paramAgentSessionInputMcpApprovalRequestResult}
+}
+
 func AgentSessionInputParamOfParamAgentSessionInputComputerUseApprovalRequestResult[
 	T AgentBrowserAuthenticationSubmitParam | AgentBrowserAuthenticationCancelParam | AgentBrowserOriginAccessParam,
 ](requestID string, response T) AgentSessionInputParamUnion {
@@ -3240,6 +4072,7 @@ func AgentSessionInputParamOfParamAgentSessionInputToolResult(callID string, suc
 //
 // Use [param.IsOmitted] to confirm if a field is set.
 type AgentSessionInputParamUnion struct {
+	OfParamAgentSessionInputMcpApprovalRequestResult         *AgentSessionInputParamAgentSessionInputMcpApprovalRequestResult         `json:",omitzero,inline"`
 	OfParamAgentSessionInputComputerUseApprovalRequestResult *AgentSessionInputParamAgentSessionInputComputerUseApprovalRequestResult `json:",omitzero,inline"`
 	OfParamAgentSessionInputMessage                          *AgentSessionInputParamAgentSessionInputMessage                          `json:",omitzero,inline"`
 	OfParamAgentSessionInputCancel                           *AgentSessionInputParamAgentSessionInputCancel                           `json:",omitzero,inline"`
@@ -3248,18 +4081,14 @@ type AgentSessionInputParamUnion struct {
 }
 
 func (u AgentSessionInputParamUnion) MarshalJSON() ([]byte, error) {
-	return param.MarshalUnion(u, u.OfParamAgentSessionInputComputerUseApprovalRequestResult, u.OfParamAgentSessionInputMessage, u.OfParamAgentSessionInputCancel, u.OfParamAgentSessionInputToolResult)
+	return param.MarshalUnion(u, u.OfParamAgentSessionInputMcpApprovalRequestResult,
+		u.OfParamAgentSessionInputComputerUseApprovalRequestResult,
+		u.OfParamAgentSessionInputMessage,
+		u.OfParamAgentSessionInputCancel,
+		u.OfParamAgentSessionInputToolResult)
 }
 func (u *AgentSessionInputParamUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
-}
-
-// Returns a pointer to the underlying variant's property, if present.
-func (u AgentSessionInputParamUnion) GetRequestID() *string {
-	if vt := u.OfParamAgentSessionInputComputerUseApprovalRequestResult; vt != nil {
-		return &vt.RequestID
-	}
-	return nil
 }
 
 // Returns a pointer to the underlying variant's property, if present.
@@ -3319,8 +4148,20 @@ func (u AgentSessionInputParamUnion) GetOutput() *AgentFunctionCallOutputParamUn
 }
 
 // Returns a pointer to the underlying variant's property, if present.
+func (u AgentSessionInputParamUnion) GetRequestID() *string {
+	if vt := u.OfParamAgentSessionInputMcpApprovalRequestResult; vt != nil {
+		return (*string)(&vt.RequestID)
+	} else if vt := u.OfParamAgentSessionInputComputerUseApprovalRequestResult; vt != nil {
+		return (*string)(&vt.RequestID)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
 func (u AgentSessionInputParamUnion) GetType() *string {
-	if vt := u.OfParamAgentSessionInputComputerUseApprovalRequestResult; vt != nil {
+	if vt := u.OfParamAgentSessionInputMcpApprovalRequestResult; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfParamAgentSessionInputComputerUseApprovalRequestResult; vt != nil {
 		return (*string)(&vt.Type)
 	} else if vt := u.OfParamAgentSessionInputMessage; vt != nil {
 		return (*string)(&vt.Type)
@@ -3335,10 +4176,65 @@ func (u AgentSessionInputParamUnion) GetType() *string {
 func init() {
 	apijson.RegisterUnion[AgentSessionInputParamUnion](
 		"type",
+		apijson.Discriminator[AgentSessionInputParamAgentSessionInputMcpApprovalRequestResult]("agent.session.input.mcp_approval_request_result"),
 		apijson.Discriminator[AgentSessionInputParamAgentSessionInputComputerUseApprovalRequestResult]("agent.session.input.computer_use_approval_request_result"),
 		apijson.Discriminator[AgentSessionInputParamAgentSessionInputMessage]("agent.session.input.message"),
 		apijson.Discriminator[AgentSessionInputParamAgentSessionInputCancel]("agent.session.input.cancel"),
 		apijson.Discriminator[AgentSessionInputParamAgentSessionInputToolResult]("agent.session.input.tool_result"),
+	)
+}
+
+// Responds to a pending MCP tool-call approval request.
+//
+// The properties RequestID, Response, Type are required.
+type AgentSessionInputParamAgentSessionInputMcpApprovalRequestResult struct {
+	// The opaque approval ID from the required action.
+	RequestID string `json:"request_id" api:"required"`
+	// The user's decision for a pending MCP tool call.
+	Response AgentSessionInputParamAgentSessionInputMcpApprovalRequestResultResponse `json:"response" api:"required"`
+	// The type of the object. Always
+	// `agent.session.input.mcp_approval_request_result`.
+	//
+	// This field can be elided, and will marshal its zero value as
+	// "agent.session.input.mcp_approval_request_result".
+	Type constant.AgentSessionInputMcpApprovalRequestResult `json:"type" default:"agent.session.input.mcp_approval_request_result"`
+	paramObj
+}
+
+func (r AgentSessionInputParamAgentSessionInputMcpApprovalRequestResult) MarshalJSON() (data []byte, err error) {
+	type shadow AgentSessionInputParamAgentSessionInputMcpApprovalRequestResult
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *AgentSessionInputParamAgentSessionInputMcpApprovalRequestResult) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The user's decision for a pending MCP tool call.
+//
+// The properties Decision, Type are required.
+type AgentSessionInputParamAgentSessionInputMcpApprovalRequestResultResponse struct {
+	// Cancel dismisses this request without cancelling the session or turn.
+	//
+	// Any of "approve", "deny", "cancel".
+	Decision string `json:"decision,omitzero" api:"required"`
+	// The type of the object. Always `mcp_tool_call`.
+	//
+	// This field can be elided, and will marshal its zero value as "mcp_tool_call".
+	Type constant.McpToolCall `json:"type" default:"mcp_tool_call"`
+	paramObj
+}
+
+func (r AgentSessionInputParamAgentSessionInputMcpApprovalRequestResultResponse) MarshalJSON() (data []byte, err error) {
+	type shadow AgentSessionInputParamAgentSessionInputMcpApprovalRequestResultResponse
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *AgentSessionInputParamAgentSessionInputMcpApprovalRequestResultResponse) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[AgentSessionInputParamAgentSessionInputMcpApprovalRequestResultResponse](
+		"decision", "approve", "deny", "cancel",
 	)
 }
 
@@ -4493,11 +5389,14 @@ type AgentSessionRequiresActionEvent struct {
 	Session AgentSession `json:"session" api:"required"`
 	// The type of the object. Always `agent.session.requires_action`.
 	Type constant.AgentSessionRequiresAction `json:"type" default:"agent.session.requires_action"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		EventID     respjson.Field
 		Session     respjson.Field
 		Type        respjson.Field
+		Obfuscation respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -4517,11 +5416,14 @@ type AgentSessionSubagentActiveEvent struct {
 	Subagent Subagent `json:"subagent" api:"required"`
 	// The type of the object. Always `agent.session.subagent.active`.
 	Type constant.AgentSessionSubagentActive `json:"type" default:"agent.session.subagent.active"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		EventID     respjson.Field
 		Subagent    respjson.Field
 		Type        respjson.Field
+		Obfuscation respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -4541,11 +5443,14 @@ type AgentSessionSubagentClosedEvent struct {
 	Subagent Subagent `json:"subagent" api:"required"`
 	// The type of the object. Always `agent.session.subagent.closed`.
 	Type constant.AgentSessionSubagentClosed `json:"type" default:"agent.session.subagent.closed"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		EventID     respjson.Field
 		Subagent    respjson.Field
 		Type        respjson.Field
+		Obfuscation respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -4565,11 +5470,14 @@ type AgentSessionSubagentCreatedEvent struct {
 	Subagent Subagent `json:"subagent" api:"required"`
 	// The type of the object. Always `agent.session.subagent.created`.
 	Type constant.AgentSessionSubagentCreated `json:"type" default:"agent.session.subagent.created"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		EventID     respjson.Field
 		Subagent    respjson.Field
 		Type        respjson.Field
+		Obfuscation respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -4595,6 +5503,8 @@ type AgentSessionTurnCancelledEvent struct {
 	Type constant.AgentSessionTurnCancelled `json:"type" default:"agent.session.turn.cancelled"`
 	// Token usage by the root agent during the turn, when available.
 	Usage TokenUsage `json:"usage" api:"required"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		EventID     respjson.Field
@@ -4603,6 +5513,7 @@ type AgentSessionTurnCancelledEvent struct {
 		TurnID      respjson.Field
 		Type        respjson.Field
 		Usage       respjson.Field
+		Obfuscation respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -4628,6 +5539,8 @@ type AgentSessionTurnCompletedEvent struct {
 	Type constant.AgentSessionTurnCompleted `json:"type" default:"agent.session.turn.completed"`
 	// Token usage by the root agent during the turn, when available.
 	Usage TokenUsage `json:"usage" api:"required"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		EventID     respjson.Field
@@ -4636,6 +5549,7 @@ type AgentSessionTurnCompletedEvent struct {
 		TurnID      respjson.Field
 		Type        respjson.Field
 		Usage       respjson.Field
+		Obfuscation respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -4665,6 +5579,8 @@ type AgentSessionTurnContentPartAddedEvent struct {
 	TurnID string `json:"turn_id" api:"required"`
 	// The type of the object. Always `agent.session.turn.content_part.added`.
 	Type constant.AgentSessionTurnContentPartAdded `json:"type" default:"agent.session.turn.content_part.added"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ContentIndex respjson.Field
@@ -4675,6 +5591,7 @@ type AgentSessionTurnContentPartAddedEvent struct {
 		SessionID    respjson.Field
 		TurnID       respjson.Field
 		Type         respjson.Field
+		Obfuscation  respjson.Field
 		ExtraFields  map[string]respjson.Field
 		raw          string
 	} `json:"-"`
@@ -4704,6 +5621,8 @@ type AgentSessionTurnContentPartDoneEvent struct {
 	TurnID string `json:"turn_id" api:"required"`
 	// The type of the object. Always `agent.session.turn.content_part.done`.
 	Type constant.AgentSessionTurnContentPartDone `json:"type" default:"agent.session.turn.content_part.done"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ContentIndex respjson.Field
@@ -4714,6 +5633,7 @@ type AgentSessionTurnContentPartDoneEvent struct {
 		SessionID    respjson.Field
 		TurnID       respjson.Field
 		Type         respjson.Field
+		Obfuscation  respjson.Field
 		ExtraFields  map[string]respjson.Field
 		raw          string
 	} `json:"-"`
@@ -4737,6 +5657,8 @@ type AgentSessionTurnCreatedEvent struct {
 	TurnID string `json:"turn_id" api:"required"`
 	// The type of the object. Always `agent.session.turn.created`.
 	Type constant.AgentSessionTurnCreated `json:"type" default:"agent.session.turn.created"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		EventID     respjson.Field
@@ -4744,6 +5666,7 @@ type AgentSessionTurnCreatedEvent struct {
 		Turn        respjson.Field
 		TurnID      respjson.Field
 		Type        respjson.Field
+		Obfuscation respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -4769,6 +5692,8 @@ type AgentSessionTurnFailedEvent struct {
 	Type constant.AgentSessionTurnFailed `json:"type" default:"agent.session.turn.failed"`
 	// Token usage by the root agent during the turn, when available.
 	Usage TokenUsage `json:"usage" api:"required"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		EventID     respjson.Field
@@ -4777,6 +5702,7 @@ type AgentSessionTurnFailedEvent struct {
 		TurnID      respjson.Field
 		Type        respjson.Field
 		Usage       respjson.Field
+		Obfuscation respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -4800,6 +5726,8 @@ type AgentSessionTurnInProgressEvent struct {
 	TurnID string `json:"turn_id" api:"required"`
 	// The type of the object. Always `agent.session.turn.in_progress`.
 	Type constant.AgentSessionTurnInProgress `json:"type" default:"agent.session.turn.in_progress"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		EventID     respjson.Field
@@ -4807,6 +5735,7 @@ type AgentSessionTurnInProgressEvent struct {
 		Turn        respjson.Field
 		TurnID      respjson.Field
 		Type        respjson.Field
+		Obfuscation respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -4832,6 +5761,8 @@ type AgentSessionTurnItemAddedEvent struct {
 	TurnID string `json:"turn_id" api:"required"`
 	// The type of the object. Always `agent.session.turn.item.added`.
 	Type constant.AgentSessionTurnItemAdded `json:"type" default:"agent.session.turn.item.added"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		EventID     respjson.Field
@@ -4840,6 +5771,7 @@ type AgentSessionTurnItemAddedEvent struct {
 		SessionID   respjson.Field
 		TurnID      respjson.Field
 		Type        respjson.Field
+		Obfuscation respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -4865,6 +5797,8 @@ type AgentSessionTurnItemDoneEvent struct {
 	TurnID string `json:"turn_id" api:"required"`
 	// The type of the object. Always `agent.session.turn.item.done`.
 	Type constant.AgentSessionTurnItemDone `json:"type" default:"agent.session.turn.item.done"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		EventID     respjson.Field
@@ -4873,6 +5807,7 @@ type AgentSessionTurnItemDoneEvent struct {
 		SessionID   respjson.Field
 		TurnID      respjson.Field
 		Type        respjson.Field
+		Obfuscation respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -4902,6 +5837,8 @@ type AgentSessionTurnOutputTextDeltaEvent struct {
 	TurnID string `json:"turn_id" api:"required"`
 	// The type of the object. Always `agent.session.turn.output_text.delta`.
 	Type constant.AgentSessionTurnOutputTextDelta `json:"type" default:"agent.session.turn.output_text.delta"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ContentIndex respjson.Field
@@ -4912,6 +5849,7 @@ type AgentSessionTurnOutputTextDeltaEvent struct {
 		SessionID    respjson.Field
 		TurnID       respjson.Field
 		Type         respjson.Field
+		Obfuscation  respjson.Field
 		ExtraFields  map[string]respjson.Field
 		raw          string
 	} `json:"-"`
@@ -4941,6 +5879,8 @@ type AgentSessionTurnOutputTextDoneEvent struct {
 	TurnID string `json:"turn_id" api:"required"`
 	// The type of the object. Always `agent.session.turn.output_text.done`.
 	Type constant.AgentSessionTurnOutputTextDone `json:"type" default:"agent.session.turn.output_text.done"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ContentIndex respjson.Field
@@ -4951,6 +5891,7 @@ type AgentSessionTurnOutputTextDoneEvent struct {
 		Text         respjson.Field
 		TurnID       respjson.Field
 		Type         respjson.Field
+		Obfuscation  respjson.Field
 		ExtraFields  map[string]respjson.Field
 		raw          string
 	} `json:"-"`
@@ -4981,6 +5922,8 @@ type AgentSessionTurnReasoningSummaryPartAddedEvent struct {
 	// The type of the object. Always
 	// `agent.session.turn.reasoning_summary_part.added`.
 	Type constant.AgentSessionTurnReasoningSummaryPartAdded `json:"type" default:"agent.session.turn.reasoning_summary_part.added"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		EventID      respjson.Field
@@ -4991,6 +5934,7 @@ type AgentSessionTurnReasoningSummaryPartAddedEvent struct {
 		SummaryIndex respjson.Field
 		TurnID       respjson.Field
 		Type         respjson.Field
+		Obfuscation  respjson.Field
 		ExtraFields  map[string]respjson.Field
 		raw          string
 	} `json:"-"`
@@ -5022,6 +5966,8 @@ type AgentSessionTurnReasoningSummaryPartDoneEvent struct {
 	TurnID string `json:"turn_id" api:"required"`
 	// The type of the object. Always `agent.session.turn.reasoning_summary_part.done`.
 	Type constant.AgentSessionTurnReasoningSummaryPartDone `json:"type" default:"agent.session.turn.reasoning_summary_part.done"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		EventID      respjson.Field
@@ -5033,6 +5979,7 @@ type AgentSessionTurnReasoningSummaryPartDoneEvent struct {
 		SummaryIndex respjson.Field
 		TurnID       respjson.Field
 		Type         respjson.Field
+		Obfuscation  respjson.Field
 		ExtraFields  map[string]respjson.Field
 		raw          string
 	} `json:"-"`
@@ -5063,6 +6010,8 @@ type AgentSessionTurnReasoningSummaryTextDeltaEvent struct {
 	// The type of the object. Always
 	// `agent.session.turn.reasoning_summary_text.delta`.
 	Type constant.AgentSessionTurnReasoningSummaryTextDelta `json:"type" default:"agent.session.turn.reasoning_summary_text.delta"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Delta        respjson.Field
@@ -5073,6 +6022,7 @@ type AgentSessionTurnReasoningSummaryTextDeltaEvent struct {
 		SummaryIndex respjson.Field
 		TurnID       respjson.Field
 		Type         respjson.Field
+		Obfuscation  respjson.Field
 		ExtraFields  map[string]respjson.Field
 		raw          string
 	} `json:"-"`
@@ -5102,6 +6052,8 @@ type AgentSessionTurnReasoningSummaryTextDoneEvent struct {
 	TurnID string `json:"turn_id" api:"required"`
 	// The type of the object. Always `agent.session.turn.reasoning_summary_text.done`.
 	Type constant.AgentSessionTurnReasoningSummaryTextDone `json:"type" default:"agent.session.turn.reasoning_summary_text.done"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		EventID      respjson.Field
@@ -5112,6 +6064,7 @@ type AgentSessionTurnReasoningSummaryTextDoneEvent struct {
 		Text         respjson.Field
 		TurnID       respjson.Field
 		Type         respjson.Field
+		Obfuscation  respjson.Field
 		ExtraFields  map[string]respjson.Field
 		raw          string
 	} `json:"-"`
@@ -5187,7 +6140,8 @@ const (
 
 // AgentToolUnion contains all possible properties and values from
 // [AgentToolFunction], [AgentToolProgrammaticToolCalling], [AgentToolMcp],
-// [AgentToolWebSearch], [AgentToolComputerUse].
+// [AgentToolWebSearch], [AgentToolComputerUse], [AgentToolAutomations],
+// [AgentToolMemory], [AgentToolHistory].
 //
 // Use the [AgentToolUnion.AsAny] method to switch on the variant.
 //
@@ -5202,8 +6156,10 @@ type AgentToolUnion struct {
 	// This field is from variant [AgentToolFunction].
 	Parameters map[string]any `json:"parameters"`
 	// Any of "function", "programmatic_tool_calling", "mcp", "web_search",
-	// "computer_use".
+	// "computer_use", "automations", "memory", "history".
 	Type string `json:"type"`
+	// This field is from variant [AgentToolFunction].
+	Async bool `json:"async"`
 	// This field is from variant [AgentToolProgrammaticToolCalling].
 	Enabled bool `json:"enabled"`
 	// This field is from variant [AgentToolMcp].
@@ -5230,12 +6186,18 @@ type AgentToolUnion struct {
 	Mode string `json:"mode"`
 	// This field is from variant [AgentToolComputerUse].
 	IncludeScreenshots bool `json:"include_screenshots"`
-	JSON               struct {
+	// This field is from variant [AgentToolMemory].
+	Instructions string `json:"instructions"`
+	StoreID      string `json:"store_id"`
+	// This field is from variant [AgentToolMemory].
+	MemoryStoreID string `json:"memory_store_id"`
+	JSON          struct {
 		DeferLoading       respjson.Field
 		Description        respjson.Field
 		Name               respjson.Field
 		Parameters         respjson.Field
 		Type               respjson.Field
+		Async              respjson.Field
 		Enabled            respjson.Field
 		AllowedTools       respjson.Field
 		ConnectionOrigin   respjson.Field
@@ -5249,6 +6211,9 @@ type AgentToolUnion struct {
 		Location           respjson.Field
 		Mode               respjson.Field
 		IncludeScreenshots respjson.Field
+		Instructions       respjson.Field
+		StoreID            respjson.Field
+		MemoryStoreID      respjson.Field
 		raw                string
 	} `json:"-"`
 }
@@ -5264,6 +6229,9 @@ func (AgentToolProgrammaticToolCalling) implAgentToolUnion() {}
 func (AgentToolMcp) implAgentToolUnion()                     {}
 func (AgentToolWebSearch) implAgentToolUnion()               {}
 func (AgentToolComputerUse) implAgentToolUnion()             {}
+func (AgentToolAutomations) implAgentToolUnion()             {}
+func (AgentToolMemory) implAgentToolUnion()                  {}
+func (AgentToolHistory) implAgentToolUnion()                 {}
 
 // Use the following switch statement to find the correct variant
 //
@@ -5273,6 +6241,9 @@ func (AgentToolComputerUse) implAgentToolUnion()             {}
 //	case openai.AgentToolMcp:
 //	case openai.AgentToolWebSearch:
 //	case openai.AgentToolComputerUse:
+//	case openai.AgentToolAutomations:
+//	case openai.AgentToolMemory:
+//	case openai.AgentToolHistory:
 //	default:
 //	  fmt.Errorf("no variant present")
 //	}
@@ -5288,6 +6259,12 @@ func (u AgentToolUnion) AsAny() anyAgentTool {
 		return u.AsWebSearch()
 	case "computer_use":
 		return u.AsComputerUse()
+	case "automations":
+		return u.AsAutomations()
+	case "memory":
+		return u.AsMemory()
+	case "history":
+		return u.AsHistory()
 	}
 	return nil
 }
@@ -5317,6 +6294,21 @@ func (u AgentToolUnion) AsComputerUse() (v AgentToolComputerUse) {
 	return
 }
 
+func (u AgentToolUnion) AsAutomations() (v AgentToolAutomations) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u AgentToolUnion) AsMemory() (v AgentToolMemory) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u AgentToolUnion) AsHistory() (v AgentToolHistory) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
 // Returns the unmodified JSON received from the API
 func (u AgentToolUnion) RawJSON() string { return u.JSON.raw }
 
@@ -5336,6 +6328,8 @@ type AgentToolFunction struct {
 	Parameters map[string]any `json:"parameters" api:"required"`
 	// The type of the object. Always `function`.
 	Type constant.Function `json:"type" default:"function"`
+	// Whether the agent continues without waiting for the function result.
+	Async bool `json:"async"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		DeferLoading respjson.Field
@@ -5343,6 +6337,7 @@ type AgentToolFunction struct {
 		Name         respjson.Field
 		Parameters   respjson.Field
 		Type         respjson.Field
+		Async        respjson.Field
 		ExtraFields  map[string]respjson.Field
 		raw          string
 	} `json:"-"`
@@ -5499,6 +6494,74 @@ func (r *AgentToolComputerUse) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// Lets the agent manage its own scheduled wakeups.
+type AgentToolAutomations struct {
+	// The type of the object. Always `automations`.
+	Type constant.Automations `json:"type" default:"automations"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentToolAutomations) RawJSON() string { return r.JSON.raw }
+func (r *AgentToolAutomations) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Enables notes in a project-owned memory store.
+type AgentToolMemory struct {
+	// Additional instructions for this memory store.
+	Instructions string `json:"instructions" api:"required"`
+	// Share an existing store in this project, or omit to create a store for the
+	// session.
+	StoreID string `json:"store_id" api:"required"`
+	// The type of the object. Always `memory`.
+	Type constant.Memory `json:"type" default:"memory"`
+	// Deprecated response alias for `store_id`.
+	//
+	// Deprecated: deprecated
+	MemoryStoreID string `json:"memory_store_id" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Instructions  respjson.Field
+		StoreID       respjson.Field
+		Type          respjson.Field
+		MemoryStoreID respjson.Field
+		ExtraFields   map[string]respjson.Field
+		raw           string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentToolMemory) RawJSON() string { return r.JSON.raw }
+func (r *AgentToolMemory) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Search, list, and read indexed session history.
+type AgentToolHistory struct {
+	StoreID string `json:"store_id" api:"required"`
+	// The type of the object. Always `history`.
+	Type constant.History `json:"type" default:"history"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		StoreID     respjson.Field
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentToolHistory) RawJSON() string { return r.JSON.raw }
+func (r *AgentToolHistory) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 func AgentToolParamOfParamFunction(description string, name string, parameters map[string]any) AgentToolParamUnion {
 	var paramFunction AgentToolParamFunction
 	paramFunction.Description = description
@@ -5531,6 +6594,9 @@ type AgentToolParamUnion struct {
 	OfParamMcp                     *AgentToolParamMcp                     `json:",omitzero,inline"`
 	OfParamWebSearch               *AgentToolParamWebSearch               `json:",omitzero,inline"`
 	OfParamComputerUse             *AgentToolParamComputerUse             `json:",omitzero,inline"`
+	OfParamAutomations             *AgentToolParamAutomations             `json:",omitzero,inline"`
+	OfParamMemory                  *AgentToolParamMemory                  `json:",omitzero,inline"`
+	OfParamHistory                 *AgentToolParamHistory                 `json:",omitzero,inline"`
 	paramUnion
 }
 
@@ -5540,7 +6606,10 @@ func (u AgentToolParamUnion) MarshalJSON() ([]byte, error) {
 		u.OfParamProgrammaticToolCalling,
 		u.OfParamMcp,
 		u.OfParamWebSearch,
-		u.OfParamComputerUse)
+		u.OfParamComputerUse,
+		u.OfParamAutomations,
+		u.OfParamMemory,
+		u.OfParamHistory)
 }
 func (u *AgentToolParamUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
@@ -5566,6 +6635,14 @@ func (u AgentToolParamUnion) GetName() *string {
 func (u AgentToolParamUnion) GetParameters() map[string]any {
 	if vt := u.OfParamFunction; vt != nil {
 		return vt.Parameters
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u AgentToolParamUnion) GetAsync() *bool {
+	if vt := u.OfParamFunction; vt != nil && vt.Async.Valid() {
+		return &vt.Async.Value
 	}
 	return nil
 }
@@ -5683,6 +6760,14 @@ func (u AgentToolParamUnion) GetIncludeScreenshots() *bool {
 }
 
 // Returns a pointer to the underlying variant's property, if present.
+func (u AgentToolParamUnion) GetInstructions() *string {
+	if vt := u.OfParamMemory; vt != nil && vt.Instructions.Valid() {
+		return &vt.Instructions.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
 func (u AgentToolParamUnion) GetType() *string {
 	if vt := u.OfParamFunction; vt != nil {
 		return (*string)(&vt.Type)
@@ -5696,6 +6781,22 @@ func (u AgentToolParamUnion) GetType() *string {
 		return (*string)(&vt.Type)
 	} else if vt := u.OfParamComputerUse; vt != nil {
 		return (*string)(&vt.Type)
+	} else if vt := u.OfParamAutomations; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfParamMemory; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfParamHistory; vt != nil {
+		return (*string)(&vt.Type)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u AgentToolParamUnion) GetStoreID() *string {
+	if vt := u.OfParamMemory; vt != nil && vt.StoreID.Valid() {
+		return &vt.StoreID.Value
+	} else if vt := u.OfParamHistory; vt != nil && vt.StoreID.Valid() {
+		return &vt.StoreID.Value
 	}
 	return nil
 }
@@ -5709,6 +6810,9 @@ func init() {
 		apijson.Discriminator[AgentToolParamMcp]("mcp"),
 		apijson.Discriminator[AgentToolParamWebSearch]("web_search"),
 		apijson.Discriminator[AgentToolParamComputerUse]("computer_use"),
+		apijson.Discriminator[AgentToolParamAutomations]("automations"),
+		apijson.Discriminator[AgentToolParamMemory]("memory"),
+		apijson.Discriminator[AgentToolParamHistory]("history"),
 	)
 }
 
@@ -5722,6 +6826,9 @@ type AgentToolParamFunction struct {
 	Name string `json:"name" api:"required"`
 	// A JSON Schema object describing the function's arguments.
 	Parameters map[string]any `json:"parameters,omitzero" api:"required"`
+	// Whether the agent continues without waiting for the function result. Defaults to
+	// `false`.
+	Async param.Opt[bool] `json:"async,omitzero"`
 	// Whether this function is deferred and discovered through tool search. Defaults
 	// to `false`.
 	DeferLoading param.Opt[bool] `json:"defer_loading,omitzero"`
@@ -5910,6 +7017,75 @@ func (r AgentToolParamComputerUse) MarshalJSON() (data []byte, err error) {
 	return param.MarshalObject(r, (*shadow)(&r))
 }
 func (r *AgentToolParamComputerUse) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func NewAgentToolParamAutomations() AgentToolParamAutomations {
+	return AgentToolParamAutomations{
+		Type: "automations",
+	}
+}
+
+// Lets the agent manage its own scheduled wakeups.
+//
+// This struct has a constant value, construct it with
+// [NewAgentToolParamAutomations].
+type AgentToolParamAutomations struct {
+	// The type of the object. Always `automations`.
+	Type constant.Automations `json:"type" default:"automations"`
+	paramObj
+}
+
+func (r AgentToolParamAutomations) MarshalJSON() (data []byte, err error) {
+	type shadow AgentToolParamAutomations
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *AgentToolParamAutomations) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Enables notes in a project-owned memory store.
+//
+// The property Type is required.
+type AgentToolParamMemory struct {
+	// Additional instructions for this memory store.
+	Instructions param.Opt[string] `json:"instructions,omitzero"`
+	// Share an existing store in this project, or omit to create a store for the
+	// session.
+	StoreID param.Opt[string] `json:"store_id,omitzero"`
+	// The type of the object. Always `memory`.
+	//
+	// This field can be elided, and will marshal its zero value as "memory".
+	Type constant.Memory `json:"type" default:"memory"`
+	paramObj
+}
+
+func (r AgentToolParamMemory) MarshalJSON() (data []byte, err error) {
+	type shadow AgentToolParamMemory
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *AgentToolParamMemory) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Search, list, and read indexed session history.
+//
+// The property Type is required.
+type AgentToolParamHistory struct {
+	// Reuse a project-owned history store, or omit to create one.
+	StoreID param.Opt[string] `json:"store_id,omitzero"`
+	// The type of the object. Always `history`.
+	//
+	// This field can be elided, and will marshal its zero value as "history".
+	Type constant.History `json:"type" default:"history"`
+	paramObj
+}
+
+func (r AgentToolParamHistory) MarshalJSON() (data []byte, err error) {
+	type shadow AgentToolParamHistory
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *AgentToolParamHistory) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -6480,7 +7656,7 @@ func init() {
 // The property Enabled is required.
 type EnvironmentParamOpenAIHostedDesktop struct {
 	// Whether to provision the desktop and its browser proxy.
-	Enabled bool `json:"enabled" api:"required"`
+	Enabled param.Opt[bool] `json:"enabled,omitzero" api:"required"`
 	paramObj
 }
 
@@ -6846,7 +8022,7 @@ type HostedPluginParam struct {
 	// The plugin name declared in `.codex-plugin/plugin.json`.
 	Name string `json:"name" api:"required"`
 	// Provides ZIP bytes encoded with standard base64.
-	Source InlineCapabilitySourceParam `json:"source,omitzero" api:"required"`
+	Source InlineCapabilitySourceParam `json:"source" api:"required"`
 	// The type of the object. Always `inline`.
 	//
 	// This field can be elided, and will marshal its zero value as "inline".
@@ -7075,7 +8251,7 @@ type HostedSkillParamInline struct {
 	// The skill name declared in `SKILL.md`.
 	Name string `json:"name" api:"required"`
 	// Provides ZIP bytes encoded with standard base64.
-	Source InlineCapabilitySourceParam `json:"source,omitzero" api:"required"`
+	Source InlineCapabilitySourceParam `json:"source" api:"required"`
 	// The type of the object. Always `inline`.
 	//
 	// This field can be elided, and will marshal its zero value as "inline".
@@ -7675,7 +8851,7 @@ func (r *MultiAgentConfig) UnmarshalJSON(data []byte) error {
 // The property Enabled is required.
 type MultiAgentConfigParam struct {
 	// Whether subagent tools are enabled.
-	Enabled bool `json:"enabled" api:"required"`
+	Enabled param.Opt[bool] `json:"enabled,omitzero" api:"required"`
 	// Maximum number of subagents that may run concurrently. Defaults to 6.
 	MaxConcurrentSubagents param.Opt[int64] `json:"max_concurrent_subagents,omitzero"`
 	paramObj
@@ -7713,7 +8889,9 @@ func (r *OutputText) UnmarshalJSON(data []byte) error {
 // PersistedAgentToolUnion contains all possible properties and values from
 // [PersistedAgentToolFunction], [PersistedAgentToolToolSearch],
 // [PersistedAgentToolProgrammaticToolCalling], [PersistedAgentToolMcp],
-// [PersistedAgentToolWebSearch], [PersistedAgentToolComputerUse].
+// [PersistedAgentToolWebSearch], [PersistedAgentToolComputerUse],
+// [PersistedAgentToolAutomations], [PersistedAgentToolMemory],
+// [PersistedAgentToolHistory].
 //
 // Use the [PersistedAgentToolUnion.AsAny] method to switch on the variant.
 //
@@ -7728,8 +8906,10 @@ type PersistedAgentToolUnion struct {
 	// This field is from variant [PersistedAgentToolFunction].
 	Parameters map[string]any `json:"parameters"`
 	// Any of "function", "tool_search", "programmatic_tool_calling", "mcp",
-	// "web_search", "computer_use".
+	// "web_search", "computer_use", "automations", "memory", "history".
 	Type string `json:"type"`
+	// This field is from variant [PersistedAgentToolFunction].
+	Async bool `json:"async"`
 	// This field is from variant [PersistedAgentToolProgrammaticToolCalling].
 	Enabled bool `json:"enabled"`
 	// This field is from variant [PersistedAgentToolMcp].
@@ -7756,12 +8936,18 @@ type PersistedAgentToolUnion struct {
 	Mode string `json:"mode"`
 	// This field is from variant [PersistedAgentToolComputerUse].
 	IncludeScreenshots bool `json:"include_screenshots"`
-	JSON               struct {
+	// This field is from variant [PersistedAgentToolMemory].
+	Instructions string `json:"instructions"`
+	StoreID      string `json:"store_id"`
+	// This field is from variant [PersistedAgentToolMemory].
+	MemoryStoreID string `json:"memory_store_id"`
+	JSON          struct {
 		DeferLoading       respjson.Field
 		Description        respjson.Field
 		Name               respjson.Field
 		Parameters         respjson.Field
 		Type               respjson.Field
+		Async              respjson.Field
 		Enabled            respjson.Field
 		AllowedTools       respjson.Field
 		ConnectionOrigin   respjson.Field
@@ -7775,6 +8961,9 @@ type PersistedAgentToolUnion struct {
 		Location           respjson.Field
 		Mode               respjson.Field
 		IncludeScreenshots respjson.Field
+		Instructions       respjson.Field
+		StoreID            respjson.Field
+		MemoryStoreID      respjson.Field
 		raw                string
 	} `json:"-"`
 }
@@ -7792,6 +8981,9 @@ func (PersistedAgentToolProgrammaticToolCalling) implPersistedAgentToolUnion() {
 func (PersistedAgentToolMcp) implPersistedAgentToolUnion()                     {}
 func (PersistedAgentToolWebSearch) implPersistedAgentToolUnion()               {}
 func (PersistedAgentToolComputerUse) implPersistedAgentToolUnion()             {}
+func (PersistedAgentToolAutomations) implPersistedAgentToolUnion()             {}
+func (PersistedAgentToolMemory) implPersistedAgentToolUnion()                  {}
+func (PersistedAgentToolHistory) implPersistedAgentToolUnion()                 {}
 
 // Use the following switch statement to find the correct variant
 //
@@ -7802,6 +8994,9 @@ func (PersistedAgentToolComputerUse) implPersistedAgentToolUnion()             {
 //	case openai.PersistedAgentToolMcp:
 //	case openai.PersistedAgentToolWebSearch:
 //	case openai.PersistedAgentToolComputerUse:
+//	case openai.PersistedAgentToolAutomations:
+//	case openai.PersistedAgentToolMemory:
+//	case openai.PersistedAgentToolHistory:
 //	default:
 //	  fmt.Errorf("no variant present")
 //	}
@@ -7819,6 +9014,12 @@ func (u PersistedAgentToolUnion) AsAny() anyPersistedAgentTool {
 		return u.AsWebSearch()
 	case "computer_use":
 		return u.AsComputerUse()
+	case "automations":
+		return u.AsAutomations()
+	case "memory":
+		return u.AsMemory()
+	case "history":
+		return u.AsHistory()
 	}
 	return nil
 }
@@ -7853,6 +9054,21 @@ func (u PersistedAgentToolUnion) AsComputerUse() (v PersistedAgentToolComputerUs
 	return
 }
 
+func (u PersistedAgentToolUnion) AsAutomations() (v PersistedAgentToolAutomations) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u PersistedAgentToolUnion) AsMemory() (v PersistedAgentToolMemory) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u PersistedAgentToolUnion) AsHistory() (v PersistedAgentToolHistory) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
 // Returns the unmodified JSON received from the API
 func (u PersistedAgentToolUnion) RawJSON() string { return u.JSON.raw }
 
@@ -7872,6 +9088,8 @@ type PersistedAgentToolFunction struct {
 	Parameters map[string]any `json:"parameters" api:"required"`
 	// The type of the object. Always `function`.
 	Type constant.Function `json:"type" default:"function"`
+	// Whether the agent continues without waiting for the function result.
+	Async bool `json:"async"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		DeferLoading respjson.Field
@@ -7879,6 +9097,7 @@ type PersistedAgentToolFunction struct {
 		Name         respjson.Field
 		Parameters   respjson.Field
 		Type         respjson.Field
+		Async        respjson.Field
 		ExtraFields  map[string]respjson.Field
 		raw          string
 	} `json:"-"`
@@ -8052,6 +9271,74 @@ func (r *PersistedAgentToolComputerUse) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// Lets the agent manage its own scheduled wakeups.
+type PersistedAgentToolAutomations struct {
+	// The type of the object. Always `automations`.
+	Type constant.Automations `json:"type" default:"automations"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r PersistedAgentToolAutomations) RawJSON() string { return r.JSON.raw }
+func (r *PersistedAgentToolAutomations) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Enables notes in a project-owned memory store.
+type PersistedAgentToolMemory struct {
+	// Additional instructions for this memory store.
+	Instructions string `json:"instructions" api:"required"`
+	// Share an existing store in this project, or omit to create a store for the
+	// session.
+	StoreID string `json:"store_id" api:"required"`
+	// The type of the object. Always `memory`.
+	Type constant.Memory `json:"type" default:"memory"`
+	// Deprecated response alias for `store_id`.
+	//
+	// Deprecated: deprecated
+	MemoryStoreID string `json:"memory_store_id" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Instructions  respjson.Field
+		StoreID       respjson.Field
+		Type          respjson.Field
+		MemoryStoreID respjson.Field
+		ExtraFields   map[string]respjson.Field
+		raw           string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r PersistedAgentToolMemory) RawJSON() string { return r.JSON.raw }
+func (r *PersistedAgentToolMemory) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Search, list, and read indexed session history.
+type PersistedAgentToolHistory struct {
+	StoreID string `json:"store_id" api:"required"`
+	// The type of the object. Always `history`.
+	Type constant.History `json:"type" default:"history"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		StoreID     respjson.Field
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r PersistedAgentToolHistory) RawJSON() string { return r.JSON.raw }
+func (r *PersistedAgentToolHistory) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 func PersistedAgentToolParamOfParamFunction(description string, name string, parameters map[string]any) PersistedAgentToolParamUnion {
 	var paramFunction PersistedAgentToolParamFunction
 	paramFunction.Description = description
@@ -8084,6 +9371,9 @@ type PersistedAgentToolParamUnion struct {
 	OfParamMcp                     *PersistedAgentToolParamMcp                     `json:",omitzero,inline"`
 	OfParamWebSearch               *PersistedAgentToolParamWebSearch               `json:",omitzero,inline"`
 	OfParamComputerUse             *PersistedAgentToolParamComputerUse             `json:",omitzero,inline"`
+	OfParamAutomations             *PersistedAgentToolParamAutomations             `json:",omitzero,inline"`
+	OfParamMemory                  *PersistedAgentToolParamMemory                  `json:",omitzero,inline"`
+	OfParamHistory                 *PersistedAgentToolParamHistory                 `json:",omitzero,inline"`
 	paramUnion
 }
 
@@ -8093,7 +9383,10 @@ func (u PersistedAgentToolParamUnion) MarshalJSON() ([]byte, error) {
 		u.OfParamProgrammaticToolCalling,
 		u.OfParamMcp,
 		u.OfParamWebSearch,
-		u.OfParamComputerUse)
+		u.OfParamComputerUse,
+		u.OfParamAutomations,
+		u.OfParamMemory,
+		u.OfParamHistory)
 }
 func (u *PersistedAgentToolParamUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
@@ -8119,6 +9412,14 @@ func (u PersistedAgentToolParamUnion) GetName() *string {
 func (u PersistedAgentToolParamUnion) GetParameters() map[string]any {
 	if vt := u.OfParamFunction; vt != nil {
 		return vt.Parameters
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u PersistedAgentToolParamUnion) GetAsync() *bool {
+	if vt := u.OfParamFunction; vt != nil && vt.Async.Valid() {
+		return &vt.Async.Value
 	}
 	return nil
 }
@@ -8236,6 +9537,14 @@ func (u PersistedAgentToolParamUnion) GetIncludeScreenshots() *bool {
 }
 
 // Returns a pointer to the underlying variant's property, if present.
+func (u PersistedAgentToolParamUnion) GetInstructions() *string {
+	if vt := u.OfParamMemory; vt != nil && vt.Instructions.Valid() {
+		return &vt.Instructions.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
 func (u PersistedAgentToolParamUnion) GetType() *string {
 	if vt := u.OfParamFunction; vt != nil {
 		return (*string)(&vt.Type)
@@ -8249,6 +9558,22 @@ func (u PersistedAgentToolParamUnion) GetType() *string {
 		return (*string)(&vt.Type)
 	} else if vt := u.OfParamComputerUse; vt != nil {
 		return (*string)(&vt.Type)
+	} else if vt := u.OfParamAutomations; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfParamMemory; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfParamHistory; vt != nil {
+		return (*string)(&vt.Type)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u PersistedAgentToolParamUnion) GetStoreID() *string {
+	if vt := u.OfParamMemory; vt != nil && vt.StoreID.Valid() {
+		return &vt.StoreID.Value
+	} else if vt := u.OfParamHistory; vt != nil && vt.StoreID.Valid() {
+		return &vt.StoreID.Value
 	}
 	return nil
 }
@@ -8262,6 +9587,9 @@ func init() {
 		apijson.Discriminator[PersistedAgentToolParamMcp]("mcp"),
 		apijson.Discriminator[PersistedAgentToolParamWebSearch]("web_search"),
 		apijson.Discriminator[PersistedAgentToolParamComputerUse]("computer_use"),
+		apijson.Discriminator[PersistedAgentToolParamAutomations]("automations"),
+		apijson.Discriminator[PersistedAgentToolParamMemory]("memory"),
+		apijson.Discriminator[PersistedAgentToolParamHistory]("history"),
 	)
 }
 
@@ -8275,6 +9603,9 @@ type PersistedAgentToolParamFunction struct {
 	Name string `json:"name" api:"required"`
 	// A JSON Schema object describing the function's arguments.
 	Parameters map[string]any `json:"parameters,omitzero" api:"required"`
+	// Whether the agent continues without waiting for the function result. Defaults to
+	// `false`.
+	Async param.Opt[bool] `json:"async,omitzero"`
 	// Whether this function is deferred and discovered through tool search. Defaults
 	// to `false`.
 	DeferLoading param.Opt[bool] `json:"defer_loading,omitzero"`
@@ -8461,6 +9792,75 @@ func (r PersistedAgentToolParamComputerUse) MarshalJSON() (data []byte, err erro
 	return param.MarshalObject(r, (*shadow)(&r))
 }
 func (r *PersistedAgentToolParamComputerUse) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func NewPersistedAgentToolParamAutomations() PersistedAgentToolParamAutomations {
+	return PersistedAgentToolParamAutomations{
+		Type: "automations",
+	}
+}
+
+// Lets the agent manage its own scheduled wakeups.
+//
+// This struct has a constant value, construct it with
+// [NewPersistedAgentToolParamAutomations].
+type PersistedAgentToolParamAutomations struct {
+	// The type of the object. Always `automations`.
+	Type constant.Automations `json:"type" default:"automations"`
+	paramObj
+}
+
+func (r PersistedAgentToolParamAutomations) MarshalJSON() (data []byte, err error) {
+	type shadow PersistedAgentToolParamAutomations
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *PersistedAgentToolParamAutomations) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Enables notes in a project-owned memory store.
+//
+// The property Type is required.
+type PersistedAgentToolParamMemory struct {
+	// Additional instructions for this memory store.
+	Instructions param.Opt[string] `json:"instructions,omitzero"`
+	// Share an existing store in this project, or omit to create a store for the
+	// session.
+	StoreID param.Opt[string] `json:"store_id,omitzero"`
+	// The type of the object. Always `memory`.
+	//
+	// This field can be elided, and will marshal its zero value as "memory".
+	Type constant.Memory `json:"type" default:"memory"`
+	paramObj
+}
+
+func (r PersistedAgentToolParamMemory) MarshalJSON() (data []byte, err error) {
+	type shadow PersistedAgentToolParamMemory
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *PersistedAgentToolParamMemory) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Search, list, and read indexed session history.
+//
+// The property Type is required.
+type PersistedAgentToolParamHistory struct {
+	// Reuse a project-owned history store, or omit to create one.
+	StoreID param.Opt[string] `json:"store_id,omitzero"`
+	// The type of the object. Always `history`.
+	//
+	// This field can be elided, and will marshal its zero value as "history".
+	Type constant.History `json:"type" default:"history"`
+	paramObj
+}
+
+func (r PersistedAgentToolParamHistory) MarshalJSON() (data []byte, err error) {
+	type shadow PersistedAgentToolParamHistory
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *PersistedAgentToolParamHistory) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -8772,13 +10172,14 @@ func (r *SessionError) UnmarshalJSON(data []byte) error {
 type SessionTurnError struct {
 	// A stable, machine-readable failure category.
 	//
-	// Any of "context_length_exceeded", "session_budget_exceeded",
-	// "usage_limit_exceeded", "project_spend_limit_exceeded",
+	// Any of "context_length_exceeded", "max_output_tokens",
+	// "session_budget_exceeded", "usage_limit_exceeded",
+	// "api_key_spend_limit_exceeded", "project_spend_limit_exceeded",
 	// "organization_spend_limit_exceeded", "organization_usage_limit_exceeded",
 	// "billing_not_active", "credit_balance_exhausted", "rate_limit_exceeded",
 	// "flex_unavailable", "server_overloaded", "cyber_policy",
-	// "misalignment_policy_violation", "connection_failed", "server_error",
-	// "authentication_error", "invalid_request", "resource_not_found",
+	// "misalignment_policy_violation", "audio_input_unavailable", "connection_failed",
+	// "server_error", "authentication_error", "invalid_request", "resource_not_found",
 	// "sandbox_error", "executor_version_incompatible", "active_turn_not_steerable",
 	// "request_timeout", "internal_error".
 	Code SessionTurnErrorCode `json:"code" api:"required"`
@@ -8804,8 +10205,10 @@ type SessionTurnErrorCode string
 
 const (
 	SessionTurnErrorCodeContextLengthExceeded          SessionTurnErrorCode = "context_length_exceeded"
+	SessionTurnErrorCodeMaxOutputTokens                SessionTurnErrorCode = "max_output_tokens"
 	SessionTurnErrorCodeSessionBudgetExceeded          SessionTurnErrorCode = "session_budget_exceeded"
 	SessionTurnErrorCodeUsageLimitExceeded             SessionTurnErrorCode = "usage_limit_exceeded"
+	SessionTurnErrorCodeAPIKeySpendLimitExceeded       SessionTurnErrorCode = "api_key_spend_limit_exceeded"
 	SessionTurnErrorCodeProjectSpendLimitExceeded      SessionTurnErrorCode = "project_spend_limit_exceeded"
 	SessionTurnErrorCodeOrganizationSpendLimitExceeded SessionTurnErrorCode = "organization_spend_limit_exceeded"
 	SessionTurnErrorCodeOrganizationUsageLimitExceeded SessionTurnErrorCode = "organization_usage_limit_exceeded"
@@ -8816,6 +10219,7 @@ const (
 	SessionTurnErrorCodeServerOverloaded               SessionTurnErrorCode = "server_overloaded"
 	SessionTurnErrorCodeCyberPolicy                    SessionTurnErrorCode = "cyber_policy"
 	SessionTurnErrorCodeMisalignmentPolicyViolation    SessionTurnErrorCode = "misalignment_policy_violation"
+	SessionTurnErrorCodeAudioInputUnavailable          SessionTurnErrorCode = "audio_input_unavailable"
 	SessionTurnErrorCodeConnectionFailed               SessionTurnErrorCode = "connection_failed"
 	SessionTurnErrorCodeServerError                    SessionTurnErrorCode = "server_error"
 	SessionTurnErrorCodeAuthenticationError            SessionTurnErrorCode = "authentication_error"
@@ -8874,6 +10278,10 @@ type Subagent struct {
 	//
 	// Any of "active", "closed".
 	Status SubagentStatus `json:"status" api:"required"`
+	// Best-effort token usage across this subagent's own turns, including turns after
+	// a resume. On list and retrieve, null means a subtotal is unavailable. Nested
+	// subagents have their own subtotals. Session usage already includes these tokens.
+	Usage TokenUsage `json:"usage" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID            respjson.Field
@@ -8885,6 +10293,7 @@ type Subagent struct {
 		ParentAgentID respjson.Field
 		SessionID     respjson.Field
 		Status        respjson.Field
+		Usage         respjson.Field
 		ExtraFields   map[string]respjson.Field
 		raw           string
 	} `json:"-"`
@@ -9375,6 +10784,8 @@ type BetaAgentNewParams struct {
 	Instructions param.Opt[string] `json:"instructions,omitzero"`
 	// A human-readable name for the agent. Omission or null leaves the agent unnamed.
 	Name param.Opt[string] `json:"name,omitzero"`
+	// Context compaction settings.
+	Compaction BetaAgentNewParamsCompaction `json:"compaction,omitzero"`
 	// Up to 16 string key-value pairs, with keys up to 64 and values up to 512
 	// characters. Omission or null defaults to an empty map.
 	Metadata map[string]string `json:"metadata,omitzero"`
@@ -9385,6 +10796,8 @@ type BetaAgentNewParams struct {
 	// Tools available to the agent. Defaults to an empty list. The tool list must fit
 	// within 3 MiB (3,145,728 bytes) of compact UTF-8 JSON.
 	Tools []PersistedAgentToolParamUnion `json:"tools,omitzero"`
+	// Experimental agent settings. All experimental features default to disabled.
+	Experimental BetaAgentNewParamsExperimental `json:"experimental,omitzero"`
 	// Configuration for creating and coordinating subagents. Subagent tools are
 	// disabled by default.
 	MultiAgent MultiAgentConfigParam `json:"multi_agent,omitzero"`
@@ -9401,6 +10814,36 @@ func (r BetaAgentNewParams) MarshalJSON() (data []byte, err error) {
 	return param.MarshalObject(r, (*shadow)(&r))
 }
 func (r *BetaAgentNewParams) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Context compaction settings.
+type BetaAgentNewParamsCompaction struct {
+	// Accepted for compatibility and ignored. Context compaction is always blocking.
+	Async param.Opt[bool] `json:"async,omitzero"`
+	paramObj
+}
+
+func (r BetaAgentNewParamsCompaction) MarshalJSON() (data []byte, err error) {
+	type shadow BetaAgentNewParamsCompaction
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaAgentNewParamsCompaction) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Experimental agent settings. All experimental features default to disabled.
+type BetaAgentNewParamsExperimental struct {
+	// Whether to give the model periodic current-time reminders. Defaults to false.
+	TimeAwareness param.Opt[bool] `json:"time_awareness,omitzero"`
+	paramObj
+}
+
+func (r BetaAgentNewParamsExperimental) MarshalJSON() (data []byte, err error) {
+	type shadow BetaAgentNewParamsExperimental
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaAgentNewParamsExperimental) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -9424,6 +10867,8 @@ type BetaAgentUpdateParams struct {
 	Name param.Opt[string] `json:"name,omitzero"`
 	// The model to use for the agent. The requested model name is preserved.
 	Model param.Opt[string] `json:"model,omitzero"`
+	// Context compaction settings.
+	Compaction BetaAgentUpdateParamsCompaction `json:"compaction,omitzero"`
 	// Replaces all metadata. Omit to leave unchanged, or pass null or {} to clear it.
 	// Up to 16 string key-value pairs, with keys up to 64 and values up to 512
 	// characters.
@@ -9435,6 +10880,9 @@ type BetaAgentUpdateParams struct {
 	// Replaces the tool list. Omit to leave it unchanged, or pass null to clear it.
 	// The replacement must fit within 3 MiB (3,145,728 bytes) of compact UTF-8 JSON.
 	Tools []PersistedAgentToolParamUnion `json:"tools,omitzero"`
+	// Experimental settings to merge by key. Omitted settings keep their current
+	// values.
+	Experimental BetaAgentUpdateParamsExperimental `json:"experimental,omitzero"`
 	// Configuration for creating and coordinating subagents.
 	MultiAgent MultiAgentConfigParam `json:"multi_agent,omitzero"`
 	// Configuration for model reasoning. Omit to keep the current settings; pass
@@ -9450,6 +10898,38 @@ func (r BetaAgentUpdateParams) MarshalJSON() (data []byte, err error) {
 	return param.MarshalObject(r, (*shadow)(&r))
 }
 func (r *BetaAgentUpdateParams) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Context compaction settings.
+type BetaAgentUpdateParamsCompaction struct {
+	// Accepted for compatibility and ignored. Context compaction is always blocking.
+	Async param.Opt[bool] `json:"async,omitzero"`
+	paramObj
+}
+
+func (r BetaAgentUpdateParamsCompaction) MarshalJSON() (data []byte, err error) {
+	type shadow BetaAgentUpdateParamsCompaction
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaAgentUpdateParamsCompaction) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Experimental settings to merge by key. Omitted settings keep their current
+// values.
+type BetaAgentUpdateParamsExperimental struct {
+	// Whether to give the model periodic current-time reminders. Omit to keep the
+	// current setting.
+	TimeAwareness param.Opt[bool] `json:"time_awareness,omitzero"`
+	paramObj
+}
+
+func (r BetaAgentUpdateParamsExperimental) MarshalJSON() (data []byte, err error) {
+	type shadow BetaAgentUpdateParamsExperimental
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaAgentUpdateParamsExperimental) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 

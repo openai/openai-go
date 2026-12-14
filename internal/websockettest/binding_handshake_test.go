@@ -10,10 +10,10 @@ import (
 	"time"
 
 	wire "github.com/coder/websocket"
-	"github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/live"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/realtime"
+	"github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/live"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/realtime"
 )
 
 type closeableConnection interface{ Close() error }
@@ -81,7 +81,7 @@ func TestBindingHandshakes(t *testing.T) {
 				closed <- err
 			}))
 			defer source.Close()
-			client := openai.NewClient(option.WithBaseURL(source.URL), option.WithAPIKey("fake-client-key"))
+			client := openai.NewClient(option.WithUnsafeAllowHTTP(), option.WithBaseURL(source.URL), option.WithAPIKey("fake-client-key"))
 			if _, err := variant.connect(ctx, &client, option.WithHeader("X-Redirect", "yes")); err == nil {
 				t.Fatal("cross-origin redirect connected")
 			}

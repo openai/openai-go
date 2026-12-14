@@ -8,9 +8,9 @@ import (
 	"os"
 	"testing"
 
-	"github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/internal/testutil"
-	"github.com/openai/openai-go/v3/option"
+	"github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/internal/testutil"
+	"github.com/openai/openai-go/v4/option"
 )
 
 func TestBetaAgentSessionNewWithOptionalParams(t *testing.T) {
@@ -31,11 +31,20 @@ func TestBetaAgentSessionNewWithOptionalParams(t *testing.T) {
 		Environment: openai.EnvironmentParamUnion{
 			OfParamNone: &openai.EnvironmentParamNone{},
 		},
+		AccessPrograms: openai.BetaAgentSessionNewParamsAccessPrograms{
+			Cyber: "standard",
+		},
 		Agent: openai.BetaAgentSessionNewParamsAgent{
+			Compaction: openai.BetaAgentSessionNewParamsAgentCompaction{
+				Async: openai.Bool(true),
+			},
+			Experimental: openai.BetaAgentSessionNewParamsAgentExperimental{
+				TimeAwareness: openai.Bool(true),
+			},
 			Instructions: openai.String("instructions"),
 			Model:        openai.String("model"),
 			MultiAgent: openai.MultiAgentConfigParam{
-				Enabled:                true,
+				Enabled:                openai.Bool(true),
 				MaxConcurrentSubagents: openai.Int(1),
 			},
 			Reasoning: openai.AgentReasoningParam{
@@ -56,19 +65,30 @@ func TestBetaAgentSessionNewWithOptionalParams(t *testing.T) {
 					Parameters: map[string]any{
 						"foo": "bar",
 					},
+					Async:        openai.Bool(true),
 					DeferLoading: openai.Bool(true),
 				},
 			}},
 		},
 		AgentID: openai.String("agent_id"),
+		ExpiresAfter: openai.AgentSessionExpirationParam{
+			Minutes: 1,
+		},
 		Input: openai.BetaAgentSessionNewParamsInputUnion{
 			OfString: openai.String("string"),
 		},
 		Metadata: map[string]string{
 			"foo": "string",
 		},
+		PromptCacheOptions: openai.BetaAgentSessionNewParamsPromptCacheOptions{
+			Ttl: "30m",
+		},
+		Review: openai.BetaAgentSessionNewParamsReviewNone,
 		SpendControl: openai.BetaAgentSessionNewParamsSpendControl{
 			Limit: openai.Int(1),
+		},
+		StreamOptions: openai.BetaAgentSessionNewParamsStreamOptions{
+			IncludeObfuscation: openai.Bool(true),
 		},
 		VaultIDs: []string{"string"},
 	})
@@ -123,19 +143,41 @@ func TestBetaAgentSessionUpdateWithOptionalParams(t *testing.T) {
 		context.TODO(),
 		"session_id",
 		openai.BetaAgentSessionUpdateParams{
+			AccessPrograms: openai.BetaAgentSessionUpdateParamsAccessPrograms{
+				Cyber: openai.String("standard"),
+			},
 			Agent: openai.BetaAgentSessionUpdateParamsAgent{
 				Model: openai.String("model"),
 				Reasoning: openai.BetaAgentSessionUpdateParamsAgentReasoning{
 					Effort: openai.String("none"),
 				},
 				ServiceTier: openai.String("auto"),
+				Tools: &[]openai.AgentToolParamUnion{{
+					OfParamFunction: &openai.AgentToolParamFunction{
+						Description: "description",
+						Name:        "name",
+						Parameters: map[string]any{
+							"foo": "bar",
+						},
+						Async:        openai.Bool(true),
+						DeferLoading: openai.Bool(true),
+					},
+				}},
+			},
+			ExpiresAfter: openai.AgentSessionExpirationParam{
+				Minutes: 1,
 			},
 			Metadata: map[string]string{
 				"foo": "string",
 			},
+			PromptCacheOptions: openai.BetaAgentSessionUpdateParamsPromptCacheOptions{
+				Ttl: "30m",
+			},
+			Review: openai.BetaAgentSessionUpdateParamsReviewNone,
 			SpendControl: openai.BetaAgentSessionUpdateParamsSpendControl{
 				Limit: openai.Int(1),
 			},
+			VaultIDs: []string{"string"},
 		},
 	)
 	if err != nil {
@@ -165,7 +207,10 @@ func TestBetaAgentSessionListWithOptionalParams(t *testing.T) {
 		After:   openai.String("after"),
 		AgentID: openai.String("agent_id"),
 		Limit:   openai.Int(1),
-		Order:   openai.BetaAgentSessionListParamsOrderAsc,
+		Metadata: &map[string]string{
+			"foo": "string",
+		},
+		Order: openai.BetaAgentSessionListParamsOrderAsc,
 	})
 	if err != nil {
 		var apierr *openai.Error

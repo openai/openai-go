@@ -10,16 +10,16 @@ import (
 	"net/url"
 	"slices"
 
-	"github.com/openai/openai-go/v3/internal/apijson"
-	"github.com/openai/openai-go/v3/internal/apiquery"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/pagination"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/packages/respjson"
-	"github.com/openai/openai-go/v3/packages/ssestream"
-	"github.com/openai/openai-go/v3/shared"
-	"github.com/openai/openai-go/v3/shared/constant"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/apiquery"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/pagination"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/packages/respjson"
+	"github.com/openai/openai-go/v4/packages/ssestream"
+	"github.com/openai/openai-go/v4/shared"
+	"github.com/openai/openai-go/v4/shared/constant"
 )
 
 // Given a list of messages comprising a conversation, the model will return a
@@ -193,8 +193,7 @@ type ChatCompletion struct {
 	// The object type, which is always `chat.completion`.
 	Object constant.ChatCompletion `json:"object" default:"chat.completion"`
 	// Set of 16 key-value pairs that can be attached to an object. This can be useful
-	// for storing additional information about the object in a structured format, and
-	// querying for objects via API or the dashboard.
+	// for storing additional information about the object in a structured format.
 	//
 	// Keys are strings with a maximum length of 64 characters. Values are strings with
 	// a maximum length of 512 characters.
@@ -688,7 +687,7 @@ const (
 // The properties AllowedTools, Type are required.
 type ChatCompletionAllowedToolChoiceParam struct {
 	// Constrains the tools available to the model to a pre-defined set.
-	AllowedTools ChatCompletionAllowedToolsParam `json:"allowed_tools,omitzero" api:"required"`
+	AllowedTools ChatCompletionAllowedToolsParam `json:"allowed_tools" api:"required"`
 	// Allowed tool configuration type. Always `allowed_tools`.
 	//
 	// This field can be elided, and will marshal its zero value as "allowed_tools".
@@ -1796,6 +1795,21 @@ func (u chatCompletionContentPartUnionParamPromptCacheBreakpoint) GetMode() *str
 	return nil
 }
 
+// Returns a pointer to the underlying variant's property, if present.
+func (u chatCompletionContentPartUnionParamPromptCacheBreakpoint) GetTtl() *string {
+	switch vt := u.any.(type) {
+	case *ChatCompletionContentPartTextPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *ChatCompletionContentPartImagePromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *ChatCompletionContentPartInputAudioPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *ChatCompletionContentPartFilePromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	}
+	return nil
+}
+
 func init() {
 	apijson.RegisterUnion[ChatCompletionContentPartUnionParam](
 		"type",
@@ -1811,10 +1825,10 @@ func init() {
 //
 // The properties File, Type are required.
 type ChatCompletionContentPartFileParam struct {
-	File ChatCompletionContentPartFileFileParam `json:"file,omitzero" api:"required"`
-	// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-	// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-	// token block.
+	File ChatCompletionContentPartFileFileParam `json:"file" api:"required"`
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
 	PromptCacheBreakpoint ChatCompletionContentPartFilePromptCacheBreakpointParam `json:"prompt_cache_breakpoint,omitzero"`
 	// The type of the content part. Always `file`.
 	//
@@ -1856,13 +1870,17 @@ func NewChatCompletionContentPartFilePromptCacheBreakpointParam() ChatCompletion
 	}
 }
 
-// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-// token block.
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
 //
-// This struct has a constant value, construct it with
-// [NewChatCompletionContentPartFilePromptCacheBreakpointParam].
+// Use [NewChatCompletionContentPartFilePromptCacheBreakpointParam] to initialize
+// the constant fields.
 type ChatCompletionContentPartFilePromptCacheBreakpointParam struct {
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl,omitzero"`
 	// The breakpoint mode. Always `explicit`.
 	Mode constant.Explicit `json:"mode" default:"explicit"`
 	paramObj
@@ -1876,15 +1894,21 @@ func (r *ChatCompletionContentPartFilePromptCacheBreakpointParam) UnmarshalJSON(
 	return apijson.UnmarshalRoot(data, r)
 }
 
+func init() {
+	apijson.RegisterFieldValidator[ChatCompletionContentPartFilePromptCacheBreakpointParam](
+		"ttl", "30m", "12h",
+	)
+}
+
 // Learn about
 // [image inputs](https://developers.openai.com/api/docs/guides/images-vision).
 type ChatCompletionContentPartImage struct {
 	ImageURL ChatCompletionContentPartImageImageURL `json:"image_url" api:"required"`
 	// The type of the content part.
 	Type constant.ImageURL `json:"type" default:"image_url"`
-	// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-	// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-	// token block.
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
 	PromptCacheBreakpoint ChatCompletionContentPartImagePromptCacheBreakpoint `json:"prompt_cache_breakpoint"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -1935,15 +1959,20 @@ func (r *ChatCompletionContentPartImageImageURL) UnmarshalJSON(data []byte) erro
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-// token block.
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
 type ChatCompletionContentPartImagePromptCacheBreakpoint struct {
 	// The breakpoint mode. Always `explicit`.
 	Mode constant.Explicit `json:"mode" default:"explicit"`
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Mode        respjson.Field
+		Ttl         respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -1960,10 +1989,10 @@ func (r *ChatCompletionContentPartImagePromptCacheBreakpoint) UnmarshalJSON(data
 //
 // The properties ImageURL, Type are required.
 type ChatCompletionContentPartImageParam struct {
-	ImageURL ChatCompletionContentPartImageImageURLParam `json:"image_url,omitzero" api:"required"`
-	// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-	// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-	// token block.
+	ImageURL ChatCompletionContentPartImageImageURLParam `json:"image_url" api:"required"`
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
 	PromptCacheBreakpoint ChatCompletionContentPartImagePromptCacheBreakpointParam `json:"prompt_cache_breakpoint,omitzero"`
 	// The type of the content part.
 	//
@@ -2012,13 +2041,17 @@ func NewChatCompletionContentPartImagePromptCacheBreakpointParam() ChatCompletio
 	}
 }
 
-// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-// token block.
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
 //
-// This struct has a constant value, construct it with
-// [NewChatCompletionContentPartImagePromptCacheBreakpointParam].
+// Use [NewChatCompletionContentPartImagePromptCacheBreakpointParam] to initialize
+// the constant fields.
 type ChatCompletionContentPartImagePromptCacheBreakpointParam struct {
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl,omitzero"`
 	// The breakpoint mode. Always `explicit`.
 	Mode constant.Explicit `json:"mode" default:"explicit"`
 	paramObj
@@ -2032,14 +2065,20 @@ func (r *ChatCompletionContentPartImagePromptCacheBreakpointParam) UnmarshalJSON
 	return apijson.UnmarshalRoot(data, r)
 }
 
+func init() {
+	apijson.RegisterFieldValidator[ChatCompletionContentPartImagePromptCacheBreakpointParam](
+		"ttl", "30m", "12h",
+	)
+}
+
 // Learn about [audio inputs](https://developers.openai.com/api/docs/guides/audio).
 //
 // The properties InputAudio, Type are required.
 type ChatCompletionContentPartInputAudioParam struct {
-	InputAudio ChatCompletionContentPartInputAudioInputAudioParam `json:"input_audio,omitzero" api:"required"`
-	// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-	// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-	// token block.
+	InputAudio ChatCompletionContentPartInputAudioInputAudioParam `json:"input_audio" api:"required"`
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
 	PromptCacheBreakpoint ChatCompletionContentPartInputAudioPromptCacheBreakpointParam `json:"prompt_cache_breakpoint,omitzero"`
 	// The type of the content part. Always `input_audio`.
 	//
@@ -2087,13 +2126,17 @@ func NewChatCompletionContentPartInputAudioPromptCacheBreakpointParam() ChatComp
 	}
 }
 
-// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-// token block.
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
 //
-// This struct has a constant value, construct it with
-// [NewChatCompletionContentPartInputAudioPromptCacheBreakpointParam].
+// Use [NewChatCompletionContentPartInputAudioPromptCacheBreakpointParam] to
+// initialize the constant fields.
 type ChatCompletionContentPartInputAudioPromptCacheBreakpointParam struct {
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl,omitzero"`
 	// The breakpoint mode. Always `explicit`.
 	Mode constant.Explicit `json:"mode" default:"explicit"`
 	paramObj
@@ -2105,6 +2148,12 @@ func (r ChatCompletionContentPartInputAudioPromptCacheBreakpointParam) MarshalJS
 }
 func (r *ChatCompletionContentPartInputAudioPromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[ChatCompletionContentPartInputAudioPromptCacheBreakpointParam](
+		"ttl", "30m", "12h",
+	)
 }
 
 // The properties Refusal, Type are required.
@@ -2132,9 +2181,9 @@ type ChatCompletionContentPartText struct {
 	Text string `json:"text" api:"required"`
 	// The type of the content part.
 	Type constant.Text `json:"type" default:"text"`
-	// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-	// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-	// token block.
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
 	PromptCacheBreakpoint ChatCompletionContentPartTextPromptCacheBreakpoint `json:"prompt_cache_breakpoint"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -2162,15 +2211,20 @@ func (r ChatCompletionContentPartText) ToParam() ChatCompletionContentPartTextPa
 	return param.Override[ChatCompletionContentPartTextParam](json.RawMessage(r.RawJSON()))
 }
 
-// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-// token block.
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
 type ChatCompletionContentPartTextPromptCacheBreakpoint struct {
 	// The breakpoint mode. Always `explicit`.
 	Mode constant.Explicit `json:"mode" default:"explicit"`
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Mode        respjson.Field
+		Ttl         respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -2188,9 +2242,9 @@ func (r *ChatCompletionContentPartTextPromptCacheBreakpoint) UnmarshalJSON(data 
 type ChatCompletionContentPartTextParam struct {
 	// The text content.
 	Text string `json:"text" api:"required"`
-	// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-	// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-	// token block.
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
 	PromptCacheBreakpoint ChatCompletionContentPartTextPromptCacheBreakpointParam `json:"prompt_cache_breakpoint,omitzero"`
 	// The type of the content part.
 	//
@@ -2213,13 +2267,17 @@ func NewChatCompletionContentPartTextPromptCacheBreakpointParam() ChatCompletion
 	}
 }
 
-// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-// token block.
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
 //
-// This struct has a constant value, construct it with
-// [NewChatCompletionContentPartTextPromptCacheBreakpointParam].
+// Use [NewChatCompletionContentPartTextPromptCacheBreakpointParam] to initialize
+// the constant fields.
 type ChatCompletionContentPartTextPromptCacheBreakpointParam struct {
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl,omitzero"`
 	// The breakpoint mode. Always `explicit`.
 	Mode constant.Explicit `json:"mode" default:"explicit"`
 	paramObj
@@ -2233,12 +2291,18 @@ func (r *ChatCompletionContentPartTextPromptCacheBreakpointParam) UnmarshalJSON(
 	return apijson.UnmarshalRoot(data, r)
 }
 
+func init() {
+	apijson.RegisterFieldValidator[ChatCompletionContentPartTextPromptCacheBreakpointParam](
+		"ttl", "30m", "12h",
+	)
+}
+
 // A custom tool that processes input using a specified format.
 //
 // The properties Custom, Type are required.
 type ChatCompletionCustomToolParam struct {
 	// Properties of the custom tool.
-	Custom ChatCompletionCustomToolCustomParam `json:"custom,omitzero" api:"required"`
+	Custom ChatCompletionCustomToolCustomParam `json:"custom" api:"required"`
 	// The type of the custom tool. Always `custom`.
 	//
 	// This field can be elided, and will marshal its zero value as "custom".
@@ -2346,7 +2410,7 @@ func (r *ChatCompletionCustomToolCustomFormatTextParam) UnmarshalJSON(data []byt
 // The properties Grammar, Type are required.
 type ChatCompletionCustomToolCustomFormatGrammarParam struct {
 	// Your chosen grammar.
-	Grammar ChatCompletionCustomToolCustomFormatGrammarGrammarParam `json:"grammar,omitzero" api:"required"`
+	Grammar ChatCompletionCustomToolCustomFormatGrammarGrammarParam `json:"grammar" api:"required"`
 	// Grammar format. Always `grammar`.
 	//
 	// This field can be elided, and will marshal its zero value as "grammar".
@@ -2508,7 +2572,7 @@ func (r *ChatCompletionFunctionMessageParam) UnmarshalJSON(data []byte) error {
 //
 // The properties Function, Type are required.
 type ChatCompletionFunctionToolParam struct {
-	Function shared.FunctionDefinitionParam `json:"function,omitzero" api:"required"`
+	Function shared.FunctionDefinitionParam `json:"function" api:"required"`
 	// The type of the tool. Currently, only `function` is supported.
 	//
 	// This field can be elided, and will marshal its zero value as "function".
@@ -2564,15 +2628,6 @@ type ChatCompletionMessage struct {
 func (r ChatCompletionMessage) RawJSON() string { return r.JSON.raw }
 func (r *ChatCompletionMessage) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
-}
-
-func (r ChatCompletionMessage) ToParam() ChatCompletionMessageParamUnion {
-	asst := r.ToAssistantMessageParam()
-	return ChatCompletionMessageParamUnion{OfAssistant: &asst}
-}
-
-func (r ChatCompletionMessage) ToAssistantMessageParam() ChatCompletionAssistantMessageParam {
-	return chatCompletionMessageToAssistantParam(r)
 }
 
 // A URL citation when using web search.
@@ -2712,7 +2767,7 @@ type ChatCompletionMessageCustomToolCallParam struct {
 	// The ID of the tool call.
 	ID string `json:"id" api:"required"`
 	// The custom tool that the model called.
-	Custom ChatCompletionMessageCustomToolCallCustomParam `json:"custom,omitzero" api:"required"`
+	Custom ChatCompletionMessageCustomToolCallCustomParam `json:"custom" api:"required"`
 	// The type of the tool. Always `custom`.
 	//
 	// This field can be elided, and will marshal its zero value as "custom".
@@ -2812,7 +2867,7 @@ type ChatCompletionMessageFunctionToolCallParam struct {
 	// The ID of the tool call.
 	ID string `json:"id" api:"required"`
 	// The function that the model called.
-	Function ChatCompletionMessageFunctionToolCallFunctionParam `json:"function,omitzero" api:"required"`
+	Function ChatCompletionMessageFunctionToolCallFunctionParam `json:"function" api:"required"`
 	// The type of the tool. Currently, only `function` is supported.
 	//
 	// This field can be elided, and will marshal its zero value as "function".
@@ -2848,10 +2903,6 @@ func (r ChatCompletionMessageFunctionToolCallFunctionParam) MarshalJSON() (data 
 }
 func (r *ChatCompletionMessageFunctionToolCallFunctionParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
-}
-
-func AssistantMessage[T string | []ChatCompletionAssistantMessageParamContentArrayOfContentPartUnion](content T) ChatCompletionMessageParamUnion {
-	return ChatCompletionMessageParamOfAssistant(content)
 }
 
 func DeveloperMessage[T string | []ChatCompletionContentPartTextParam](content T) ChatCompletionMessageParamUnion {
@@ -3212,7 +3263,7 @@ func init() {
 //
 // The properties Function, Type are required.
 type ChatCompletionNamedToolChoiceParam struct {
-	Function ChatCompletionNamedToolChoiceFunctionParam `json:"function,omitzero" api:"required"`
+	Function ChatCompletionNamedToolChoiceFunctionParam `json:"function" api:"required"`
 	// For function calling, the type is always `function`.
 	//
 	// This field can be elided, and will marshal its zero value as "function".
@@ -3248,7 +3299,7 @@ func (r *ChatCompletionNamedToolChoiceFunctionParam) UnmarshalJSON(data []byte) 
 //
 // The properties Custom, Type are required.
 type ChatCompletionNamedToolChoiceCustomParam struct {
-	Custom ChatCompletionNamedToolChoiceCustomCustomParam `json:"custom,omitzero" api:"required"`
+	Custom ChatCompletionNamedToolChoiceCustomCustomParam `json:"custom" api:"required"`
 	// For custom tool calling, the type is always `custom`.
 	//
 	// This field can be elided, and will marshal its zero value as "custom".
@@ -3392,8 +3443,10 @@ func (r *ChatCompletionStoreMessageContentPartUnion) UnmarshalJSON(data []byte) 
 type ChatCompletionStoreMessageContentPartUnionPromptCacheBreakpoint struct {
 	// This field is from variant [ChatCompletionContentPartTextPromptCacheBreakpoint].
 	Mode constant.Explicit `json:"mode"`
+	Ttl  string            `json:"ttl"`
 	JSON struct {
 		Mode respjson.Field
+		Ttl  respjson.Field
 		raw  string
 	} `json:"-"`
 }
@@ -3841,9 +3894,9 @@ type ChatCompletionNewParams struct {
 	// [images](https://developers.openai.com/api/docs/guides/images-vision), and
 	// [audio](https://developers.openai.com/api/docs/guides/audio).
 	Messages []ChatCompletionMessageParamUnion `json:"messages,omitzero" api:"required"`
-	// Model ID used to generate the response, like `gpt-6-astra` or `o3`. OpenAI
-	// offers a wide range of models with different capabilities, performance
-	// characteristics, and price points. Refer to the
+	// Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
+	// wide range of models with different capabilities, performance characteristics,
+	// and price points. Refer to the
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
 	Model shared.ChatModel `json:"model,omitzero" api:"required"`
@@ -3867,9 +3920,10 @@ type ChatCompletionNewParams struct {
 	// compatible with
 	// [o-series models](https://developers.openai.com/api/docs/guides/reasoning).
 	MaxTokens param.Opt[int64] `json:"max_tokens,omitzero"`
-	// How many chat completion choices to generate for each input message. Note that
-	// you will be charged based on the number of generated tokens across all of the
-	// choices. Keep `n` as `1` to minimize costs.
+	// How many chat completion choices to generate for each input message. Omit `n` to
+	// generate one choice. Newer models reject an explicit `n`, even `n=1`. When
+	// requesting multiple choices, you are billed for generated tokens across all
+	// choices.
 	N param.Opt[int64] `json:"n,omitzero"`
 	// Number between -2.0 and 2.0. Positive values penalize new tokens based on
 	// whether they appear in the text so far, increasing the model's likelihood to
@@ -3939,8 +3993,7 @@ type ChatCompletionNewParams struct {
 	// or exclusive selection of the relevant token.
 	LogitBias map[string]int64 `json:"logit_bias,omitzero"`
 	// Set of 16 key-value pairs that can be attached to an object. This can be useful
-	// for storing additional information about the object in a structured format, and
-	// querying for objects via API or the dashboard.
+	// for storing additional information about the object in a structured format.
 	//
 	// Keys are strings with a maximum length of 64 characters. Values are strings with
 	// a maximum length of 512 characters.
@@ -4014,7 +4067,7 @@ type ChatCompletionNewParams struct {
 	//
 	// Any of "auto", "default", "flex", "scale", "priority", "fast".
 	ServiceTier ChatCompletionNewParamsServiceTier `json:"service_tier,omitzero"`
-	// Not supported with latest reasoning models `o3` and `o4-mini`.
+	// Not supported with reasoning models `o3` and `o4-mini`.
 	//
 	// Up to 4 sequences where the API will stop generating further tokens. The
 	// returned text will not contain the stop sequence.
@@ -4059,7 +4112,7 @@ type ChatCompletionNewParams struct {
 	// request can write up to four breakpoints. For cache matching, OpenAI considers
 	// up to the latest 80 breakpoints in the conversation, without a content-block
 	// lookback limit. Set `mode` to `explicit` to disable the implicit breakpoint. The
-	// `ttl` defaults to `30m`, which is currently the only supported value. See the
+	// `ttl` defaults to `30m`. Supported lifetimes depend on the API. See the
 	// [prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching)
 	// for current details.
 	PromptCacheOptions ChatCompletionNewParamsPromptCacheOptions `json:"prompt_cache_options,omitzero"`
@@ -4249,7 +4302,7 @@ func init() {
 // request can write up to four breakpoints. For cache matching, OpenAI considers
 // up to the latest 80 breakpoints in the conversation, without a content-block
 // lookback limit. Set `mode` to `explicit` to disable the implicit breakpoint. The
-// `ttl` defaults to `30m`, which is currently the only supported value. See the
+// `ttl` defaults to `30m`. Supported lifetimes depend on the API. See the
 // [prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching)
 // for current details.
 type ChatCompletionNewParamsPromptCacheOptions struct {
@@ -4452,7 +4505,7 @@ func init() {
 // The properties Approximate, Type are required.
 type ChatCompletionNewParamsWebSearchOptionsUserLocation struct {
 	// Approximate location parameters for the search.
-	Approximate ChatCompletionNewParamsWebSearchOptionsUserLocationApproximate `json:"approximate,omitzero" api:"required"`
+	Approximate ChatCompletionNewParamsWebSearchOptionsUserLocationApproximate `json:"approximate" api:"required"`
 	// The type of location approximation. Always `approximate`.
 	//
 	// This field can be elided, and will marshal its zero value as "approximate".
@@ -4493,8 +4546,7 @@ func (r *ChatCompletionNewParamsWebSearchOptionsUserLocationApproximate) Unmarsh
 
 type ChatCompletionUpdateParams struct {
 	// Set of 16 key-value pairs that can be attached to an object. This can be useful
-	// for storing additional information about the object in a structured format, and
-	// querying for objects via API or the dashboard.
+	// for storing additional information about the object in a structured format.
 	//
 	// Keys are strings with a maximum length of 64 characters. Values are strings with
 	// a maximum length of 512 characters.

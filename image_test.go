@@ -10,9 +10,9 @@ import (
 	"os"
 	"testing"
 
-	"github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/internal/testutil"
-	"github.com/openai/openai-go/v3/option"
+	"github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/internal/testutil"
+	"github.com/openai/openai-go/v4/option"
 )
 
 func TestImageNewVariationWithOptionalParams(t *testing.T) {
@@ -64,11 +64,16 @@ func TestImageEditWithOptionalParams(t *testing.T) {
 		Image: openai.ImageEditParamsImageUnion{
 			OfFile: io.Reader(bytes.NewBuffer([]byte("Example data"))),
 		},
-		Prompt:            "A cute baby sea otter wearing a beret",
+		Prompt:            "Add a watercolor effect to this image",
 		Background:        openai.ImageEditParamsBackgroundTransparent,
+		Complexity:        openai.ImageEditParamsComplexityLow,
+		FrameCount:        openai.Int(2),
+		FrameDurationMs:   openai.Int(20),
 		InputFidelity:     openai.ImageEditParamsInputFidelityHigh,
+		Markup:            io.Reader(bytes.NewBuffer([]byte("Example data"))),
 		Mask:              io.Reader(bytes.NewBuffer([]byte("Example data"))),
-		Model:             openai.ImageModelGPTImage1_5,
+		Model:             openai.ImageModelGPTImage2_6Flare,
+		Moderation:        openai.ImageEditParamsModerationAuto,
 		N:                 openai.Int(1),
 		OutputCompression: openai.Int(100),
 		OutputFormat:      openai.ImageEditParamsOutputFormatPNG,
@@ -77,7 +82,13 @@ func TestImageEditWithOptionalParams(t *testing.T) {
 		ResponseFormat:    openai.ImageEditParamsResponseFormatURL,
 		SafetyIdentifier:  openai.String("user-1234"),
 		Size:              openai.ImageEditParamsSize1024x1024,
-		User:              openai.String("user-1234"),
+		Svg: openai.ImageEditParamsSvg{
+			Model: openai.String("x"),
+			Reasoning: openai.ImageEditParamsSvgReasoning{
+				Effort: "none",
+			},
+		},
+		User: openai.String("user-1234"),
 	})
 	if err != nil {
 		var apierr *openai.Error
@@ -105,7 +116,10 @@ func TestImageGenerateWithOptionalParams(t *testing.T) {
 	_, err := client.Images.Generate(context.TODO(), openai.ImageGenerateParams{
 		Prompt:            "A cute baby sea otter",
 		Background:        openai.ImageGenerateParamsBackgroundTransparent,
-		Model:             openai.ImageModelGPTImage2_5Flare,
+		Complexity:        openai.ImageGenerateParamsComplexityLow,
+		FrameCount:        openai.Int(2),
+		FrameDurationMs:   openai.Int(20),
+		Model:             openai.ImageModelGPTImage2_6Flare,
 		Moderation:        openai.ImageGenerateParamsModerationLow,
 		N:                 openai.Int(1),
 		OutputCompression: openai.Int(100),
@@ -116,7 +130,13 @@ func TestImageGenerateWithOptionalParams(t *testing.T) {
 		SafetyIdentifier:  openai.String("user-1234"),
 		Size:              openai.ImageGenerateParamsSize1024x1024,
 		Style:             openai.ImageGenerateParamsStyleVivid,
-		User:              openai.String("user-1234"),
+		Svg: openai.ImageGenerateParamsSvg{
+			Model: "x",
+			Reasoning: openai.ImageGenerateParamsSvgReasoning{
+				Effort: "none",
+			},
+		},
+		User: openai.String("user-1234"),
 	})
 	if err != nil {
 		var apierr *openai.Error

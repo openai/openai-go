@@ -4,16 +4,18 @@ package responses
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"slices"
 
-	"github.com/openai/openai-go/v3/internal/apijson"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/packages/respjson"
-	"github.com/openai/openai-go/v3/shared"
-	"github.com/openai/openai-go/v3/shared/constant"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/packages/respjson"
+	"github.com/openai/openai-go/v4/shared"
+	"github.com/openai/openai-go/v4/shared/constant"
+	"github.com/tidwall/gjson"
 )
 
 // Create and manage model responses.
@@ -91,7 +93,7 @@ type InputTokenCountParams struct {
 	// items from this response are automatically added to this conversation after this
 	// response completes.
 	Conversation InputTokenCountParamsConversationUnion `json:"conversation,omitzero"`
-	// Text, image, or file inputs to the model, used to generate a response
+	// The input items to count.
 	Input InputTokenCountParamsInputUnion `json:"input,omitzero"`
 	// Configuration options for a text response from the model. Can be plain text or
 	// structured JSON data. Learn more:
@@ -104,6 +106,8 @@ type InputTokenCountParams struct {
 	// An array of tools the model may call while generating a response. You can
 	// specify which tool to use by setting the `tool_choice` parameter.
 	Tools []ToolUnionParam `json:"tools,omitzero"`
+	// Access-program settings to use when counting input tokens.
+	AccessPrograms InputTokenCountParamsAccessPrograms `json:"access_programs,omitzero"`
 	// A model-owned style preset to apply to this request. Omit this parameter to use
 	// the model's default style. Supported values may expand over time. Values must be
 	// at most 64 characters.
@@ -111,11 +115,15 @@ type InputTokenCountParams struct {
 	// **gpt-5 and o-series models only** Configuration options for
 	// [reasoning models](https://developers.openai.com/api/docs/guides/reasoning).
 	Reasoning shared.ReasoningParam `json:"reasoning,omitzero"`
-	// The truncation strategy to use for the model response. - `auto`: If the input to
-	// this Response exceeds the model's context window size, the model will truncate
-	// the response to fit the context window by dropping items from the beginning of
-	// the conversation. - `disabled` (default): If the input size will exceed the
-	// context window size for a model, the request will fail with a 400 error.
+	// The truncation strategy to use for the model response.
+	//
+	//   - `auto`: If the input to this Response exceeds the model's context window size,
+	//     the model will truncate the response to fit the context window by dropping
+	//     items from the beginning of the conversation. On some models, trimming can
+	//     begin earlier because the API subtracts the model's maximum output allowance
+	//     from its input limit before counting tokens.
+	//   - `disabled` (default): If the input size will exceed the context window size
+	//     for a model, the request will fail with a 400 error.
 	//
 	// Any of "auto", "disabled".
 	Truncation InputTokenCountParamsTruncation `json:"truncation,omitzero"`
@@ -124,10 +132,58 @@ type InputTokenCountParams struct {
 
 func (r InputTokenCountParams) MarshalJSON() (data []byte, err error) {
 	type shadow InputTokenCountParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	// ToParam may preserve a raw JSON override instead of populating the
+	// typed fields. Check the tags on the actual request in either case.
+	data, err = param.MarshalObject(r, (*shadow)(&r))
+	if err != nil {
+		return nil, err
+	}
+	for _, kind := range gjson.GetBytes(data, "input.#.type").Array() {
+		switch kind.Str {
+		case "video_metadata_call", "video_metadata_call_output", "video_read_call", "video_read_call_output":
+			return nil, fmt.Errorf("InputTokenCountParams: %s is not supported here", kind.Str)
+		}
+	}
+	if gjson.GetBytes(data, `input.#(content.#(type=="input_video_reference")).content.#`).Exists() {
+		return nil, fmt.Errorf("InputTokenCountParams: input_video_reference is not supported here")
+	}
+	for _, kind := range gjson.GetBytes(data, "tools.#.type").Array() {
+		if kind.Str == "video_read" {
+			return nil, fmt.Errorf("InputTokenCountParams.Tools: video_read is not supported here")
+		}
+	}
+	return data, nil
 }
 func (r *InputTokenCountParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+// Access-program settings to use when counting input tokens.
+type InputTokenCountParamsAccessPrograms struct {
+	// The Cyber mode to use when counting input tokens. Use the same mode as your
+	// generation request. Supported values are `standard`, `daybreak_blue`, and
+	// `daybreak_red`. If omitted, counting uses Standard and does not automatically
+	// select a Daybreak mode from the model or workspace access. Selecting a mode for
+	// counting does not authorize generation or grant access to that mode. A
+	// generation request independently applies its model and access requirements.
+	//
+	// Any of "standard", "daybreak_blue", "daybreak_red".
+	Cyber string `json:"cyber,omitzero"`
+	paramObj
+}
+
+func (r InputTokenCountParamsAccessPrograms) MarshalJSON() (data []byte, err error) {
+	type shadow InputTokenCountParamsAccessPrograms
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *InputTokenCountParamsAccessPrograms) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[InputTokenCountParamsAccessPrograms](
+		"cyber", "standard", "daybreak_blue", "daybreak_red",
+	)
 }
 
 // Only one field can be non-zero.
@@ -150,13 +206,14 @@ func (u *InputTokenCountParamsConversationUnion) UnmarshalJSON(data []byte) erro
 //
 // Use [param.IsOmitted] to confirm if a field is set.
 type InputTokenCountParamsInputUnion struct {
-	OfString                 param.Opt[string]             `json:",omitzero,inline"`
-	OfResponseInputItemArray []ResponseInputItemUnionParam `json:",omitzero,inline"`
+	OfString                 param.Opt[string]                   `json:",omitzero,inline"`
+	OfResponseInputItemArray []ResponseInputItemUnionParam       `json:",omitzero,inline"`
+	OfReplayItemList         []ResponseReplayInputItemUnionParam `json:",omitzero,inline"`
 	paramUnion
 }
 
 func (u InputTokenCountParamsInputUnion) MarshalJSON() ([]byte, error) {
-	return param.MarshalUnion(u, u.OfString, u.OfResponseInputItemArray)
+	return param.MarshalUnion(u, u.OfString, u.OfResponseInputItemArray, u.OfReplayItemList)
 }
 func (u *InputTokenCountParamsInputUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
@@ -328,11 +385,15 @@ func (r *InputTokenCountParamsToolChoiceSpecificProgrammaticToolCallingParam) Un
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// The truncation strategy to use for the model response. - `auto`: If the input to
-// this Response exceeds the model's context window size, the model will truncate
-// the response to fit the context window by dropping items from the beginning of
-// the conversation. - `disabled` (default): If the input size will exceed the
-// context window size for a model, the request will fail with a 400 error.
+// The truncation strategy to use for the model response.
+//
+//   - `auto`: If the input to this Response exceeds the model's context window size,
+//     the model will truncate the response to fit the context window by dropping
+//     items from the beginning of the conversation. On some models, trimming can
+//     begin earlier because the API subtracts the model's maximum output allowance
+//     from its input limit before counting tokens.
+//   - `disabled` (default): If the input size will exceed the context window size
+//     for a model, the request will fail with a 400 error.
 type InputTokenCountParamsTruncation string
 
 const (

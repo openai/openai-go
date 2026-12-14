@@ -5,10 +5,10 @@ package shared
 import (
 	"encoding/json"
 
-	"github.com/openai/openai-go/v3/internal/apijson"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/packages/respjson"
-	"github.com/openai/openai-go/v3/shared/constant"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/packages/respjson"
+	"github.com/openai/openai-go/v4/shared/constant"
 )
 
 // aliased to make [param.APIUnion] private when embedding
@@ -82,7 +82,17 @@ const (
 	AllModelsGPTDaybreakBlueLatest AllModels = "gpt-daybreak-blue-latest"
 	AllModelsGPTDaybreakRedLatest  AllModels = "gpt-daybreak-red-latest"
 	AllModelsGPT5_6Cyber           AllModels = "gpt-5.6-cyber"
+	AllModelsGPT6Cyber             AllModels = "gpt-6-cyber"
 	AllModelsGPTRosalindResearch   AllModels = "gpt-rosalind-research"
+	AllModelsGPT6Rosalind          AllModels = "gpt-6-rosalind"
+	AllModelsGPT6_2AstraLaw        AllModels = "gpt-6.2-astra-law"
+	AllModelsGPT6AstraHealthcare   AllModels = "gpt-6-astra-healthcare"
+	AllModelsGPT6_1SolHealthcare   AllModels = "gpt-6.1-sol-healthcare"
+	AllModelsGPT6_2AstraHealthcare AllModels = "gpt-6.2-astra-healthcare"
+	AllModelsGPT6_2SolHealthcare   AllModels = "gpt-6.2-sol-healthcare"
+	AllModelsGPT6_3AstraHealthcare AllModels = "gpt-6.3-astra-healthcare"
+	AllModelsGPT6_1TerraHealthcare AllModels = "gpt-6.1-terra-healthcare"
+	AllModelsGPT6LunaHealthcare    AllModels = "gpt-6-luna-healthcare"
 	// Or some ...[ChatModel]
 )
 
@@ -90,7 +100,11 @@ type ChatModel = string
 
 const (
 	ChatModelGPT6Astra         ChatModel = "gpt-6-astra"
+	ChatModelGPT6_2Astra       ChatModel = "gpt-6.2-astra"
+	ChatModelGPT6_3Astra       ChatModel = "gpt-6.3-astra"
 	ChatModelGPT6_1Sol         ChatModel = "gpt-6.1-sol"
+	ChatModelGPT6_2Sol         ChatModel = "gpt-6.2-sol"
+	ChatModelGPT6_1Terra       ChatModel = "gpt-6.1-terra"
 	ChatModelGPT6Sol           ChatModel = "gpt-6-sol"
 	ChatModelGPT6Luna          ChatModel = "gpt-6-luna"
 	ChatModelGPT5_6Sol         ChatModel = "gpt-5.6-sol"
@@ -105,6 +119,9 @@ const (
 	// replacements.
 	ChatModelGPT5_4Nano           ChatModel = "gpt-5.4-nano"
 	ChatModelGPT5_4Mini2026_03_17 ChatModel = "gpt-5.4-mini-2026-03-17"
+	// Deprecated: Announced shutdown date: 2027-04-01. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
 	ChatModelGPT5_4Nano2026_03_17 ChatModel = "gpt-5.4-nano-2026-03-17"
 	// Deprecated: Announced shutdown date: 2026-08-10. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
@@ -121,7 +138,10 @@ const (
 	// Deprecated: Announced shutdown date: 2027-04-01. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
 	// replacements.
-	ChatModelGPT5_1            ChatModel = "gpt-5.1"
+	ChatModelGPT5_1 ChatModel = "gpt-5.1"
+	// Deprecated: Announced shutdown date: 2027-04-01. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
 	ChatModelGPT5_1_2025_11_13 ChatModel = "gpt-5.1-2025-11-13"
 	// Deprecated: Announced shutdown date: 2026-07-23. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
@@ -333,10 +353,6 @@ const (
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
 	// replacements.
 	ChatModelGPT4_1106Preview ChatModel = "gpt-4-1106-preview"
-	// Deprecated: Announced shutdown date: 2024-12-06. See
-	// https://developers.openai.com/api/docs/deprecations for details and recommended
-	// replacements.
-	ChatModelGPT4VisionPreview ChatModel = "gpt-4-vision-preview"
 	// Deprecated: Announced shutdown date: 2026-10-23. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
 	// replacements.
@@ -373,10 +389,6 @@ const (
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
 	// replacements.
 	ChatModelGPT3_5Turbo0301 ChatModel = "gpt-3.5-turbo-0301"
-	// Deprecated: Announced shutdown date: 2024-09-13. See
-	// https://developers.openai.com/api/docs/deprecations for details and recommended
-	// replacements.
-	ChatModelGPT3_5Turbo0613 ChatModel = "gpt-3.5-turbo-0613"
 	// Deprecated: Announced shutdown date: 2026-09-28. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
 	// replacements.
@@ -385,10 +397,6 @@ const (
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
 	// replacements.
 	ChatModelGPT3_5Turbo0125 ChatModel = "gpt-3.5-turbo-0125"
-	// Deprecated: Announced shutdown date: 2024-09-13. See
-	// https://developers.openai.com/api/docs/deprecations for details and recommended
-	// replacements.
-	ChatModelGPT3_5Turbo16k0613 ChatModel = "gpt-3.5-turbo-16k-0613"
 )
 
 // A filter used to compare a specified attribute key to a given value using a
@@ -1020,6 +1028,187 @@ func init() {
 	)
 }
 
+// A JSON object or an array of objects rendered as text. Nested values may be any
+// JSON value. Limited to 32 container levels, 10,000 values, and 256 KiB of
+// compact UTF-8 JSON.
+//
+// The properties Data, Type are required.
+type DecisionInputJSONParam struct {
+	Data DecisionInputJSONDataUnionParam `json:"data,omitzero" api:"required"`
+	// This field can be elided, and will marshal its zero value as "input_json".
+	Type constant.InputJSON `json:"type" default:"input_json"`
+	paramObj
+}
+
+func (r DecisionInputJSONParam) MarshalJSON() (data []byte, err error) {
+	type shadow DecisionInputJSONParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *DecisionInputJSONParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type DecisionInputJSONDataUnionParam struct {
+	OfAnyMap        map[string]any   `json:",omitzero,inline"`
+	OfArrayOfValues []map[string]any `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u DecisionInputJSONDataUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfAnyMap, u.OfArrayOfValues)
+}
+func (u *DecisionInputJSONDataUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// An image provided as a base64 data URL or a publicly accessible HTTP(S) URL.
+// File IDs are not supported.
+//
+// The properties ImageURL, Type are required.
+type DecisionQuestionInputImageParam struct {
+	// A base64-encoded image in a data URL or a publicly accessible HTTP(S) image URL.
+	ImageURL string `json:"image_url" api:"required"`
+	// The image detail level, using the selected model's image profile. Defaults to
+	// auto.
+	//
+	// Any of "low", "high", "auto", "original".
+	Detail DecisionQuestionInputImageDetail `json:"detail,omitzero"`
+	// This field can be elided, and will marshal its zero value as "input_image".
+	Type constant.InputImage `json:"type" default:"input_image"`
+	paramObj
+}
+
+func (r DecisionQuestionInputImageParam) MarshalJSON() (data []byte, err error) {
+	type shadow DecisionQuestionInputImageParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *DecisionQuestionInputImageParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The image detail level, using the selected model's image profile. Defaults to
+// auto.
+type DecisionQuestionInputImageDetail string
+
+const (
+	DecisionQuestionInputImageDetailLow      DecisionQuestionInputImageDetail = "low"
+	DecisionQuestionInputImageDetailHigh     DecisionQuestionInputImageDetail = "high"
+	DecisionQuestionInputImageDetailAuto     DecisionQuestionInputImageDetail = "auto"
+	DecisionQuestionInputImageDetailOriginal DecisionQuestionInputImageDetail = "original"
+)
+
+func DecisionQuestionInputPartParamOfInputText(text string) DecisionQuestionInputPartUnionParam {
+	var inputText DecisionQuestionInputTextParam
+	inputText.Text = text
+	return DecisionQuestionInputPartUnionParam{OfInputText: &inputText}
+}
+
+func DecisionQuestionInputPartParamOfInputImage(imageURL string) DecisionQuestionInputPartUnionParam {
+	var inputImage DecisionQuestionInputImageParam
+	inputImage.ImageURL = imageURL
+	return DecisionQuestionInputPartUnionParam{OfInputImage: &inputImage}
+}
+
+func DecisionQuestionInputPartParamOfInputJSON[T map[string]any | []map[string]any](data T) DecisionQuestionInputPartUnionParam {
+	var inputJSON DecisionInputJSONParam
+	switch v := any(data).(type) {
+	case map[string]any:
+		inputJSON.Data.OfAnyMap = v
+	case []map[string]any:
+		inputJSON.Data.OfArrayOfValues = v
+	}
+	return DecisionQuestionInputPartUnionParam{OfInputJSON: &inputJSON}
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type DecisionQuestionInputPartUnionParam struct {
+	OfInputText  *DecisionQuestionInputTextParam  `json:",omitzero,inline"`
+	OfInputImage *DecisionQuestionInputImageParam `json:",omitzero,inline"`
+	OfInputJSON  *DecisionInputJSONParam          `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u DecisionQuestionInputPartUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfInputText, u.OfInputImage, u.OfInputJSON)
+}
+func (u *DecisionQuestionInputPartUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u DecisionQuestionInputPartUnionParam) GetText() *string {
+	if vt := u.OfInputText; vt != nil {
+		return &vt.Text
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u DecisionQuestionInputPartUnionParam) GetImageURL() *string {
+	if vt := u.OfInputImage; vt != nil {
+		return &vt.ImageURL
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u DecisionQuestionInputPartUnionParam) GetDetail() *string {
+	if vt := u.OfInputImage; vt != nil {
+		return (*string)(&vt.Detail)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u DecisionQuestionInputPartUnionParam) GetData() *DecisionInputJSONDataUnionParam {
+	if vt := u.OfInputJSON; vt != nil {
+		return &vt.Data
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u DecisionQuestionInputPartUnionParam) GetType() *string {
+	if vt := u.OfInputText; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfInputImage; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfInputJSON; vt != nil {
+		return (*string)(&vt.Type)
+	}
+	return nil
+}
+
+func init() {
+	apijson.RegisterUnion[DecisionQuestionInputPartUnionParam](
+		"type",
+		apijson.Discriminator[DecisionQuestionInputTextParam]("input_text"),
+		apijson.Discriminator[DecisionQuestionInputImageParam]("input_image"),
+		apijson.Discriminator[DecisionInputJSONParam]("input_json"),
+	)
+}
+
+// The properties Text, Type are required.
+type DecisionQuestionInputTextParam struct {
+	Text string `json:"text" api:"required"`
+	// This field can be elided, and will marshal its zero value as "input_text".
+	Type constant.InputText `json:"type" default:"input_text"`
+	paramObj
+}
+
+func (r DecisionQuestionInputTextParam) MarshalJSON() (data []byte, err error) {
+	type shadow DecisionQuestionInputTextParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *DecisionQuestionInputTextParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 type ErrorObject struct {
 	Code         string                  `json:"code" api:"required"`
 	Message      string                  `json:"message" api:"required"`
@@ -1201,6 +1390,8 @@ type Reasoning struct {
 	//
 	// Any of "none", "minimal", "low", "medium", "high", "xhigh", "max".
 	Effort ReasoningEffort `json:"effort" api:"nullable"`
+	// Experimental reasoning capabilities.
+	Experimental ReasoningExperimental `json:"experimental"`
 	// **Deprecated:** use `summary` instead.
 	//
 	// A summary of the reasoning performed by the model. This can be useful for
@@ -1228,6 +1419,7 @@ type Reasoning struct {
 	JSON struct {
 		Context         respjson.Field
 		Effort          respjson.Field
+		Experimental    respjson.Field
 		GenerateSummary respjson.Field
 		Mode            respjson.Field
 		Summary         respjson.Field
@@ -1264,6 +1456,51 @@ const (
 	ReasoningContextCurrentTurn ReasoningContext = "current_turn"
 	ReasoningContextAllTurns    ReasoningContext = "all_turns"
 )
+
+// Experimental reasoning capabilities.
+type ReasoningExperimental struct {
+	// To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+	// tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+	// instructions keep the existing deadline. A new user turn after a final answer
+	// starts another 24 hours.
+	Persistent ReasoningExperimentalPersistent `json:"persistent"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Persistent  respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ReasoningExperimental) RawJSON() string { return r.JSON.raw }
+func (r *ReasoningExperimental) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+// tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+// instructions keep the existing deadline. A new user turn after a final answer
+// starts another 24 hours.
+type ReasoningExperimentalPersistent struct {
+	// Allow up to 24 hours for the turn, including time spent waiting for tools. The
+	// `reasoning_deadline` item records the exact UTC cutoff.
+	//
+	// Any of "24h".
+	Deadline string `json:"deadline" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Deadline    respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ReasoningExperimentalPersistent) RawJSON() string { return r.JSON.raw }
+func (r *ReasoningExperimentalPersistent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
 
 // **Deprecated:** use `summary` instead.
 //
@@ -1342,6 +1579,8 @@ type ReasoningParam struct {
 	//
 	// Any of "auto", "concise", "detailed".
 	Summary ReasoningSummary `json:"summary,omitzero"`
+	// Experimental reasoning capabilities.
+	Experimental ReasoningExperimentalParam `json:"experimental,omitzero"`
 	// Controls the reasoning execution mode for the request.
 	//
 	// When returned on a response, this is the effective execution mode.
@@ -1355,6 +1594,53 @@ func (r ReasoningParam) MarshalJSON() (data []byte, err error) {
 }
 func (r *ReasoningParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+// Experimental reasoning capabilities.
+type ReasoningExperimentalParam struct {
+	// To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+	// tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+	// instructions keep the existing deadline. A new user turn after a final answer
+	// starts another 24 hours.
+	Persistent ReasoningExperimentalPersistentParam `json:"persistent,omitzero"`
+	paramObj
+}
+
+func (r ReasoningExperimentalParam) MarshalJSON() (data []byte, err error) {
+	type shadow ReasoningExperimentalParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ReasoningExperimentalParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+// tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+// instructions keep the existing deadline. A new user turn after a final answer
+// starts another 24 hours.
+//
+// The property Deadline is required.
+type ReasoningExperimentalPersistentParam struct {
+	// Allow up to 24 hours for the turn, including time spent waiting for tools. The
+	// `reasoning_deadline` item records the exact UTC cutoff.
+	//
+	// Any of "24h".
+	Deadline string `json:"deadline,omitzero" api:"required"`
+	paramObj
+}
+
+func (r ReasoningExperimentalPersistentParam) MarshalJSON() (data []byte, err error) {
+	type shadow ReasoningExperimentalPersistentParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ReasoningExperimentalPersistentParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[ReasoningExperimentalPersistentParam](
+		"deadline", "24h",
+	)
 }
 
 // Constrains effort on reasoning for reasoning models. Currently supported values
@@ -1507,7 +1793,7 @@ func (r *ResponseFormatJSONSchemaJSONSchema) UnmarshalJSON(data []byte) error {
 // The properties JSONSchema, Type are required.
 type ResponseFormatJSONSchemaParam struct {
 	// Structured Outputs configuration options, including a JSON Schema.
-	JSONSchema ResponseFormatJSONSchemaJSONSchemaParam `json:"json_schema,omitzero" api:"required"`
+	JSONSchema ResponseFormatJSONSchemaJSONSchemaParam `json:"json_schema" api:"required"`
 	// The type of response format being defined. Always `json_schema`.
 	//
 	// This field can be elided, and will marshal its zero value as "json_schema".
@@ -1571,7 +1857,9 @@ func (r *ResponseFormatText) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-func (ResponseFormatText) ImplResponseFormatTextConfigUnion() {}
+func (ResponseFormatText) ImplResponseConfigurationUpdateItemTextFormatUnion()          {}
+func (ResponseFormatText) ImplResponseConfigurationUpdateItemParamTextFormatUnionResp() {}
+func (ResponseFormatText) ImplResponseFormatTextConfigUnion()                           {}
 
 // ToParam converts this ResponseFormatText to a ResponseFormatTextParam.
 //
@@ -1671,6 +1959,16 @@ const (
 	ResponsesModelGPTDaybreakBlueLatest ResponsesModel = "gpt-daybreak-blue-latest"
 	ResponsesModelGPTDaybreakRedLatest  ResponsesModel = "gpt-daybreak-red-latest"
 	ResponsesModelGPT5_6Cyber           ResponsesModel = "gpt-5.6-cyber"
+	ResponsesModelGPT6Cyber             ResponsesModel = "gpt-6-cyber"
 	ResponsesModelGPTRosalindResearch   ResponsesModel = "gpt-rosalind-research"
+	ResponsesModelGPT6Rosalind          ResponsesModel = "gpt-6-rosalind"
+	ResponsesModelGPT6_2AstraLaw        ResponsesModel = "gpt-6.2-astra-law"
+	ResponsesModelGPT6AstraHealthcare   ResponsesModel = "gpt-6-astra-healthcare"
+	ResponsesModelGPT6_1SolHealthcare   ResponsesModel = "gpt-6.1-sol-healthcare"
+	ResponsesModelGPT6_2AstraHealthcare ResponsesModel = "gpt-6.2-astra-healthcare"
+	ResponsesModelGPT6_2SolHealthcare   ResponsesModel = "gpt-6.2-sol-healthcare"
+	ResponsesModelGPT6_3AstraHealthcare ResponsesModel = "gpt-6.3-astra-healthcare"
+	ResponsesModelGPT6_1TerraHealthcare ResponsesModel = "gpt-6.1-terra-healthcare"
+	ResponsesModelGPT6LunaHealthcare    ResponsesModel = "gpt-6-luna-healthcare"
 	// Or some ...[ChatModel]
 )

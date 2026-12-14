@@ -4,12 +4,12 @@ import (
 	"context"
 	"encoding/base64"
 	"errors"
+	"io"
 	"net/http"
 	"strconv"
 	"strings"
-	"time"
 
-	"github.com/openai/openai-go/v3/internal/websockettransport"
+	"github.com/openai/openai-go/v4/internal/websockettransport"
 )
 
 // WebSocketHTTPClient is an optional capability for bespoke HTTPDoers. The
@@ -100,12 +100,21 @@ func (cfg *RequestConfig) PrepareWebSocketWithRecovery(recoveryEnabled bool, exc
 	request := cfg.Request.Clone(cfg.Request.Context())
 	request.URL = target
 	selected := cfg.HTTPClient
+	var clientErr error
 	if cfg.CustomHTTPDoer != nil {
 		capable, ok := cfg.CustomHTTPDoer.(WebSocketHTTPClient)
 		if !ok {
-			return nil, nil, errors.New("websocket: custom HTTP client must implement WebSocketHTTPClient")
+			clientErr = errors.New("websocket: custom HTTP client must implement WebSocketHTTPClient")
+		} else {
+			selected = capable.WebSocketHTTPClient()
+			if selected == nil {
+				clientErr = errors.New("websocket: nil HTTP client")
+				selected = cfg.HTTPClient
+			}
 		}
-		selected = capable.WebSocketHTTPClient()
+	}
+	if clientErr != nil && origin.Scheme == "https" {
+		return nil, nil, clientErr
 	}
 	if selected == nil {
 		return nil, nil, errors.New("websocket: nil HTTP client")
@@ -115,17 +124,27 @@ func (cfg *RequestConfig) PrepareWebSocketWithRecovery(recoveryEnabled bool, exc
 	if transport == nil {
 		transport = http.DefaultTransport
 	}
-	client.Transport = websocketRoundTripper(enforceRequestOrigin(&origin, func(req *http.Request) (*http.Response, error) {
-		if recoveryEnabled && len(excludedQueryParams) > 0 {
-			query := req.URL.Query()
-			for _, key := range excludedQueryParams {
-				if query.Has(key) {
-					return nil, errors.New("websocket: automatic recovery does not support this session selector")
+	guardedTransport := func(fallback http.RoundTripper) http.RoundTripper {
+		return websocketRoundTripper(enforceRequestOrigin(&origin, func(req *http.Request) (*http.Response, error) {
+			if recoveryEnabled && len(excludedQueryParams) > 0 {
+				query := req.URL.Query()
+				for _, key := range excludedQueryParams {
+					if query.Has(key) {
+						return nil, errors.New("websocket: automatic recovery does not support this session selector")
+					}
 				}
 			}
-		}
-		return websockettransport.RoundTrip(transport, req)
-	}))
+			direct, err := cfg.credentialTransportForDispatch(req)
+			if err != nil {
+				return nil, err
+			}
+			if direct != nil {
+				return websockettransport.RoundTrip(direct, req)
+			}
+			return websockettransport.RoundTrip(fallback, req)
+		}))
+	}
+	client.Transport = guardedTransport(transport)
 	previousRedirect := client.CheckRedirect
 	client.CheckRedirect = func(req *http.Request, via []*http.Request) error {
 		switch req.URL.Scheme {
@@ -150,7 +169,22 @@ func (cfg *RequestConfig) PrepareWebSocketWithRecovery(recoveryEnabled bool, exc
 	// Only the outer client's timeout bounds opening; neither client may keep
 	// a body timer running after the response becomes an established socket.
 	client.Timeout = 0
-	handler := enforceRequestOrigin(&origin, client.Do)
+	handler := enforceRequestOrigin(&origin, func(req *http.Request) (*http.Response, error) {
+		direct, transportErr := cfg.credentialTransportForDispatch(req)
+		if transportErr != nil {
+			return nil, transportErr
+		}
+		if direct != nil {
+			localClient := client
+			localClient.Transport = guardedTransport(direct)
+			return localClient.Do(req)
+		}
+		if clientErr != nil {
+			closeRequestBody(req)
+			return nil, clientErr
+		}
+		return client.Do(req)
+	})
 	for i := len(cfg.Middlewares) - 1; i >= 0; i-- {
 		handler = applyMiddleware(cfg.Middlewares[i], handler)
 	}
@@ -160,8 +194,18 @@ func (cfg *RequestConfig) PrepareWebSocketWithRecovery(recoveryEnabled bool, exc
 	handshakeClient := &http.Client{
 		Transport: websocketRoundTripper(func(req *http.Request) (*http.Response, error) {
 			req = req.WithContext(context.WithValue(req.Context(), websocketUpgradeContextKey{}, expectedPath))
+			var cancel context.CancelFunc
+			defer func() {
+				if cancel != nil {
+					cancel()
+				}
+			}()
 			for retryCount := 0; ; retryCount++ {
-				attempt := req.Clone(req.Context())
+				attemptContext := req.Context()
+				if cfg.RequestTimeout > 0 {
+					attemptContext, cancel = context.WithTimeout(attemptContext, cfg.RequestTimeout)
+				}
+				attempt := req.Clone(attemptContext)
 				if req.Header.Get("X-Stainless-Retry-Count") == "0" {
 					attempt.Header.Set("X-Stainless-Retry-Count", strconv.Itoa(retryCount))
 				}
@@ -169,21 +213,36 @@ func (cfg *RequestConfig) PrepareWebSocketWithRecovery(recoveryEnabled bool, exc
 				if cfg.ResponseInto != nil {
 					*cfg.ResponseInto = response
 				}
-				if err != nil || response == nil || response.StatusCode != http.StatusUnauthorized ||
-					response.Header.Get("X-Should-Retry") != "true" ||
-					RequestRetryScopeFromContext(req.Context()) == nil || retryCount >= cfg.MaxRetries {
-					return response, err
+				if attemptErr := attemptContext.Err(); attemptErr != nil {
+					err = attemptErr
 				}
-				delay, retry := retryDelay(response, retryCount, cfg.MaxRetryDelay)
-				if !retry {
-					return response, err
+				if err == nil && response != nil && response.StatusCode == http.StatusUnauthorized &&
+					response.Header.Get("X-Should-Retry") == "true" &&
+					RequestRetryScopeFromContext(req.Context()) != nil && retryCount < cfg.MaxRetries {
+					if delay, _, retry := retryDelay(response, retryCount, cfg.MaxRetryDelay); retry {
+						if response.Body != nil {
+							_ = response.Body.Close()
+						}
+						if cancel != nil {
+							cancel()
+							cancel = nil
+						}
+						if waitErr := WaitForDelay(req.Context(), delay); waitErr != nil {
+							return nil, waitErr
+						}
+						continue
+					}
 				}
-				if response.Body != nil {
-					_ = response.Body.Close() // Release the rejected handshake before opening another.
+				if cancel != nil && response != nil && response.Body != nil {
+					if body, ok := response.Body.(io.ReadWriteCloser); ok && err == nil && response.StatusCode == http.StatusSwitchingProtocols {
+						response.Body = &websocketOpeningBody{ReadWriteCloser: body, cancel: cancel}
+					} else {
+						// Release rejected bodies before canceling their opening request.
+						response.Body = &bodyWithTimeout{rc: response.Body, stop: cancel}
+					}
+					cancel = nil // Ownership moves to the response body or upgraded socket.
 				}
-				if err := WaitForDelay(req.Context(), delay); err != nil {
-					return nil, err
-				}
+				return response, err
 			}
 		}),
 		Timeout: selected.Timeout,
@@ -193,12 +252,18 @@ func (cfg *RequestConfig) PrepareWebSocketWithRecovery(recoveryEnabled bool, exc
 	return request, handshakeClient, nil
 }
 
-// WebSocketOpenTimeout is the configured timeout for an upgrade attempt.
-func (cfg *RequestConfig) WebSocketOpenTimeout() time.Duration {
-	if cfg.RequestTimeout != 0 {
-		return cfg.RequestTimeout
-	}
-	return 0
+// websocketOpeningBody keeps the attempt alive through handshake validation.
+// It must not add write support to a non-writable response body.
+type websocketOpeningBody struct {
+	io.ReadWriteCloser
+	cancel context.CancelFunc
+}
+
+func (b *websocketOpeningBody) CompleteWebSocketOpening() { b.cancel() }
+
+func (b *websocketOpeningBody) Close() error {
+	defer b.CompleteWebSocketOpening()
+	return b.ReadWriteCloser.Close()
 }
 
 // websocketUpgradeContextKey marks an opening prepared by the SDK, not an

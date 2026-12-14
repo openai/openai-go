@@ -8,12 +8,13 @@ import (
 	"net/http"
 	"slices"
 
-	"github.com/openai/openai-go/v3/internal/apijson"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/packages/respjson"
-	"github.com/openai/openai-go/v3/shared/constant"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/packages/respjson"
+	"github.com/openai/openai-go/v4/shared/constant"
+	"github.com/tidwall/gjson"
 )
 
 // Create and manage model responses.
@@ -42,10 +43,11 @@ func NewBetaResponseInputTokenService(opts ...option.RequestOption) (r BetaRespo
 // Returns an object with `object` set to `response.input_tokens` and an
 // `input_tokens` count.
 func (r *BetaResponseInputTokenService) Count(ctx context.Context, params BetaResponseInputTokenCountParams, opts ...option.RequestOption) (res *BetaResponseInputTokenCountResponse, err error) {
-	opts = slices.Clone(opts)
+	var headerOpts []option.RequestOption
 	for _, v := range params.Betas {
-		opts = append(opts, option.WithHeaderAdd("openai-beta", fmt.Sprintf("%v", v)))
+		headerOpts = append(headerOpts, option.WithHeaderAdd("openai-beta", fmt.Sprintf("%v", v)))
 	}
+	opts = slices.Concat(headerOpts, opts)
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
 	path := "responses/input_tokens?beta=true"
@@ -95,7 +97,7 @@ type BetaResponseInputTokenCountParams struct {
 	// items from this response are automatically added to this conversation after this
 	// response completes.
 	Conversation BetaResponseInputTokenCountParamsConversationUnion `json:"conversation,omitzero"`
-	// Text, image, or file inputs to the model, used to generate a response
+	// The input items to count.
 	Input BetaResponseInputTokenCountParamsInputUnion `json:"input,omitzero"`
 	// **gpt-5 and o-series models only** Configuration options for
 	// [reasoning models](https://developers.openai.com/api/docs/guides/reasoning).
@@ -111,15 +113,21 @@ type BetaResponseInputTokenCountParams struct {
 	// An array of tools the model may call while generating a response. You can
 	// specify which tool to use by setting the `tool_choice` parameter.
 	Tools []BetaToolUnionParam `json:"tools,omitzero"`
+	// Access-program settings to use when counting input tokens.
+	AccessPrograms BetaResponseInputTokenCountParamsAccessPrograms `json:"access_programs,omitzero"`
 	// A model-owned style preset to apply to this request. Omit this parameter to use
 	// the model's default style. Supported values may expand over time. Values must be
 	// at most 64 characters.
 	Personality BetaResponseInputTokenCountParamsPersonality `json:"personality,omitzero"`
-	// The truncation strategy to use for the model response. - `auto`: If the input to
-	// this Response exceeds the model's context window size, the model will truncate
-	// the response to fit the context window by dropping items from the beginning of
-	// the conversation. - `disabled` (default): If the input size will exceed the
-	// context window size for a model, the request will fail with a 400 error.
+	// The truncation strategy to use for the model response.
+	//
+	//   - `auto`: If the input to this Response exceeds the model's context window size,
+	//     the model will truncate the response to fit the context window by dropping
+	//     items from the beginning of the conversation. On some models, trimming can
+	//     begin earlier because the API subtracts the model's maximum output allowance
+	//     from its input limit before counting tokens.
+	//   - `disabled` (default): If the input size will exceed the context window size
+	//     for a model, the request will fail with a 400 error.
 	//
 	// Any of "auto", "disabled".
 	Truncation BetaResponseInputTokenCountParamsTruncation `json:"truncation,omitzero"`
@@ -130,10 +138,58 @@ type BetaResponseInputTokenCountParams struct {
 
 func (r BetaResponseInputTokenCountParams) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputTokenCountParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	// ToParam may preserve a raw JSON override instead of populating the
+	// typed fields. Check the tags on the actual request in either case.
+	data, err = param.MarshalObject(r, (*shadow)(&r))
+	if err != nil {
+		return nil, err
+	}
+	for _, kind := range gjson.GetBytes(data, "input.#.type").Array() {
+		switch kind.Str {
+		case "video_metadata_call", "video_metadata_call_output", "video_read_call", "video_read_call_output":
+			return nil, fmt.Errorf("BetaResponseInputTokenCountParams: %s is not supported here", kind.Str)
+		}
+	}
+	if gjson.GetBytes(data, `input.#(content.#(type=="input_video_reference")).content.#`).Exists() {
+		return nil, fmt.Errorf("BetaResponseInputTokenCountParams: input_video_reference is not supported here")
+	}
+	for _, kind := range gjson.GetBytes(data, "tools.#.type").Array() {
+		if kind.Str == "video_read" {
+			return nil, fmt.Errorf("BetaResponseInputTokenCountParams.Tools: video_read is not supported here")
+		}
+	}
+	return data, nil
 }
 func (r *BetaResponseInputTokenCountParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+// Access-program settings to use when counting input tokens.
+type BetaResponseInputTokenCountParamsAccessPrograms struct {
+	// The Cyber mode to use when counting input tokens. Use the same mode as your
+	// generation request. Supported values are `standard`, `daybreak_blue`, and
+	// `daybreak_red`. If omitted, counting uses Standard and does not automatically
+	// select a Daybreak mode from the model or workspace access. Selecting a mode for
+	// counting does not authorize generation or grant access to that mode. A
+	// generation request independently applies its model and access requirements.
+	//
+	// Any of "standard", "daybreak_blue", "daybreak_red".
+	Cyber string `json:"cyber,omitzero"`
+	paramObj
+}
+
+func (r BetaResponseInputTokenCountParamsAccessPrograms) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseInputTokenCountParamsAccessPrograms
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseInputTokenCountParamsAccessPrograms) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaResponseInputTokenCountParamsAccessPrograms](
+		"cyber", "standard", "daybreak_blue", "daybreak_red",
+	)
 }
 
 // Only one field can be non-zero.
@@ -218,6 +274,8 @@ type BetaResponseInputTokenCountParamsReasoning struct {
 	//
 	// Any of "auto", "concise", "detailed".
 	Summary string `json:"summary,omitzero"`
+	// Experimental reasoning capabilities.
+	Experimental BetaResponseInputTokenCountParamsReasoningExperimental `json:"experimental,omitzero"`
 	// Controls the reasoning execution mode for the request.
 	//
 	// When returned on a response, this is the effective execution mode.
@@ -247,6 +305,60 @@ func init() {
 		"summary", "auto", "concise", "detailed",
 	)
 }
+
+// Experimental reasoning capabilities.
+type BetaResponseInputTokenCountParamsReasoningExperimental struct {
+	// To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+	// tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+	// instructions keep the existing deadline. A new user turn after a final answer
+	// starts another 24 hours.
+	Persistent BetaResponseInputTokenCountParamsReasoningExperimentalPersistent `json:"persistent,omitzero"`
+	paramObj
+}
+
+func (r BetaResponseInputTokenCountParamsReasoningExperimental) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseInputTokenCountParamsReasoningExperimental
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseInputTokenCountParamsReasoningExperimental) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+// tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+// instructions keep the existing deadline. A new user turn after a final answer
+// starts another 24 hours.
+//
+// The property Deadline is required.
+type BetaResponseInputTokenCountParamsReasoningExperimentalPersistent struct {
+	// Allow up to 24 hours for the turn, including time spent waiting for tools. The
+	// `reasoning_deadline` item records the exact UTC cutoff.
+	//
+	// Any of "24h".
+	Deadline string `json:"deadline,omitzero" api:"required"`
+	paramObj
+}
+
+func (r BetaResponseInputTokenCountParamsReasoningExperimentalPersistent) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseInputTokenCountParamsReasoningExperimentalPersistent
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseInputTokenCountParamsReasoningExperimentalPersistent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaResponseInputTokenCountParamsReasoningExperimentalPersistent](
+		"deadline", "24h",
+	)
+}
+
+type BetaResponseInputTokenCountParamsReasoningMode string
+
+const (
+	BetaResponseInputTokenCountParamsReasoningModeStandard BetaResponseInputTokenCountParamsReasoningMode = "standard"
+	BetaResponseInputTokenCountParamsReasoningModePro      BetaResponseInputTokenCountParamsReasoningMode = "pro"
+)
 
 // Configuration options for a text response from the model. Can be plain text or
 // structured JSON data. Learn more:
@@ -404,11 +516,15 @@ func (r *BetaResponseInputTokenCountParamsToolChoiceBetaSpecificProgrammaticTool
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// The truncation strategy to use for the model response. - `auto`: If the input to
-// this Response exceeds the model's context window size, the model will truncate
-// the response to fit the context window by dropping items from the beginning of
-// the conversation. - `disabled` (default): If the input size will exceed the
-// context window size for a model, the request will fail with a 400 error.
+// The truncation strategy to use for the model response.
+//
+//   - `auto`: If the input to this Response exceeds the model's context window size,
+//     the model will truncate the response to fit the context window by dropping
+//     items from the beginning of the conversation. On some models, trimming can
+//     begin earlier because the API subtracts the model's maximum output allowance
+//     from its input limit before counting tokens.
+//   - `disabled` (default): If the input size will exceed the context window size
+//     for a model, the request will fail with a 400 error.
 type BetaResponseInputTokenCountParamsTruncation string
 
 const (

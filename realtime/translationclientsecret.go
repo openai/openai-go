@@ -7,10 +7,10 @@ import (
 	"net/http"
 	"slices"
 
-	"github.com/openai/openai-go/v3/internal/apijson"
-	shimjson "github.com/openai/openai-go/v3/internal/encoding/json"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/param"
 )
 
 // TranslationClientSecretService contains methods and other services that help
@@ -57,8 +57,11 @@ type TranslationClientSecretNewParams struct {
 }
 
 func (r TranslationClientSecretNewParams) MarshalJSON() (data []byte, err error) {
-	return shimjson.Marshal(r.RealtimeTranslationClientSecretCreateRequest)
+	return param.MarshalObject(r, r.RealtimeTranslationClientSecretCreateRequest)
 }
 func (r *TranslationClientSecretNewParams) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
+	if r == nil {
+		return apijson.UnmarshalRoot(data, r)
+	}
+	return apijson.UnmarshalWrappedObject(data, r, &r.RealtimeTranslationClientSecretCreateRequest)
 }

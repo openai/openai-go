@@ -2,7 +2,7 @@
 
 <!-- x-release-please-start-version -->
 
-<a href="https://pkg.go.dev/github.com/openai/openai-go/v3"><img src="https://pkg.go.dev/badge/github.com/openai/openai-go.svg" alt="Go Reference"></a>
+<a href="https://pkg.go.dev/github.com/openai/openai-go/v4"><img src="https://pkg.go.dev/badge/github.com/openai/openai-go.svg" alt="Go Reference"></a>
 
 <!-- x-release-please-end -->
 
@@ -19,7 +19,7 @@ from applications written in Go.
 
 ```go
 import (
-	"github.com/openai/openai-go/v3" // imported as openai
+	"github.com/openai/openai-go/v4" // imported as openai
 )
 ```
 
@@ -30,10 +30,12 @@ Or to pin an SDK version (see the Go compatibility note below):
 <!-- x-release-please-start-version -->
 
 ```sh
-go get -u 'github.com/openai/openai-go/v3@v3.82.0'
+go get -u 'github.com/openai/openai-go/v4@v4.7.0'
 ```
 
 <!-- x-release-please-end -->
+
+Upgrading from v3? Read the [v4 migration guide](docs/MIGRATION_4.0.0.md).
 
 ## Requirements
 
@@ -62,9 +64,9 @@ package main
 import (
 	"context"
 
-	"github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/responses"
+	"github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/responses"
 )
 
 func main() {
@@ -77,7 +79,7 @@ func main() {
 
 	resp, err := client.Responses.New(ctx, responses.ResponseNewParams{
 		Input: responses.ResponseNewParamsInputUnion{OfString: openai.String(question)},
-		Model: openai.ChatModelGPT5_2,
+		Model: openai.ChatModelGPT6_2Sol,
 	})
 
 	if err != nil {
@@ -93,7 +95,7 @@ func main() {
 
 ```go
 response, err := client.Responses.New(ctx, responses.ResponseNewParams{
-	Model: openai.ChatModelGPT5_2,
+	Model: openai.ChatModelGPT6_2Sol,
 	Input: responses.ResponseNewParamsInputUnion{
 		OfString: openai.String("What is the capital of France?"),
 	},
@@ -105,7 +107,7 @@ fmt.Println("First response:", response.OutputText())
 
 // Use PreviousResponseID to continue the conversation
 response, err = client.Responses.New(ctx, responses.ResponseNewParams{
-	Model:              openai.ChatModelGPT5_2,
+	Model:              openai.ChatModelGPT6_2Sol,
 	PreviousResponseID: openai.String(response.ID),
 	Input: responses.ResponseNewParamsInputUnion{
 		OfString: openai.String("And what is the population of that city?"),
@@ -129,7 +131,7 @@ if err != nil {
 fmt.Println("Created conversation:", conv.ID)
 
 response, err := client.Responses.New(ctx, responses.ResponseNewParams{
-	Model: openai.ChatModelGPT5_2,
+	Model: openai.ChatModelGPT6_2Sol,
 	Input: responses.ResponseNewParamsInputUnion{
 		OfString: openai.String("Hello! Remember that my favorite color is blue."),
 	},
@@ -146,7 +148,7 @@ fmt.Println("First response:", response.OutputText())
 
 // Continue the conversation
 response, err = client.Responses.New(ctx, responses.ResponseNewParams{
-	Model: openai.ChatModelGPT5_2,
+	Model: openai.ChatModelGPT6_2Sol,
 	Input: responses.ResponseNewParamsInputUnion{
 		OfString: openai.String("What is my favorite color?"),
 	},
@@ -177,7 +179,7 @@ fmt.Println("Conversation has", len(items.Data), "items")
 ctx := context.Background()
 
 stream := client.Responses.NewStreaming(ctx, responses.ResponseNewParams{
-	Model: openai.ChatModelGPT5_2,
+	Model: openai.ChatModelGPT6_2Sol,
 	Input: responses.ResponseNewParamsInputUnion{
 		OfString: openai.String("Write a haiku about programming"),
 	},
@@ -205,7 +207,7 @@ if stream.Err() != nil {
 ctx := context.Background()
 
 params := responses.ResponseNewParams{
-	Model: openai.ChatModelGPT5_2,
+	Model: openai.ChatModelGPT6_2Sol,
 	Input: responses.ResponseNewParamsInputUnion{
 		OfString: openai.String("What is the weather in New York City?"),
 	},
@@ -244,7 +246,7 @@ for _, item := range response.Output {
 
 			// Continue conversation with function result
 			response, _ = client.Responses.New(ctx, responses.ResponseNewParams{
-				Model:              openai.ChatModelGPT5_2,
+				Model:              openai.ChatModelGPT6_2Sol,
 				PreviousResponseID: openai.String(response.ID),
 				Input: responses.ResponseNewParamsInputUnion{
 					OfInputItemList: []responses.ResponseInputItemUnionParam{{
@@ -267,14 +269,24 @@ for _, item := range response.Output {
 <details>
 <summary>Structured outputs</summary>
 
+Check completion and refusals before decoding the final answer. Commentary is not
+structured output; messages with a missing or null phase remain supported. This
+example expects one final JSON text part. Go's `json.Unmarshal` decodes JSON into a
+struct; it does not validate JSON Schema constraints or application business rules.
+
 ```go
 import (
 	"encoding/json"
+	"errors"
+	"fmt"
+	"strings"
 	"github.com/invopop/jsonschema"
 	// ...
 )
 
-// A struct that will be converted to a Structured Outputs response schema
+// Strict mode requires every property. With omitempty, invopop/jsonschema
+// keeps the property but leaves it out of the required array.
+// To keep omitempty for json.Marshal, use both tags: `json:"full_name,omitempty" jsonschema:"required"`.
 type HistoricalComputer struct {
 	Origin       Origin   `json:"origin" jsonschema_description:"The origin of the computer"`
 	Name         string   `json:"full_name" jsonschema_description:"The name of the device model"`
@@ -282,20 +294,28 @@ type HistoricalComputer struct {
 	NotableFacts []string `json:"notable_facts" jsonschema_description:"A few key facts about the computer"`
 }
 
-type Origin struct {
+// Use an alias so the reflector keeps the description inline with the object.
+type Origin = struct {
 	YearBuilt    int64  `json:"year_of_construction" jsonschema_description:"The year it was made"`
 	Organization string `json:"organization" jsonschema_description:"The organization that was in charge of its development"`
 }
 
-// Structured Outputs uses a subset of JSON schema
-// These flags are necessary to comply with the subset
 func GenerateSchema[T any]() (map[string]any, error) {
-	reflector := jsonschema.Reflector{
-		AllowAdditionalProperties: false,
-		DoNotReference:            true,
-	}
+	reflector := jsonschema.Reflector{AllowAdditionalProperties: false}
 	var v T
 	schema := reflector.Reflect(v)
+
+	// Expand only the root object. Recursive fields still need its definition in $defs.
+	if name, ok := strings.CutPrefix(schema.Ref, "#/$defs/"); ok {
+		def := schema.Definitions[name]
+		if def == nil {
+			return nil, fmt.Errorf("missing schema definition for %q", name)
+		}
+		root := *def
+		root.Definitions = schema.Definitions
+		root.Version, root.ID, root.Anchor = schema.Version, schema.ID, schema.Anchor
+		schema = &root
+	}
 
 	data, err := json.Marshal(schema)
 	if err != nil {
@@ -314,6 +334,45 @@ func GenerateSchema[T any]() (map[string]any, error) {
 	return result, nil
 }
 
+// This example expects one JSON text part from a completed final answer.
+func historicalComputerFromResponse(response *responses.Response) (*HistoricalComputer, error) {
+	if response.Status != responses.ResponseStatusCompleted {
+		return nil, fmt.Errorf("response did not complete: %s", response.Status)
+	}
+	var text *string
+	for _, item := range response.Output {
+		if item.Type != "message" || (item.Phase != "" && item.Phase != responses.ResponseOutputMessagePhaseFinalAnswer) {
+			continue
+		}
+		if item.Status != "completed" {
+			return nil, errors.New("final output message did not complete")
+		}
+		for _, part := range item.Content {
+			switch part.Type {
+			case "refusal":
+				return nil, errors.New("model refused the request")
+			case "output_text":
+				if text != nil {
+					return nil, errors.New("expected one final JSON text part")
+				}
+				text = &part.Text
+			}
+		}
+	}
+	if text == nil {
+		return nil, errors.New("response has no final JSON text")
+	}
+	// JSON decoding is not JSON Schema or business-rule validation.
+	var computer *HistoricalComputer
+	if err := json.Unmarshal([]byte(*text), &computer); err != nil {
+		return nil, fmt.Errorf("decode historical computer: %w", err)
+	}
+	if computer == nil {
+		return nil, errors.New("expected a JSON object, received null")
+	}
+	return computer, nil
+}
+
 func main() {
 	client := openai.NewClient()
 	ctx := context.Background()
@@ -323,7 +382,7 @@ func main() {
 	}
 
 	response, err := client.Responses.New(ctx, responses.ResponseNewParams{
-		Model: openai.ChatModelGPT5_2,
+		Model: openai.ChatModelGPT6_2Sol,
 		Input: responses.ResponseNewParamsInputUnion{
 			OfString: openai.String("What computer ran the first neural network?"),
 		},
@@ -342,9 +401,9 @@ func main() {
 		panic(err)
 	}
 
-	// extract into a well-typed struct
-	var historicalComputer HistoricalComputer
-	if err := json.Unmarshal([]byte(response.OutputText()), &historicalComputer); err != nil {
+	// Select the final answer before decoding its JSON into a Go struct.
+	historicalComputer, err := historicalComputerFromResponse(response)
+	if err != nil {
 		panic(err)
 	}
 
@@ -472,7 +531,7 @@ input := responses.ResponseInputParam{
     responses.ResponseInputItemParamOfMessage("Explain the result.", responses.EasyInputMessageRoleUser),
 }
 err := connection.Create(ctx, responses.ResponsesClientEventResponseCreateParam{
-    Model: openai.ChatModelGPT5_2,
+    Model: openai.ChatModelGPT6_2Sol,
     PreviousResponseID: openai.String(previous.ID),
     Input: responses.ResponsesClientEventResponseCreateInputUnionParam{OfResponse: &input},
 })
@@ -502,7 +561,7 @@ fork, err := connection.Lane("fork")
 if err != nil { return err }
 defer fork.Close()
 if err := connection.Create(ctx, responses.ResponsesClientEventResponseCreateParam{
-    Model: openai.ChatModelGPT5_2, Store: openai.Bool(false),
+    Model: openai.ChatModelGPT6_2Sol, Store: openai.Bool(false),
     StreamID: openai.String("fork"), PreviousResponseID: openai.String(previous.ID),
     Input: responses.ResponsesClientEventResponseCreateInputUnionParam{OfString: openai.String("Explore another approach.")},
 }); err != nil { return err }
@@ -539,7 +598,7 @@ for _, item := range compacted.Output {
     input = append(input, param.Override[responses.ResponseInputItemUnionParam](json.RawMessage(item.RawJSON())))
 }
 err := connection.Create(ctx, responses.ResponsesClientEventResponseCreateParam{
-    Model: openai.ChatModelGPT5_2,
+    Model: openai.ChatModelGPT6_2Sol,
     Input: responses.ResponsesClientEventResponseCreateInputUnionParam{OfResponse: &input},
 })
 ```
@@ -572,36 +631,44 @@ may run for each explicitly configured recovery attempt; it owns any commands it
 sends and their replay/idempotency decisions. Do not automatically retry a
 `websocket.DeliveryError` whose `MayHaveBeenSent` is true.
 
-### Chat Completions API
+### Realtime WebSockets
 
-The previous standard (supported indefinitely) for generating text is the [Chat Completions API](https://platform.openai.com/docs/api-reference/chat). You can use that API to generate text from the model with the code below.
+Use `client.Realtime.Connect` to open a Realtime session. The `realtime` package
+provides the connection options and typed events.
 
 ```go
-package main
-
-import (
-	"context"
-
-	"github.com/openai/openai-go/v3"
+conn, err := client.Realtime.Connect(
+	ctx, realtime.RealtimeConnectionOptions{},
+	option.WithQuery("model", "gpt-realtime"),
 )
-
-func main() {
-	client := openai.NewClient()
-
-	chatCompletion, err := client.Chat.Completions.New(context.TODO(), openai.ChatCompletionNewParams{
-		Messages: []openai.ChatCompletionMessageParamUnion{
-			openai.DeveloperMessage("You are a coding assistant that talks like a pirate."),
-			openai.UserMessage("How do I check if a slice is empty in Go?"),
-		},
-		Model: openai.ChatModelGPT5_2,
-	})
-	if err != nil {
-		panic(err)
-	}
-
-	println(chatCompletion.Choices[0].Message.Content)
+if err != nil {
+	return err
 }
+defer conn.Abort()
 ```
+
+Use `Send` and `Recv` for typed commands and events, or `SendResponseCreate` to
+combine ordinary input items with references to existing session items. See the
+[Realtime and Translation guide](realtime/README.md) for event handling,
+connection ownership, and finishing a Translation session.
+
+### Live WebSockets
+
+Use `client.Live.Connect` to open a Live connection. The `live` package provides
+the connection options and typed events.
+
+```go
+conn, err := client.Live.Connect(ctx, live.LiveConnectionOptions{})
+if err != nil {
+	return err
+}
+defer conn.Abort()
+```
+
+Opening the connection does not start the session. Send `session.start` and wait
+for `session.started` before sending application commands. See the
+[Live guide](live/README.md) for a complete start-and-finish example, sideband
+connections, and stored-session forks.
 
 ### Request fields
 
@@ -672,8 +739,8 @@ These methods return a mutable pointer to the underlying data, if present.
 ```go
 // Only one field can be non-zero, use param.IsOmitted() to check if a field is set
 type AnimalUnionParam struct {
-	OfCat *Cat `json:",omitzero,inline`
-	OfDog *Dog `json:",omitzero,inline`
+	OfCat *Cat `json:",omitzero,inline"`
+	OfDog *Dog `json:",omitzero,inline"`
 }
 
 animal := AnimalUnionParam{
@@ -911,7 +978,7 @@ defer cancel()
 client.Responses.New(
 	ctx,
 	responses.ResponseNewParams{
-		Model: openai.ChatModelGPT5_2,
+		Model: openai.ChatModelGPT6_2Sol,
 		Input: responses.ResponseNewParamsInputUnion{
 			OfString: openai.String("How can I list all files in a directory using Python?"),
 		},
@@ -956,6 +1023,13 @@ openai.FileNewParams{
 ```
 
 ## Webhook Verification
+
+In v4, `VerifySignature` and `Unwrap` require at least 24 bytes for legacy raw
+signing keys. For OpenAI webhooks, use the OpenAI-issued `whsec_` secret.
+If your sender uses a shorter raw key, generate a new random key of at least
+24 bytes. Configure the new key at both the sender and receiver before upgrading
+the receiver to v4. Replace short keys in test fixtures and re-sign the payloads
+with the replacement test key.
 
 Signature verification authenticates the delivery and checks timestamp freshness.
 It does not provide exactly-once processing: the same signed request can pass
@@ -1014,9 +1088,9 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-	"github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/webhooks"
+	"github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/webhooks"
 )
 
 const maxWebhookBodySize = 1 << 20 // 1 MiB
@@ -1095,8 +1169,8 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-	"github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/option"
+	"github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/option"
 )
 
 const maxWebhookBodySize = 1 << 20 // 1 MiB
@@ -1163,7 +1237,7 @@ client := openai.NewClient(
 client.Responses.New(
 	context.TODO(),
 	responses.ResponseNewParams{
-		Model: openai.ChatModelGPT5_2,
+		Model: openai.ChatModelGPT6_2Sol,
 		Input: responses.ResponseNewParamsInputUnion{
 			OfString: openai.String("How can I get the name of the current day in JavaScript?"),
 		},
@@ -1171,6 +1245,53 @@ client.Responses.New(
 	option.WithMaxRetries(5),
 )
 ```
+
+#### Observing retries
+
+Register `option.WithOnRetry` to observe each retry before the SDK waits.
+Use `option.WithOnCallFinished` for one summary per HTTP call. You can set
+either callback on a client, a service, or an individual request. Both receive
+the caller's context so a shared client can log against the current trace.
+The context may already be cancelled when the call finishes.
+
+```go
+client := openai.NewClient(
+	option.WithOnRetry(func(ctx context.Context, e option.RetryEvent) {
+		slog.InfoContext(ctx, "OpenAI retry scheduled", "call", e.CallID,
+			"status", e.StatusCode, "next", e.NextAttempt, "wait", e.PlannedDelay)
+	}),
+	option.WithOnCallFinished(func(ctx context.Context, e option.CallFinishedEvent) {
+		slog.InfoContext(ctx, "OpenAI call finished", "call", e.CallID,
+			"outcome", e.Outcome, "retries", e.RetriesSent, "waited", e.TotalWait)
+	}),
+)
+```
+
+The SDK generates a local `CallID` and never sends it to the API. `RequestID`
+comes from the current response's `x-request-id` header when available.
+Treat it as server-supplied data when exporting telemetry.
+`ServerDelay` is nil for local backoff. An explicit zero delay still produces a
+notification. A server delay above the configured limit stops retries with
+`retry_delay_exceeded` and produces no wait notification.
+
+Cancellation during backoff can prevent the next send. `TotalWait` measures
+time actually spent waiting, including interrupted waits. `AttemptsSent` counts
+each SDK attempt once when it reaches the HTTP client. Middleware retries,
+transport retries, redirects, and provider-internal token exchanges do not
+consume this counter. For individual HTTP writes, use Go's `net/http/httptrace`.
+A failed token exchange can trigger an authentication retry before the first
+API send (`Attempt == 0`).
+
+Each page and each new SDK call has its own summary and `CallID`. If your
+application already retries calls, use `option.WithMaxRetries(0)` to disable
+SDK retries. JSON calls finish after decoding.
+Raw responses and streams finish at handoff, before the caller reads the body.
+
+Callbacks run inline. Keep them fast and safe for concurrent calls. The SDK
+recovers callback panics. Per-request options replace the corresponding callback
+independently, so `option.WithOnRetry(nil)` leaves the completion callback active.
+
+Try the [local retry example](examples/retries/README.md) without an API key.
 
 ### Accessing raw response data (e.g. response headers)
 
@@ -1183,7 +1304,7 @@ var httpResp *http.Response
 response, err := client.Responses.New(
 	context.TODO(),
 	responses.ResponseNewParams{
-		Model: openai.ChatModelGPT5_2,
+		Model: openai.ChatModelGPT6_2Sol,
 		Input: responses.ResponseNewParamsInputUnion{
 			OfString: openai.String("Say this is a test"),
 		},
@@ -1263,8 +1384,7 @@ func Logger(req *http.Request, next option.MiddlewareNext) (res *http.Response, 
 	res, err = next(req)
 
 	// Handle stuff after the request
-	end := time.Now()
-	LogRes(res, err, start - end)
+	LogRes(res, err, time.Since(start))
 
     return res, err
 }
@@ -1291,6 +1411,42 @@ checks in the redirect path, including when the client uses a custom
 redirects it performs inside `Do` and must keep credentialed requests on the
 configured origin. Prefer a native `*http.Client` with a custom transport when
 possible.
+
+### Local HTTP development
+
+Authenticated requests sent by the SDK client require HTTPS, including endpoints selected by
+`OPENAI_BASE_URL` or `option.WithBaseURL`. A remote HTTP endpoint returns an error
+before the SDK attaches an API or admin key or obtains a workload token. Use
+HTTPS for remote servers. To make an unauthenticated request with a client that
+has a static key, pass `option.WithHeaderDel("Authorization")` on that request.
+
+For local development, explicitly allow plaintext connections to `localhost` or
+a literal loopback IP address:
+
+```go
+client := openai.NewClient(
+    option.WithBaseURL("http://127.0.0.1:8080/v1"),
+    option.WithUnsafeAllowHTTP(),
+    option.WithAPIKey("local-test-key"),
+)
+```
+
+The exception never permits remote HTTP. These local requests use a dedicated
+direct transport, bypassing proxies, custom transports, dialers, and HTTP doers.
+A request that starts on the direct transport keeps it for same-origin redirects,
+even if a redirect drops the credential.
+Use HTTPS when a test needs a custom transport. HTTPS requests and workload token
+exchanges retain their configured HTTP clients. Azure and Bedrock credentials
+follow their provider-specific transport policies. A Bedrock client using
+`SkipAuth` with `option.WithWorkloadIdentity` acquires an OpenAI token and
+follows the OpenAI HTTPS and direct-loopback rules.
+
+Use `option.WithWorkloadIdentity` to have the SDK check the destination before
+acquiring a token. If you call `auth.WorkloadIdentityMiddleware` directly, your
+`next` callback receives an authenticated request and controls its destination,
+proxy and transport. Pass the SDK's `next` to use the SDK's dispatch checks.
+The helper acquires the token before calling `next`. Reusing a
+request context does not enable local HTTP on another SDK request.
 
 ### Mutual TLS with a custom HTTP client
 
@@ -1379,9 +1535,9 @@ For cloud workloads (Kubernetes, Azure, Google Cloud Platform), you can use work
 
 ```go
 import (
-	"github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/auth"
-	"github.com/openai/openai-go/v3/option"
+	"github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/auth"
+	"github.com/openai/openai-go/v4/option"
 )
 
 client := openai.NewClient(
@@ -1433,9 +1589,9 @@ You can implement your own subject token provider:
 import (
 	"context"
 
-	"github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/auth"
-	"github.com/openai/openai-go/v3/option"
+	"github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/auth"
+	"github.com/openai/openai-go/v4/option"
 )
 
 type customTokenProvider struct{}
@@ -1486,9 +1642,9 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/auth"
-	"github.com/openai/openai-go/v3/option"
+	"github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/auth"
+	"github.com/openai/openai-go/v4/option"
 )
 
 certificate, err := tls.LoadX509KeyPair("workload.crt", "workload.key")
@@ -1615,7 +1771,7 @@ import (
 	"context"
 	"log"
 
-	"github.com/openai/openai-go/v3/bedrock"
+	"github.com/openai/openai-go/v4/bedrock"
 )
 
 func main() {
@@ -1634,9 +1790,8 @@ The region is resolved from `AWSRegion`, `AWS_REGION`, `AWS_DEFAULT_REGION`,
 or the standard AWS config chain. The base URL is resolved from `BaseURL`,
 `AWS_BEDROCK_BASE_URL`, or
 `https://bedrock-mantle.{region}.api.aws/openai/v1`.
-The `/openai/v1` prefix is intentional; Bedrock's generic `/v1` route is a
-different API surface and is not interchangeable with the OpenAI-compatible
-route.
+The default works for OpenAI models such as GPT-5.5. For models that use
+`/v1`, such as Kimi K2.5, [override the Mantle base URL](bedrock/README.md#mantle-base-url).
 
 To select a named profile:
 
@@ -1675,13 +1830,25 @@ See [`examples/bedrock`](examples/bedrock) for a complete Responses API example.
 To use this library with [Azure OpenAI in Azure AI Foundry Models](https://learn.microsoft.com/azure/ai-services/openai/overview),
 use the option.RequestOption functions in the `azure` package.
 
+For Microsoft Entra ID, add Azure Identity to your application's module. Use the
+version your application supports. The following command keeps the previous minimum.
+
+```sh
+go get github.com/Azure/azure-sdk-for-go/sdk/azidentity@v1.15.0
+```
+
+To run the [Azure Identity example](examples/azure-identity/main.go), sign in with
+an identity that can access your Azure OpenAI deployment (for example, with
+`az login`). Set `AZURE_OPENAI_ENDPOINT` and `AZURE_OPENAI_DEPLOYMENT`, then run
+`go run ./azure-identity` from the `examples` directory.
+
 ```go
 package main
 
 import (
 	"github.com/Azure/azure-sdk-for-go/sdk/azidentity"
-	"github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/azure"
+	"github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/azure"
 )
 
 func main() {
@@ -1694,11 +1861,10 @@ func main() {
 	tokenCredential, err := azidentity.NewDefaultAzureCredential(nil)
 
 	if err != nil {
-		fmt.Printf("Failed to create the DefaultAzureCredential: %s", err)
-		os.Exit(1)
+		panic("could not create the Azure credential")
 	}
 
-	client := openai.NewClient(
+	_ = openai.NewClient(
 		azure.WithEndpoint(azureOpenAIEndpoint, azureOpenAIAPIVersion),
 
 		// Choose between authenticating using a TokenCredential or an API Key

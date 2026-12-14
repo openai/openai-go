@@ -1,14 +1,16 @@
 package pagination
 
 import (
+	"crypto/sha256"
+	"errors"
 	"net/http"
 	"reflect"
 
-	"github.com/openai/openai-go/v3/internal/apijson"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/packages/respjson"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/packages/respjson"
 )
 
 // aliased to make [param.APIObject] private when embedding
@@ -324,18 +326,18 @@ func (r *NextCursorPage[T]) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+func (r *NextCursorPage[T]) nextCursor() string {
+	if r.JSON.HasMore.Valid() && !r.HasMore {
+		return ""
+	}
+	return r.Next
+}
+
 // GetNextPage returns the next page as defined by this pagination style. When
 // there is no next page, this function will return a 'nil' for the page value, but
 // will not return an error
 func (r *NextCursorPage[T]) GetNextPage() (res *NextCursorPage[T], err error) {
-	if len(r.Data) == 0 {
-		return nil, nil
-	}
-
-	if r.JSON.HasMore.Valid() && r.HasMore == false {
-		return nil, nil
-	}
-	next := r.Next
+	next := r.nextCursor()
 	if len(next) == 0 {
 		return nil, nil
 	}
@@ -365,6 +367,7 @@ func (r *NextCursorPage[T]) SetPageConfig(cfg *requestconfig.RequestConfig, res 
 
 type NextCursorPageAutoPager[T any] struct {
 	page *NextCursorPage[T]
+	seen *tokenHistory
 	cur  T
 	idx  int
 	run  int
@@ -373,22 +376,43 @@ type NextCursorPageAutoPager[T any] struct {
 }
 
 func NewNextCursorPageAutoPager[T any](page *NextCursorPage[T], err error) *NextCursorPageAutoPager[T] {
+	seen := new(tokenHistory)
+	if page != nil && page.cfg != nil && page.cfg.Request != nil {
+		if token := page.cfg.Request.URL.Query().Get("after"); token != "" {
+			seen.remember(token)
+		}
+	}
 	return &NextCursorPageAutoPager[T]{
+		seen: seen,
 		page: page,
 		err:  err,
 	}
 }
 
+// Next advances to the next item. It follows up to 100 consecutive empty
+// pages with continuation tokens before stopping with an error in Err().
 func (r *NextCursorPageAutoPager[T]) Next() bool {
-	if r.page == nil || len(r.page.Data) == 0 {
-		return false
-	}
-	if r.idx >= len(r.page.Data) {
+	const maxEmptyPages = 100
+	emptyPages := 0
+	for r.err == nil && r.page != nil && r.idx >= len(r.page.Data) {
+		if token := r.page.nextCursor(); token != "" {
+			if !r.seen.remember(token) {
+				r.err = ErrRepeatedContinuationToken
+				return false
+			}
+			if len(r.page.Data) == 0 {
+				emptyPages++
+				if emptyPages > maxEmptyPages {
+					r.err = errors.New("pagination: too many consecutive empty pages")
+					return false
+				}
+			}
+		}
 		r.idx = 0
 		r.page, r.err = r.page.GetNextPage()
-		if r.err != nil || r.page == nil || len(r.page.Data) == 0 {
-			return false
-		}
+	}
+	if r.err != nil || r.page == nil {
+		return false
 	}
 	r.cur = r.page.Data[r.idx]
 	r.run += 1
@@ -430,18 +454,22 @@ func (r *TokenPage[T]) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+func (r *TokenPage[T]) nextToken() string {
+	if len(r.Data) == 0 && !r.HasMore {
+		return ""
+	}
+
+	if r.JSON.HasMore.Valid() && r.HasMore == false {
+		return ""
+	}
+	return r.Next
+}
+
 // GetNextPage returns the next page as defined by this pagination style. When
 // there is no next page, this function will return a 'nil' for the page value, but
 // will not return an error
 func (r *TokenPage[T]) GetNextPage() (res *TokenPage[T], err error) {
-	if len(r.Data) == 0 {
-		return nil, nil
-	}
-
-	if r.JSON.HasMore.Valid() && r.HasMore == false {
-		return nil, nil
-	}
-	next := r.Next
+	next := r.nextToken()
 	if len(next) == 0 {
 		return nil, nil
 	}
@@ -469,8 +497,45 @@ func (r *TokenPage[T]) SetPageConfig(cfg *requestconfig.RequestConfig, res *http
 	r.res = res
 }
 
+// ErrRepeatedContinuationToken indicates that fetching the next page would revisit a token.
+var ErrRepeatedContinuationToken = errors.New("pagination: repeated continuation token")
+
+// tokenHistory detects repeats within the last 128 requests before refetching.
+// For longer cycles, Brent's cycle detector keeps one checkpoint for intervals
+// of doubling length. A sustained cycle eventually revisits the checkpoint,
+// though items may already have been yielded again by then.
+type tokenHistory struct {
+	recent     [][sha256.Size]byte
+	count      uint64
+	checkpoint [sha256.Size]byte
+}
+
+func (h *tokenHistory) remember(token string) bool {
+	const window = 128
+	digest := sha256.Sum256([]byte(token))
+	if h.count != 0 && digest == h.checkpoint {
+		return false
+	}
+	for _, previous := range h.recent {
+		if digest == previous {
+			return false
+		}
+	}
+	if len(h.recent) < window {
+		h.recent = append(h.recent, digest)
+	} else {
+		h.recent[h.count%window] = digest
+	}
+	h.count++
+	if h.count&(h.count-1) == 0 { // checkpoint at powers of two
+		h.checkpoint = digest
+	}
+	return true
+}
+
 type TokenPageAutoPager[T any] struct {
 	page *TokenPage[T]
+	seen tokenHistory
 	cur  T
 	idx  int
 	run  int
@@ -479,22 +544,43 @@ type TokenPageAutoPager[T any] struct {
 }
 
 func NewTokenPageAutoPager[T any](page *TokenPage[T], err error) *TokenPageAutoPager[T] {
+	var seen tokenHistory
+	if page != nil && page.cfg != nil && page.cfg.Request != nil {
+		if token := page.cfg.Request.URL.Query().Get("page"); token != "" {
+			seen.remember(token)
+		}
+	}
 	return &TokenPageAutoPager[T]{
+		seen: seen,
 		page: page,
 		err:  err,
 	}
 }
 
+// Next advances to the next item. It follows up to 100 consecutive empty
+// pages with continuation tokens before stopping with an error in Err().
 func (r *TokenPageAutoPager[T]) Next() bool {
-	if r.page == nil || len(r.page.Data) == 0 {
-		return false
-	}
-	if r.idx >= len(r.page.Data) {
+	const maxEmptyPages = 100
+	emptyPages := 0
+	for r.err == nil && r.page != nil && r.idx >= len(r.page.Data) {
+		if token := r.page.nextToken(); token != "" {
+			if !r.seen.remember(token) {
+				r.err = ErrRepeatedContinuationToken
+				return false
+			}
+			if len(r.page.Data) == 0 {
+				emptyPages++
+				if emptyPages > maxEmptyPages {
+					r.err = errors.New("pagination: too many consecutive empty pages")
+					return false
+				}
+			}
+		}
 		r.idx = 0
 		r.page, r.err = r.page.GetNextPage()
-		if r.err != nil || r.page == nil || len(r.page.Data) == 0 {
-			return false
-		}
+	}
+	if r.err != nil || r.page == nil {
+		return false
 	}
 	r.cur = r.page.Data[r.idx]
 	r.run += 1

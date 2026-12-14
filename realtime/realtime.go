@@ -5,14 +5,15 @@ package realtime
 import (
 	"encoding/json"
 
-	"github.com/openai/openai-go/v3/internal/apijson"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/packages/respjson"
-	"github.com/openai/openai-go/v3/responses"
-	"github.com/openai/openai-go/v3/shared"
-	"github.com/openai/openai-go/v3/shared/constant"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/packages/respjson"
+	"github.com/openai/openai-go/v4/responses"
+	"github.com/openai/openai-go/v4/shared"
+	"github.com/openai/openai-go/v4/shared/constant"
+	"github.com/tidwall/gjson"
 )
 
 // RealtimeService contains methods and other services that help with interacting
@@ -120,14 +121,29 @@ const (
 type AudioTranscriptionModel string
 
 const (
-	AudioTranscriptionModelWhisper1                      AudioTranscriptionModel = "whisper-1"
-	AudioTranscriptionModelGPTTranscribe                 AudioTranscriptionModel = "gpt-transcribe"
-	AudioTranscriptionModelGPTLiveTranscribe             AudioTranscriptionModel = "gpt-live-transcribe"
-	AudioTranscriptionModelGPT4oMiniTranscribe           AudioTranscriptionModel = "gpt-4o-mini-transcribe"
+	// Deprecated: Announced shutdown date: 2027-02-26. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
+	AudioTranscriptionModelWhisper1          AudioTranscriptionModel = "whisper-1"
+	AudioTranscriptionModelGPTTranscribe     AudioTranscriptionModel = "gpt-transcribe"
+	AudioTranscriptionModelGPTLiveTranscribe AudioTranscriptionModel = "gpt-live-transcribe"
+	// Deprecated: Announced shutdown date: 2027-02-26. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
+	AudioTranscriptionModelGPT4oMiniTranscribe AudioTranscriptionModel = "gpt-4o-mini-transcribe"
+	// Deprecated: Announced shutdown date: 2027-02-26. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
 	AudioTranscriptionModelGPT4oMiniTranscribe2025_12_15 AudioTranscriptionModel = "gpt-4o-mini-transcribe-2025-12-15"
-	AudioTranscriptionModelGPT4oTranscribe               AudioTranscriptionModel = "gpt-4o-transcribe"
-	AudioTranscriptionModelGPT4oTranscribeDiarize        AudioTranscriptionModel = "gpt-4o-transcribe-diarize"
-	AudioTranscriptionModelGPTRealtimeWhisper            AudioTranscriptionModel = "gpt-realtime-whisper"
+	// Deprecated: Announced shutdown date: 2027-02-26. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
+	AudioTranscriptionModelGPT4oTranscribe AudioTranscriptionModel = "gpt-4o-transcribe"
+	// Deprecated: Announced shutdown date: 2027-02-26. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
+	AudioTranscriptionModelGPT4oTranscribeDiarize AudioTranscriptionModel = "gpt-4o-transcribe-diarize"
+	AudioTranscriptionModelGPTRealtimeWhisper     AudioTranscriptionModel = "gpt-realtime-whisper"
 )
 
 type AudioTranscriptionParam struct {
@@ -226,8 +242,11 @@ func (r *ConversationCreatedEventConversation) UnmarshalJSON(data []byte) error 
 // [RealtimeConversationItemFunctionCallOutput], [RealtimeMcpApprovalResponse],
 // [RealtimeMcpListTools], [RealtimeMcpToolCall], [RealtimeMcpApprovalRequest].
 //
+// Use the [ConversationItemUnion.AsAny] method to switch on the variant.
+//
 // Use the methods beginning with 'As' to cast the union to one of its variants.
 type ConversationItemUnion struct {
+	Type                                         string                                     `json:"type" api:"required"`
 	OfRealtimeConversationItemSystemMessage      RealtimeConversationItemSystemMessage      `json:",inline"`
 	OfRealtimeConversationItemUserMessage        RealtimeConversationItemUserMessage        `json:",inline"`
 	OfRealtimeConversationItemAssistantMessage   RealtimeConversationItemAssistantMessage   `json:",inline"`
@@ -238,6 +257,7 @@ type ConversationItemUnion struct {
 	OfRealtimeMcpToolCall                        RealtimeMcpToolCall                        `json:",inline"`
 	OfRealtimeMcpApprovalRequest                 RealtimeMcpApprovalRequest                 `json:",inline"`
 	JSON                                         struct {
+		Type                                         respjson.Field
 		OfRealtimeConversationItemSystemMessage      respjson.Field
 		OfRealtimeConversationItemUserMessage        respjson.Field
 		OfRealtimeConversationItemAssistantMessage   respjson.Field
@@ -249,6 +269,68 @@ type ConversationItemUnion struct {
 		OfRealtimeMcpApprovalRequest                 respjson.Field
 		raw                                          string
 	} `json:"-"`
+}
+
+// anyConversationItem is implemented by each variant of [ConversationItemUnion] to
+// add type safety for the return type of [ConversationItemUnion.AsAny]
+type anyConversationItem interface {
+	implConversationItemUnion()
+}
+
+func (RealtimeConversationItemSystemMessage) implConversationItemUnion()      {}
+func (RealtimeConversationItemUserMessage) implConversationItemUnion()        {}
+func (RealtimeConversationItemAssistantMessage) implConversationItemUnion()   {}
+func (RealtimeConversationItemFunctionCall) implConversationItemUnion()       {}
+func (RealtimeConversationItemFunctionCallOutput) implConversationItemUnion() {}
+func (RealtimeMcpApprovalResponse) implConversationItemUnion()                {}
+func (RealtimeMcpListTools) implConversationItemUnion()                       {}
+func (RealtimeMcpToolCall) implConversationItemUnion()                        {}
+func (RealtimeMcpApprovalRequest) implConversationItemUnion()                 {}
+
+// Use the following switch statement to find the correct variant
+//
+//	switch variant := ConversationItemUnion.AsAny().(type) {
+//	case realtime.RealtimeConversationItemSystemMessage:
+//	case realtime.RealtimeConversationItemUserMessage:
+//	case realtime.RealtimeConversationItemAssistantMessage:
+//	case realtime.RealtimeConversationItemFunctionCall:
+//	case realtime.RealtimeConversationItemFunctionCallOutput:
+//	case realtime.RealtimeMcpApprovalResponse:
+//	case realtime.RealtimeMcpListTools:
+//	case realtime.RealtimeMcpToolCall:
+//	case realtime.RealtimeMcpApprovalRequest:
+//	default:
+//	  fmt.Errorf("no variant present")
+//	}
+func (u ConversationItemUnion) AsAny() anyConversationItem {
+	switch u.Type {
+	case "message":
+		discriminator := gjson.Get(u.JSON.raw, apijson.EscapeSJSONKey("role"))
+		if discriminator.Type != gjson.String {
+			return nil
+		}
+		switch discriminator.Str {
+		case "system":
+			return u.AsRealtimeConversationItemSystemMessage()
+		case "user":
+			return u.AsRealtimeConversationItemUserMessage()
+		case "assistant":
+			return u.AsRealtimeConversationItemAssistantMessage()
+		}
+	case "function_call":
+		return u.AsRealtimeConversationItemFunctionCall()
+	case "function_call_output":
+		return u.AsRealtimeConversationItemFunctionCallOutput()
+	case "mcp_approval_response":
+		return u.AsRealtimeMcpApprovalResponse()
+	case "mcp_list_tools":
+		return u.AsRealtimeMcpListTools()
+	case "mcp_call":
+		return u.AsRealtimeMcpToolCall()
+	case "mcp_approval_request":
+		return u.AsRealtimeMcpApprovalRequest()
+	}
+	return nil
 }
 
 func (u ConversationItemUnion) AsRealtimeConversationItemSystemMessage() (v RealtimeConversationItemSystemMessage) {
@@ -1007,12 +1089,11 @@ type ConversationItemInputAudioTranscriptionDeltaEvent struct {
 	ContentIndex int64 `json:"content_index"`
 	// The text delta.
 	Delta string `json:"delta"`
-	// The log probabilities of the transcription. These can be enabled by
-	// configurating the session with
-	// `"include": ["item.input_audio_transcription.logprobs"]`. Each entry in the
-	// array corresponds a log probability of which token would be selected for this
-	// chunk of transcription. This can help to identify if it was possible there were
-	// multiple valid options for a given chunk of transcription.
+	// The log probabilities of the transcription. These can be enabled by configuring
+	// the session with `"include": ["item.input_audio_transcription.logprobs"]`. Each
+	// entry in the array corresponds a log probability of which token would be
+	// selected for this chunk of transcription. This can help to identify if it was
+	// possible there were multiple valid options for a given chunk of transcription.
 	Logprobs []LogProbProperties `json:"logprobs" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -1759,12 +1840,13 @@ func (r *RealtimeAudioConfigParam) UnmarshalJSON(data []byte) error {
 type RealtimeAudioConfigInput struct {
 	// The format of the input audio.
 	Format RealtimeAudioFormatsUnion `json:"format"`
-	// Configuration for input audio noise reduction. This can be set to `null` to turn
-	// off. Noise reduction filters audio added to the input audio buffer before it is
-	// sent to VAD and the model. Filtering the audio can improve VAD and turn
+	// When you supply a `noise_reduction` object, you must set `type` to `near_field`
+	// or `far_field`. Set `noise_reduction` to `null` to turn off input audio noise
+	// reduction. Noise reduction filters audio added to the input audio buffer before
+	// it is sent to VAD and the model. Filtering the audio can improve VAD and turn
 	// detection accuracy (reducing false positives) and model performance by improving
 	// perception of the input audio.
-	NoiseReduction RealtimeAudioConfigInputNoiseReduction `json:"noise_reduction"`
+	NoiseReduction RealtimeAudioConfigInputNoiseReduction `json:"noise_reduction" api:"nullable"`
 	// Configuration for input audio transcription, defaults to off and can be set to
 	// `null` to turn off once on. Input audio transcription is not native to the
 	// model, since the model consumes audio directly. Transcription runs
@@ -1818,12 +1900,17 @@ func (r RealtimeAudioConfigInput) ToParam() RealtimeAudioConfigInputParam {
 	return param.Override[RealtimeAudioConfigInputParam](json.RawMessage(r.RawJSON()))
 }
 
-// Configuration for input audio noise reduction. This can be set to `null` to turn
-// off. Noise reduction filters audio added to the input audio buffer before it is
-// sent to VAD and the model. Filtering the audio can improve VAD and turn
+// When you supply a `noise_reduction` object, you must set `type` to `near_field`
+// or `far_field`. Set `noise_reduction` to `null` to turn off input audio noise
+// reduction. Noise reduction filters audio added to the input audio buffer before
+// it is sent to VAD and the model. Filtering the audio can improve VAD and turn
 // detection accuracy (reducing false positives) and model performance by improving
 // perception of the input audio.
 type RealtimeAudioConfigInputNoiseReduction struct {
+	// Input noise suppression strength. Higher values apply more suppression. Defaults
+	// to 1 when noise reduction is first enabled. Omitting strength from a session
+	// update preserves the current strength.
+	Strength float64 `json:"strength"`
 	// Type of noise reduction. `near_field` is for close-talking microphones such as
 	// headphones, `far_field` is for far-field microphones such as laptop or
 	// conference room microphones.
@@ -1832,6 +1919,7 @@ type RealtimeAudioConfigInputNoiseReduction struct {
 	Type NoiseReductionType `json:"type"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
+		Strength    respjson.Field
 		Type        respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
@@ -1845,6 +1933,13 @@ func (r *RealtimeAudioConfigInputNoiseReduction) UnmarshalJSON(data []byte) erro
 }
 
 type RealtimeAudioConfigInputParam struct {
+	// When you supply a `noise_reduction` object, you must set `type` to `near_field`
+	// or `far_field`. Set `noise_reduction` to `null` to turn off input audio noise
+	// reduction. Noise reduction filters audio added to the input audio buffer before
+	// it is sent to VAD and the model. Filtering the audio can improve VAD and turn
+	// detection accuracy (reducing false positives) and model performance by improving
+	// perception of the input audio.
+	NoiseReduction RealtimeAudioConfigInputNoiseReductionParam `json:"noise_reduction,omitzero"`
 	// Configuration for turn detection, ether Server VAD or Semantic VAD. This can be
 	// set to `null` to turn off, in which case the client must manually trigger model
 	// response.
@@ -1864,12 +1959,6 @@ type RealtimeAudioConfigInputParam struct {
 	TurnDetection RealtimeAudioInputTurnDetectionUnionParam `json:"turn_detection,omitzero"`
 	// The format of the input audio.
 	Format RealtimeAudioFormatsUnionParam `json:"format,omitzero"`
-	// Configuration for input audio noise reduction. This can be set to `null` to turn
-	// off. Noise reduction filters audio added to the input audio buffer before it is
-	// sent to VAD and the model. Filtering the audio can improve VAD and turn
-	// detection accuracy (reducing false positives) and model performance by improving
-	// perception of the input audio.
-	NoiseReduction RealtimeAudioConfigInputNoiseReductionParam `json:"noise_reduction,omitzero"`
 	// Configuration for input audio transcription, defaults to off and can be set to
 	// `null` to turn off once on. Input audio transcription is not native to the
 	// model, since the model consumes audio directly. Transcription runs
@@ -1890,12 +1979,17 @@ func (r *RealtimeAudioConfigInputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Configuration for input audio noise reduction. This can be set to `null` to turn
-// off. Noise reduction filters audio added to the input audio buffer before it is
-// sent to VAD and the model. Filtering the audio can improve VAD and turn
+// When you supply a `noise_reduction` object, you must set `type` to `near_field`
+// or `far_field`. Set `noise_reduction` to `null` to turn off input audio noise
+// reduction. Noise reduction filters audio added to the input audio buffer before
+// it is sent to VAD and the model. Filtering the audio can improve VAD and turn
 // detection accuracy (reducing false positives) and model performance by improving
 // perception of the input audio.
 type RealtimeAudioConfigInputNoiseReductionParam struct {
+	// Input noise suppression strength. Higher values apply more suppression. Defaults
+	// to 1 when noise reduction is first enabled. Omitting strength from a session
+	// update preserves the current strength.
+	Strength param.Opt[float64] `json:"strength,omitzero"`
 	// Type of noise reduction. `near_field` is for close-talking microphones such as
 	// headphones, `far_field` is for far-field microphones such as laptop or
 	// conference room microphones.
@@ -3740,7 +3834,7 @@ func (r *RealtimeError) UnmarshalJSON(data []byte) error {
 
 // Returned when an error occurs, which could be a client problem or a server
 // problem. Most errors are recoverable and the session will stay open, we
-// recommend to implementors to monitor and log error messages by default.
+// recommend to implementers to monitor and log error messages by default.
 type RealtimeErrorEvent struct {
 	// Details of the error.
 	Error RealtimeError `json:"error" api:"required"`
@@ -4474,8 +4568,7 @@ type RealtimeResponse struct {
 	// tool calls, that was used in this response.
 	MaxOutputTokens RealtimeResponseMaxOutputTokensUnion `json:"max_output_tokens"`
 	// Set of 16 key-value pairs that can be attached to an object. This can be useful
-	// for storing additional information about the object in a structured format, and
-	// querying for objects via API or the dashboard.
+	// for storing additional information about the object in a structured format.
 	//
 	// Keys are strings with a maximum length of 64 characters. Values are strings with
 	// a maximum length of 512 characters.
@@ -4956,14 +5049,18 @@ type RealtimeResponseCreateParams struct {
 	// reasoning Realtime models such as `gpt-realtime-2`.
 	ParallelToolCalls param.Opt[bool] `json:"parallel_tool_calls,omitzero"`
 	// Set of 16 key-value pairs that can be attached to an object. This can be useful
-	// for storing additional information about the object in a structured format, and
-	// querying for objects via API or the dashboard.
+	// for storing additional information about the object in a structured format.
 	//
 	// Keys are strings with a maximum length of 64 characters. Values are strings with
 	// a maximum length of 512 characters.
 	Metadata shared.Metadata `json:"metadata,omitzero"`
 	// Reference to a prompt template and its variables.
-	// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+	//
+	// This field is deprecated in favor of
+	// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+	// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
+	//
+	// Deprecated: deprecated
 	Prompt responses.ResponsePromptParam `json:"prompt,omitzero"`
 	// Configuration for audio input and output.
 	Audio RealtimeResponseCreateAudioOutputParam `json:"audio,omitzero"`
@@ -6316,7 +6413,12 @@ type RealtimeSessionCreateRequest struct {
 	// reasoning Realtime models such as `gpt-realtime-2`.
 	ParallelToolCalls bool `json:"parallel_tool_calls"`
 	// Reference to a prompt template and its variables.
-	// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+	//
+	// This field is deprecated in favor of
+	// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+	// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
+	//
+	// Deprecated: deprecated
 	Prompt responses.ResponsePrompt `json:"prompt" api:"nullable"`
 	// Configuration for reasoning-capable Realtime models such as `gpt-realtime-2`.
 	Reasoning RealtimeReasoning `json:"reasoning"`
@@ -6430,11 +6532,17 @@ func (r *RealtimeSessionCreateRequestMaxOutputTokensUnion) UnmarshalJSON(data []
 type RealtimeSessionCreateRequestModel = string
 
 const (
-	RealtimeSessionCreateRequestModelGPTRealtime                        RealtimeSessionCreateRequestModel = "gpt-realtime"
-	RealtimeSessionCreateRequestModelGPTRealtime1_5                     RealtimeSessionCreateRequestModel = "gpt-realtime-1.5"
-	RealtimeSessionCreateRequestModelGPTRealtime2                       RealtimeSessionCreateRequestModel = "gpt-realtime-2"
-	RealtimeSessionCreateRequestModelGPTRealtime2_1                     RealtimeSessionCreateRequestModel = "gpt-realtime-2.1"
-	RealtimeSessionCreateRequestModelGPTRealtime2_1Mini                 RealtimeSessionCreateRequestModel = "gpt-realtime-2.1-mini"
+	// Deprecated: Announced shutdown date: 2027-01-20. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
+	RealtimeSessionCreateRequestModelGPTRealtime        RealtimeSessionCreateRequestModel = "gpt-realtime"
+	RealtimeSessionCreateRequestModelGPTRealtime1_5     RealtimeSessionCreateRequestModel = "gpt-realtime-1.5"
+	RealtimeSessionCreateRequestModelGPTRealtime2       RealtimeSessionCreateRequestModel = "gpt-realtime-2"
+	RealtimeSessionCreateRequestModelGPTRealtime2_1     RealtimeSessionCreateRequestModel = "gpt-realtime-2.1"
+	RealtimeSessionCreateRequestModelGPTRealtime2_1Mini RealtimeSessionCreateRequestModel = "gpt-realtime-2.1-mini"
+	// Deprecated: Announced shutdown date: 2027-01-20. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
 	RealtimeSessionCreateRequestModelGPTRealtime2025_08_28              RealtimeSessionCreateRequestModel = "gpt-realtime-2025-08-28"
 	RealtimeSessionCreateRequestModelGPT4oRealtimePreview               RealtimeSessionCreateRequestModel = "gpt-4o-realtime-preview"
 	RealtimeSessionCreateRequestModelGPT4oRealtimePreview2024_10_01     RealtimeSessionCreateRequestModel = "gpt-4o-realtime-preview-2024-10-01"
@@ -6442,13 +6550,25 @@ const (
 	RealtimeSessionCreateRequestModelGPT4oRealtimePreview2025_06_03     RealtimeSessionCreateRequestModel = "gpt-4o-realtime-preview-2025-06-03"
 	RealtimeSessionCreateRequestModelGPT4oMiniRealtimePreview           RealtimeSessionCreateRequestModel = "gpt-4o-mini-realtime-preview"
 	RealtimeSessionCreateRequestModelGPT4oMiniRealtimePreview2024_12_17 RealtimeSessionCreateRequestModel = "gpt-4o-mini-realtime-preview-2024-12-17"
-	RealtimeSessionCreateRequestModelGPTRealtimeMini                    RealtimeSessionCreateRequestModel = "gpt-realtime-mini"
-	RealtimeSessionCreateRequestModelGPTRealtimeMini2025_10_06          RealtimeSessionCreateRequestModel = "gpt-realtime-mini-2025-10-06"
-	RealtimeSessionCreateRequestModelGPTRealtimeMini2025_12_15          RealtimeSessionCreateRequestModel = "gpt-realtime-mini-2025-12-15"
-	RealtimeSessionCreateRequestModelGPTAudio1_5                        RealtimeSessionCreateRequestModel = "gpt-audio-1.5"
-	RealtimeSessionCreateRequestModelGPTAudioMini                       RealtimeSessionCreateRequestModel = "gpt-audio-mini"
-	RealtimeSessionCreateRequestModelGPTAudioMini2025_10_06             RealtimeSessionCreateRequestModel = "gpt-audio-mini-2025-10-06"
-	RealtimeSessionCreateRequestModelGPTAudioMini2025_12_15             RealtimeSessionCreateRequestModel = "gpt-audio-mini-2025-12-15"
+	// Deprecated: Announced shutdown date: 2027-01-20. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
+	RealtimeSessionCreateRequestModelGPTRealtimeMini           RealtimeSessionCreateRequestModel = "gpt-realtime-mini"
+	RealtimeSessionCreateRequestModelGPTRealtimeMini2025_10_06 RealtimeSessionCreateRequestModel = "gpt-realtime-mini-2025-10-06"
+	// Deprecated: Announced shutdown date: 2027-01-20. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
+	RealtimeSessionCreateRequestModelGPTRealtimeMini2025_12_15 RealtimeSessionCreateRequestModel = "gpt-realtime-mini-2025-12-15"
+	RealtimeSessionCreateRequestModelGPTAudio1_5               RealtimeSessionCreateRequestModel = "gpt-audio-1.5"
+	// Deprecated: Announced shutdown date: 2027-01-20. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
+	RealtimeSessionCreateRequestModelGPTAudioMini           RealtimeSessionCreateRequestModel = "gpt-audio-mini"
+	RealtimeSessionCreateRequestModelGPTAudioMini2025_10_06 RealtimeSessionCreateRequestModel = "gpt-audio-mini-2025-10-06"
+	// Deprecated: Announced shutdown date: 2027-01-20. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
+	RealtimeSessionCreateRequestModelGPTAudioMini2025_12_15 RealtimeSessionCreateRequestModel = "gpt-audio-mini-2025-12-15"
 )
 
 // Realtime session object configuration.
@@ -6471,7 +6591,12 @@ type RealtimeSessionCreateRequestParam struct {
 	// reasoning Realtime models such as `gpt-realtime-2`.
 	ParallelToolCalls param.Opt[bool] `json:"parallel_tool_calls,omitzero"`
 	// Reference to a prompt template and its variables.
-	// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+	//
+	// This field is deprecated in favor of
+	// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+	// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
+	//
+	// Deprecated: deprecated
 	Prompt responses.ResponsePromptParam `json:"prompt,omitzero"`
 	// Realtime API can write session traces to the
 	// [Traces Dashboard](https://platform.openai.com/logs?api=traces). Set to null to
@@ -7506,7 +7631,7 @@ type RealtimeTranscriptionSessionAudioInput struct {
 	// sent to VAD and the model. Filtering the audio can improve VAD and turn
 	// detection accuracy (reducing false positives) and model performance by improving
 	// perception of the input audio.
-	NoiseReduction RealtimeTranscriptionSessionAudioInputNoiseReduction `json:"noise_reduction"`
+	NoiseReduction RealtimeTranscriptionSessionAudioInputNoiseReduction `json:"noise_reduction" api:"nullable"`
 	// Configuration for input audio transcription, defaults to off and can be set to
 	// `null` to turn off once on. Input audio transcription is not native to the
 	// model, since the model consumes audio directly. Transcription runs
@@ -7566,6 +7691,10 @@ func (r RealtimeTranscriptionSessionAudioInput) ToParam() RealtimeTranscriptionS
 // detection accuracy (reducing false positives) and model performance by improving
 // perception of the input audio.
 type RealtimeTranscriptionSessionAudioInputNoiseReduction struct {
+	// Input noise suppression strength. Higher values apply more suppression. Defaults
+	// to 1 when noise reduction is first enabled. Omitting strength from a session
+	// update preserves the current strength.
+	Strength float64 `json:"strength"`
 	// Type of noise reduction. `near_field` is for close-talking microphones such as
 	// headphones, `far_field` is for far-field microphones such as laptop or
 	// conference room microphones.
@@ -7574,6 +7703,7 @@ type RealtimeTranscriptionSessionAudioInputNoiseReduction struct {
 	Type NoiseReductionType `json:"type"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
+		Strength    respjson.Field
 		Type        respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
@@ -7587,6 +7717,12 @@ func (r *RealtimeTranscriptionSessionAudioInputNoiseReduction) UnmarshalJSON(dat
 }
 
 type RealtimeTranscriptionSessionAudioInputParam struct {
+	// Configuration for input audio noise reduction. This can be set to `null` to turn
+	// off. Noise reduction filters audio added to the input audio buffer before it is
+	// sent to VAD and the model. Filtering the audio can improve VAD and turn
+	// detection accuracy (reducing false positives) and model performance by improving
+	// perception of the input audio.
+	NoiseReduction RealtimeTranscriptionSessionAudioInputNoiseReductionParam `json:"noise_reduction,omitzero"`
 	// Configuration for turn detection, ether Server VAD or Semantic VAD. This can be
 	// set to `null` to turn off, in which case the client must manually trigger model
 	// response.
@@ -7606,12 +7742,6 @@ type RealtimeTranscriptionSessionAudioInputParam struct {
 	TurnDetection RealtimeTranscriptionSessionAudioInputTurnDetectionUnionParam `json:"turn_detection,omitzero"`
 	// The PCM audio format. Only a 24kHz sample rate is supported.
 	Format RealtimeAudioFormatsUnionParam `json:"format,omitzero"`
-	// Configuration for input audio noise reduction. This can be set to `null` to turn
-	// off. Noise reduction filters audio added to the input audio buffer before it is
-	// sent to VAD and the model. Filtering the audio can improve VAD and turn
-	// detection accuracy (reducing false positives) and model performance by improving
-	// perception of the input audio.
-	NoiseReduction RealtimeTranscriptionSessionAudioInputNoiseReductionParam `json:"noise_reduction,omitzero"`
 	// Configuration for input audio transcription, defaults to off and can be set to
 	// `null` to turn off once on. Input audio transcription is not native to the
 	// model, since the model consumes audio directly. Transcription runs
@@ -7638,6 +7768,10 @@ func (r *RealtimeTranscriptionSessionAudioInputParam) UnmarshalJSON(data []byte)
 // detection accuracy (reducing false positives) and model performance by improving
 // perception of the input audio.
 type RealtimeTranscriptionSessionAudioInputNoiseReductionParam struct {
+	// Input noise suppression strength. Higher values apply more suppression. Defaults
+	// to 1 when noise reduction is first enabled. Omitting strength from a session
+	// update preserves the current strength.
+	Strength param.Opt[float64] `json:"strength,omitzero"`
 	// Type of noise reduction. `near_field` is for close-talking microphones such as
 	// headphones, `far_field` is for far-field microphones such as laptop or
 	// conference room microphones.
@@ -8184,7 +8318,7 @@ func init() {
 type RealtimeTranslationClientSecretCreateRequestParam struct {
 	// Realtime translation session configuration. Translation sessions stream source
 	// audio in and translated audio plus transcript deltas out continuously.
-	Session RealtimeTranslationSessionCreateRequestParam `json:"session,omitzero" api:"required"`
+	Session RealtimeTranslationSessionCreateRequestParam `json:"session" api:"required"`
 	// Configuration for the client secret expiration. Expiration refers to the time
 	// after which a client secret will no longer be valid for creating sessions. The
 	// session itself may continue after that time once started. A secret can be used
@@ -8427,6 +8561,7 @@ func (r *RealtimeTranslationOutputTranscriptDeltaEvent) UnmarshalJSON(data []byt
 //
 // Use the methods beginning with 'As' to cast the union to one of its variants.
 type RealtimeTranslationServerEventUnion struct {
+	Type                                            string                                        `json:"type" api:"required"`
 	OfRealtimeErrorEvent                            RealtimeErrorEvent                            `json:",inline"`
 	OfRealtimeTranslationSessionCreatedEvent        RealtimeTranslationSessionCreatedEvent        `json:",inline"`
 	OfRealtimeTranslationSessionUpdatedEvent        RealtimeTranslationSessionUpdatedEvent        `json:",inline"`
@@ -8434,8 +8569,8 @@ type RealtimeTranslationServerEventUnion struct {
 	OfRealtimeTranslationInputTranscriptDeltaEvent  RealtimeTranslationInputTranscriptDeltaEvent  `json:",inline"`
 	OfRealtimeTranslationOutputTranscriptDeltaEvent RealtimeTranslationOutputTranscriptDeltaEvent `json:",inline"`
 	OfRealtimeTranslationOutputAudioDeltaEvent      RealtimeTranslationOutputAudioDeltaEvent      `json:",inline"`
-	Type                                            string                                        `json:"type"`
 	JSON                                            struct {
+		Type                                            respjson.Field
 		OfRealtimeErrorEvent                            respjson.Field
 		OfRealtimeTranslationSessionCreatedEvent        respjson.Field
 		OfRealtimeTranslationSessionUpdatedEvent        respjson.Field
@@ -8443,7 +8578,6 @@ type RealtimeTranslationServerEventUnion struct {
 		OfRealtimeTranslationInputTranscriptDeltaEvent  respjson.Field
 		OfRealtimeTranslationOutputTranscriptDeltaEvent respjson.Field
 		OfRealtimeTranslationOutputAudioDeltaEvent      respjson.Field
-		Type                                            respjson.Field
 		raw                                             string
 	} `json:"-"`
 }
@@ -8675,9 +8809,14 @@ type RealtimeTranslationSessionAudioInputNoiseReduction struct {
 	//
 	// Any of "near_field", "far_field".
 	Type NoiseReductionType `json:"type" api:"required"`
+	// Input noise suppression strength. Higher values apply more suppression. Defaults
+	// to 1 when noise reduction is first enabled. Omitting strength from a session
+	// update preserves the current strength.
+	Strength float64 `json:"strength"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Type        respjson.Field
+		Strength    respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -8833,6 +8972,10 @@ type RealtimeTranslationSessionCreateRequestAudioInputNoiseReductionParam struct
 	//
 	// Any of "near_field", "far_field".
 	Type NoiseReductionType `json:"type,omitzero" api:"required"`
+	// Input noise suppression strength. Higher values apply more suppression. Defaults
+	// to 1 when noise reduction is first enabled. Omitting strength from a session
+	// update preserves the current strength.
+	Strength param.Opt[float64] `json:"strength,omitzero"`
 	paramObj
 }
 
@@ -8987,6 +9130,10 @@ type RealtimeTranslationSessionUpdateRequestAudioInputNoiseReductionParam struct
 	//
 	// Any of "near_field", "far_field".
 	Type NoiseReductionType `json:"type,omitzero" api:"required"`
+	// Input noise suppression strength. Higher values apply more suppression. Defaults
+	// to 1 when noise reduction is first enabled. Omitting strength from a session
+	// update preserves the current strength.
+	Strength param.Opt[float64] `json:"strength,omitzero"`
 	paramObj
 }
 
@@ -10343,6 +10490,21 @@ type sessionUpdateEventSessionUnionParamAudioInputNoiseReduction struct{ any }
 //	    fmt.Errorf("not present")
 //	}
 func (u sessionUpdateEventSessionUnionParamAudioInputNoiseReduction) AsAny() any { return u.any }
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u sessionUpdateEventSessionUnionParamAudioInputNoiseReduction) GetStrength() *float64 {
+	switch vt := u.any.(type) {
+	case *RealtimeAudioConfigInputNoiseReductionParam:
+		if vt.Strength.Valid() {
+			return &vt.Strength.Value
+		}
+	case *RealtimeTranscriptionSessionAudioInputNoiseReductionParam:
+		if vt.Strength.Valid() {
+			return &vt.Strength.Value
+		}
+	}
+	return nil
+}
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u sessionUpdateEventSessionUnionParamAudioInputNoiseReduction) GetType() *string {

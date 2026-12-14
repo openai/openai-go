@@ -3,9 +3,9 @@
 package openai
 
 import (
-	"github.com/openai/openai-go/v3/internal/apierror"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/shared"
+	"github.com/openai/openai-go/v4/internal/apierror"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/shared"
 )
 
 // aliased to make [param.APIUnion] private when embedding
@@ -160,8 +160,38 @@ const AllModelsGPTDaybreakRedLatest = shared.AllModelsGPTDaybreakRedLatest
 // Equals "gpt-5.6-cyber"
 const AllModelsGPT5_6Cyber = shared.AllModelsGPT5_6Cyber
 
+// Equals "gpt-6-cyber"
+const AllModelsGPT6Cyber = shared.AllModelsGPT6Cyber
+
 // Equals "gpt-rosalind-research"
 const AllModelsGPTRosalindResearch = shared.AllModelsGPTRosalindResearch
+
+// Equals "gpt-6-rosalind"
+const AllModelsGPT6Rosalind = shared.AllModelsGPT6Rosalind
+
+// Equals "gpt-6.2-astra-law"
+const AllModelsGPT6_2AstraLaw = shared.AllModelsGPT6_2AstraLaw
+
+// Equals "gpt-6-astra-healthcare"
+const AllModelsGPT6AstraHealthcare = shared.AllModelsGPT6AstraHealthcare
+
+// Equals "gpt-6.1-sol-healthcare"
+const AllModelsGPT6_1SolHealthcare = shared.AllModelsGPT6_1SolHealthcare
+
+// Equals "gpt-6.2-astra-healthcare"
+const AllModelsGPT6_2AstraHealthcare = shared.AllModelsGPT6_2AstraHealthcare
+
+// Equals "gpt-6.2-sol-healthcare"
+const AllModelsGPT6_2SolHealthcare = shared.AllModelsGPT6_2SolHealthcare
+
+// Equals "gpt-6.3-astra-healthcare"
+const AllModelsGPT6_3AstraHealthcare = shared.AllModelsGPT6_3AstraHealthcare
+
+// Equals "gpt-6.1-terra-healthcare"
+const AllModelsGPT6_1TerraHealthcare = shared.AllModelsGPT6_1TerraHealthcare
+
+// Equals "gpt-6-luna-healthcare"
+const AllModelsGPT6LunaHealthcare = shared.AllModelsGPT6LunaHealthcare
 
 // This is an alias to an internal type.
 type ChatModel = shared.ChatModel
@@ -169,8 +199,20 @@ type ChatModel = shared.ChatModel
 // Equals "gpt-6-astra"
 const ChatModelGPT6Astra = shared.ChatModelGPT6Astra
 
+// Equals "gpt-6.2-astra"
+const ChatModelGPT6_2Astra = shared.ChatModelGPT6_2Astra
+
+// Equals "gpt-6.3-astra"
+const ChatModelGPT6_3Astra = shared.ChatModelGPT6_3Astra
+
 // Equals "gpt-6.1-sol"
 const ChatModelGPT6_1Sol = shared.ChatModelGPT6_1Sol
+
+// Equals "gpt-6.2-sol"
+const ChatModelGPT6_2Sol = shared.ChatModelGPT6_2Sol
+
+// Equals "gpt-6.1-terra"
+const ChatModelGPT6_1Terra = shared.ChatModelGPT6_1Terra
 
 // Equals "gpt-6-sol"
 const ChatModelGPT6Sol = shared.ChatModelGPT6Sol
@@ -212,6 +254,12 @@ const ChatModelGPT5_4Nano = shared.ChatModelGPT5_4Nano
 const ChatModelGPT5_4Mini2026_03_17 = shared.ChatModelGPT5_4Mini2026_03_17
 
 // Equals "gpt-5.4-nano-2026-03-17"
+//
+// Deprecated: Announced shutdown date: 2027-04-01. See
+// https://developers.openai.com/api/docs/deprecations for details and recommended
+// replacements.
+//
+//nolint:staticcheck // SA1019: Keep the deprecated constant available through this compatibility alias.
 const ChatModelGPT5_4Nano2026_03_17 = shared.ChatModelGPT5_4Nano2026_03_17
 
 // Equals "gpt-5.3-chat-latest"
@@ -254,6 +302,12 @@ const ChatModelGPT5_2Pro2025_12_11 = shared.ChatModelGPT5_2Pro2025_12_11
 const ChatModelGPT5_1 = shared.ChatModelGPT5_1
 
 // Equals "gpt-5.1-2025-11-13"
+//
+// Deprecated: Announced shutdown date: 2027-04-01. See
+// https://developers.openai.com/api/docs/deprecations for details and recommended
+// replacements.
+//
+//nolint:staticcheck // SA1019: Keep the deprecated constant available through this compatibility alias.
 const ChatModelGPT5_1_2025_11_13 = shared.ChatModelGPT5_1_2025_11_13
 
 // Equals "gpt-5.1-codex"
@@ -731,15 +785,6 @@ const ChatModelGPT4TurboPreview = shared.ChatModelGPT4TurboPreview
 //nolint:staticcheck // SA1019: Keep the deprecated constant available through this compatibility alias.
 const ChatModelGPT4_1106Preview = shared.ChatModelGPT4_1106Preview
 
-// Equals "gpt-4-vision-preview"
-//
-// Deprecated: Announced shutdown date: 2024-12-06. See
-// https://developers.openai.com/api/docs/deprecations for details and recommended
-// replacements.
-//
-//nolint:staticcheck // SA1019: Keep the deprecated constant available through this compatibility alias.
-const ChatModelGPT4VisionPreview = shared.ChatModelGPT4VisionPreview
-
 // Equals "gpt-4"
 //
 // Deprecated: Announced shutdown date: 2026-10-23. See
@@ -821,15 +866,6 @@ const ChatModelGPT3_5Turbo16k = shared.ChatModelGPT3_5Turbo16k
 //nolint:staticcheck // SA1019: Keep the deprecated constant available through this compatibility alias.
 const ChatModelGPT3_5Turbo0301 = shared.ChatModelGPT3_5Turbo0301
 
-// Equals "gpt-3.5-turbo-0613"
-//
-// Deprecated: Announced shutdown date: 2024-09-13. See
-// https://developers.openai.com/api/docs/deprecations for details and recommended
-// replacements.
-//
-//nolint:staticcheck // SA1019: Keep the deprecated constant available through this compatibility alias.
-const ChatModelGPT3_5Turbo0613 = shared.ChatModelGPT3_5Turbo0613
-
 // Equals "gpt-3.5-turbo-1106"
 //
 // Deprecated: Announced shutdown date: 2026-09-28. See
@@ -847,15 +883,6 @@ const ChatModelGPT3_5Turbo1106 = shared.ChatModelGPT3_5Turbo1106
 //
 //nolint:staticcheck // SA1019: Keep the deprecated constant available through this compatibility alias.
 const ChatModelGPT3_5Turbo0125 = shared.ChatModelGPT3_5Turbo0125
-
-// Equals "gpt-3.5-turbo-16k-0613"
-//
-// Deprecated: Announced shutdown date: 2024-09-13. See
-// https://developers.openai.com/api/docs/deprecations for details and recommended
-// replacements.
-//
-//nolint:staticcheck // SA1019: Keep the deprecated constant available through this compatibility alias.
-const ChatModelGPT3_5Turbo16k0613 = shared.ChatModelGPT3_5Turbo16k0613
 
 // A filter used to compare a specified attribute key to a given value using a
 // defined comparison operation.
@@ -989,6 +1016,48 @@ type CustomToolInputFormatTextParam = shared.CustomToolInputFormatTextParam
 // This is an alias to an internal type.
 type CustomToolInputFormatGrammarParam = shared.CustomToolInputFormatGrammarParam
 
+// A JSON object or an array of objects rendered as text. Nested values may be any
+// JSON value. Limited to 32 container levels, 10,000 values, and 256 KiB of
+// compact UTF-8 JSON.
+//
+// This is an alias to an internal type.
+type DecisionInputJSONParam = shared.DecisionInputJSONParam
+
+// This is an alias to an internal type.
+type DecisionInputJSONDataUnionParam = shared.DecisionInputJSONDataUnionParam
+
+// An image provided as a base64 data URL or a publicly accessible HTTP(S) URL.
+// File IDs are not supported.
+//
+// This is an alias to an internal type.
+type DecisionQuestionInputImageParam = shared.DecisionQuestionInputImageParam
+
+// The image detail level, using the selected model's image profile. Defaults to
+// auto.
+//
+// This is an alias to an internal type.
+type DecisionQuestionInputImageDetail = shared.DecisionQuestionInputImageDetail
+
+// Equals "low"
+const DecisionQuestionInputImageDetailLow = shared.DecisionQuestionInputImageDetailLow
+
+// Equals "high"
+const DecisionQuestionInputImageDetailHigh = shared.DecisionQuestionInputImageDetailHigh
+
+// Equals "auto"
+const DecisionQuestionInputImageDetailAuto = shared.DecisionQuestionInputImageDetailAuto
+
+// Equals "original"
+const DecisionQuestionInputImageDetailOriginal = shared.DecisionQuestionInputImageDetailOriginal
+
+// A text, image, or JSON content part in a question instruction.
+//
+// This is an alias to an internal type.
+type DecisionQuestionInputPartUnionParam = shared.DecisionQuestionInputPartUnionParam
+
+// This is an alias to an internal type.
+type DecisionQuestionInputTextParam = shared.DecisionQuestionInputTextParam
+
 // This is an alias to an internal type.
 type ErrorObject = shared.ErrorObject
 
@@ -1018,8 +1087,7 @@ type FunctionDefinitionParam = shared.FunctionDefinitionParam
 type FunctionParameters = shared.FunctionParameters
 
 // Set of 16 key-value pairs that can be attached to an object. This can be useful
-// for storing additional information about the object in a structured format, and
-// querying for objects via API or the dashboard.
+// for storing additional information about the object in a structured format.
 //
 // Keys are strings with a maximum length of 64 characters. Values are strings with
 // a maximum length of 512 characters.
@@ -1060,6 +1128,19 @@ const ReasoningContextCurrentTurn = shared.ReasoningContextCurrentTurn
 
 // Equals "all_turns"
 const ReasoningContextAllTurns = shared.ReasoningContextAllTurns
+
+// Experimental reasoning capabilities.
+//
+// This is an alias to an internal type.
+type ReasoningExperimental = shared.ReasoningExperimental
+
+// To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+// tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+// instructions keep the existing deadline. A new user turn after a final answer
+// starts another 24 hours.
+//
+// This is an alias to an internal type.
+type ReasoningExperimentalPersistent = shared.ReasoningExperimentalPersistent
 
 // **Deprecated:** use `summary` instead.
 //
@@ -1116,6 +1197,19 @@ const ReasoningSummaryDetailed = shared.ReasoningSummaryDetailed
 //
 // This is an alias to an internal type.
 type ReasoningParam = shared.ReasoningParam
+
+// Experimental reasoning capabilities.
+//
+// This is an alias to an internal type.
+type ReasoningExperimentalParam = shared.ReasoningExperimentalParam
+
+// To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+// tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+// instructions keep the existing deadline. A new user turn after a final answer
+// starts another 24 hours.
+//
+// This is an alias to an internal type.
+type ReasoningExperimentalPersistentParam = shared.ReasoningExperimentalPersistentParam
 
 // Constrains effort on reasoning for reasoning models. Currently supported values
 // are `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`. Reducing
@@ -1340,5 +1434,35 @@ const ResponsesModelGPTDaybreakRedLatest = shared.ResponsesModelGPTDaybreakRedLa
 // Equals "gpt-5.6-cyber"
 const ResponsesModelGPT5_6Cyber = shared.ResponsesModelGPT5_6Cyber
 
+// Equals "gpt-6-cyber"
+const ResponsesModelGPT6Cyber = shared.ResponsesModelGPT6Cyber
+
 // Equals "gpt-rosalind-research"
 const ResponsesModelGPTRosalindResearch = shared.ResponsesModelGPTRosalindResearch
+
+// Equals "gpt-6-rosalind"
+const ResponsesModelGPT6Rosalind = shared.ResponsesModelGPT6Rosalind
+
+// Equals "gpt-6.2-astra-law"
+const ResponsesModelGPT6_2AstraLaw = shared.ResponsesModelGPT6_2AstraLaw
+
+// Equals "gpt-6-astra-healthcare"
+const ResponsesModelGPT6AstraHealthcare = shared.ResponsesModelGPT6AstraHealthcare
+
+// Equals "gpt-6.1-sol-healthcare"
+const ResponsesModelGPT6_1SolHealthcare = shared.ResponsesModelGPT6_1SolHealthcare
+
+// Equals "gpt-6.2-astra-healthcare"
+const ResponsesModelGPT6_2AstraHealthcare = shared.ResponsesModelGPT6_2AstraHealthcare
+
+// Equals "gpt-6.2-sol-healthcare"
+const ResponsesModelGPT6_2SolHealthcare = shared.ResponsesModelGPT6_2SolHealthcare
+
+// Equals "gpt-6.3-astra-healthcare"
+const ResponsesModelGPT6_3AstraHealthcare = shared.ResponsesModelGPT6_3AstraHealthcare
+
+// Equals "gpt-6.1-terra-healthcare"
+const ResponsesModelGPT6_1TerraHealthcare = shared.ResponsesModelGPT6_1TerraHealthcare
+
+// Equals "gpt-6-luna-healthcare"
+const ResponsesModelGPT6LunaHealthcare = shared.ResponsesModelGPT6LunaHealthcare

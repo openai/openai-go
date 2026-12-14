@@ -5,13 +5,13 @@ package live
 import (
 	"encoding/json"
 
-	"github.com/openai/openai-go/v3/internal/apijson"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/packages/respjson"
-	"github.com/openai/openai-go/v3/responses"
-	"github.com/openai/openai-go/v3/shared/constant"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/packages/respjson"
+	"github.com/openai/openai-go/v4/responses"
+	"github.com/openai/openai-go/v4/shared/constant"
 )
 
 // SidebandService contains methods and other services that help with interacting
@@ -45,6 +45,12 @@ func ConnectClientEventParamOfSessionOutputAudioFixturePlay(audio string) Connec
 	return ConnectClientEventUnionParam{OfSessionOutputAudioFixturePlay: &sessionOutputAudioFixturePlay}
 }
 
+func ConnectClientEventParamOfTransportDtmfSend(event string) ConnectClientEventUnionParam {
+	var transportDtmfSend ConnectClientEventTransportDtmfSendParam
+	transportDtmfSend.Event = event
+	return ConnectClientEventUnionParam{OfTransportDtmfSend: &transportDtmfSend}
+}
+
 func ConnectClientEventParamOfSessionInstructionsAppend(content string, delegationID string) ConnectClientEventUnionParam {
 	var sessionInstructionsAppend InstructionsAppendEventParam
 	sessionInstructionsAppend.Content = content
@@ -72,9 +78,28 @@ func ConnectClientEventParamOfDecisionCreate(eventID string) ConnectClientEventU
 	return ConnectClientEventUnionParam{OfDecisionCreate: &decisionCreate}
 }
 
-func ConnectClientEventParamOfDecisionItemCreate(item DecisionItemCreateEventItemParam) ConnectClientEventUnionParam {
+func ConnectClientEventParamOfDecisionItemCreate[
+	T DecisionUserMessageParam | DecisionDeveloperMessageParam | DecisionSystemMessageParam | DecisionAssistantMessageParam | DecisionItemCreateEventItemFunctionCallParam | DecisionItemCreateEventItemFunctionCallOutputParam | DecisionItemCreateEventItemCustomToolCallParam | DecisionItemCreateEventItemCustomToolCallOutputParam,
+](item T) ConnectClientEventUnionParam {
 	var decisionItemCreate DecisionItemCreateEventParam
-	decisionItemCreate.Item = item
+	switch v := any(item).(type) {
+	case DecisionUserMessageParam:
+		decisionItemCreate.Item.OfUserMessage = &v
+	case DecisionDeveloperMessageParam:
+		decisionItemCreate.Item.OfDeveloperMessage = &v
+	case DecisionSystemMessageParam:
+		decisionItemCreate.Item.OfSystemMessage = &v
+	case DecisionAssistantMessageParam:
+		decisionItemCreate.Item.OfAssistantMessage = &v
+	case DecisionItemCreateEventItemFunctionCallParam:
+		decisionItemCreate.Item.OfFunctionCall = &v
+	case DecisionItemCreateEventItemFunctionCallOutputParam:
+		decisionItemCreate.Item.OfFunctionCallOutput = &v
+	case DecisionItemCreateEventItemCustomToolCallParam:
+		decisionItemCreate.Item.OfCustomToolCall = &v
+	case DecisionItemCreateEventItemCustomToolCallOutputParam:
+		decisionItemCreate.Item.OfCustomToolCallOutput = &v
+	}
 	return ConnectClientEventUnionParam{OfDecisionItemCreate: &decisionItemCreate}
 }
 
@@ -163,19 +188,20 @@ func ConnectClientEventParamOfResponseItemCreate[
 //
 // Use [param.IsOmitted] to confirm if a field is set.
 type ConnectClientEventUnionParam struct {
-	OfSessionUpdate                 *SessionUpdateEventParam          `json:",omitzero,inline"`
-	OfSessionInputAudioMute         *InputAudioMuteEventParam         `json:",omitzero,inline"`
-	OfSessionInputAudioUnmute       *InputAudioUnmuteEventParam       `json:",omitzero,inline"`
-	OfSessionOutputAudioFixturePlay *OutputAudioFixturePlayEventParam `json:",omitzero,inline"`
-	OfSessionInstructionsAppend     *InstructionsAppendEventParam     `json:",omitzero,inline"`
-	OfSessionThinkingAppend         *ThinkingAppendEventParam         `json:",omitzero,inline"`
-	OfSessionCommentaryAppend       *CommentaryAppendEventParam       `json:",omitzero,inline"`
-	OfDecisionCreate                *DecisionCreateEventParam         `json:",omitzero,inline"`
-	OfDecisionItemCreate            *DecisionItemCreateEventParam     `json:",omitzero,inline"`
-	OfDecisionItemDelete            *DecisionItemDeleteEventParam     `json:",omitzero,inline"`
-	OfResponseItemCreate            *ResponseItemCreateEventParam     `json:",omitzero,inline"`
-	OfResponseCreate                *ResponseCreateEventParam         `json:",omitzero,inline"`
-	OfSessionClose                  *SessionCloseEventParam           `json:",omitzero,inline"`
+	OfSessionUpdate                 *SessionUpdateEventParam                  `json:",omitzero,inline"`
+	OfSessionInputAudioMute         *InputAudioMuteEventParam                 `json:",omitzero,inline"`
+	OfSessionInputAudioUnmute       *InputAudioUnmuteEventParam               `json:",omitzero,inline"`
+	OfSessionOutputAudioFixturePlay *OutputAudioFixturePlayEventParam         `json:",omitzero,inline"`
+	OfTransportDtmfSend             *ConnectClientEventTransportDtmfSendParam `json:",omitzero,inline"`
+	OfSessionInstructionsAppend     *InstructionsAppendEventParam             `json:",omitzero,inline"`
+	OfSessionThinkingAppend         *ThinkingAppendEventParam                 `json:",omitzero,inline"`
+	OfSessionCommentaryAppend       *CommentaryAppendEventParam               `json:",omitzero,inline"`
+	OfDecisionCreate                *DecisionCreateEventParam                 `json:",omitzero,inline"`
+	OfDecisionItemCreate            *DecisionItemCreateEventParam             `json:",omitzero,inline"`
+	OfDecisionItemDelete            *DecisionItemDeleteEventParam             `json:",omitzero,inline"`
+	OfResponseItemCreate            *ResponseItemCreateEventParam             `json:",omitzero,inline"`
+	OfResponseCreate                *ResponseCreateEventParam                 `json:",omitzero,inline"`
+	OfSessionClose                  *SessionCloseEventParam                   `json:",omitzero,inline"`
 	paramUnion
 }
 
@@ -184,6 +210,7 @@ func (u ConnectClientEventUnionParam) MarshalJSON() ([]byte, error) {
 		u.OfSessionInputAudioMute,
 		u.OfSessionInputAudioUnmute,
 		u.OfSessionOutputAudioFixturePlay,
+		u.OfTransportDtmfSend,
 		u.OfSessionInstructionsAppend,
 		u.OfSessionThinkingAppend,
 		u.OfSessionCommentaryAppend,
@@ -215,6 +242,14 @@ func (u ConnectClientEventUnionParam) GetAudio() *string {
 }
 
 // Returns a pointer to the underlying variant's property, if present.
+func (u ConnectClientEventUnionParam) GetEvent() *string {
+	if vt := u.OfTransportDtmfSend; vt != nil {
+		return &vt.Event
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
 func (u ConnectClientEventUnionParam) GetItemID() *string {
 	if vt := u.OfDecisionItemDelete; vt != nil {
 		return &vt.ItemID
@@ -239,6 +274,8 @@ func (u ConnectClientEventUnionParam) GetType() *string {
 	} else if vt := u.OfSessionInputAudioUnmute; vt != nil {
 		return (*string)(&vt.Type)
 	} else if vt := u.OfSessionOutputAudioFixturePlay; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfTransportDtmfSend; vt != nil {
 		return (*string)(&vt.Type)
 	} else if vt := u.OfSessionInstructionsAppend; vt != nil {
 		return (*string)(&vt.Type)
@@ -271,6 +308,8 @@ func (u ConnectClientEventUnionParam) GetEventID() *string {
 	} else if vt := u.OfSessionInputAudioUnmute; vt != nil && vt.EventID.Valid() {
 		return &vt.EventID.Value
 	} else if vt := u.OfSessionOutputAudioFixturePlay; vt != nil && vt.EventID.Valid() {
+		return &vt.EventID.Value
+	} else if vt := u.OfTransportDtmfSend; vt != nil && vt.EventID.Valid() {
 		return &vt.EventID.Value
 	} else if vt := u.OfSessionInstructionsAppend; vt != nil && vt.EventID.Valid() {
 		return &vt.EventID.Value
@@ -325,6 +364,7 @@ func init() {
 		apijson.Discriminator[InputAudioMuteEventParam]("session.input_audio.mute"),
 		apijson.Discriminator[InputAudioUnmuteEventParam]("session.input_audio.unmute"),
 		apijson.Discriminator[OutputAudioFixturePlayEventParam]("session.output_audio.fixture.play"),
+		apijson.Discriminator[ConnectClientEventTransportDtmfSendParam]("transport.dtmf.send"),
 		apijson.Discriminator[InstructionsAppendEventParam]("session.instructions.append"),
 		apijson.Discriminator[ThinkingAppendEventParam]("session.thinking.append"),
 		apijson.Discriminator[CommentaryAppendEventParam]("session.commentary.append"),
@@ -337,18 +377,48 @@ func init() {
 	)
 }
 
+// Send one DTMF keypress to the SIP trunk through a Live sideband connection. This
+// command is supported only for SIP calls. A successful send emits
+// `transport.dtmf.sent` on sideband. If you provide `event_id`, the success
+// notification includes it as `client_event_id`; a failure includes it as
+// `error.client_event_id`. Send separate events for multiple keypresses.
+//
+// The properties Event, Type are required.
+type ConnectClientEventTransportDtmfSendParam struct {
+	// The DTMF key to send: one of `0`–`9`, `A`–`D`, `*`, or `#`.
+	Event string `json:"event" api:"required"`
+	// Optional client identifier for correlating this command with a server event's
+	// client_event_id or error.client_event_id.
+	EventID param.Opt[string] `json:"event_id,omitzero"`
+	// This field can be elided, and will marshal its zero value as
+	// "transport.dtmf.send".
+	Type constant.TransportDtmfSend `json:"type" default:"transport.dtmf.send"`
+	paramObj
+}
+
+func (r ConnectClientEventTransportDtmfSendParam) MarshalJSON() (data []byte, err error) {
+	type shadow ConnectClientEventTransportDtmfSendParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ConnectClientEventTransportDtmfSendParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // ConnectServerEventUnion contains all possible properties and values from
-// [SessionStartedEvent], [SessionUpdatedEvent], [InputAudioMutedEvent],
-// [InputAudioUnmutedEvent], [OutputAudioFixturePlayingEvent],
-// [OutputAudioFixturePlayedEvent], [InstructionsAppendedEvent],
-// [ThinkingAppendedEvent], [CommentaryAppendedEvent], [InputTranscriptDeltaEvent],
-// [OutputTranscriptDeltaEvent], [DelegationCreatedEvent], [DecisionEvent],
-// [DecisionItemCreatedEvent], [DecisionItemDeletedEvent], [ResponseEvent],
-// [SessionUsageUpdatedEvent], [SessionClosedEvent], [ErrorEvent], [InfoEvent],
+// [SessionStartedEvent], [SessionUpdatedEvent],
+// [ConnectServerEventSessionResumed], [ConnectServerEventSessionPaused],
+// [InputAudioMutedEvent], [InputAudioUnmutedEvent],
+// [OutputAudioFixturePlayingEvent], [OutputAudioFixturePlayedEvent],
+// [InstructionsAppendedEvent], [ThinkingAppendedEvent], [CommentaryAppendedEvent],
+// [InputTranscriptDeltaEvent], [OutputTranscriptDeltaEvent],
+// [DelegationCreatedEvent], [DecisionEvent], [DecisionItemCreatedEvent],
+// [DecisionItemDeletedEvent], [ResponseEvent], [SessionUsageUpdatedEvent],
+// [SessionClosedEvent], [ErrorEvent], [InfoEvent],
 // [ConnectServerEventSessionInputAudioAppend], [OutputAudioDeltaEvent],
 // [ConnectServerEventTransportDtmfReceived],
-// [ConnectServerEventTransportDtmfSend], [ConnectServerEventTransportRinging],
-// [ConnectServerEventTransportAnswered], [ConnectServerEventTransportFailed].
+// [ConnectServerEventTransportDtmfSend], [ConnectServerEventTransportDtmfSent],
+// [ConnectServerEventTransportRinging], [ConnectServerEventTransportAnswered],
+// [ConnectServerEventTransportFailed].
 //
 // Use the [ConnectServerEventUnion.AsAny] method to switch on the variant.
 //
@@ -356,6 +426,8 @@ func init() {
 type ConnectServerEventUnion struct {
 	OfSessionStartedEvent                       SessionStartedEvent                       `json:",inline"`
 	OfSessionUpdatedEvent                       SessionUpdatedEvent                       `json:",inline"`
+	OfConnectServerEventSessionResumed          ConnectServerEventSessionResumed          `json:",inline"`
+	OfConnectServerEventSessionPaused           ConnectServerEventSessionPaused           `json:",inline"`
 	OfInputAudioMutedEvent                      InputAudioMutedEvent                      `json:",inline"`
 	OfInputAudioUnmutedEvent                    InputAudioUnmutedEvent                    `json:",inline"`
 	OfOutputAudioFixturePlayingEvent            OutputAudioFixturePlayingEvent            `json:",inline"`
@@ -378,6 +450,7 @@ type ConnectServerEventUnion struct {
 	OfOutputAudioDeltaEvent                     OutputAudioDeltaEvent                     `json:",inline"`
 	OfConnectServerEventTransportDtmfReceived   ConnectServerEventTransportDtmfReceived   `json:",inline"`
 	OfConnectServerEventTransportDtmfSend       ConnectServerEventTransportDtmfSend       `json:",inline"`
+	OfConnectServerEventTransportDtmfSent       ConnectServerEventTransportDtmfSent       `json:",inline"`
 	OfConnectServerEventTransportRinging        ConnectServerEventTransportRinging        `json:",inline"`
 	OfConnectServerEventTransportAnswered       ConnectServerEventTransportAnswered       `json:",inline"`
 	OfConnectServerEventTransportFailed         ConnectServerEventTransportFailed         `json:",inline"`
@@ -385,6 +458,8 @@ type ConnectServerEventUnion struct {
 	JSON                                        struct {
 		OfSessionStartedEvent                       respjson.Field
 		OfSessionUpdatedEvent                       respjson.Field
+		OfConnectServerEventSessionResumed          respjson.Field
+		OfConnectServerEventSessionPaused           respjson.Field
 		OfInputAudioMutedEvent                      respjson.Field
 		OfInputAudioUnmutedEvent                    respjson.Field
 		OfOutputAudioFixturePlayingEvent            respjson.Field
@@ -407,6 +482,7 @@ type ConnectServerEventUnion struct {
 		OfOutputAudioDeltaEvent                     respjson.Field
 		OfConnectServerEventTransportDtmfReceived   respjson.Field
 		OfConnectServerEventTransportDtmfSend       respjson.Field
+		OfConnectServerEventTransportDtmfSent       respjson.Field
 		OfConnectServerEventTransportRinging        respjson.Field
 		OfConnectServerEventTransportAnswered       respjson.Field
 		OfConnectServerEventTransportFailed         respjson.Field
@@ -424,6 +500,8 @@ type anyConnectServerEvent interface {
 
 func (SessionStartedEvent) implConnectServerEventUnion()                       {}
 func (SessionUpdatedEvent) implConnectServerEventUnion()                       {}
+func (ConnectServerEventSessionResumed) implConnectServerEventUnion()          {}
+func (ConnectServerEventSessionPaused) implConnectServerEventUnion()           {}
 func (InputAudioMutedEvent) implConnectServerEventUnion()                      {}
 func (InputAudioUnmutedEvent) implConnectServerEventUnion()                    {}
 func (OutputAudioFixturePlayingEvent) implConnectServerEventUnion()            {}
@@ -446,6 +524,7 @@ func (ConnectServerEventSessionInputAudioAppend) implConnectServerEventUnion() {
 func (OutputAudioDeltaEvent) implConnectServerEventUnion()                     {}
 func (ConnectServerEventTransportDtmfReceived) implConnectServerEventUnion()   {}
 func (ConnectServerEventTransportDtmfSend) implConnectServerEventUnion()       {}
+func (ConnectServerEventTransportDtmfSent) implConnectServerEventUnion()       {}
 func (ConnectServerEventTransportRinging) implConnectServerEventUnion()        {}
 func (ConnectServerEventTransportAnswered) implConnectServerEventUnion()       {}
 func (ConnectServerEventTransportFailed) implConnectServerEventUnion()         {}
@@ -455,6 +534,8 @@ func (ConnectServerEventTransportFailed) implConnectServerEventUnion()         {
 //	switch variant := ConnectServerEventUnion.AsAny().(type) {
 //	case live.SessionStartedEvent:
 //	case live.SessionUpdatedEvent:
+//	case live.ConnectServerEventSessionResumed:
+//	case live.ConnectServerEventSessionPaused:
 //	case live.InputAudioMutedEvent:
 //	case live.InputAudioUnmutedEvent:
 //	case live.OutputAudioFixturePlayingEvent:
@@ -477,6 +558,7 @@ func (ConnectServerEventTransportFailed) implConnectServerEventUnion()         {
 //	case live.OutputAudioDeltaEvent:
 //	case live.ConnectServerEventTransportDtmfReceived:
 //	case live.ConnectServerEventTransportDtmfSend:
+//	case live.ConnectServerEventTransportDtmfSent:
 //	case live.ConnectServerEventTransportRinging:
 //	case live.ConnectServerEventTransportAnswered:
 //	case live.ConnectServerEventTransportFailed:
@@ -489,6 +571,10 @@ func (u ConnectServerEventUnion) AsAny() anyConnectServerEvent {
 		return u.AsSessionStartedEvent()
 	case "session.updated":
 		return u.AsSessionUpdatedEvent()
+	case "session.resumed":
+		return u.AsConnectServerEventSessionResumed()
+	case "session.paused":
+		return u.AsConnectServerEventSessionPaused()
 	case "session.input_audio.muted":
 		return u.AsInputAudioMutedEvent()
 	case "session.input_audio.unmuted":
@@ -533,6 +619,8 @@ func (u ConnectServerEventUnion) AsAny() anyConnectServerEvent {
 		return u.AsConnectServerEventTransportDtmfReceived()
 	case "transport.dtmf.send":
 		return u.AsConnectServerEventTransportDtmfSend()
+	case "transport.dtmf.sent":
+		return u.AsConnectServerEventTransportDtmfSent()
 	case "transport.ringing":
 		return u.AsConnectServerEventTransportRinging()
 	case "transport.answered":
@@ -549,6 +637,16 @@ func (u ConnectServerEventUnion) AsSessionStartedEvent() (v SessionStartedEvent)
 }
 
 func (u ConnectServerEventUnion) AsSessionUpdatedEvent() (v SessionUpdatedEvent) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ConnectServerEventUnion) AsConnectServerEventSessionResumed() (v ConnectServerEventSessionResumed) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ConnectServerEventUnion) AsConnectServerEventSessionPaused() (v ConnectServerEventSessionPaused) {
 	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -663,6 +761,11 @@ func (u ConnectServerEventUnion) AsConnectServerEventTransportDtmfSend() (v Conn
 	return
 }
 
+func (u ConnectServerEventUnion) AsConnectServerEventTransportDtmfSent() (v ConnectServerEventTransportDtmfSent) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
 func (u ConnectServerEventUnion) AsConnectServerEventTransportRinging() (v ConnectServerEventTransportRinging) {
 	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
@@ -685,9 +788,9 @@ func (r *ConnectServerEventUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// unmarshalWebsocketEvent decodes only the event selected by its type. Public
+// unmarshalWebsocketEventWithRawType decodes only the event selected by its type. Public
 // UnmarshalJSON keeps the existing general-purpose union decoding behavior.
-func (r *ConnectServerEventUnion) unmarshalWebsocketEvent(data []byte) error {
+func (r *ConnectServerEventUnion) unmarshalWebsocketEventWithRawType(data []byte) error {
 	var envelope struct {
 		Type json.RawMessage `json:"type"`
 	}
@@ -712,6 +815,16 @@ func (r *ConnectServerEventUnion) unmarshalWebsocketEvent(data []byte) error {
 			return err
 		}
 		r.JSON.OfSessionUpdatedEvent = respjson.NewField(r.JSON.raw)
+	case "session.resumed":
+		if err := apijson.UnmarshalRoot(data, &r.OfConnectServerEventSessionResumed); err != nil {
+			return err
+		}
+		r.JSON.OfConnectServerEventSessionResumed = respjson.NewField(r.JSON.raw)
+	case "session.paused":
+		if err := apijson.UnmarshalRoot(data, &r.OfConnectServerEventSessionPaused); err != nil {
+			return err
+		}
+		r.JSON.OfConnectServerEventSessionPaused = respjson.NewField(r.JSON.raw)
 	case "session.input_audio.muted":
 		if err := apijson.UnmarshalRoot(data, &r.OfInputAudioMutedEvent); err != nil {
 			return err
@@ -822,6 +935,11 @@ func (r *ConnectServerEventUnion) unmarshalWebsocketEvent(data []byte) error {
 			return err
 		}
 		r.JSON.OfConnectServerEventTransportDtmfSend = respjson.NewField(r.JSON.raw)
+	case "transport.dtmf.sent":
+		if err := apijson.UnmarshalRoot(data, &r.OfConnectServerEventTransportDtmfSent); err != nil {
+			return err
+		}
+		r.JSON.OfConnectServerEventTransportDtmfSent = respjson.NewField(r.JSON.raw)
 	case "transport.ringing":
 		if err := apijson.UnmarshalRoot(data, &r.OfConnectServerEventTransportRinging); err != nil {
 			return err
@@ -839,6 +957,58 @@ func (r *ConnectServerEventUnion) unmarshalWebsocketEvent(data []byte) error {
 		r.JSON.OfConnectServerEventTransportFailed = respjson.NewField(r.JSON.raw)
 	}
 	return nil
+}
+
+// Sent when speech wakes inference and it is ready for audio in a Live WebRTC
+// session. This occurs on the first wake and after each later wake. Delivered to
+// the sideband and, when permitted by its event settings, the data channel.
+type ConnectServerEventSessionResumed struct {
+	// The event_id of the client command associated with this server event, when
+	// supplied.
+	ClientEventID string `json:"client_event_id"`
+	// The unique ID of the Live server event.
+	EventID string                  `json:"event_id" api:"required"`
+	Type    constant.SessionResumed `json:"type" default:"session.resumed"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ClientEventID respjson.Field
+		EventID       respjson.Field
+		Type          respjson.Field
+		ExtraFields   map[string]respjson.Field
+		raw           string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ConnectServerEventSessionResumed) RawJSON() string { return r.JSON.raw }
+func (r *ConnectServerEventSessionResumed) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Sent when the idle timeout pauses inference in a Live WebRTC session. The WebRTC
+// connection, sideband, and session ID persist. Delivered to the sideband and,
+// when permitted by its event settings, the data channel.
+type ConnectServerEventSessionPaused struct {
+	// The event_id of the client command associated with this server event, when
+	// supplied.
+	ClientEventID string `json:"client_event_id"`
+	// The unique ID of the Live server event.
+	EventID string                 `json:"event_id" api:"required"`
+	Type    constant.SessionPaused `json:"type" default:"session.paused"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ClientEventID respjson.Field
+		EventID       respjson.Field
+		Type          respjson.Field
+		ExtraFields   map[string]respjson.Field
+		raw           string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ConnectServerEventSessionPaused) RawJSON() string { return r.JSON.raw }
+func (r *ConnectServerEventSessionPaused) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
 }
 
 // Input audio received from the primary transport and reflected to a Live sideband
@@ -887,8 +1057,9 @@ func (r *ConnectServerEventTransportDtmfReceived) UnmarshalJSON(data []byte) err
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// A SIP DTMF keypress successfully sent to the SIP trunk. Delivered only to
-// sideband observers; this is not a client command.
+// Legacy SIP DTMF delivery notification retained for SDK compatibility and saved
+// events. Current servers confirm delivery with transport.dtmf.sent;
+// transport.dtmf.send is now the client command.
 type ConnectServerEventTransportDtmfSend struct {
 	// The event_id of the client command, when supplied.
 	ClientEventID string                     `json:"client_event_id"`
@@ -909,6 +1080,31 @@ type ConnectServerEventTransportDtmfSend struct {
 // Returns the unmodified JSON received from the API
 func (r ConnectServerEventTransportDtmfSend) RawJSON() string { return r.JSON.raw }
 func (r *ConnectServerEventTransportDtmfSend) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A SIP DTMF keypress successfully sent to the SIP trunk. Delivered only to
+// sideband observers; this is not a client command.
+type ConnectServerEventTransportDtmfSent struct {
+	// The event_id of the client command, when supplied.
+	ClientEventID string                     `json:"client_event_id"`
+	Event         string                     `json:"event" api:"required"`
+	EventID       string                     `json:"event_id" api:"required"`
+	Type          constant.TransportDtmfSent `json:"type" default:"transport.dtmf.sent"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ClientEventID respjson.Field
+		Event         respjson.Field
+		EventID       respjson.Field
+		Type          respjson.Field
+		ExtraFields   map[string]respjson.Field
+		raw           string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ConnectServerEventTransportDtmfSent) RawJSON() string { return r.JSON.raw }
+func (r *ConnectServerEventTransportDtmfSent) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 

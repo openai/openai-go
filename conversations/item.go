@@ -12,15 +12,16 @@ import (
 	"net/url"
 	"slices"
 
-	"github.com/openai/openai-go/v3/internal/apijson"
-	"github.com/openai/openai-go/v3/internal/apiquery"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/pagination"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/packages/respjson"
-	"github.com/openai/openai-go/v3/responses"
-	"github.com/openai/openai-go/v3/shared/constant"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/apiquery"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/pagination"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/packages/respjson"
+	"github.com/openai/openai-go/v4/responses"
+	"github.com/openai/openai-go/v4/shared/constant"
+	"github.com/tidwall/gjson"
 )
 
 // Manage conversations and conversation items.
@@ -203,6 +204,8 @@ type ConversationItemUnion struct {
 	RevisedPrompt string `json:"revised_prompt"`
 	// This field is from variant [ConversationItemImageGenerationCall].
 	Size string `json:"size"`
+	// This field is from variant [ConversationItemImageGenerationCall].
+	SvgUsage ConversationItemImageGenerationCallSvgUsage `json:"svg_usage"`
 	// This field is from variant [responses.ResponseComputerToolCall].
 	PendingSafetyChecks []responses.ResponseComputerToolCallPendingSafetyCheck `json:"pending_safety_checks"`
 	// This field is from variant [responses.ResponseComputerToolCall].
@@ -215,6 +218,8 @@ type ConversationItemUnion struct {
 	Tools ConversationItemUnionTools `json:"tools"`
 	// This field is from variant [responses.ResponseConfigurationUpdateItem].
 	Reasoning responses.ResponseConfigurationUpdateItemReasoning `json:"reasoning"`
+	// This field is from variant [responses.ResponseConfigurationUpdateItem].
+	Text responses.ResponseConfigurationUpdateItemText `json:"text"`
 	// This field is from variant [responses.ResponseReasoningItem].
 	Summary          []responses.ResponseReasoningItemSummary `json:"summary"`
 	EncryptedContent string                                   `json:"encrypted_content"`
@@ -265,12 +270,14 @@ type ConversationItemUnion struct {
 		Quality                  respjson.Field
 		RevisedPrompt            respjson.Field
 		Size                     respjson.Field
+		SvgUsage                 respjson.Field
 		PendingSafetyChecks      respjson.Field
 		Actions                  respjson.Field
 		AcknowledgedSafetyChecks respjson.Field
 		Execution                respjson.Field
 		Tools                    respjson.Field
 		Reasoning                respjson.Field
+		Text                     respjson.Field
 		Summary                  respjson.Field
 		EncryptedContent         respjson.Field
 		Code                     respjson.Field
@@ -640,7 +647,8 @@ func (r *ConversationItemUnionCaller) UnmarshalJSON(data []byte) error {
 //
 // If the underlying value is not a json object, one of the following properties
 // will be valid: OfString OfOutputContentList
-// OfResponseFunctionShellToolCallOutputOutputArray]
+// OfResponseFunctionShellToolCallOutputOutputArray
+// OfOutputContentListresponsesResponseCustomToolCallOutputOutputOutputContentListItemUnion]
 type ConversationItemUnionOutput struct {
 	// This field will be present if the value is a [string] instead of an object.
 	OfString string `json:",inline"`
@@ -651,6 +659,10 @@ type ConversationItemUnionOutput struct {
 	// This field will be present if the value is a
 	// [[]responses.ResponseFunctionShellToolCallOutputOutput] instead of an object.
 	OfResponseFunctionShellToolCallOutputOutputArray []responses.ResponseFunctionShellToolCallOutputOutput `json:",inline"`
+	// This field will be present if the value is a
+	// [[]responses.ResponseCustomToolCallOutputOutputOutputContentListItemUnion]
+	// instead of an object.
+	OfOutputContentListresponsesResponseCustomToolCallOutputOutputOutputContentListItemUnion []responses.ResponseCustomToolCallOutputOutputOutputContentListItemUnion `json:",inline"`
 	// This field is from variant [responses.ResponseComputerToolCallOutputScreenshot].
 	Type constant.ComputerScreenshot `json:"type"`
 	// This field is from variant [responses.ResponseComputerToolCallOutputScreenshot].
@@ -658,13 +670,14 @@ type ConversationItemUnionOutput struct {
 	// This field is from variant [responses.ResponseComputerToolCallOutputScreenshot].
 	ImageURL string `json:"image_url"`
 	JSON     struct {
-		OfString                                         respjson.Field
-		OfOutputContentList                              respjson.Field
-		OfResponseFunctionShellToolCallOutputOutputArray respjson.Field
-		Type                                             respjson.Field
-		FileID                                           respjson.Field
-		ImageURL                                         respjson.Field
-		raw                                              string
+		OfString                                                                                 respjson.Field
+		OfOutputContentList                                                                      respjson.Field
+		OfResponseFunctionShellToolCallOutputOutputArray                                         respjson.Field
+		OfOutputContentListresponsesResponseCustomToolCallOutputOutputOutputContentListItemUnion respjson.Field
+		Type                                                                                     respjson.Field
+		FileID                                                                                   respjson.Field
+		ImageURL                                                                                 respjson.Field
+		raw                                                                                      string
 	} `json:"-"`
 }
 
@@ -677,7 +690,8 @@ func (r *ConversationItemUnionOutput) UnmarshalJSON(data []byte) error {
 	if len(trimmed) > 0 && trimmed[0] != '{' && !bytes.Equal(trimmed, []byte("null")) {
 		if decoded.JSON.OfString.Valid() ||
 			decoded.JSON.OfOutputContentList.Valid() ||
-			decoded.JSON.OfResponseFunctionShellToolCallOutputOutputArray.Valid() {
+			decoded.JSON.OfResponseFunctionShellToolCallOutputOutputArray.Valid() ||
+			decoded.JSON.OfOutputContentListresponsesResponseCustomToolCallOutputOutputOutputContentListItemUnion.Valid() {
 			*r = decoded
 			return nil
 		}
@@ -874,7 +888,7 @@ type ConversationItemImageGenerationCall struct {
 	Error ConversationItemImageGenerationCallError `json:"error"`
 	// The output format used for generation.
 	//
-	// Any of "png", "webp", "jpeg".
+	// Any of "png", "webp", "jpeg", "gif", "svg".
 	OutputFormat string `json:"output_format" api:"nullable"`
 	// The quality of the image generated by the image generation tool call. One of
 	// `low`, `medium`, `high`, `xhigh`, `max`, or `auto`.
@@ -884,7 +898,8 @@ type ConversationItemImageGenerationCall struct {
 	// The prompt that was used after any model prompt rewriting.
 	RevisedPrompt string `json:"revised_prompt" api:"nullable"`
 	// The image dimensions as a `WIDTHxHEIGHT` string, for example `1536x864`.
-	Size string `json:"size" api:"nullable"`
+	Size     string                                      `json:"size" api:"nullable"`
+	SvgUsage ConversationItemImageGenerationCallSvgUsage `json:"svg_usage"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID            respjson.Field
@@ -898,6 +913,7 @@ type ConversationItemImageGenerationCall struct {
 		Quality       respjson.Field
 		RevisedPrompt respjson.Field
 		Size          respjson.Field
+		SvgUsage      respjson.Field
 		ExtraFields   map[string]respjson.Field
 		raw           string
 	} `json:"-"`
@@ -961,6 +977,30 @@ func (r ConversationItemImageGenerationCallErrorModerationDetails) RawJSON() str
 	return r.JSON.raw
 }
 func (r *ConversationItemImageGenerationCallErrorModerationDetails) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ConversationItemImageGenerationCallSvgUsage struct {
+	InputTokens     int64  `json:"input_tokens" api:"required"`
+	Model           string `json:"model" api:"required"`
+	OutputTokens    int64  `json:"output_tokens" api:"required"`
+	ReasoningTokens int64  `json:"reasoning_tokens" api:"required"`
+	TotalTokens     int64  `json:"total_tokens" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		InputTokens     respjson.Field
+		Model           respjson.Field
+		OutputTokens    respjson.Field
+		ReasoningTokens respjson.Field
+		TotalTokens     respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ConversationItemImageGenerationCallSvgUsage) RawJSON() string { return r.JSON.raw }
+func (r *ConversationItemImageGenerationCallSvgUsage) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -1353,7 +1393,27 @@ type ItemNewParams struct {
 
 func (r ItemNewParams) MarshalJSON() (data []byte, err error) {
 	type shadow ItemNewParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	// ToParam may preserve a raw JSON override instead of populating the
+	// typed fields. Check the tags on the actual request in either case.
+	data, err = param.MarshalObject(r, (*shadow)(&r))
+	if err != nil {
+		return nil, err
+	}
+	for _, kind := range gjson.GetBytes(data, "items.#.type").Array() {
+		switch kind.Str {
+		case "configuration_update", "clock_call", "clock_call_output", "current_time_reminder", "reasoning_deadline":
+			return nil, fmt.Errorf("ItemNewParams.Items: %s is not supported in Conversations", kind.Str)
+		case "video_metadata_call", "video_metadata_call_output", "video_read_call", "video_read_call_output":
+			return nil, fmt.Errorf("ItemNewParams: %s is not supported here", kind.Str)
+		}
+	}
+	if gjson.GetBytes(data, `items.#(content.#(type=="input_audio")).content.#`).Exists() {
+		return nil, fmt.Errorf("ItemNewParams: input_audio is not supported here")
+	}
+	if gjson.GetBytes(data, `items.#(content.#(type=="input_video_reference")).content.#`).Exists() {
+		return nil, fmt.Errorf("ItemNewParams: input_video_reference is not supported here")
+	}
+	return data, nil
 }
 func (r *ItemNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

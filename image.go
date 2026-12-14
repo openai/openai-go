@@ -11,14 +11,14 @@ import (
 	"net/http"
 	"slices"
 
-	"github.com/openai/openai-go/v3/internal/apiform"
-	"github.com/openai/openai-go/v3/internal/apijson"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/packages/respjson"
-	"github.com/openai/openai-go/v3/packages/ssestream"
-	"github.com/openai/openai-go/v3/shared/constant"
+	"github.com/openai/openai-go/v4/internal/apiform"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/packages/respjson"
+	"github.com/openai/openai-go/v4/packages/ssestream"
+	"github.com/openai/openai-go/v4/shared/constant"
 )
 
 // Given a prompt and/or an input image, the model will generate a new image.
@@ -58,12 +58,12 @@ func (r *ImageService) NewVariation(ctx context.Context, body ImageNewVariationP
 // Creates an edited or extended image given one or more source images and a
 // prompt. This endpoint supports GPT Image models.
 func (r *ImageService) Edit(ctx context.Context, body ImageEditParams, opts ...option.RequestOption) (res *ImagesResponse, err error) {
-	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
-	opts = slices.Concat(preClientOpts, r.Options, opts)
-	path := "images/edits"
 	if param.IsNull(body.SafetyIdentifier) {
 		body.SafetyIdentifier = param.Opt[string]{}
 	}
+	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
+	opts = slices.Concat(preClientOpts, r.Options, opts)
+	path := "images/edits"
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, requestconfig.MultipartBody(body), &res, opts...)
 	return res, err
 }
@@ -71,6 +71,9 @@ func (r *ImageService) Edit(ctx context.Context, body ImageEditParams, opts ...o
 // Creates an edited or extended image given one or more source images and a
 // prompt. This endpoint supports GPT Image models.
 func (r *ImageService) EditStreaming(ctx context.Context, body ImageEditParams, opts ...option.RequestOption) (stream *ssestream.Stream[ImageEditStreamEventUnion]) {
+	if param.IsNull(body.SafetyIdentifier) {
+		body.SafetyIdentifier = param.Opt[string]{}
+	}
 	var (
 		raw *http.Response
 		err error
@@ -81,9 +84,6 @@ func (r *ImageService) EditStreaming(ctx context.Context, body ImageEditParams, 
 		"stream": "true",
 	})
 	path := "images/edits"
-	if param.IsNull(body.SafetyIdentifier) {
-		body.SafetyIdentifier = param.Opt[string]{}
-	}
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, requestconfig.MultipartBody(body), &raw, opts...)
 	return ssestream.NewStream[ImageEditStreamEventUnion](ssestream.NewDecoder(raw), err)
 }
@@ -166,6 +166,11 @@ type ImageEditCompletedEvent struct {
 	// For the GPT image models only, the token usage information for the image
 	// generation.
 	Usage ImageEditCompletedEventUsage `json:"usage" api:"required"`
+	// The image model ID for this request. For some model names, the API returns a
+	// dated version. For example, requesting `gpt-image-2` returns
+	// `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or
+	// the endpoint’s default model ID.
+	Model string `json:"model"`
 	// The effective safety identifier used for safety monitoring and abuse detection.
 	// This is the non-empty `safety_identifier` from the request, or the deprecated
 	// `user` value when `safety_identifier` is omitted, null, or empty.
@@ -180,6 +185,7 @@ type ImageEditCompletedEvent struct {
 		Size             respjson.Field
 		Type             respjson.Field
 		Usage            respjson.Field
+		Model            respjson.Field
 		SafetyIdentifier respjson.Field
 		ExtraFields      map[string]respjson.Field
 		raw              string
@@ -386,6 +392,8 @@ type ImageEditStreamEventUnion struct {
 	// This field is from variant [ImageEditCompletedEvent].
 	Usage ImageEditCompletedEventUsage `json:"usage"`
 	// This field is from variant [ImageEditCompletedEvent].
+	Model string `json:"model"`
+	// This field is from variant [ImageEditCompletedEvent].
 	SafetyIdentifier string `json:"safety_identifier"`
 	JSON             struct {
 		B64JSON           respjson.Field
@@ -397,6 +405,7 @@ type ImageEditStreamEventUnion struct {
 		Size              respjson.Field
 		Type              respjson.Field
 		Usage             respjson.Field
+		Model             respjson.Field
 		SafetyIdentifier  respjson.Field
 		raw               string
 	} `json:"-"`
@@ -472,6 +481,11 @@ type ImageGenCompletedEvent struct {
 	// For the GPT image models only, the token usage information for the image
 	// generation.
 	Usage ImageGenCompletedEventUsage `json:"usage" api:"required"`
+	// The image model ID for this request. For some model names, the API returns a
+	// dated version. For example, requesting `gpt-image-2` returns
+	// `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or
+	// the endpoint’s default model ID.
+	Model string `json:"model"`
 	// The effective safety identifier used for safety monitoring and abuse detection.
 	// This is the non-empty `safety_identifier` from the request, or the deprecated
 	// `user` value when `safety_identifier` is omitted, null, or empty.
@@ -486,6 +500,7 @@ type ImageGenCompletedEvent struct {
 		Size             respjson.Field
 		Type             respjson.Field
 		Usage            respjson.Field
+		Model            respjson.Field
 		SafetyIdentifier respjson.Field
 		ExtraFields      map[string]respjson.Field
 		raw              string
@@ -692,6 +707,8 @@ type ImageGenStreamEventUnion struct {
 	// This field is from variant [ImageGenCompletedEvent].
 	Usage ImageGenCompletedEventUsage `json:"usage"`
 	// This field is from variant [ImageGenCompletedEvent].
+	Model string `json:"model"`
+	// This field is from variant [ImageGenCompletedEvent].
 	SafetyIdentifier string `json:"safety_identifier"`
 	JSON             struct {
 		B64JSON           respjson.Field
@@ -703,6 +720,7 @@ type ImageGenStreamEventUnion struct {
 		Size              respjson.Field
 		Type              respjson.Field
 		Usage             respjson.Field
+		Model             respjson.Field
 		SafetyIdentifier  respjson.Field
 		raw               string
 	} `json:"-"`
@@ -763,9 +781,13 @@ const (
 	ImageModelGPTImage2_5Sunburst2026_09_08 ImageModel = "gpt-image-2.5-sunburst-2026-09-08"
 	ImageModelGPTImage2_5Flare              ImageModel = "gpt-image-2.5-flare"
 	ImageModelGPTImage2_5Flare2026_09_08    ImageModel = "gpt-image-2.5-flare-2026-09-08"
-	ImageModelGPTImage1                     ImageModel = "gpt-image-1"
-	ImageModelGPTImage1Mini                 ImageModel = "gpt-image-1-mini"
-	ImageModelChatgptImageLatest            ImageModel = "chatgpt-image-latest"
+	ImageModelGPTImage2_6Sunburst           ImageModel = "gpt-image-2.6-sunburst"
+	ImageModelGPTImage2_6Flare              ImageModel = "gpt-image-2.6-flare"
+	// Deprecated: GPT Image 1 was shut down on October 23, 2026. Use
+	// gpt-image-2.5-sunburst or gpt-image-2.5-flare instead.
+	ImageModelGPTImage1          ImageModel = "gpt-image-1"
+	ImageModelGPTImage1Mini      ImageModel = "gpt-image-1-mini"
+	ImageModelChatgptImageLatest ImageModel = "chatgpt-image-latest"
 	// Deprecated: This model was retired on May 12, 2026. Use a GPT image model
 	// instead.
 	ImageModelDallE2 ImageModel = "dall-e-2"
@@ -785,9 +807,14 @@ type ImagesResponse struct {
 	Background ImagesResponseBackground `json:"background"`
 	// The list of generated images.
 	Data []Image `json:"data"`
-	// The output format of the image generation. Either `png`, `webp`, or `jpeg`.
+	// The image model ID for this request. For some model names, the API returns a
+	// dated version. For example, requesting `gpt-image-2` returns
+	// `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or
+	// the endpoint’s default model ID.
+	Model string `json:"model"`
+	// The output format of the generated or edited image.
 	//
-	// Any of "png", "webp", "jpeg".
+	// Any of "png", "webp", "jpeg", "gif", "svg".
 	OutputFormat ImagesResponseOutputFormat `json:"output_format"`
 	// The quality of the image generated. One of `low`, `medium`, `high`, `xhigh`, or
 	// `max`.
@@ -800,17 +827,21 @@ type ImagesResponse struct {
 	SafetyIdentifier string `json:"safety_identifier" api:"nullable"`
 	// The image dimensions as a `WIDTHxHEIGHT` string, for example `1536x864`.
 	Size ImagesResponseSize `json:"size"`
-	// For `gpt-image-1` only, the token usage information for the image generation.
+	// Token usage for SVG authoring, separate from image rendering usage.
+	SvgUsage ImagesResponseSvgUsage `json:"svg_usage"`
+	// Token usage information for image generation with GPT Image models.
 	Usage ImagesResponseUsage `json:"usage"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Created          respjson.Field
 		Background       respjson.Field
 		Data             respjson.Field
+		Model            respjson.Field
 		OutputFormat     respjson.Field
 		Quality          respjson.Field
 		SafetyIdentifier respjson.Field
 		Size             respjson.Field
+		SvgUsage         respjson.Field
 		Usage            respjson.Field
 		ExtraFields      map[string]respjson.Field
 		raw              string
@@ -832,13 +863,15 @@ const (
 	ImagesResponseBackgroundOpaque      ImagesResponseBackground = "opaque"
 )
 
-// The output format of the image generation. Either `png`, `webp`, or `jpeg`.
+// The output format of the generated or edited image.
 type ImagesResponseOutputFormat string
 
 const (
 	ImagesResponseOutputFormatPNG  ImagesResponseOutputFormat = "png"
 	ImagesResponseOutputFormatWebP ImagesResponseOutputFormat = "webp"
 	ImagesResponseOutputFormatJPEG ImagesResponseOutputFormat = "jpeg"
+	ImagesResponseOutputFormatGIF  ImagesResponseOutputFormat = "gif"
+	ImagesResponseOutputFormatSvg  ImagesResponseOutputFormat = "svg"
 )
 
 // The quality of the image generated. One of `low`, `medium`, `high`, `xhigh`, or
@@ -862,7 +895,32 @@ const (
 	ImagesResponseSize1536x1024 ImagesResponseSize = "1536x1024"
 )
 
-// For `gpt-image-1` only, the token usage information for the image generation.
+// Token usage for SVG authoring, separate from image rendering usage.
+type ImagesResponseSvgUsage struct {
+	InputTokens     int64  `json:"input_tokens" api:"required"`
+	Model           string `json:"model" api:"required"`
+	OutputTokens    int64  `json:"output_tokens" api:"required"`
+	ReasoningTokens int64  `json:"reasoning_tokens" api:"required"`
+	TotalTokens     int64  `json:"total_tokens" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		InputTokens     respjson.Field
+		Model           respjson.Field
+		OutputTokens    respjson.Field
+		ReasoningTokens respjson.Field
+		TotalTokens     respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ImagesResponseSvgUsage) RawJSON() string { return r.JSON.raw }
+func (r *ImagesResponseSvgUsage) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Token usage information for image generation with GPT Image models.
 type ImagesResponseUsage struct {
 	// The number of tokens (images and text) in the input prompt.
 	InputTokens int64 `json:"input_tokens" api:"required"`
@@ -1011,16 +1069,26 @@ const (
 type ImageEditParams struct {
 	// The image(s) to edit. Must be a supported image file or an array of images.
 	//
-	// For the GPT image models (`gpt-image-1`, `gpt-image-1-mini`, `gpt-image-1.5`,
-	// `gpt-image-2`, `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-	// `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`,
-	// `gpt-image-2.5-flare-2026-09-08`, and `chatgpt-image-latest`), each image should
-	// be a `png`, `webp`, or `jpg` file less than 50MB. You can provide up to 16
-	// images.
+	// For the GPT image models (`gpt-image-1-mini`, `gpt-image-1.5`, `gpt-image-2`,
+	// `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
+	// `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`, and
+	// `gpt-image-2.5-flare-2026-09-08`), each image should be a `png`, `webp`, or
+	// `jpg` file less than 50MB. You can provide up to 16 images.
+	// `chatgpt-image-latest` follows the same input constraints as GPT image models.
 	Image ImageEditParamsImageUnion `json:"image,omitzero" api:"required" format:"binary"`
 	// A text description of the desired image(s). The maximum length is 32000
 	// characters for the GPT image models.
 	Prompt string `json:"prompt" api:"required"`
+	// Number of frames for GIF output. Accepts integers from 2 through 16. Defaults to
+	// 9 when omitted. Only supported with output_format=gif. The requested size must
+	// satisfy the selected model's GIF size limits. GIF output does not support
+	// streaming, partial images, masks, or custom output compression. Requires access
+	// to the GIF preview for the selected model.
+	FrameCount param.Opt[int64] `json:"frame_count,omitzero"`
+	// Requested delay per GIF frame, in milliseconds. Defaults to 200 when omitted.
+	// GIF output rounds to the nearest 10 ms and caps the encoded delay at 655,350 ms
+	// per frame. Only supported with output_format=gif.
+	FrameDurationMs param.Opt[int64] `json:"frame_duration_ms,omitzero"`
 	// The number of images to generate. Must be between 1 and 10.
 	N param.Opt[int64] `json:"n,omitzero"`
 	// The compression level (0-100%) for the generated images. This parameter is only
@@ -1058,24 +1126,33 @@ type ImageEditParams struct {
 	//
 	// Any of "transparent", "opaque", "auto".
 	Background ImageEditParamsBackground `json:"background,omitzero"`
+	// Computation spent planning the image, independently of rendering quality. Uses
+	// the image model's configured default when omitted. For SVG output, controls the
+	// reference image, independently of the SVG author's reasoning.
+	//
+	// Any of "low", "medium", "high".
+	Complexity ImageEditParamsComplexity `json:"complexity,omitzero"`
 	// Control how much effort the model will exert to match the style and features,
 	// especially facial features, of input images. Supports `high` and `low` on
-	// `gpt-image-1` and `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For
-	// `gpt-image-2`, omit this parameter. Defaults to `low` on supported models.
+	// `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For `gpt-image-2`, omit
+	// this parameter. Defaults to `low` on supported models.
 	//
 	// Any of "high", "low".
 	InputFidelity ImageEditParamsInputFidelity `json:"input_fidelity,omitzero"`
-	// The GPT image model to use for image editing (`gpt-image-1`, `gpt-image-1-mini`,
+	// The GPT image model to use for image editing (`gpt-image-1-mini`,
 	// `gpt-image-1.5`, `gpt-image-2`, `gpt-image-2-2026-04-21`,
 	// `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-	// `gpt-image-2.5-flare`, `gpt-image-2.5-flare-2026-09-08`, or
-	// `chatgpt-image-latest`).
+	// `gpt-image-2.5-flare`, `gpt-image-2.5-flare-2026-09-08`,
+	// `gpt-image-2.6-sunburst`, `gpt-image-2.6-flare`, or `chatgpt-image-latest`).
+	//
+	// `gpt-image-1` was shut down on October 23, 2026. Use `gpt-image-2.5-sunburst` or
+	// `gpt-image-2.5-flare` instead.
 	Model ImageModel `json:"model,omitzero"`
 	// The format in which the generated images are returned. This parameter is only
-	// supported for the GPT image models. Must be one of `png`, `jpeg`, or `webp`. The
-	// default value is `png`.
+	// supported for the GPT image models. The default value is `png`. SVG output
+	// requires a supported image model and project access.
 	//
-	// Any of "png", "jpeg", "webp".
+	// Any of "png", "webp", "jpeg", "gif", "svg".
 	OutputFormat ImageEditParamsOutputFormat `json:"output_format,omitzero"`
 	// The quality of the image that will be generated for GPT image models. The GPT
 	// image models support `low`, `medium`, and `high`. `gpt-image-2.5-sunburst` and
@@ -1101,6 +1178,20 @@ type ImageEditParams struct {
 	// `1024x1536` are supported by the GPT image models; `auto` is supported for
 	// models that allow automatic sizing.
 	Size ImageEditParamsSize `json:"size,omitzero"`
+	// Selects the author model and reasoning effort for `output_format=svg`. Supply
+	// `svg.model` when SVG model selection is enabled. Otherwise, omit this object.
+	// SVG output requires `n=1` and cannot use streaming, partial images, or output
+	// compression. Use multipart fields such as `svg[model]`.
+	Svg ImageEditParamsSvg `json:"svg,omitzero"`
+	// Controls content filtering for GPT Image edits. Use `auto` for standard
+	// filtering or `low` for less restrictive filtering.
+	//
+	// Any of "auto", "low".
+	Moderation ImageEditParamsModeration `json:"moderation,omitzero"`
+	// A transparent PNG overlaid on the first image to guide the edit. Must match that
+	// image's dimensions after orientation and contain transparent pixels. Supports
+	// GPT Image 2.5. Cannot be combined with mask.
+	Markup io.Reader `json:"markup,omitzero" format:"binary"`
 	// An additional image whose fully transparent areas (e.g. where alpha is zero)
 	// indicate where `image` should be edited. If there are multiple images provided,
 	// the mask will be applied on the first image. Must be a valid PNG file, less than
@@ -1169,10 +1260,21 @@ const (
 	ImageEditParamsBackgroundAuto        ImageEditParamsBackground = "auto"
 )
 
+// Computation spent planning the image, independently of rendering quality. Uses
+// the image model's configured default when omitted. For SVG output, controls the
+// reference image, independently of the SVG author's reasoning.
+type ImageEditParamsComplexity string
+
+const (
+	ImageEditParamsComplexityLow    ImageEditParamsComplexity = "low"
+	ImageEditParamsComplexityMedium ImageEditParamsComplexity = "medium"
+	ImageEditParamsComplexityHigh   ImageEditParamsComplexity = "high"
+)
+
 // Control how much effort the model will exert to match the style and features,
 // especially facial features, of input images. Supports `high` and `low` on
-// `gpt-image-1` and `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For
-// `gpt-image-2`, omit this parameter. Defaults to `low` on supported models.
+// `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For `gpt-image-2`, omit
+// this parameter. Defaults to `low` on supported models.
 type ImageEditParamsInputFidelity string
 
 const (
@@ -1180,15 +1282,26 @@ const (
 	ImageEditParamsInputFidelityLow  ImageEditParamsInputFidelity = "low"
 )
 
+// Controls content filtering for GPT Image edits. Use `auto` for standard
+// filtering or `low` for less restrictive filtering.
+type ImageEditParamsModeration string
+
+const (
+	ImageEditParamsModerationAuto ImageEditParamsModeration = "auto"
+	ImageEditParamsModerationLow  ImageEditParamsModeration = "low"
+)
+
 // The format in which the generated images are returned. This parameter is only
-// supported for the GPT image models. Must be one of `png`, `jpeg`, or `webp`. The
-// default value is `png`.
+// supported for the GPT image models. The default value is `png`. SVG output
+// requires a supported image model and project access.
 type ImageEditParamsOutputFormat string
 
 const (
 	ImageEditParamsOutputFormatPNG  ImageEditParamsOutputFormat = "png"
-	ImageEditParamsOutputFormatJPEG ImageEditParamsOutputFormat = "jpeg"
 	ImageEditParamsOutputFormatWebP ImageEditParamsOutputFormat = "webp"
+	ImageEditParamsOutputFormatJPEG ImageEditParamsOutputFormat = "jpeg"
+	ImageEditParamsOutputFormatGIF  ImageEditParamsOutputFormat = "gif"
+	ImageEditParamsOutputFormatSvg  ImageEditParamsOutputFormat = "svg"
 )
 
 // The quality of the image that will be generated for GPT image models. The GPT
@@ -1244,10 +1357,64 @@ const (
 	ImageEditParamsSize512x512 ImageEditParamsSize = "512x512"
 )
 
+// Selects the author model and reasoning effort for `output_format=svg`. Supply
+// `svg.model` when SVG model selection is enabled. Otherwise, omit this object.
+// SVG output requires `n=1` and cannot use streaming, partial images, or output
+// compression. Use multipart fields such as `svg[model]`.
+type ImageEditParamsSvg struct {
+	Model param.Opt[string] `json:"model,omitzero"`
+	// Reasoning effort for SVG authoring. When omitted, uses the author model's
+	// default in both Images and Responses.
+	Reasoning ImageEditParamsSvgReasoning `json:"reasoning,omitzero"`
+	paramObj
+}
+
+func (r ImageEditParamsSvg) MarshalJSON() (data []byte, err error) {
+	type shadow ImageEditParamsSvg
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ImageEditParamsSvg) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Reasoning effort for SVG authoring. When omitted, uses the author model's
+// default in both Images and Responses.
+type ImageEditParamsSvgReasoning struct {
+	// Controls how much effort the model should spend on reasoning for this request.
+	//
+	// Any of "none", "minimal", "low", "medium", "high", "xhigh", "max".
+	Effort string `json:"effort,omitzero"`
+	paramObj
+}
+
+func (r ImageEditParamsSvgReasoning) MarshalJSON() (data []byte, err error) {
+	type shadow ImageEditParamsSvgReasoning
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ImageEditParamsSvgReasoning) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[ImageEditParamsSvgReasoning](
+		"effort", "none", "minimal", "low", "medium", "high", "xhigh", "max",
+	)
+}
+
 type ImageGenerateParams struct {
 	// A text description of the desired image(s). The maximum length is 32000
 	// characters.
 	Prompt string `json:"prompt" api:"required"`
+	// Number of frames for GIF output. Accepts integers from 2 through 16. Defaults to
+	// 9 when omitted. Only supported with output_format=gif. The requested size must
+	// satisfy the selected model's GIF size limits. GIF output does not support
+	// streaming, partial images, masks, or custom output compression. Requires access
+	// to the GIF preview for the selected model.
+	FrameCount param.Opt[int64] `json:"frame_count,omitzero"`
+	// Requested delay per GIF frame, in milliseconds. Defaults to 200 when omitted.
+	// GIF output rounds to the nearest 10 ms and caps the encoded delay at 655,350 ms
+	// per frame. Only supported with output_format=gif.
+	FrameDurationMs param.Opt[int64] `json:"frame_duration_ms,omitzero"`
 	// The number of images to generate. Must be between 1 and 10.
 	N param.Opt[int64] `json:"n,omitzero"`
 	// The compression level (0-100%) for the generated images. This parameter is only
@@ -1285,11 +1452,21 @@ type ImageGenerateParams struct {
 	//
 	// Any of "transparent", "opaque", "auto".
 	Background ImageGenerateParamsBackground `json:"background,omitzero"`
+	// Computation spent planning the image, independently of rendering quality. Uses
+	// the image model's configured default when omitted. For SVG output, controls the
+	// reference image, independently of the SVG author's reasoning.
+	//
+	// Any of "low", "medium", "high".
+	Complexity ImageGenerateParamsComplexity `json:"complexity,omitzero"`
 	// The GPT image model to use for image generation. Specify a model explicitly.
-	// Supported models include `gpt-image-1`, `gpt-image-1-mini`, `gpt-image-1.5`,
-	// `gpt-image-2`, `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
+	// Supported models include `gpt-image-1-mini`, `gpt-image-1.5`, `gpt-image-2`,
+	// `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
 	// `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`,
-	// `gpt-image-2.5-flare-2026-09-08`, and `chatgpt-image-latest`.
+	// `gpt-image-2.5-flare-2026-09-08`, `gpt-image-2.6-sunburst`,
+	// `gpt-image-2.6-flare`, and `chatgpt-image-latest`.
+	//
+	// `gpt-image-1` was shut down on October 23, 2026. Use `gpt-image-2.5-sunburst` or
+	// `gpt-image-2.5-flare` instead.
 	Model ImageModel `json:"model,omitzero"`
 	// Control the content-moderation level for images generated by the GPT image
 	// models. Must be either `low` for less restrictive filtering or `auto` (default
@@ -1298,9 +1475,9 @@ type ImageGenerateParams struct {
 	// Any of "low", "auto".
 	Moderation ImageGenerateParamsModeration `json:"moderation,omitzero"`
 	// The format in which the generated images are returned. This parameter is only
-	// supported for the GPT image models. Must be one of `png`, `jpeg`, or `webp`.
+	// supported for the GPT image models.
 	//
-	// Any of "png", "jpeg", "webp".
+	// Any of "png", "webp", "jpeg", "gif", "svg".
 	OutputFormat ImageGenerateParamsOutputFormat `json:"output_format,omitzero"`
 	// The quality of the image that will be generated.
 	//
@@ -1333,6 +1510,13 @@ type ImageGenerateParams struct {
 	//
 	// Any of "vivid", "natural".
 	Style ImageGenerateParamsStyle `json:"style,omitzero"`
+	// Selects the model and reasoning effort used to author SVG output. Requires
+	// output_format=svg and access to SVG model selection. When model selection is
+	// enabled, supply svg.model. When model selection is disabled, omit this object.
+	// The top-level model selects the image model that creates the reference image.
+	// SVG generation requires n=1 and does not support streaming, partial images,
+	// prompt_rewriter, or output_compression.
+	Svg ImageGenerateParamsSvg `json:"svg,omitzero"`
 	paramObj
 }
 
@@ -1361,6 +1545,17 @@ const (
 	ImageGenerateParamsBackgroundAuto        ImageGenerateParamsBackground = "auto"
 )
 
+// Computation spent planning the image, independently of rendering quality. Uses
+// the image model's configured default when omitted. For SVG output, controls the
+// reference image, independently of the SVG author's reasoning.
+type ImageGenerateParamsComplexity string
+
+const (
+	ImageGenerateParamsComplexityLow    ImageGenerateParamsComplexity = "low"
+	ImageGenerateParamsComplexityMedium ImageGenerateParamsComplexity = "medium"
+	ImageGenerateParamsComplexityHigh   ImageGenerateParamsComplexity = "high"
+)
+
 // Control the content-moderation level for images generated by the GPT image
 // models. Must be either `low` for less restrictive filtering or `auto` (default
 // value).
@@ -1372,13 +1567,15 @@ const (
 )
 
 // The format in which the generated images are returned. This parameter is only
-// supported for the GPT image models. Must be one of `png`, `jpeg`, or `webp`.
+// supported for the GPT image models.
 type ImageGenerateParamsOutputFormat string
 
 const (
 	ImageGenerateParamsOutputFormatPNG  ImageGenerateParamsOutputFormat = "png"
-	ImageGenerateParamsOutputFormatJPEG ImageGenerateParamsOutputFormat = "jpeg"
 	ImageGenerateParamsOutputFormatWebP ImageGenerateParamsOutputFormat = "webp"
+	ImageGenerateParamsOutputFormatJPEG ImageGenerateParamsOutputFormat = "jpeg"
+	ImageGenerateParamsOutputFormatGIF  ImageGenerateParamsOutputFormat = "gif"
+	ImageGenerateParamsOutputFormatSvg  ImageGenerateParamsOutputFormat = "svg"
 )
 
 // The quality of the image that will be generated.
@@ -1453,3 +1650,55 @@ const (
 	ImageGenerateParamsStyleVivid   ImageGenerateParamsStyle = "vivid"
 	ImageGenerateParamsStyleNatural ImageGenerateParamsStyle = "natural"
 )
+
+// Selects the model and reasoning effort used to author SVG output. Requires
+// output_format=svg and access to SVG model selection. When model selection is
+// enabled, supply svg.model. When model selection is disabled, omit this object.
+// The top-level model selects the image model that creates the reference image.
+// SVG generation requires n=1 and does not support streaming, partial images,
+// prompt_rewriter, or output_compression.
+//
+// The property Model is required.
+type ImageGenerateParamsSvg struct {
+	// Model used to author the SVG. Required when SVG model selection is enabled.
+	Model string `json:"model" api:"required"`
+	// Reasoning settings for the SVG author, independent of image complexity. Omitted
+	// or null effort uses the author model's default. Supported efforts depend on the
+	// selected author model.
+	Reasoning ImageGenerateParamsSvgReasoning `json:"reasoning,omitzero"`
+	paramObj
+}
+
+func (r ImageGenerateParamsSvg) MarshalJSON() (data []byte, err error) {
+	type shadow ImageGenerateParamsSvg
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ImageGenerateParamsSvg) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Reasoning settings for the SVG author, independent of image complexity. Omitted
+// or null effort uses the author model's default. Supported efforts depend on the
+// selected author model.
+type ImageGenerateParamsSvgReasoning struct {
+	// Controls how much effort the SVG author spends on reasoning. Uses the author
+	// model's default when omitted or null.
+	//
+	// Any of "none", "minimal", "low", "medium", "high", "xhigh", "max".
+	Effort string `json:"effort,omitzero"`
+	paramObj
+}
+
+func (r ImageGenerateParamsSvgReasoning) MarshalJSON() (data []byte, err error) {
+	type shadow ImageGenerateParamsSvgReasoning
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ImageGenerateParamsSvgReasoning) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[ImageGenerateParamsSvgReasoning](
+		"effort", "none", "minimal", "low", "medium", "high", "xhigh", "max",
+	)
+}

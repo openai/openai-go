@@ -9,14 +9,14 @@ import (
 	"net/url"
 	"slices"
 
-	"github.com/openai/openai-go/v3/internal/apijson"
-	"github.com/openai/openai-go/v3/internal/apiquery"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/pagination"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/packages/respjson"
-	"github.com/openai/openai-go/v3/shared/constant"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/apiquery"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/pagination"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/packages/respjson"
+	"github.com/openai/openai-go/v4/shared/constant"
 )
 
 // AdminOrganizationProjectService contains methods and other services that help
@@ -32,6 +32,7 @@ type AdminOrganizationProjectService struct {
 	APIKeys               AdminOrganizationProjectAPIKeyService
 	RateLimits            AdminOrganizationProjectRateLimitService
 	ModelPermissions      AdminOrganizationProjectModelPermissionService
+	ServiceTierSettings   AdminOrganizationProjectServiceTierSettingService
 	HostedToolPermissions AdminOrganizationProjectHostedToolPermissionService
 	Groups                AdminOrganizationProjectGroupService
 	Roles                 AdminOrganizationProjectRoleService
@@ -39,6 +40,8 @@ type AdminOrganizationProjectService struct {
 	SpendLimit            AdminOrganizationProjectSpendLimitService
 	SpendAlerts           AdminOrganizationProjectSpendAlertService
 	Certificates          AdminOrganizationProjectCertificateService
+	Health                AdminOrganizationProjectHealthService
+	TextWatermarking      AdminOrganizationProjectTextWatermarkingService
 }
 
 // NewAdminOrganizationProjectService generates a new service that applies the
@@ -52,6 +55,7 @@ func NewAdminOrganizationProjectService(opts ...option.RequestOption) (r AdminOr
 	r.APIKeys = NewAdminOrganizationProjectAPIKeyService(opts...)
 	r.RateLimits = NewAdminOrganizationProjectRateLimitService(opts...)
 	r.ModelPermissions = NewAdminOrganizationProjectModelPermissionService(opts...)
+	r.ServiceTierSettings = NewAdminOrganizationProjectServiceTierSettingService(opts...)
 	r.HostedToolPermissions = NewAdminOrganizationProjectHostedToolPermissionService(opts...)
 	r.Groups = NewAdminOrganizationProjectGroupService(opts...)
 	r.Roles = NewAdminOrganizationProjectRoleService(opts...)
@@ -59,6 +63,8 @@ func NewAdminOrganizationProjectService(opts ...option.RequestOption) (r AdminOr
 	r.SpendLimit = NewAdminOrganizationProjectSpendLimitService(opts...)
 	r.SpendAlerts = NewAdminOrganizationProjectSpendAlertService(opts...)
 	r.Certificates = NewAdminOrganizationProjectCertificateService(opts...)
+	r.Health = NewAdminOrganizationProjectHealthService(opts...)
+	r.TextWatermarking = NewAdminOrganizationProjectTextWatermarkingService(opts...)
 	return
 }
 

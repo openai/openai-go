@@ -11,12 +11,12 @@ import (
 	"net/http"
 	"slices"
 
-	"github.com/openai/openai-go/v3/internal/apiform"
-	"github.com/openai/openai-go/v3/internal/apijson"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/respjson"
-	"github.com/openai/openai-go/v3/shared/constant"
+	"github.com/openai/openai-go/v4/internal/apiform"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/respjson"
+	"github.com/openai/openai-go/v4/shared/constant"
 )
 
 // ContentProvenanceCheckService contains methods and other services that help with
@@ -241,6 +241,7 @@ func (r *ContentProvenanceCheckResultSynthID) UnmarshalJSON(data []byte) error {
 
 type ContentProvenanceCheckNewParams struct {
 	// The image or audio file to check for supported OpenAI provenance signals.
+	// Supported image formats are PNG, JPEG, WebP, and GIF (including animated GIFs).
 	File io.Reader `json:"file,omitzero" api:"required" format:"binary"`
 	paramObj
 }

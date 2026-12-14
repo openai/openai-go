@@ -7,12 +7,12 @@ import (
 	"net/http"
 	"slices"
 
-	"github.com/openai/openai-go/v3/internal/apijson"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/packages/respjson"
-	"github.com/openai/openai-go/v3/shared/constant"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/packages/respjson"
+	"github.com/openai/openai-go/v4/shared/constant"
 )
 
 // Given text and/or image inputs, classifies if those inputs are potentially
@@ -284,7 +284,7 @@ func (r *ModerationCategoryScores) UnmarshalJSON(data []byte) error {
 // The properties ImageURL, Type are required.
 type ModerationImageURLInputParam struct {
 	// Contains either an image URL or a data URL for a base64 encoded image.
-	ImageURL ModerationImageURLInputImageURLParam `json:"image_url,omitzero" api:"required"`
+	ImageURL ModerationImageURLInputImageURLParam `json:"image_url" api:"required"`
 	// Always `image_url`.
 	//
 	// This field can be elided, and will marshal its zero value as "image_url".

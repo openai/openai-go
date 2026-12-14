@@ -6,8 +6,8 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/websocket"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/websocket"
 	"github.com/tidwall/gjson"
 )
 
@@ -55,11 +55,6 @@ func (r *RealtimeService) Connect(ctx context.Context, options RealtimeConnectio
 			}
 		}
 		ctx = request.Context()
-		if timeout := cfg.WebSocketOpenTimeout(); timeout > 0 {
-			var cancel context.CancelFunc
-			ctx, cancel = context.WithTimeout(ctx, timeout)
-			defer cancel()
-		}
 		return websocket.Dial(ctx, request, client, options, decodeRealtimeWebsocketEvent, func(realtimeWebsocketEvent) string { return "" })
 	}
 	connection, err := websocket.OpenSession(ctx, open, recovery)
@@ -116,8 +111,9 @@ func (c *RealtimeConnection) SendRaw(ctx context.Context, data json.RawMessage) 
 	return c.connection.Send(ctx, data)
 }
 
-// RecvRaw receives the next event's original JSON. Canceling ctx cancels only
-// this wait. Typed and raw reads consume the same ordered event queue.
+// RecvRaw receives the next event not claimed by an attached lane, preserving
+// its original JSON. Canceling ctx cancels only this wait. Typed and raw reads
+// consume the same ordered event queue.
 func (c *RealtimeConnection) RecvRaw(ctx context.Context) (json.RawMessage, error) {
 	event, err := c.connection.Recv(ctx)
 	if err != nil {

@@ -10,14 +10,14 @@ import (
 	"net/url"
 	"slices"
 
-	"github.com/openai/openai-go/v3/internal/apijson"
-	"github.com/openai/openai-go/v3/internal/apiquery"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/pagination"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/packages/respjson"
-	"github.com/openai/openai-go/v3/shared/constant"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/apiquery"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/pagination"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/packages/respjson"
+	"github.com/openai/openai-go/v4/shared/constant"
 )
 
 // BetaChatKitThreadService contains methods and other services that help with
@@ -424,13 +424,14 @@ func (r *ChatSessionWorkflowParam) UnmarshalJSON(data []byte) error {
 // Use [param.IsOmitted] to confirm if a field is set.
 type ChatSessionWorkflowParamStateVariableUnion struct {
 	OfString param.Opt[string]  `json:",omitzero,inline"`
+	OfInt    param.Opt[int64]   `json:",omitzero,inline"`
 	OfBool   param.Opt[bool]    `json:",omitzero,inline"`
 	OfFloat  param.Opt[float64] `json:",omitzero,inline"`
 	paramUnion
 }
 
 func (u ChatSessionWorkflowParamStateVariableUnion) MarshalJSON() ([]byte, error) {
-	return param.MarshalUnion(u, u.OfString, u.OfBool, u.OfFloat)
+	return param.MarshalUnion(u, u.OfString, u.OfInt, u.OfBool, u.OfFloat)
 }
 func (u *ChatSessionWorkflowParamStateVariableUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)

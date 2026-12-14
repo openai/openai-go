@@ -12,15 +12,15 @@ import (
 	"net/url"
 	"slices"
 
-	"github.com/openai/openai-go/v3/internal/apijson"
-	"github.com/openai/openai-go/v3/internal/apiquery"
-	"github.com/openai/openai-go/v3/internal/paramutil"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/packages/respjson"
-	"github.com/openai/openai-go/v3/packages/ssestream"
-	"github.com/openai/openai-go/v3/shared/constant"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/apiquery"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/packages/respjson"
+	"github.com/openai/openai-go/v4/packages/ssestream"
+	"github.com/openai/openai-go/v4/shared/constant"
+	"github.com/tidwall/gjson"
 )
 
 // Create and manage model responses.
@@ -62,10 +62,11 @@ func NewBetaResponseService(opts ...option.RequestOption) (r BetaResponseService
 // [file search](https://developers.openai.com/api/docs/guides/tools-file-search)
 // to use your own data as input for the model's response.
 func (r *BetaResponseService) New(ctx context.Context, params BetaResponseNewParams, opts ...option.RequestOption) (res *BetaResponse, err error) {
-	opts = slices.Clone(opts)
+	var headerOpts []option.RequestOption
 	for _, v := range params.Betas {
-		opts = append(opts, option.WithHeaderAdd("openai-beta", fmt.Sprintf("%v", v)))
+		headerOpts = append(headerOpts, option.WithHeaderAdd("openai-beta", fmt.Sprintf("%v", v)))
 	}
+	opts = slices.Concat(headerOpts, opts)
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
 	path := "responses?beta=true"
@@ -89,10 +90,11 @@ func (r *BetaResponseService) NewStreaming(ctx context.Context, params BetaRespo
 		raw *http.Response
 		err error
 	)
-	opts = slices.Clone(opts)
+	var headerOpts []option.RequestOption
 	for _, v := range params.Betas {
-		opts = append(opts, option.WithHeaderAdd("openai-beta", fmt.Sprintf("%v", v)))
+		headerOpts = append(headerOpts, option.WithHeaderAdd("openai-beta", fmt.Sprintf("%v", v)))
 	}
+	opts = slices.Concat(headerOpts, opts)
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
 	opts = append(opts, option.WithJSONSet("stream", true))
@@ -103,10 +105,11 @@ func (r *BetaResponseService) NewStreaming(ctx context.Context, params BetaRespo
 
 // Retrieves a model response with the given ID.
 func (r *BetaResponseService) Get(ctx context.Context, responseID string, params BetaResponseGetParams, opts ...option.RequestOption) (res *BetaResponse, err error) {
-	opts = slices.Clone(opts)
+	var headerOpts []option.RequestOption
 	for _, v := range params.Betas {
-		opts = append(opts, option.WithHeaderAdd("openai-beta", fmt.Sprintf("%v", v)))
+		headerOpts = append(headerOpts, option.WithHeaderAdd("openai-beta", fmt.Sprintf("%v", v)))
 	}
+	opts = slices.Concat(headerOpts, opts)
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
 	if responseID == "" {
@@ -124,10 +127,11 @@ func (r *BetaResponseService) GetStreaming(ctx context.Context, responseID strin
 		raw *http.Response
 		err error
 	)
-	opts = slices.Clone(opts)
+	var headerOpts []option.RequestOption
 	for _, v := range params.Betas {
-		opts = append(opts, option.WithHeaderAdd("openai-beta", fmt.Sprintf("%v", v)))
+		headerOpts = append(headerOpts, option.WithHeaderAdd("openai-beta", fmt.Sprintf("%v", v)))
 	}
+	opts = slices.Concat(headerOpts, opts)
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
 	opts = append(opts, option.WithQuery("stream", "true"))
@@ -142,10 +146,11 @@ func (r *BetaResponseService) GetStreaming(ctx context.Context, responseID strin
 
 // Deletes a model response with the given ID.
 func (r *BetaResponseService) Delete(ctx context.Context, responseID string, body BetaResponseDeleteParams, opts ...option.RequestOption) (err error) {
-	opts = slices.Clone(opts)
+	var headerOpts []option.RequestOption
 	for _, v := range body.Betas {
-		opts = append(opts, option.WithHeaderAdd("openai-beta", fmt.Sprintf("%v", v)))
+		headerOpts = append(headerOpts, option.WithHeaderAdd("openai-beta", fmt.Sprintf("%v", v)))
 	}
+	opts = slices.Concat(headerOpts, opts)
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
 	opts = append([]option.RequestOption{option.WithHeader("Accept", "*/*")}, opts...)
@@ -162,10 +167,11 @@ func (r *BetaResponseService) Delete(ctx context.Context, responseID string, bod
 // `background` parameter set to `true` can be cancelled.
 // [Learn more](https://developers.openai.com/api/docs/guides/background).
 func (r *BetaResponseService) Cancel(ctx context.Context, responseID string, body BetaResponseCancelParams, opts ...option.RequestOption) (res *BetaResponse, err error) {
-	opts = slices.Clone(opts)
+	var headerOpts []option.RequestOption
 	for _, v := range body.Betas {
-		opts = append(opts, option.WithHeaderAdd("openai-beta", fmt.Sprintf("%v", v)))
+		headerOpts = append(headerOpts, option.WithHeaderAdd("openai-beta", fmt.Sprintf("%v", v)))
 	}
+	opts = slices.Concat(headerOpts, opts)
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
 	if responseID == "" {
@@ -184,10 +190,11 @@ func (r *BetaResponseService) Cancel(ctx context.Context, responseID string, bod
 // For ZDR-compatible compaction details, see
 // [Compaction (advanced)](https://developers.openai.com/api/docs/guides/conversation-state#compaction-advanced).
 func (r *BetaResponseService) Compact(ctx context.Context, params BetaResponseCompactParams, opts ...option.RequestOption) (res *BetaCompactedResponse, err error) {
-	opts = slices.Clone(opts)
+	var headerOpts []option.RequestOption
 	for _, v := range params.Betas {
-		opts = append(opts, option.WithHeaderAdd("openai-beta", fmt.Sprintf("%v", v)))
+		headerOpts = append(headerOpts, option.WithHeaderAdd("openai-beta", fmt.Sprintf("%v", v)))
 	}
+	opts = slices.Concat(headerOpts, opts)
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
 	path := "responses/compact?beta=true"
@@ -250,6 +257,53 @@ func (r *BetaApplyPatchToolParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+type BetaClockTool struct {
+	// The tool type. Always `clock`.
+	Type constant.Clock `json:"type" default:"clock"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaClockTool) RawJSON() string { return r.JSON.raw }
+func (r *BetaClockTool) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this BetaClockTool to a BetaClockToolParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// BetaClockToolParam.Overrides()
+func (r BetaClockTool) ToParam() BetaClockToolParam {
+	return param.Override[BetaClockToolParam](json.RawMessage(r.RawJSON()))
+}
+
+func NewBetaClockToolParam() BetaClockToolParam {
+	return BetaClockToolParam{
+		Type: "clock",
+	}
+}
+
+// This struct has a constant value, construct it with [NewBetaClockToolParam].
+type BetaClockToolParam struct {
+	// The tool type. Always `clock`.
+	Type constant.Clock `json:"type" default:"clock"`
+	paramObj
+}
+
+func (r BetaClockToolParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaClockToolParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaClockToolParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 type BetaCompactedResponse struct {
 	// The unique identifier for the compacted response.
 	ID string `json:"id" api:"required"`
@@ -257,27 +311,55 @@ type BetaCompactedResponse struct {
 	CreatedAt int64 `json:"created_at" api:"required" format:"unixtime"`
 	// The object type. Always `response.compaction`.
 	Object constant.ResponseCompaction `json:"object" default:"response.compaction"`
-	// The compacted list of output items. This is a list of all user messages,
-	// followed by a single compaction item.
-	Output []BetaResponseOutputItemUnion `json:"output" api:"required"`
+	// The compacted history can include retained messages, tool calls, other output
+	// items, and compaction records. To continue the conversation, pass the entire
+	// array as input in its original order.
+	Output []BetaResponseItemUnion `json:"output" api:"required"`
 	// Token accounting for the compaction pass, including cached, reasoning, and total
 	// tokens.
-	Usage BetaResponseUsage `json:"usage" api:"required"`
+	Usage BetaResponseUsage          `json:"usage" api:"required"`
+	Image BetaCompactedResponseImage `json:"image"`
+	// A stable identifier that was used for safety monitoring and abuse detection.
+	SafetyIdentifier string `json:"safety_identifier" api:"nullable"`
+	// The service tier used for compaction, when reported.
+	ServiceTier string `json:"service_tier"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		ID          respjson.Field
-		CreatedAt   respjson.Field
-		Object      respjson.Field
-		Output      respjson.Field
-		Usage       respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		ID               respjson.Field
+		CreatedAt        respjson.Field
+		Object           respjson.Field
+		Output           respjson.Field
+		Usage            respjson.Field
+		Image            respjson.Field
+		SafetyIdentifier respjson.Field
+		ServiceTier      respjson.Field
+		ExtraFields      map[string]respjson.Field
+		raw              string
 	} `json:"-"`
 }
 
 // Returns the unmodified JSON received from the API
 func (r BetaCompactedResponse) RawJSON() string { return r.JSON.raw }
 func (r *BetaCompactedResponse) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type BetaCompactedResponseImage struct {
+	// Effective image context optimization policy.
+	//
+	// Any of "enabled", "disabled".
+	ContextCompression string `json:"context_compression" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ContextCompression respjson.Field
+		ExtraFields        map[string]respjson.Field
+		raw                string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaCompactedResponseImage) RawJSON() string { return r.JSON.raw }
+func (r *BetaCompactedResponseImage) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -1333,7 +1415,10 @@ type BetaContainerAuto struct {
 	MemoryLimit BetaContainerAutoMemoryLimit `json:"memory_limit" api:"nullable"`
 	// Network access policy for the container.
 	NetworkPolicy BetaContainerAutoNetworkPolicyUnion `json:"network_policy"`
-	// An optional list of skills referenced by id or inline data.
+	// An optional list of skills referenced by id or inline data. Across all inline
+	// skills in this list, decoded ZIP data must total at most 50 MiB and Base64 text
+	// must total at most 70,254,592 characters, including line breaks. Skill
+	// references do not count toward these limits.
 	Skills []BetaContainerAutoSkillUnion `json:"skills"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -1525,7 +1610,10 @@ type BetaContainerAutoParam struct {
 	FileIDs []string `json:"file_ids,omitzero"`
 	// Network access policy for the container.
 	NetworkPolicy BetaContainerAutoNetworkPolicyUnionParam `json:"network_policy,omitzero"`
-	// An optional list of skills referenced by id or inline data.
+	// An optional list of skills referenced by id or inline data. Across all inline
+	// skills in this list, decoded ZIP data must total at most 50 MiB and Base64 text
+	// must total at most 70,254,592 characters, including line breaks. Skill
+	// references do not count toward these limits.
 	Skills []BetaContainerAutoSkillUnionParam `json:"skills,omitzero"`
 	// Automatically creates a container for this request
 	//
@@ -2175,7 +2263,7 @@ func init() {
 // `assistant` role are presumed to have been generated by the model in previous
 // interactions.
 type BetaEasyInputMessage struct {
-	// Text, image, or audio input to the model, used to generate a response. Can also
+	// Text, image, or file input to the model, used to generate a response. Can also
 	// contain previous assistant responses.
 	Content BetaEasyInputMessageContentUnion `json:"content" api:"required"`
 	// The role of the message input. One of `user`, `assistant`, `system`, or
@@ -2294,7 +2382,7 @@ const (
 //
 // The properties Content, Role are required.
 type BetaEasyInputMessageParam struct {
-	// Text, image, or audio input to the model, used to generate a response. Can also
+	// Text, image, or file input to the model, used to generate a response. Can also
 	// contain previous assistant responses.
 	Content BetaEasyInputMessageContentUnionParam `json:"content,omitzero" api:"required"`
 	// The role of the message input. One of `user`, `assistant`, `system`, or
@@ -3608,7 +3696,7 @@ type BetaInlineSkillParam struct {
 	// The name of the skill.
 	Name string `json:"name" api:"required"`
 	// Inline skill payload
-	Source BetaInlineSkillSourceParam `json:"source,omitzero" api:"required"`
+	Source BetaInlineSkillSourceParam `json:"source" api:"required"`
 	// Defines an inline skill for this request.
 	//
 	// This field can be elided, and will marshal its zero value as "inline".
@@ -4429,15 +4517,14 @@ type BetaResponse struct {
 	// swap out system (or developer) messages in new responses.
 	Instructions BetaResponseInstructionsUnion `json:"instructions" api:"required"`
 	// Set of 16 key-value pairs that can be attached to an object. This can be useful
-	// for storing additional information about the object in a structured format, and
-	// querying for objects via API or the dashboard.
+	// for storing additional information about the object in a structured format.
 	//
 	// Keys are strings with a maximum length of 64 characters. Values are strings with
 	// a maximum length of 512 characters.
 	Metadata map[string]string `json:"metadata" api:"required"`
-	// Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide
-	// range of models with different capabilities, performance characteristics, and
-	// price points. Refer to the
+	// Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
+	// wide range of models with different capabilities, performance characteristics,
+	// and price points. Refer to the
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
 	Model BetaResponseModel `json:"model" api:"required"`
@@ -4498,6 +4585,9 @@ type BetaResponse struct {
 	// The conversation that this response belonged to. Input items and output items
 	// from this response were automatically added to this conversation.
 	Conversation BetaResponseConversation `json:"conversation" api:"nullable"`
+	Image        BetaResponseImage        `json:"image"`
+	// Reasoning inputs withheld from the model, in input order.
+	InputTransformations []BetaResponseInputTransformation `json:"input_transformations"`
 	// An upper bound for the number of tokens that can be generated for a response,
 	// including visible output tokens and
 	// [reasoning tokens](https://developers.openai.com/api/docs/guides/reasoning).
@@ -4516,7 +4606,12 @@ type BetaResponse struct {
 	// Cannot be used in conjunction with `conversation`.
 	PreviousResponseID string `json:"previous_response_id" api:"nullable"`
 	// Reference to a prompt template and its variables.
-	// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+	//
+	// This field is deprecated in favor of
+	// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+	// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
+	//
+	// Deprecated: deprecated
 	Prompt BetaResponsePrompt `json:"prompt" api:"nullable"`
 	// Prompt cache diagnostics requested for this response.
 	PromptCacheDiagnostics BetaResponsePromptCacheDiagnosticsUnion `json:"prompt_cache_diagnostics"`
@@ -4600,6 +4695,19 @@ type BetaResponse struct {
 	//   - [Text inputs and outputs](https://developers.openai.com/api/docs/guides/text)
 	//   - [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs)
 	Text BetaResponseTextConfig `json:"text"`
+	// Usage reported by hosted tools, separate from base model `usage`. The field can
+	// be omitted when tool usage is unavailable. When present, tool families with no
+	// recorded usage have zero counts.
+	//
+	// `image_gen` sums available token counts across image generation calls. Calls
+	// with missing or incomplete usage records may be skipped. Output token details
+	// and cached input counts can be omitted. An omitted cache count means cache usage
+	// is unknown.
+	//
+	// `web_search.num_requests` counts billable searches. Discounted searches and
+	// actions such as opening a page are excluded. Use billing records to reconcile
+	// final charges.
+	ToolUsage BetaResponseToolUsage `json:"tool_usage"`
 	// An integer between 0 and 20 specifying the maximum number of most likely tokens
 	// to return at each token position, each with an associated log probability. In
 	// some cases, the number of returned tokens may be fewer than requested.
@@ -4608,7 +4716,9 @@ type BetaResponse struct {
 	//
 	//   - `auto`: If the input to this Response exceeds the model's context window size,
 	//     the model will truncate the response to fit the context window by dropping
-	//     items from the beginning of the conversation.
+	//     items from the beginning of the conversation. On some models, trimming can
+	//     begin earlier because the API subtracts the model's maximum output allowance
+	//     from its input limit, even if you set a lower `max_output_tokens`.
 	//   - `disabled` (default): If the input size will exceed the context window size
 	//     for a model, the request will fail with a 400 error.
 	//
@@ -4645,6 +4755,8 @@ type BetaResponse struct {
 		Background             respjson.Field
 		CompletedAt            respjson.Field
 		Conversation           respjson.Field
+		Image                  respjson.Field
+		InputTransformations   respjson.Field
 		MaxOutputTokens        respjson.Field
 		MaxToolCalls           respjson.Field
 		Moderation             respjson.Field
@@ -4659,6 +4771,7 @@ type BetaResponse struct {
 		ServiceTier            respjson.Field
 		Status                 respjson.Field
 		Text                   respjson.Field
+		ToolUsage              respjson.Field
 		TopLogprobs            respjson.Field
 		Truncation             respjson.Field
 		Usage                  respjson.Field
@@ -4699,7 +4812,8 @@ type BetaResponseIncompleteDetails struct {
 	// at a safe output boundary after a WebSocket `response.steer` event. The server
 	// can then create a successor response automatically with the queued input.
 	//
-	// Any of "max_output_tokens", "max_messages", "content_filter", "steered".
+	// Any of "max_output_tokens", "max_messages", "content_filter", "steered",
+	// "reasoning_deadline_exceeded".
 	Reason string `json:"reason"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -4752,16 +4866,20 @@ func (r *BetaResponseInstructionsUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide
-// range of models with different capabilities, performance characteristics, and
-// price points. Refer to the
+// Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
+// wide range of models with different capabilities, performance characteristics,
+// and price points. Refer to the
 // [model guide](https://developers.openai.com/api/docs/models) to browse and
 // compare available models.
 type BetaResponseModel string
 
 const (
 	BetaResponseModelGPT6Astra         BetaResponseModel = "gpt-6-astra"
+	BetaResponseModelGPT6_2Astra       BetaResponseModel = "gpt-6.2-astra"
+	BetaResponseModelGPT6_3Astra       BetaResponseModel = "gpt-6.3-astra"
 	BetaResponseModelGPT6_1Sol         BetaResponseModel = "gpt-6.1-sol"
+	BetaResponseModelGPT6_2Sol         BetaResponseModel = "gpt-6.2-sol"
+	BetaResponseModelGPT6_1Terra       BetaResponseModel = "gpt-6.1-terra"
 	BetaResponseModelGPT6Sol           BetaResponseModel = "gpt-6-sol"
 	BetaResponseModelGPT6Luna          BetaResponseModel = "gpt-6-luna"
 	BetaResponseModelGPT5_6Sol         BetaResponseModel = "gpt-5.6-sol"
@@ -4776,6 +4894,9 @@ const (
 	// replacements.
 	BetaResponseModelGPT5_4Nano           BetaResponseModel = "gpt-5.4-nano"
 	BetaResponseModelGPT5_4Mini2026_03_17 BetaResponseModel = "gpt-5.4-mini-2026-03-17"
+	// Deprecated: Announced shutdown date: 2027-04-01. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
 	BetaResponseModelGPT5_4Nano2026_03_17 BetaResponseModel = "gpt-5.4-nano-2026-03-17"
 	// Deprecated: Announced shutdown date: 2026-08-10. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
@@ -4792,7 +4913,10 @@ const (
 	// Deprecated: Announced shutdown date: 2027-04-01. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
 	// replacements.
-	BetaResponseModelGPT5_1            BetaResponseModel = "gpt-5.1"
+	BetaResponseModelGPT5_1 BetaResponseModel = "gpt-5.1"
+	// Deprecated: Announced shutdown date: 2027-04-01. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
 	BetaResponseModelGPT5_1_2025_11_13 BetaResponseModel = "gpt-5.1-2025-11-13"
 	// Deprecated: Announced shutdown date: 2026-07-23. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
@@ -5121,7 +5245,17 @@ const (
 	BetaResponseModelGPTDaybreakBlueLatest BetaResponseModel = "gpt-daybreak-blue-latest"
 	BetaResponseModelGPTDaybreakRedLatest  BetaResponseModel = "gpt-daybreak-red-latest"
 	BetaResponseModelGPT5_6Cyber           BetaResponseModel = "gpt-5.6-cyber"
+	BetaResponseModelGPT6Cyber             BetaResponseModel = "gpt-6-cyber"
 	BetaResponseModelGPTRosalindResearch   BetaResponseModel = "gpt-rosalind-research"
+	BetaResponseModelGPT6Rosalind          BetaResponseModel = "gpt-6-rosalind"
+	BetaResponseModelGPT6_2AstraLaw        BetaResponseModel = "gpt-6.2-astra-law"
+	BetaResponseModelGPT6AstraHealthcare   BetaResponseModel = "gpt-6-astra-healthcare"
+	BetaResponseModelGPT6_1SolHealthcare   BetaResponseModel = "gpt-6.1-sol-healthcare"
+	BetaResponseModelGPT6_2AstraHealthcare BetaResponseModel = "gpt-6.2-astra-healthcare"
+	BetaResponseModelGPT6_2SolHealthcare   BetaResponseModel = "gpt-6.2-sol-healthcare"
+	BetaResponseModelGPT6_3AstraHealthcare BetaResponseModel = "gpt-6.3-astra-healthcare"
+	BetaResponseModelGPT6_1TerraHealthcare BetaResponseModel = "gpt-6.1-terra-healthcare"
+	BetaResponseModelGPT6LunaHealthcare    BetaResponseModel = "gpt-6-luna-healthcare"
 )
 
 // BetaResponseToolChoiceUnion contains all possible properties and values from
@@ -5244,6 +5378,50 @@ type BetaResponseConversation struct {
 // Returns the unmodified JSON received from the API
 func (r BetaResponseConversation) RawJSON() string { return r.JSON.raw }
 func (r *BetaResponseConversation) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type BetaResponseImage struct {
+	// Effective image context optimization policy.
+	//
+	// Any of "enabled", "disabled".
+	ContextCompression string `json:"context_compression" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ContextCompression respjson.Field
+		ExtraFields        map[string]respjson.Field
+		raw                string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseImage) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseImage) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type BetaResponseInputTransformation struct {
+	// The original reasoning item ID.
+	ID     string           `json:"id" api:"required"`
+	Action constant.Removed `json:"action" default:"removed"`
+	// Any of "organization_mismatch", "end_user_mismatch", "model_mismatch",
+	// "prefix_mismatch", "turn_boundary".
+	Reason string             `json:"reason" api:"required"`
+	Type   constant.Reasoning `json:"type" default:"reasoning"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID          respjson.Field
+		Action      respjson.Field
+		Reason      respjson.Field
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseInputTransformation) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseInputTransformation) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -5735,7 +5913,7 @@ type BetaResponsePromptCacheOptions struct {
 	Mode string `json:"mode" api:"required"`
 	// The minimum lifetime applied to each cache breakpoint.
 	//
-	// Any of "30m".
+	// Any of "30m", "12h".
 	Ttl string `json:"ttl" api:"required"`
 	// The response ID supplied as the prompt cache diagnostics comparison.
 	ComparisonResponseID string `json:"comparison_response_id" api:"nullable"`
@@ -5800,6 +5978,8 @@ type BetaResponseReasoning struct {
 	//
 	// Any of "none", "minimal", "low", "medium", "high", "xhigh", "max".
 	Effort string `json:"effort" api:"nullable"`
+	// Experimental reasoning capabilities.
+	Experimental BetaResponseReasoningExperimental `json:"experimental"`
 	// **Deprecated:** use `summary` instead.
 	//
 	// A summary of the reasoning performed by the model. This can be useful for
@@ -5827,6 +6007,7 @@ type BetaResponseReasoning struct {
 	JSON struct {
 		Context         respjson.Field
 		Effort          respjson.Field
+		Experimental    respjson.Field
 		GenerateSummary respjson.Field
 		Mode            respjson.Field
 		Summary         respjson.Field
@@ -5838,6 +6019,51 @@ type BetaResponseReasoning struct {
 // Returns the unmodified JSON received from the API
 func (r BetaResponseReasoning) RawJSON() string { return r.JSON.raw }
 func (r *BetaResponseReasoning) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Experimental reasoning capabilities.
+type BetaResponseReasoningExperimental struct {
+	// To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+	// tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+	// instructions keep the existing deadline. A new user turn after a final answer
+	// starts another 24 hours.
+	Persistent BetaResponseReasoningExperimentalPersistent `json:"persistent"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Persistent  respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseReasoningExperimental) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseReasoningExperimental) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+// tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+// instructions keep the existing deadline. A new user turn after a final answer
+// starts another 24 hours.
+type BetaResponseReasoningExperimentalPersistent struct {
+	// Allow up to 24 hours for the turn, including time spent waiting for tools. The
+	// `reasoning_deadline` item records the exact UTC cutoff.
+	//
+	// Any of "24h".
+	Deadline string `json:"deadline" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Deadline    respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseReasoningExperimentalPersistent) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseReasoningExperimentalPersistent) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -5879,11 +6105,157 @@ const (
 	BetaResponseServiceTierUltrafast BetaResponseServiceTier = "ultrafast"
 )
 
+// Usage reported by hosted tools, separate from base model `usage`. The field can
+// be omitted when tool usage is unavailable. When present, tool families with no
+// recorded usage have zero counts.
+//
+// `image_gen` sums available token counts across image generation calls. Calls
+// with missing or incomplete usage records may be skipped. Output token details
+// and cached input counts can be omitted. An omitted cache count means cache usage
+// is unknown.
+//
+// `web_search.num_requests` counts billable searches. Discounted searches and
+// actions such as opening a page are excluded. Use billing records to reconcile
+// final charges.
+type BetaResponseToolUsage struct {
+	// Aggregated usage statistics for image generation tool calls.
+	ImageGen BetaResponseToolUsageImageGen `json:"image_gen" api:"required"`
+	// Aggregated billable usage statistics for web search tool calls.
+	WebSearch BetaResponseToolUsageWebSearch `json:"web_search" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ImageGen    respjson.Field
+		WebSearch   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseToolUsage) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseToolUsage) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Aggregated usage statistics for image generation tool calls.
+type BetaResponseToolUsageImageGen struct {
+	// The number of tokens (images and text) in the input prompt.
+	InputTokens int64 `json:"input_tokens" api:"required"`
+	// The input tokens detailed information for the image generation.
+	InputTokensDetails BetaResponseToolUsageImageGenInputTokensDetails `json:"input_tokens_details" api:"required"`
+	// The number of output tokens generated by the model.
+	OutputTokens int64 `json:"output_tokens" api:"required"`
+	// The total number of tokens (images and text) used for the image generation.
+	TotalTokens         int64                                            `json:"total_tokens" api:"required"`
+	CachedTokens        int64                                            `json:"cached_tokens"`
+	CachedTokensDetails BetaResponseToolUsageImageGenCachedTokensDetails `json:"cached_tokens_details"`
+	// The output token details for the image generation.
+	OutputTokensDetails BetaResponseToolUsageImageGenOutputTokensDetails `json:"output_tokens_details"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		InputTokens         respjson.Field
+		InputTokensDetails  respjson.Field
+		OutputTokens        respjson.Field
+		TotalTokens         respjson.Field
+		CachedTokens        respjson.Field
+		CachedTokensDetails respjson.Field
+		OutputTokensDetails respjson.Field
+		ExtraFields         map[string]respjson.Field
+		raw                 string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseToolUsageImageGen) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseToolUsageImageGen) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The input tokens detailed information for the image generation.
+type BetaResponseToolUsageImageGenInputTokensDetails struct {
+	// The number of image tokens in the input prompt.
+	ImageTokens int64 `json:"image_tokens" api:"required"`
+	// The number of text tokens in the input prompt.
+	TextTokens int64 `json:"text_tokens" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ImageTokens respjson.Field
+		TextTokens  respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseToolUsageImageGenInputTokensDetails) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseToolUsageImageGenInputTokensDetails) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type BetaResponseToolUsageImageGenCachedTokensDetails struct {
+	CachedImageTokens int64 `json:"cached_image_tokens" api:"required"`
+	CachedTextTokens  int64 `json:"cached_text_tokens" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		CachedImageTokens respjson.Field
+		CachedTextTokens  respjson.Field
+		ExtraFields       map[string]respjson.Field
+		raw               string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseToolUsageImageGenCachedTokensDetails) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseToolUsageImageGenCachedTokensDetails) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The output token details for the image generation.
+type BetaResponseToolUsageImageGenOutputTokensDetails struct {
+	// The number of image output tokens generated by the model.
+	ImageTokens int64 `json:"image_tokens" api:"required"`
+	// The number of text output tokens generated by the model.
+	TextTokens int64 `json:"text_tokens" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ImageTokens respjson.Field
+		TextTokens  respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseToolUsageImageGenOutputTokensDetails) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseToolUsageImageGenOutputTokensDetails) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Aggregated billable usage statistics for web search tool calls.
+type BetaResponseToolUsageWebSearch struct {
+	// The number of billable web search requests issued.
+	NumRequests int64 `json:"num_requests" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		NumRequests respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseToolUsageWebSearch) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseToolUsageWebSearch) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // The truncation strategy to use for the model response.
 //
 //   - `auto`: If the input to this Response exceeds the model's context window size,
 //     the model will truncate the response to fit the context window by dropping
-//     items from the beginning of the conversation.
+//     items from the beginning of the conversation. On some models, trimming can
+//     begin earlier because the API subtracts the model's maximum output allowance
+//     from its input limit, even if you set a lower `max_output_tokens`.
 //   - `disabled` (default): If the input size will exceed the context window size
 //     for a model, the request will fail with a 400 error.
 type BetaResponseTruncation string
@@ -6551,6 +6923,246 @@ type BetaResponseAudioTranscriptDoneEventAgent struct {
 // Returns the unmodified JSON received from the API
 func (r BetaResponseAudioTranscriptDoneEventAgent) RawJSON() string { return r.JSON.raw }
 func (r *BetaResponseAudioTranscriptDoneEventAgent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A video the client reads locally.
+//
+// The properties Execution, Type, VideoID are required.
+type BetaResponseClientVideoReferenceParam struct {
+	// The client video ID, 1 to 64 UTF-8 bytes.
+	VideoID string `json:"video_id" api:"required"`
+	// Marks the end of the prompt prefix through this reference, before any reads.
+	PromptCacheBreakpoint BetaResponseClientVideoReferencePromptCacheBreakpointParam `json:"prompt_cache_breakpoint,omitzero"`
+	// This field can be elided, and will marshal its zero value as "client".
+	Execution constant.Client `json:"execution" default:"client"`
+	// This field can be elided, and will marshal its zero value as
+	// "input_video_reference".
+	Type constant.InputVideoReference `json:"type" default:"input_video_reference"`
+	paramObj
+}
+
+func (r BetaResponseClientVideoReferenceParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseClientVideoReferenceParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseClientVideoReferenceParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Marks the end of the prompt prefix through this reference, before any reads.
+//
+// The property Mode is required.
+type BetaResponseClientVideoReferencePromptCacheBreakpointParam struct {
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl,omitzero"`
+	// The breakpoint mode. Always `explicit`.
+	//
+	// This field can be elided, and will marshal its zero value as "explicit".
+	Mode constant.Explicit `json:"mode" default:"explicit"`
+	paramObj
+}
+
+func (r BetaResponseClientVideoReferencePromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseClientVideoReferencePromptCacheBreakpointParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseClientVideoReferencePromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaResponseClientVideoReferencePromptCacheBreakpointParam](
+		"ttl", "30m", "12h",
+	)
+}
+
+// A call to the hosted clock. The server provides the result automatically.
+type BetaResponseClockCall struct {
+	ID     string             `json:"id" api:"required"`
+	CallID string             `json:"call_id" api:"required"`
+	Type   constant.ClockCall `json:"type" default:"clock_call"`
+	// The agent that produced this item.
+	Agent BetaResponseClockCallAgent `json:"agent"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID          respjson.Field
+		CallID      respjson.Field
+		Type        respjson.Field
+		Agent       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseClockCall) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseClockCall) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The agent that produced this item.
+type BetaResponseClockCallAgent struct {
+	// The canonical name of the agent that produced this item.
+	AgentName string `json:"agent_name" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		AgentName   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseClockCallAgent) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseClockCallAgent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The UTC time returned by the hosted clock for the matching `call_id`.
+type BetaResponseClockCallOutput struct {
+	ID     string `json:"id" api:"required"`
+	CallID string `json:"call_id" api:"required"`
+	// RFC 3339 timestamp in UTC.
+	Output string                   `json:"output" api:"required"`
+	Type   constant.ClockCallOutput `json:"type" default:"clock_call_output"`
+	// The agent that produced this item.
+	Agent BetaResponseClockCallOutputAgent `json:"agent"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID          respjson.Field
+		CallID      respjson.Field
+		Output      respjson.Field
+		Type        respjson.Field
+		Agent       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseClockCallOutput) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseClockCallOutput) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The agent that produced this item.
+type BetaResponseClockCallOutputAgent struct {
+	// The canonical name of the agent that produced this item.
+	AgentName string `json:"agent_name" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		AgentName   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseClockCallOutputAgent) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseClockCallOutputAgent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type BetaResponseClockCallOutputParamResp struct {
+	ID     string `json:"id" api:"required"`
+	CallID string `json:"call_id" api:"required"`
+	// RFC 3339 timestamp in UTC.
+	Output string                   `json:"output" api:"required"`
+	Type   constant.ClockCallOutput `json:"type" default:"clock_call_output"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID          respjson.Field
+		CallID      respjson.Field
+		Output      respjson.Field
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseClockCallOutputParamResp) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseClockCallOutputParamResp) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this BetaResponseClockCallOutputParamResp to a
+// BetaResponseClockCallOutputParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// BetaResponseClockCallOutputParam.Overrides()
+func (r BetaResponseClockCallOutputParamResp) ToParam() BetaResponseClockCallOutputParam {
+	return param.Override[BetaResponseClockCallOutputParam](json.RawMessage(r.RawJSON()))
+}
+
+// The properties ID, CallID, Output, Type are required.
+type BetaResponseClockCallOutputParam struct {
+	ID     string `json:"id" api:"required"`
+	CallID string `json:"call_id" api:"required"`
+	// RFC 3339 timestamp in UTC.
+	Output string `json:"output" api:"required"`
+	// This field can be elided, and will marshal its zero value as
+	// "clock_call_output".
+	Type constant.ClockCallOutput `json:"type" default:"clock_call_output"`
+	paramObj
+}
+
+func (r BetaResponseClockCallOutputParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseClockCallOutputParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseClockCallOutputParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type BetaResponseClockCallParamResp struct {
+	ID     string             `json:"id" api:"required"`
+	CallID string             `json:"call_id" api:"required"`
+	Type   constant.ClockCall `json:"type" default:"clock_call"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID          respjson.Field
+		CallID      respjson.Field
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseClockCallParamResp) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseClockCallParamResp) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this BetaResponseClockCallParamResp to a
+// BetaResponseClockCallParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// BetaResponseClockCallParam.Overrides()
+func (r BetaResponseClockCallParamResp) ToParam() BetaResponseClockCallParam {
+	return param.Override[BetaResponseClockCallParam](json.RawMessage(r.RawJSON()))
+}
+
+// The properties ID, CallID, Type are required.
+type BetaResponseClockCallParam struct {
+	ID     string `json:"id" api:"required"`
+	CallID string `json:"call_id" api:"required"`
+	// This field can be elided, and will marshal its zero value as "clock_call".
+	Type constant.ClockCall `json:"type" default:"clock_call"`
+	paramObj
+}
+
+func (r BetaResponseClockCallParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseClockCallParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseClockCallParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -7733,8 +8345,8 @@ func (r *BetaResponseComputerToolCallOutputScreenshotParam) UnmarshalJSON(data [
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// A configuration update that applies to subsequent responses until it is replaced
-// by another configuration update.
+// A configuration update for subsequent responses. Each setting stays in effect
+// until a later update replaces that setting.
 type BetaResponseConfigurationUpdateItem struct {
 	// The unique ID of the configuration update item.
 	ID string `json:"id" api:"required"`
@@ -7744,12 +8356,15 @@ type BetaResponseConfigurationUpdateItem struct {
 	Agent BetaResponseConfigurationUpdateItemAgent `json:"agent"`
 	// The reasoning configuration applied by this update.
 	Reasoning BetaResponseConfigurationUpdateItemReasoning `json:"reasoning"`
+	// The text output configuration for subsequent responses.
+	Text BetaResponseConfigurationUpdateItemText `json:"text"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID          respjson.Field
 		Type        respjson.Field
 		Agent       respjson.Field
 		Reasoning   respjson.Field
+		Text        respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -7785,12 +8400,14 @@ type BetaResponseConfigurationUpdateItemReasoning struct {
 	// update replaces it.
 	//
 	// Any of "none", "minimal", "low", "medium", "high", "xhigh", "max".
-	Effort string `json:"effort" api:"nullable"`
+	Effort       string                                                   `json:"effort" api:"nullable"`
+	Experimental BetaResponseConfigurationUpdateItemReasoningExperimental `json:"experimental"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Effort      respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		Effort       respjson.Field
+		Experimental respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
 	} `json:"-"`
 }
 
@@ -7800,9 +8417,159 @@ func (r *BetaResponseConfigurationUpdateItemReasoning) UnmarshalJSON(data []byte
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// An update to the conversation's response configuration. The configuration
-// remains in effect for subsequent responses until it is replaced by another
-// configuration update.
+type BetaResponseConfigurationUpdateItemReasoningExperimental struct {
+	// The active deadline setting is `"24h"`. The latest `reasoning_deadline` item in
+	// the conversation gives the exact UTC cutoff.
+	Persistent BetaResponseConfigurationUpdateItemReasoningExperimentalPersistent `json:"persistent" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Persistent  respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseConfigurationUpdateItemReasoningExperimental) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseConfigurationUpdateItemReasoningExperimental) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The active deadline setting is `"24h"`. The latest `reasoning_deadline` item in
+// the conversation gives the exact UTC cutoff.
+type BetaResponseConfigurationUpdateItemReasoningExperimentalPersistent struct {
+	// Any of "24h".
+	Deadline string `json:"deadline" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Deadline    respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseConfigurationUpdateItemReasoningExperimentalPersistent) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *BetaResponseConfigurationUpdateItemReasoningExperimentalPersistent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The text output configuration for subsequent responses.
+type BetaResponseConfigurationUpdateItemText struct {
+	// Use a JSON schema for structured output or text to return to plain text.
+	Format BetaResponseConfigurationUpdateItemTextFormatUnion `json:"format" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Format      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseConfigurationUpdateItemText) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseConfigurationUpdateItemText) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// BetaResponseConfigurationUpdateItemTextFormatUnion contains all possible
+// properties and values from [BetaResponseConfigurationUpdateItemTextFormatText],
+// [BetaResponseFormatTextJSONSchemaConfig].
+//
+// Use the [BetaResponseConfigurationUpdateItemTextFormatUnion.AsAny] method to
+// switch on the variant.
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type BetaResponseConfigurationUpdateItemTextFormatUnion struct {
+	// Any of "text", "json_schema".
+	Type string `json:"type"`
+	// This field is from variant [BetaResponseFormatTextJSONSchemaConfig].
+	Name string `json:"name"`
+	// This field is from variant [BetaResponseFormatTextJSONSchemaConfig].
+	Schema map[string]any `json:"schema"`
+	// This field is from variant [BetaResponseFormatTextJSONSchemaConfig].
+	Description string `json:"description"`
+	// This field is from variant [BetaResponseFormatTextJSONSchemaConfig].
+	Strict bool `json:"strict"`
+	JSON   struct {
+		Type        respjson.Field
+		Name        respjson.Field
+		Schema      respjson.Field
+		Description respjson.Field
+		Strict      respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// anyBetaResponseConfigurationUpdateItemTextFormat is implemented by each variant
+// of [BetaResponseConfigurationUpdateItemTextFormatUnion] to add type safety for
+// the return type of [BetaResponseConfigurationUpdateItemTextFormatUnion.AsAny]
+type anyBetaResponseConfigurationUpdateItemTextFormat interface {
+	implBetaResponseConfigurationUpdateItemTextFormatUnion()
+}
+
+func (BetaResponseConfigurationUpdateItemTextFormatText) implBetaResponseConfigurationUpdateItemTextFormatUnion() {
+}
+func (BetaResponseFormatTextJSONSchemaConfig) implBetaResponseConfigurationUpdateItemTextFormatUnion() {
+}
+
+// Use the following switch statement to find the correct variant
+//
+//	switch variant := BetaResponseConfigurationUpdateItemTextFormatUnion.AsAny().(type) {
+//	case openai.BetaResponseConfigurationUpdateItemTextFormatText:
+//	case openai.BetaResponseFormatTextJSONSchemaConfig:
+//	default:
+//	  fmt.Errorf("no variant present")
+//	}
+func (u BetaResponseConfigurationUpdateItemTextFormatUnion) AsAny() anyBetaResponseConfigurationUpdateItemTextFormat {
+	switch u.Type {
+	case "text":
+		return u.AsText()
+	case "json_schema":
+		return u.AsJSONSchema()
+	}
+	return nil
+}
+
+func (u BetaResponseConfigurationUpdateItemTextFormatUnion) AsText() (v BetaResponseConfigurationUpdateItemTextFormatText) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaResponseConfigurationUpdateItemTextFormatUnion) AsJSONSchema() (v BetaResponseFormatTextJSONSchemaConfig) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u BetaResponseConfigurationUpdateItemTextFormatUnion) RawJSON() string { return u.JSON.raw }
+
+func (r *BetaResponseConfigurationUpdateItemTextFormatUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Default response format. Used to generate text responses.
+type BetaResponseConfigurationUpdateItemTextFormatText struct {
+	// The type of response format being defined. Always `text`.
+	Type constant.Text `json:"type" default:"text"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseConfigurationUpdateItemTextFormatText) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseConfigurationUpdateItemTextFormatText) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// An update to the conversation's response configuration. Supply reasoning, text,
+// or both. Each setting stays in effect until a later update replaces it.
 type BetaResponseConfigurationUpdateItemParamResp struct {
 	// The item type. Always `configuration_update`.
 	Type constant.ConfigurationUpdate `json:"type" default:"configuration_update"`
@@ -7810,14 +8577,17 @@ type BetaResponseConfigurationUpdateItemParamResp struct {
 	ID string `json:"id" api:"nullable"`
 	// The agent that produced this item.
 	Agent BetaResponseConfigurationUpdateItemParamAgentResp `json:"agent" api:"nullable"`
-	// Updates to reasoning configuration. Only effort is supported.
+	// Update the reasoning settings.
 	Reasoning BetaResponseConfigurationUpdateItemParamReasoningResp `json:"reasoning"`
+	// The text output configuration for subsequent responses.
+	Text BetaResponseConfigurationUpdateItemParamTextResp `json:"text"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Type        respjson.Field
 		ID          respjson.Field
 		Agent       respjson.Field
 		Reasoning   respjson.Field
+		Text        respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -7857,18 +8627,20 @@ func (r *BetaResponseConfigurationUpdateItemParamAgentResp) UnmarshalJSON(data [
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Updates to reasoning configuration. Only effort is supported.
+// Update the reasoning settings.
 type BetaResponseConfigurationUpdateItemParamReasoningResp struct {
 	// The reasoning effort to use for subsequent responses until another configuration
 	// update replaces it.
 	//
 	// Any of "none", "minimal", "low", "medium", "high", "xhigh", "max".
-	Effort string `json:"effort" api:"nullable"`
+	Effort       string                                                            `json:"effort" api:"nullable"`
+	Experimental BetaResponseConfigurationUpdateItemParamReasoningExperimentalResp `json:"experimental"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Effort      respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		Effort       respjson.Field
+		Experimental respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
 	} `json:"-"`
 }
 
@@ -7878,9 +8650,172 @@ func (r *BetaResponseConfigurationUpdateItemParamReasoningResp) UnmarshalJSON(da
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// An update to the conversation's response configuration. The configuration
-// remains in effect for subsequent responses until it is replaced by another
-// configuration update.
+type BetaResponseConfigurationUpdateItemParamReasoningExperimentalResp struct {
+	// To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+	// tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+	// instructions keep the existing deadline. A new user turn after a final answer
+	// starts another 24 hours.
+	Persistent BetaResponseConfigurationUpdateItemParamReasoningExperimentalPersistentResp `json:"persistent"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Persistent  respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseConfigurationUpdateItemParamReasoningExperimentalResp) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *BetaResponseConfigurationUpdateItemParamReasoningExperimentalResp) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+// tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+// instructions keep the existing deadline. A new user turn after a final answer
+// starts another 24 hours.
+type BetaResponseConfigurationUpdateItemParamReasoningExperimentalPersistentResp struct {
+	// Allow up to 24 hours for the turn, including time spent waiting for tools. The
+	// `reasoning_deadline` item records the exact UTC cutoff.
+	//
+	// Any of "24h".
+	Deadline string `json:"deadline" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Deadline    respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseConfigurationUpdateItemParamReasoningExperimentalPersistentResp) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *BetaResponseConfigurationUpdateItemParamReasoningExperimentalPersistentResp) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The text output configuration for subsequent responses.
+type BetaResponseConfigurationUpdateItemParamTextResp struct {
+	// Use a JSON schema for structured output or text to return to plain text.
+	Format BetaResponseConfigurationUpdateItemParamTextFormatUnionResp `json:"format" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Format      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseConfigurationUpdateItemParamTextResp) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseConfigurationUpdateItemParamTextResp) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// BetaResponseConfigurationUpdateItemParamTextFormatUnionResp contains all
+// possible properties and values from
+// [BetaResponseConfigurationUpdateItemParamTextFormatText],
+// [BetaResponseFormatTextJSONSchemaConfig].
+//
+// Use the [BetaResponseConfigurationUpdateItemParamTextFormatUnionResp.AsAny]
+// method to switch on the variant.
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type BetaResponseConfigurationUpdateItemParamTextFormatUnionResp struct {
+	// Any of "text", "json_schema".
+	Type string `json:"type"`
+	// This field is from variant [BetaResponseFormatTextJSONSchemaConfig].
+	Name string `json:"name"`
+	// This field is from variant [BetaResponseFormatTextJSONSchemaConfig].
+	Schema map[string]any `json:"schema"`
+	// This field is from variant [BetaResponseFormatTextJSONSchemaConfig].
+	Description string `json:"description"`
+	// This field is from variant [BetaResponseFormatTextJSONSchemaConfig].
+	Strict bool `json:"strict"`
+	JSON   struct {
+		Type        respjson.Field
+		Name        respjson.Field
+		Schema      respjson.Field
+		Description respjson.Field
+		Strict      respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// anyBetaResponseConfigurationUpdateItemParamTextFormatResp is implemented by each
+// variant of [BetaResponseConfigurationUpdateItemParamTextFormatUnionResp] to add
+// type safety for the return type of
+// [BetaResponseConfigurationUpdateItemParamTextFormatUnionResp.AsAny]
+type anyBetaResponseConfigurationUpdateItemParamTextFormatResp interface {
+	implBetaResponseConfigurationUpdateItemParamTextFormatUnionResp()
+}
+
+func (BetaResponseConfigurationUpdateItemParamTextFormatText) implBetaResponseConfigurationUpdateItemParamTextFormatUnionResp() {
+}
+func (BetaResponseFormatTextJSONSchemaConfig) implBetaResponseConfigurationUpdateItemParamTextFormatUnionResp() {
+}
+
+// Use the following switch statement to find the correct variant
+//
+//	switch variant := BetaResponseConfigurationUpdateItemParamTextFormatUnionResp.AsAny().(type) {
+//	case openai.BetaResponseConfigurationUpdateItemParamTextFormatText:
+//	case openai.BetaResponseFormatTextJSONSchemaConfig:
+//	default:
+//	  fmt.Errorf("no variant present")
+//	}
+func (u BetaResponseConfigurationUpdateItemParamTextFormatUnionResp) AsAny() anyBetaResponseConfigurationUpdateItemParamTextFormatResp {
+	switch u.Type {
+	case "text":
+		return u.AsText()
+	case "json_schema":
+		return u.AsJSONSchema()
+	}
+	return nil
+}
+
+func (u BetaResponseConfigurationUpdateItemParamTextFormatUnionResp) AsText() (v BetaResponseConfigurationUpdateItemParamTextFormatText) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaResponseConfigurationUpdateItemParamTextFormatUnionResp) AsJSONSchema() (v BetaResponseFormatTextJSONSchemaConfig) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u BetaResponseConfigurationUpdateItemParamTextFormatUnionResp) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *BetaResponseConfigurationUpdateItemParamTextFormatUnionResp) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Default response format. Used to generate text responses.
+type BetaResponseConfigurationUpdateItemParamTextFormatText struct {
+	// The type of response format being defined. Always `text`.
+	Type constant.Text `json:"type" default:"text"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseConfigurationUpdateItemParamTextFormatText) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseConfigurationUpdateItemParamTextFormatText) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// An update to the conversation's response configuration. Supply reasoning, text,
+// or both. Each setting stays in effect until a later update replaces it.
 //
 // The property Type is required.
 type BetaResponseConfigurationUpdateItemParam struct {
@@ -7888,8 +8823,10 @@ type BetaResponseConfigurationUpdateItemParam struct {
 	ID param.Opt[string] `json:"id,omitzero"`
 	// The agent that produced this item.
 	Agent BetaResponseConfigurationUpdateItemParamAgent `json:"agent,omitzero"`
-	// Updates to reasoning configuration. Only effort is supported.
+	// Update the reasoning settings.
 	Reasoning BetaResponseConfigurationUpdateItemParamReasoning `json:"reasoning,omitzero"`
+	// The text output configuration for subsequent responses.
+	Text BetaResponseConfigurationUpdateItemParamText `json:"text,omitzero"`
 	// The item type. Always `configuration_update`.
 	//
 	// This field can be elided, and will marshal its zero value as
@@ -7923,13 +8860,14 @@ func (r *BetaResponseConfigurationUpdateItemParamAgent) UnmarshalJSON(data []byt
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Updates to reasoning configuration. Only effort is supported.
+// Update the reasoning settings.
 type BetaResponseConfigurationUpdateItemParamReasoning struct {
 	// The reasoning effort to use for subsequent responses until another configuration
 	// update replaces it.
 	//
 	// Any of "none", "minimal", "low", "medium", "high", "xhigh", "max".
-	Effort string `json:"effort,omitzero"`
+	Effort       string                                                        `json:"effort,omitzero"`
+	Experimental BetaResponseConfigurationUpdateItemParamReasoningExperimental `json:"experimental,omitzero"`
 	paramObj
 }
 
@@ -7945,6 +8883,159 @@ func init() {
 	apijson.RegisterFieldValidator[BetaResponseConfigurationUpdateItemParamReasoning](
 		"effort", "none", "minimal", "low", "medium", "high", "xhigh", "max",
 	)
+}
+
+type BetaResponseConfigurationUpdateItemParamReasoningExperimental struct {
+	// To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+	// tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+	// instructions keep the existing deadline. A new user turn after a final answer
+	// starts another 24 hours.
+	Persistent BetaResponseConfigurationUpdateItemParamReasoningExperimentalPersistent `json:"persistent,omitzero"`
+	paramObj
+}
+
+func (r BetaResponseConfigurationUpdateItemParamReasoningExperimental) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseConfigurationUpdateItemParamReasoningExperimental
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseConfigurationUpdateItemParamReasoningExperimental) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+// tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+// instructions keep the existing deadline. A new user turn after a final answer
+// starts another 24 hours.
+//
+// The property Deadline is required.
+type BetaResponseConfigurationUpdateItemParamReasoningExperimentalPersistent struct {
+	// Allow up to 24 hours for the turn, including time spent waiting for tools. The
+	// `reasoning_deadline` item records the exact UTC cutoff.
+	//
+	// Any of "24h".
+	Deadline string `json:"deadline,omitzero" api:"required"`
+	paramObj
+}
+
+func (r BetaResponseConfigurationUpdateItemParamReasoningExperimentalPersistent) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseConfigurationUpdateItemParamReasoningExperimentalPersistent
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseConfigurationUpdateItemParamReasoningExperimentalPersistent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaResponseConfigurationUpdateItemParamReasoningExperimentalPersistent](
+		"deadline", "24h",
+	)
+}
+
+// The text output configuration for subsequent responses.
+//
+// The property Format is required.
+type BetaResponseConfigurationUpdateItemParamText struct {
+	// Use a JSON schema for structured output or text to return to plain text.
+	Format BetaResponseConfigurationUpdateItemParamTextFormatUnion `json:"format,omitzero" api:"required"`
+	paramObj
+}
+
+func (r BetaResponseConfigurationUpdateItemParamText) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseConfigurationUpdateItemParamText
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseConfigurationUpdateItemParamText) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type BetaResponseConfigurationUpdateItemParamTextFormatUnion struct {
+	OfText       *BetaResponseConfigurationUpdateItemParamTextFormatTextParam `json:",omitzero,inline"`
+	OfJSONSchema *BetaResponseFormatTextJSONSchemaConfigParam                 `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u BetaResponseConfigurationUpdateItemParamTextFormatUnion) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfText, u.OfJSONSchema)
+}
+func (u *BetaResponseConfigurationUpdateItemParamTextFormatUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseConfigurationUpdateItemParamTextFormatUnion) GetName() *string {
+	if vt := u.OfJSONSchema; vt != nil {
+		return &vt.Name
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseConfigurationUpdateItemParamTextFormatUnion) GetSchema() map[string]any {
+	if vt := u.OfJSONSchema; vt != nil {
+		return vt.Schema
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseConfigurationUpdateItemParamTextFormatUnion) GetDescription() *string {
+	if vt := u.OfJSONSchema; vt != nil && vt.Description.Valid() {
+		return &vt.Description.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseConfigurationUpdateItemParamTextFormatUnion) GetStrict() *bool {
+	if vt := u.OfJSONSchema; vt != nil && vt.Strict.Valid() {
+		return &vt.Strict.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseConfigurationUpdateItemParamTextFormatUnion) GetType() *string {
+	if vt := u.OfText; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfJSONSchema; vt != nil {
+		return (*string)(&vt.Type)
+	}
+	return nil
+}
+
+func init() {
+	apijson.RegisterUnion[BetaResponseConfigurationUpdateItemParamTextFormatUnion](
+		"type",
+		apijson.Discriminator[BetaResponseConfigurationUpdateItemParamTextFormatTextParam]("text"),
+		apijson.Discriminator[BetaResponseFormatTextJSONSchemaConfigParam]("json_schema"),
+	)
+}
+
+func NewBetaResponseConfigurationUpdateItemParamTextFormatTextParam() BetaResponseConfigurationUpdateItemParamTextFormatTextParam {
+	return BetaResponseConfigurationUpdateItemParamTextFormatTextParam{
+		Type: "text",
+	}
+}
+
+// Default response format. Used to generate text responses.
+//
+// This struct has a constant value, construct it with
+// [NewBetaResponseConfigurationUpdateItemParamTextFormatTextParam].
+type BetaResponseConfigurationUpdateItemParamTextFormatTextParam struct {
+	// The type of response format being defined. Always `text`.
+	Type constant.Text `json:"type" default:"text"`
+	paramObj
+}
+
+func (r BetaResponseConfigurationUpdateItemParamTextFormatTextParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseConfigurationUpdateItemParamTextFormatTextParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseConfigurationUpdateItemParamTextFormatTextParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
 }
 
 // Represents a container created with /v1/containers.
@@ -8122,6 +9213,250 @@ type BetaResponseContentPartAddedEventAgent struct {
 // Returns the unmodified JSON received from the API
 func (r BetaResponseContentPartAddedEventAgent) RawJSON() string { return r.JSON.raw }
 func (r *BetaResponseContentPartAddedEventAgent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Append successive chunks of one recording in order. Encode each chunk
+// independently as standard base64, without a data URL prefix, and wait for
+// `content_part_buffer.appended` before appending again or creating a response.
+// Each append is limited to 256 KiB of decoded audio and 512 KiB of control-event
+// JSON. The complete clip must be at most 20 minutes and fit within the 50 MiB
+// data URL limit after base64 encoding, including its prefix. Do not replay an
+// append after an error or connection loss when acceptance is uncertain.
+//
+// The properties BufferID, Data, Type are required.
+type BetaResponseContentPartBufferAppendEventParam struct {
+	// The buffer identifier, scoped to this WebSocket connection and lane.
+	BufferID string `json:"buffer_id" api:"required"`
+	// Independently encoded standard base64 audio bytes, without a data URL prefix.
+	Data string `json:"data" api:"required" format:"byte"`
+	// The WebSocket lane. Omit this field to use the default lane.
+	StreamID param.Opt[string] `json:"stream_id,omitzero"`
+	// This field can be elided, and will marshal its zero value as
+	// "content_part_buffer.append".
+	Type constant.ContentPartBufferAppend `json:"type" default:"content_part_buffer.append"`
+	paramObj
+}
+
+func (r BetaResponseContentPartBufferAppendEventParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseContentPartBufferAppendEventParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseContentPartBufferAppendEventParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Acknowledges an append and reports the refreshed expiration time.
+type BetaResponseContentPartBufferAppendedEvent struct {
+	// The buffer identifier, scoped to this WebSocket connection and lane.
+	BufferID string `json:"buffer_id" api:"required"`
+	// Unix timestamp in seconds when this unused buffer expires.
+	ExpiresAt int64                              `json:"expires_at" api:"required"`
+	Type      constant.ContentPartBufferAppended `json:"type" default:"content_part_buffer.appended"`
+	// The WebSocket lane. Omit this field to use the default lane.
+	StreamID string `json:"stream_id"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		BufferID    respjson.Field
+		ExpiresAt   respjson.Field
+		Type        respjson.Field
+		StreamID    respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseContentPartBufferAppendedEvent) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseContentPartBufferAppendedEvent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Declares the format of the audio that will be appended to a buffer. Encoded
+// chunks must concatenate into a single valid file; raw chunks must concatenate
+// into valid samples in the declared format.
+type BetaResponseContentPartBufferAudio struct {
+	// Audio format. For WAV, MP3, M4A, WebM, and Ogg, omit `sample_rate`. For raw PCM,
+	// use `audio/pcm` with an integer `sample_rate` from 8,000 to 48,000 Hz. Raw PCM
+	// must be mono, signed 16-bit little-endian.
+	Format BetaResponseInputAudioFormatUnion `json:"format" api:"required"`
+	Type   constant.InputAudio               `json:"type" default:"input_audio"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Format      respjson.Field
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseContentPartBufferAudio) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseContentPartBufferAudio) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this BetaResponseContentPartBufferAudio to a
+// BetaResponseContentPartBufferAudioParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// BetaResponseContentPartBufferAudioParam.Overrides()
+func (r BetaResponseContentPartBufferAudio) ToParam() BetaResponseContentPartBufferAudioParam {
+	return param.Override[BetaResponseContentPartBufferAudioParam](json.RawMessage(r.RawJSON()))
+}
+
+// Declares the format of the audio that will be appended to a buffer. Encoded
+// chunks must concatenate into a single valid file; raw chunks must concatenate
+// into valid samples in the declared format.
+//
+// The properties Format, Type are required.
+type BetaResponseContentPartBufferAudioParam struct {
+	// Audio format. For WAV, MP3, M4A, WebM, and Ogg, omit `sample_rate`. For raw PCM,
+	// use `audio/pcm` with an integer `sample_rate` from 8,000 to 48,000 Hz. Raw PCM
+	// must be mono, signed 16-bit little-endian.
+	Format BetaResponseInputAudioFormatUnionParam `json:"format,omitzero" api:"required"`
+	// This field can be elided, and will marshal its zero value as "input_audio".
+	Type constant.InputAudio `json:"type" default:"input_audio"`
+	paramObj
+}
+
+func (r BetaResponseContentPartBufferAudioParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseContentPartBufferAudioParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseContentPartBufferAudioParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Create a temporary audio buffer on this connection and lane. Declare the actual
+// source format and wait for `content_part_buffer.created` before appending. The
+// buffer expires five minutes after creation or the last successful append. At
+// most 16 buffers may be live on one connection. Live buffers and accepted
+// in-flight buffered responses share a 64 MiB audio budget. Closing the connection
+// discards its buffers. Each control event must fit within 512 KiB of JSON.
+//
+// The properties BufferID, Content, Type are required.
+type BetaResponseContentPartBufferCreateEventParam struct {
+	// The buffer identifier, scoped to this WebSocket connection and lane.
+	BufferID string `json:"buffer_id" api:"required"`
+	// Declares the format of the audio that will be appended to a buffer. Encoded
+	// chunks must concatenate into a single valid file; raw chunks must concatenate
+	// into valid samples in the declared format.
+	Content BetaResponseContentPartBufferAudioParam `json:"content" api:"required"`
+	// The WebSocket lane. Omit this field to use the default lane.
+	StreamID param.Opt[string] `json:"stream_id,omitzero"`
+	// This field can be elided, and will marshal its zero value as
+	// "content_part_buffer.create".
+	Type constant.ContentPartBufferCreate `json:"type" default:"content_part_buffer.create"`
+	paramObj
+}
+
+func (r BetaResponseContentPartBufferCreateEventParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseContentPartBufferCreateEventParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseContentPartBufferCreateEventParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Acknowledges buffer creation and reports its expiration time.
+type BetaResponseContentPartBufferCreatedEvent struct {
+	// The buffer identifier, scoped to this WebSocket connection and lane.
+	BufferID string `json:"buffer_id" api:"required"`
+	// Declares the format of the audio that will be appended to a buffer. Encoded
+	// chunks must concatenate into a single valid file; raw chunks must concatenate
+	// into valid samples in the declared format.
+	Content BetaResponseContentPartBufferAudio `json:"content" api:"required"`
+	// Unix timestamp in seconds when this unused buffer expires.
+	ExpiresAt int64                             `json:"expires_at" api:"required"`
+	Type      constant.ContentPartBufferCreated `json:"type" default:"content_part_buffer.created"`
+	// The WebSocket lane. Omit this field to use the default lane.
+	StreamID string `json:"stream_id"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		BufferID    respjson.Field
+		Content     respjson.Field
+		ExpiresAt   respjson.Field
+		Type        respjson.Field
+		StreamID    respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseContentPartBufferCreatedEvent) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseContentPartBufferCreatedEvent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Discard a live, unused audio buffer on this connection and lane.
+//
+// The properties BufferID, Type are required.
+type BetaResponseContentPartBufferDeleteEventParam struct {
+	// The buffer identifier, scoped to this WebSocket connection and lane.
+	BufferID string `json:"buffer_id" api:"required"`
+	// The WebSocket lane. Omit this field to use the default lane.
+	StreamID param.Opt[string] `json:"stream_id,omitzero"`
+	// This field can be elided, and will marshal its zero value as
+	// "content_part_buffer.delete".
+	Type constant.ContentPartBufferDelete `json:"type" default:"content_part_buffer.delete"`
+	paramObj
+}
+
+func (r BetaResponseContentPartBufferDeleteEventParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseContentPartBufferDeleteEventParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseContentPartBufferDeleteEventParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Acknowledges deletion of an unused audio buffer.
+type BetaResponseContentPartBufferDeletedEvent struct {
+	// The buffer identifier, scoped to this WebSocket connection and lane.
+	BufferID string                            `json:"buffer_id" api:"required"`
+	Type     constant.ContentPartBufferDeleted `json:"type" default:"content_part_buffer.deleted"`
+	// The WebSocket lane. Omit this field to use the default lane.
+	StreamID string `json:"stream_id"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		BufferID    respjson.Field
+		Type        respjson.Field
+		StreamID    respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseContentPartBufferDeletedEvent) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseContentPartBufferDeletedEvent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A reference to one temporary content buffer on this WebSocket connection and
+// lane. Only valid inside user-message content in `response.create`. Acceptance
+// consumes the buffer once. A connection accepts at most 16 in-flight buffered
+// responses. The reference contains exactly `type` and `buffer_id`; it is not a
+// stored item or output content.
+//
+// The properties BufferID, Type are required.
+type BetaResponseContentPartBufferReferenceParam struct {
+	// The identifier supplied when creating the buffer.
+	BufferID string `json:"buffer_id" api:"required"`
+	// This field can be elided, and will marshal its zero value as
+	// "content_part_buffer_reference".
+	Type constant.ContentPartBufferReference `json:"type" default:"content_part_buffer_reference"`
+	paramObj
+}
+
+func (r BetaResponseContentPartBufferReferenceParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseContentPartBufferReferenceParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseContentPartBufferReferenceParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -8342,6 +9677,99 @@ type BetaResponseCreatedEventAgent struct {
 // Returns the unmodified JSON received from the API
 func (r BetaResponseCreatedEventAgent) RawJSON() string { return r.JSON.raw }
 func (r *BetaResponseCreatedEventAgent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A reminder of the current UTC time that the server supplied to the model.
+type BetaResponseCurrentTimeReminder struct {
+	ID string `json:"id" api:"required"`
+	// RFC 3339 timestamp in UTC.
+	CurrentTime string                       `json:"current_time" api:"required"`
+	Type        constant.CurrentTimeReminder `json:"type" default:"current_time_reminder"`
+	// The agent that produced this item.
+	Agent BetaResponseCurrentTimeReminderAgent `json:"agent"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID          respjson.Field
+		CurrentTime respjson.Field
+		Type        respjson.Field
+		Agent       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseCurrentTimeReminder) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseCurrentTimeReminder) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The agent that produced this item.
+type BetaResponseCurrentTimeReminderAgent struct {
+	// The canonical name of the agent that produced this item.
+	AgentName string `json:"agent_name" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		AgentName   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseCurrentTimeReminderAgent) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseCurrentTimeReminderAgent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type BetaResponseCurrentTimeReminderParamResp struct {
+	ID string `json:"id" api:"required"`
+	// RFC 3339 timestamp in UTC.
+	CurrentTime string                       `json:"current_time" api:"required"`
+	Type        constant.CurrentTimeReminder `json:"type" default:"current_time_reminder"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID          respjson.Field
+		CurrentTime respjson.Field
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseCurrentTimeReminderParamResp) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseCurrentTimeReminderParamResp) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this BetaResponseCurrentTimeReminderParamResp to a
+// BetaResponseCurrentTimeReminderParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// BetaResponseCurrentTimeReminderParam.Overrides()
+func (r BetaResponseCurrentTimeReminderParamResp) ToParam() BetaResponseCurrentTimeReminderParam {
+	return param.Override[BetaResponseCurrentTimeReminderParam](json.RawMessage(r.RawJSON()))
+}
+
+// The properties ID, CurrentTime, Type are required.
+type BetaResponseCurrentTimeReminderParam struct {
+	ID string `json:"id" api:"required"`
+	// RFC 3339 timestamp in UTC.
+	CurrentTime string `json:"current_time" api:"required"`
+	// This field can be elided, and will marshal its zero value as
+	// "current_time_reminder".
+	Type constant.CurrentTimeReminder `json:"type" default:"current_time_reminder"`
+	paramObj
+}
+
+func (r BetaResponseCurrentTimeReminderParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseCurrentTimeReminderParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseCurrentTimeReminderParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -8980,8 +10408,10 @@ func (r *BetaResponseCustomToolCallOutputOutputOutputContentListItemUnion) Unmar
 type BetaResponseCustomToolCallOutputOutputOutputContentListItemUnionPromptCacheBreakpoint struct {
 	// This field is from variant [BetaResponseInputTextPromptCacheBreakpoint].
 	Mode constant.Explicit `json:"mode"`
+	Ttl  string            `json:"ttl"`
 	JSON struct {
 		Mode respjson.Field
+		Ttl  respjson.Field
 		raw  string
 	} `json:"-"`
 }
@@ -9298,6 +10728,19 @@ func (u betaResponseCustomToolCallOutputOutputOutputContentListItemUnionParamPro
 		return (*string)(&vt.Mode)
 	case *BetaResponseInputFilePromptCacheBreakpointParam:
 		return (*string)(&vt.Mode)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u betaResponseCustomToolCallOutputOutputOutputContentListItemUnionParamPromptCacheBreakpoint) GetTtl() *string {
+	switch vt := u.any.(type) {
+	case *BetaResponseInputTextPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *BetaResponseInputImagePromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *BetaResponseInputFilePromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
 	}
 	return nil
 }
@@ -10596,8 +12039,10 @@ func (r *BetaResponseFunctionCallOutputItemUnion) UnmarshalJSON(data []byte) err
 type BetaResponseFunctionCallOutputItemUnionPromptCacheBreakpoint struct {
 	// This field is from variant [BetaResponseInputTextContentPromptCacheBreakpoint].
 	Mode constant.Explicit `json:"mode"`
+	Ttl  string            `json:"ttl"`
 	JSON struct {
 		Mode respjson.Field
+		Ttl  respjson.Field
 		raw  string
 	} `json:"-"`
 }
@@ -10751,6 +12196,19 @@ func (u betaResponseFunctionCallOutputItemUnionParamPromptCacheBreakpoint) GetMo
 		return (*string)(&vt.Mode)
 	case *BetaResponseInputFileContentPromptCacheBreakpointParam:
 		return (*string)(&vt.Mode)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u betaResponseFunctionCallOutputItemUnionParamPromptCacheBreakpoint) GetTtl() *string {
+	switch vt := u.any.(type) {
+	case *BetaResponseInputTextContentPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *BetaResponseInputImageContentPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *BetaResponseInputFileContentPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
 	}
 	return nil
 }
@@ -12170,8 +13628,10 @@ func (r *BetaResponseFunctionToolCallOutputItemOutputOutputContentListItemUnion)
 type BetaResponseFunctionToolCallOutputItemOutputOutputContentListItemUnionPromptCacheBreakpoint struct {
 	// This field is from variant [BetaResponseInputTextPromptCacheBreakpoint].
 	Mode constant.Explicit `json:"mode"`
+	Ttl  string            `json:"ttl"`
 	JSON struct {
 		Mode respjson.Field
+		Ttl  respjson.Field
 		raw  string
 	} `json:"-"`
 }
@@ -12800,6 +14260,59 @@ func (r *BetaResponseFunctionWebSearchAgentParam) UnmarshalJSON(data []byte) err
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// An uploaded video the server reads through the Files API.
+//
+// The properties Execution, FileID, Type are required.
+type BetaResponseHostedVideoReferenceParam struct {
+	// The ID of the uploaded video file, 1 to 64 UTF-8 bytes.
+	FileID string `json:"file_id" api:"required"`
+	// Marks the end of the prompt prefix through this reference, before any reads.
+	PromptCacheBreakpoint BetaResponseHostedVideoReferencePromptCacheBreakpointParam `json:"prompt_cache_breakpoint,omitzero"`
+	// This field can be elided, and will marshal its zero value as "server".
+	Execution constant.Server `json:"execution" default:"server"`
+	// This field can be elided, and will marshal its zero value as
+	// "input_video_reference".
+	Type constant.InputVideoReference `json:"type" default:"input_video_reference"`
+	paramObj
+}
+
+func (r BetaResponseHostedVideoReferenceParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseHostedVideoReferenceParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseHostedVideoReferenceParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Marks the end of the prompt prefix through this reference, before any reads.
+//
+// The property Mode is required.
+type BetaResponseHostedVideoReferencePromptCacheBreakpointParam struct {
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl,omitzero"`
+	// The breakpoint mode. Always `explicit`.
+	//
+	// This field can be elided, and will marshal its zero value as "explicit".
+	Mode constant.Explicit `json:"mode" default:"explicit"`
+	paramObj
+}
+
+func (r BetaResponseHostedVideoReferencePromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseHostedVideoReferencePromptCacheBreakpointParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseHostedVideoReferencePromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaResponseHostedVideoReferencePromptCacheBreakpointParam](
+		"ttl", "30m", "12h",
+	)
+}
+
 // Emitted when an image generation tool call has completed and the final image is
 // available.
 type BetaResponseImageGenCallCompletedEvent struct {
@@ -13255,8 +14768,395 @@ func (r *BetaResponseInjectFailedEventError) UnmarshalJSON(data []byte) error {
 
 type BetaResponseInputParam []BetaResponseInputItemUnionParam
 
+func BetaResponseInputAudioContentParamOfInputAudio(audioURL string) BetaResponseInputAudioContentUnionParam {
+	var inputAudio BetaResponseInputAudioURLParam
+	inputAudio.AudioURL = audioURL
+	return BetaResponseInputAudioContentUnionParam{OfInputAudio: &inputAudio}
+}
+
+func BetaResponseInputAudioContentParamOfInputAudio2(fileID string) BetaResponseInputAudioContentUnionParam {
+	var inputAudio BetaResponseInputAudioFileParam
+	inputAudio.FileID = fileID
+	return BetaResponseInputAudioContentUnionParam{OfInputAudio2: &inputAudio}
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type BetaResponseInputAudioContentUnionParam struct {
+	OfInputAudio  *BetaResponseInputAudioURLParam  `json:",omitzero,inline"`
+	OfInputAudio2 *BetaResponseInputAudioFileParam `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u BetaResponseInputAudioContentUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfInputAudio, u.OfInputAudio2)
+}
+func (u *BetaResponseInputAudioContentUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseInputAudioContentUnionParam) GetAudioURL() *string {
+	if vt := u.OfInputAudio; vt != nil {
+		return &vt.AudioURL
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseInputAudioContentUnionParam) GetFileID() *string {
+	if vt := u.OfInputAudio2; vt != nil {
+		return &vt.FileID
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseInputAudioContentUnionParam) GetType() *string {
+	if vt := u.OfInputAudio; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfInputAudio2; vt != nil {
+		return (*string)(&vt.Type)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's Format property, if present.
+func (u BetaResponseInputAudioContentUnionParam) GetFormat() *BetaResponseInputAudioFormatUnionParam {
+	if vt := u.OfInputAudio; vt != nil {
+		return &vt.Format
+	} else if vt := u.OfInputAudio2; vt != nil {
+		return &vt.Format
+	}
+	return nil
+}
+
+// Returns a subunion which exports methods to access subproperties
+//
+// Or use AsAny() to get the underlying value
+func (u BetaResponseInputAudioContentUnionParam) GetPromptCacheBreakpoint() (res betaResponseInputAudioContentUnionParamPromptCacheBreakpoint) {
+	if vt := u.OfInputAudio; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	} else if vt := u.OfInputAudio2; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	}
+	return
+}
+
+// Can have the runtime types
+// [*BetaResponseInputAudioURLPromptCacheBreakpointParam],
+// [*BetaResponseInputAudioFilePromptCacheBreakpointParam]
+type betaResponseInputAudioContentUnionParamPromptCacheBreakpoint struct{ any }
+
+// Use the following switch statement to get the type of the union:
+//
+//	switch u.AsAny().(type) {
+//	case *openai.BetaResponseInputAudioURLPromptCacheBreakpointParam:
+//	case *openai.BetaResponseInputAudioFilePromptCacheBreakpointParam:
+//	default:
+//	    fmt.Errorf("not present")
+//	}
+func (u betaResponseInputAudioContentUnionParamPromptCacheBreakpoint) AsAny() any { return u.any }
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u betaResponseInputAudioContentUnionParamPromptCacheBreakpoint) GetMode() *string {
+	switch vt := u.any.(type) {
+	case *BetaResponseInputAudioURLPromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	case *BetaResponseInputAudioFilePromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u betaResponseInputAudioContentUnionParamPromptCacheBreakpoint) GetTtl() *string {
+	switch vt := u.any.(type) {
+	case *BetaResponseInputAudioURLPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *BetaResponseInputAudioFilePromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	}
+	return nil
+}
+
+func init() {
+	apijson.RegisterUnion[BetaResponseInputAudioContentUnionParam](
+		"type",
+		apijson.Discriminator[BetaResponseInputAudioURLParam]("input_audio"),
+		apijson.Discriminator[BetaResponseInputAudioFileParam]("input_audio"),
+	)
+}
+
+// An audio input in a user message, supplied through the Files API. The uploaded
+// file must be at most 100 MiB and the complete clip at most 20 minutes. Use a
+// .wav, .mp3, .m4a, .webm, .ogg, or .pcm filename extension. Container formats may
+// omit `format`; raw PCM requires it.
+//
+// The properties FileID, Type are required.
+type BetaResponseInputAudioFileParam struct {
+	// The ID of an uploaded audio file.
+	FileID string `json:"file_id" api:"required"`
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
+	PromptCacheBreakpoint BetaResponseInputAudioFilePromptCacheBreakpointParam `json:"prompt_cache_breakpoint,omitzero"`
+	// Audio format. For WAV, MP3, M4A, WebM, and Ogg, omit `sample_rate`. For raw PCM,
+	// use `audio/pcm` with an integer `sample_rate` from 8,000 to 48,000 Hz. Raw PCM
+	// must be mono, signed 16-bit little-endian.
+	Format BetaResponseInputAudioFormatUnionParam `json:"format,omitzero"`
+	// The type of the input item. Always `input_audio`.
+	//
+	// This field can be elided, and will marshal its zero value as "input_audio".
+	Type constant.InputAudio `json:"type" default:"input_audio"`
+	paramObj
+}
+
+func (r BetaResponseInputAudioFileParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseInputAudioFileParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseInputAudioFileParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
+//
+// The property Mode is required.
+type BetaResponseInputAudioFilePromptCacheBreakpointParam struct {
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl,omitzero"`
+	// The breakpoint mode. Always `explicit`.
+	//
+	// This field can be elided, and will marshal its zero value as "explicit".
+	Mode constant.Explicit `json:"mode" default:"explicit"`
+	paramObj
+}
+
+func (r BetaResponseInputAudioFilePromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseInputAudioFilePromptCacheBreakpointParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseInputAudioFilePromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaResponseInputAudioFilePromptCacheBreakpointParam](
+		"ttl", "30m", "12h",
+	)
+}
+
+// BetaResponseInputAudioFormatUnion contains all possible properties and values
+// from [BetaResponseInputAudioFormatBetaEncodedAudioFormatParam],
+// [BetaResponseInputAudioFormatBetaRawAudioFormatParam].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type BetaResponseInputAudioFormatUnion struct {
+	OfBetaResponseInputAudioFormatBetaEncodedAudioFormatParam BetaResponseInputAudioFormatBetaEncodedAudioFormatParam `json:",inline"`
+	OfBetaResponseInputAudioFormatBetaRawAudioFormatParam     BetaResponseInputAudioFormatBetaRawAudioFormatParam     `json:",inline"`
+	JSON                                                      struct {
+		OfBetaResponseInputAudioFormatBetaEncodedAudioFormatParam respjson.Field
+		OfBetaResponseInputAudioFormatBetaRawAudioFormatParam     respjson.Field
+		raw                                                       string
+	} `json:"-"`
+}
+
+func (u BetaResponseInputAudioFormatUnion) AsBetaResponseInputAudioFormatBetaEncodedAudioFormatParam() (v BetaResponseInputAudioFormatBetaEncodedAudioFormatParam) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaResponseInputAudioFormatUnion) AsBetaResponseInputAudioFormatBetaRawAudioFormatParam() (v BetaResponseInputAudioFormatBetaRawAudioFormatParam) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u BetaResponseInputAudioFormatUnion) RawJSON() string { return u.JSON.raw }
+
+func (r *BetaResponseInputAudioFormatUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this BetaResponseInputAudioFormatUnion to a
+// BetaResponseInputAudioFormatUnionParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// BetaResponseInputAudioFormatUnionParam.Overrides()
+func (r BetaResponseInputAudioFormatUnion) ToParam() BetaResponseInputAudioFormatUnionParam {
+	return param.Override[BetaResponseInputAudioFormatUnionParam](json.RawMessage(r.RawJSON()))
+}
+
+func BetaResponseInputAudioFormatParamOfBetaEncodedAudioFormat(type_ string) BetaResponseInputAudioFormatUnionParam {
+	var variant BetaResponseInputAudioFormatBetaEncodedAudioFormatParam
+	variant.Type = type_
+	return BetaResponseInputAudioFormatUnionParam{OfBetaEncodedAudioFormat: &variant}
+}
+
+func BetaResponseInputAudioFormatParamOfBetaRawAudioFormat(sampleRate int64, type_ string) BetaResponseInputAudioFormatUnionParam {
+	var betaRawAudioFormat BetaResponseInputAudioFormatBetaRawAudioFormatParam
+	betaRawAudioFormat.SampleRate = sampleRate
+	betaRawAudioFormat.Type = type_
+	return BetaResponseInputAudioFormatUnionParam{OfBetaRawAudioFormat: &betaRawAudioFormat}
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type BetaResponseInputAudioFormatUnionParam struct {
+	OfBetaEncodedAudioFormat *BetaResponseInputAudioFormatBetaEncodedAudioFormatParam `json:",omitzero,inline"`
+	OfBetaRawAudioFormat     *BetaResponseInputAudioFormatBetaRawAudioFormatParam     `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u BetaResponseInputAudioFormatUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfBetaEncodedAudioFormat, u.OfBetaRawAudioFormat)
+}
+func (u *BetaResponseInputAudioFormatUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseInputAudioFormatUnionParam) GetSampleRate() *int64 {
+	if vt := u.OfBetaRawAudioFormat; vt != nil {
+		return &vt.SampleRate
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseInputAudioFormatUnionParam) GetType() *string {
+	if vt := u.OfBetaEncodedAudioFormat; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfBetaRawAudioFormat; vt != nil {
+		return (*string)(&vt.Type)
+	}
+	return nil
+}
+
+// A WAV, MP3, M4A, WebM, or Ogg container. Omit `sample_rate`; the container
+// carries its audio metadata.
+//
+// The property Type is required.
+type BetaResponseInputAudioFormatBetaEncodedAudioFormatParam struct {
+	// Any of "audio/wav", "audio/mpeg", "audio/mp4", "audio/webm", "audio/ogg".
+	Type string `json:"type,omitzero" api:"required"`
+	paramObj
+}
+
+func (r BetaResponseInputAudioFormatBetaEncodedAudioFormatParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseInputAudioFormatBetaEncodedAudioFormatParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseInputAudioFormatBetaEncodedAudioFormatParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaResponseInputAudioFormatBetaEncodedAudioFormatParam](
+		"type", "audio/wav", "audio/mpeg", "audio/mp4", "audio/webm", "audio/ogg",
+	)
+}
+
+// Headerless mono, signed 16-bit little-endian PCM. Declare the actual source
+// sample rate.
+//
+// The properties SampleRate, Type are required.
+type BetaResponseInputAudioFormatBetaRawAudioFormatParam struct {
+	// Source sample rate in Hz, as an integer from 8,000 through 48,000.
+	SampleRate int64 `json:"sample_rate" api:"required"`
+	// Any of "audio/pcm".
+	Type string `json:"type,omitzero" api:"required"`
+	paramObj
+}
+
+func (r BetaResponseInputAudioFormatBetaRawAudioFormatParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseInputAudioFormatBetaRawAudioFormatParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseInputAudioFormatBetaRawAudioFormatParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaResponseInputAudioFormatBetaRawAudioFormatParam](
+		"type", "audio/pcm",
+	)
+}
+
+// An audio input in a user message, supplied as a base64 data URL. The complete
+// clip must be at most 20 minutes and its data URL at most 50 MiB, including the
+// prefix and base64 payload. Remote URLs are not supported. Container formats may
+// omit `format`; raw PCM requires it.
+//
+// The properties AudioURL, Type are required.
+type BetaResponseInputAudioURLParam struct {
+	// A base64-encoded audio file in a data URL. Remote URLs are not supported.
+	AudioURL string `json:"audio_url" api:"required" format:"uri"`
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
+	PromptCacheBreakpoint BetaResponseInputAudioURLPromptCacheBreakpointParam `json:"prompt_cache_breakpoint,omitzero"`
+	// Audio format. For WAV, MP3, M4A, WebM, and Ogg, omit `sample_rate`. For raw PCM,
+	// use `audio/pcm` with an integer `sample_rate` from 8,000 to 48,000 Hz. Raw PCM
+	// must be mono, signed 16-bit little-endian.
+	Format BetaResponseInputAudioFormatUnionParam `json:"format,omitzero"`
+	// The type of the input item. Always `input_audio`.
+	//
+	// This field can be elided, and will marshal its zero value as "input_audio".
+	Type constant.InputAudio `json:"type" default:"input_audio"`
+	paramObj
+}
+
+func (r BetaResponseInputAudioURLParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseInputAudioURLParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseInputAudioURLParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
+//
+// The property Mode is required.
+type BetaResponseInputAudioURLPromptCacheBreakpointParam struct {
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl,omitzero"`
+	// The breakpoint mode. Always `explicit`.
+	//
+	// This field can be elided, and will marshal its zero value as "explicit".
+	Mode constant.Explicit `json:"mode" default:"explicit"`
+	paramObj
+}
+
+func (r BetaResponseInputAudioURLPromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseInputAudioURLPromptCacheBreakpointParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseInputAudioURLPromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaResponseInputAudioURLPromptCacheBreakpointParam](
+		"ttl", "30m", "12h",
+	)
+}
+
 // BetaResponseInputContentUnion contains all possible properties and values from
-// [BetaResponseInputText], [BetaResponseInputImage], [BetaResponseInputFile].
+// [BetaResponseInputText], [BetaResponseInputImage], [BetaResponseInputFile],
+// [BetaResponseReturnedInputAudio], [BetaResponseReturnedVideoReference].
 //
 // Use the [BetaResponseInputContentUnion.AsAny] method to switch on the variant.
 //
@@ -13264,11 +15164,14 @@ type BetaResponseInputParam []BetaResponseInputItemUnionParam
 type BetaResponseInputContentUnion struct {
 	// This field is from variant [BetaResponseInputText].
 	Text string `json:"text"`
-	// Any of "input_text", "input_image", "input_file".
+	// Any of "input_text", "input_image", "input_file", "input_audio",
+	// "input_video_reference".
 	Type string `json:"type"`
 	// This field is a union of [BetaResponseInputTextPromptCacheBreakpoint],
 	// [BetaResponseInputImagePromptCacheBreakpoint],
-	// [BetaResponseInputFilePromptCacheBreakpoint]
+	// [BetaResponseInputFilePromptCacheBreakpoint],
+	// [BetaResponseReturnedInputAudioPromptCacheBreakpoint],
+	// [BetaResponseReturnedVideoReferencePromptCacheBreakpoint]
 	PromptCacheBreakpoint BetaResponseInputContentUnionPromptCacheBreakpoint `json:"prompt_cache_breakpoint"`
 	Detail                string                                             `json:"detail"`
 	FileID                string                                             `json:"file_id"`
@@ -13280,7 +15183,15 @@ type BetaResponseInputContentUnion struct {
 	FileURL string `json:"file_url"`
 	// This field is from variant [BetaResponseInputFile].
 	Filename string `json:"filename"`
-	JSON     struct {
+	// This field is from variant [BetaResponseReturnedInputAudio].
+	AudioURL string `json:"audio_url,omitzero"`
+	// This field is from variant [BetaResponseReturnedInputAudio].
+	Format *BetaResponseReturnedInputAudioFormat `json:"format,omitzero"`
+	// This field is from variant [BetaResponseReturnedVideoReference].
+	Execution BetaResponseReturnedVideoReferenceExecution `json:"execution,omitzero"`
+	// This field is from variant [BetaResponseReturnedVideoReference].
+	VideoID string `json:"video_id,omitzero"`
+	JSON    struct {
 		Text                  respjson.Field
 		Type                  respjson.Field
 		PromptCacheBreakpoint respjson.Field
@@ -13290,6 +15201,10 @@ type BetaResponseInputContentUnion struct {
 		FileData              respjson.Field
 		FileURL               respjson.Field
 		Filename              respjson.Field
+		AudioURL              respjson.Field
+		Format                respjson.Field
+		Execution             respjson.Field
+		VideoID               respjson.Field
 		raw                   string
 	} `json:"-"`
 }
@@ -13301,9 +15216,11 @@ type anyBetaResponseInputContent interface {
 	implBetaResponseInputContentUnion()
 }
 
-func (BetaResponseInputText) implBetaResponseInputContentUnion()  {}
-func (BetaResponseInputImage) implBetaResponseInputContentUnion() {}
-func (BetaResponseInputFile) implBetaResponseInputContentUnion()  {}
+func (BetaResponseInputText) implBetaResponseInputContentUnion()              {}
+func (BetaResponseInputImage) implBetaResponseInputContentUnion()             {}
+func (BetaResponseInputFile) implBetaResponseInputContentUnion()              {}
+func (BetaResponseReturnedInputAudio) implBetaResponseInputContentUnion()     {}
+func (BetaResponseReturnedVideoReference) implBetaResponseInputContentUnion() {}
 
 // Use the following switch statement to find the correct variant
 //
@@ -13311,6 +15228,8 @@ func (BetaResponseInputFile) implBetaResponseInputContentUnion()  {}
 //	case openai.BetaResponseInputText:
 //	case openai.BetaResponseInputImage:
 //	case openai.BetaResponseInputFile:
+//	case openai.BetaResponseReturnedInputAudio:
+//	case openai.BetaResponseReturnedVideoReference:
 //	default:
 //	  fmt.Errorf("no variant present")
 //	}
@@ -13322,6 +15241,10 @@ func (u BetaResponseInputContentUnion) AsAny() anyBetaResponseInputContent {
 		return u.AsInputImage()
 	case "input_file":
 		return u.AsInputFile()
+	case "input_audio":
+		return u.AsInputAudio()
+	case "input_video_reference":
+		return u.AsInputVideoReference()
 	}
 	return nil
 }
@@ -13337,6 +15260,16 @@ func (u BetaResponseInputContentUnion) AsInputImage() (v BetaResponseInputImage)
 }
 
 func (u BetaResponseInputContentUnion) AsInputFile() (v BetaResponseInputFile) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaResponseInputContentUnion) AsInputAudio() (v BetaResponseReturnedInputAudio) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaResponseInputContentUnion) AsInputVideoReference() (v BetaResponseReturnedVideoReference) {
 	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -13358,8 +15291,10 @@ func (r *BetaResponseInputContentUnion) UnmarshalJSON(data []byte) error {
 type BetaResponseInputContentUnionPromptCacheBreakpoint struct {
 	// This field is from variant [BetaResponseInputTextPromptCacheBreakpoint].
 	Mode constant.Explicit `json:"mode"`
+	Ttl  string            `json:"ttl"`
 	JSON struct {
 		Mode respjson.Field
+		Ttl  respjson.Field
 		raw  string
 	} `json:"-"`
 }
@@ -13390,18 +15325,30 @@ func BetaResponseInputContentParamOfInputImage(detail BetaResponseInputImageDeta
 	return BetaResponseInputContentUnionParam{OfInputImage: &inputImage}
 }
 
+func BetaResponseInputContentParamOfInputVideoReference(execution BetaResponseReturnedVideoReferenceExecution) BetaResponseInputContentUnionParam {
+	var inputVideoReference BetaResponseReturnedVideoReferenceParam
+	inputVideoReference.Execution = execution
+	return BetaResponseInputContentUnionParam{OfInputVideoReference: &inputVideoReference}
+}
+
 // Only one field can be non-zero.
 //
 // Use [param.IsOmitted] to confirm if a field is set.
 type BetaResponseInputContentUnionParam struct {
-	OfInputText  *BetaResponseInputTextParam  `json:",omitzero,inline"`
-	OfInputImage *BetaResponseInputImageParam `json:",omitzero,inline"`
-	OfInputFile  *BetaResponseInputFileParam  `json:",omitzero,inline"`
+	OfInputText           *BetaResponseInputTextParam              `json:",omitzero,inline"`
+	OfInputImage          *BetaResponseInputImageParam             `json:",omitzero,inline"`
+	OfInputFile           *BetaResponseInputFileParam              `json:",omitzero,inline"`
+	OfInputAudio          *BetaResponseReturnedInputAudioParam     `json:",omitzero,inline"`
+	OfInputVideoReference *BetaResponseReturnedVideoReferenceParam `json:",omitzero,inline"`
 	paramUnion
 }
 
 func (u BetaResponseInputContentUnionParam) MarshalJSON() ([]byte, error) {
-	return param.MarshalUnion(u, u.OfInputText, u.OfInputImage, u.OfInputFile)
+	return param.MarshalUnion(u, u.OfInputText,
+		u.OfInputImage,
+		u.OfInputFile,
+		u.OfInputAudio,
+		u.OfInputVideoReference)
 }
 func (u *BetaResponseInputContentUnionParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
@@ -13448,12 +15395,48 @@ func (u BetaResponseInputContentUnionParam) GetFilename() *string {
 }
 
 // Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseInputContentUnionParam) GetAudioURL() *string {
+	if vt := u.OfInputAudio; vt != nil && vt.AudioURL.Valid() {
+		return &vt.AudioURL.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseInputContentUnionParam) GetFormat() *BetaResponseReturnedInputAudioFormatParam {
+	if vt := u.OfInputAudio; vt != nil {
+		return &vt.Format
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseInputContentUnionParam) GetExecution() *string {
+	if vt := u.OfInputVideoReference; vt != nil {
+		return (*string)(&vt.Execution)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseInputContentUnionParam) GetVideoID() *string {
+	if vt := u.OfInputVideoReference; vt != nil && vt.VideoID.Valid() {
+		return &vt.VideoID.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
 func (u BetaResponseInputContentUnionParam) GetType() *string {
 	if vt := u.OfInputText; vt != nil {
 		return (*string)(&vt.Type)
 	} else if vt := u.OfInputImage; vt != nil {
 		return (*string)(&vt.Type)
 	} else if vt := u.OfInputFile; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfInputAudio; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfInputVideoReference; vt != nil {
 		return (*string)(&vt.Type)
 	}
 	return nil
@@ -13475,6 +15458,10 @@ func (u BetaResponseInputContentUnionParam) GetFileID() *string {
 		return &vt.FileID.Value
 	} else if vt := u.OfInputFile; vt != nil && vt.FileID.Valid() {
 		return &vt.FileID.Value
+	} else if vt := u.OfInputAudio; vt != nil && vt.FileID.Valid() {
+		return &vt.FileID.Value
+	} else if vt := u.OfInputVideoReference; vt != nil && vt.FileID.Valid() {
+		return &vt.FileID.Value
 	}
 	return nil
 }
@@ -13489,13 +15476,19 @@ func (u BetaResponseInputContentUnionParam) GetPromptCacheBreakpoint() (res beta
 		res.any = &vt.PromptCacheBreakpoint
 	} else if vt := u.OfInputFile; vt != nil {
 		res.any = &vt.PromptCacheBreakpoint
+	} else if vt := u.OfInputAudio; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	} else if vt := u.OfInputVideoReference; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
 	}
 	return
 }
 
 // Can have the runtime types [*BetaResponseInputTextPromptCacheBreakpointParam],
 // [*BetaResponseInputImagePromptCacheBreakpointParam],
-// [*BetaResponseInputFilePromptCacheBreakpointParam]
+// [*BetaResponseInputFilePromptCacheBreakpointParam],
+// [*BetaResponseReturnedInputAudioPromptCacheBreakpointParam],
+// [*BetaResponseReturnedVideoReferencePromptCacheBreakpointParam]
 type betaResponseInputContentUnionParamPromptCacheBreakpoint struct{ any }
 
 // Use the following switch statement to get the type of the union:
@@ -13504,6 +15497,8 @@ type betaResponseInputContentUnionParamPromptCacheBreakpoint struct{ any }
 //	case *openai.BetaResponseInputTextPromptCacheBreakpointParam:
 //	case *openai.BetaResponseInputImagePromptCacheBreakpointParam:
 //	case *openai.BetaResponseInputFilePromptCacheBreakpointParam:
+//	case *openai.BetaResponseReturnedInputAudioPromptCacheBreakpointParam:
+//	case *openai.BetaResponseReturnedVideoReferencePromptCacheBreakpointParam:
 //	default:
 //	    fmt.Errorf("not present")
 //	}
@@ -13518,6 +15513,27 @@ func (u betaResponseInputContentUnionParamPromptCacheBreakpoint) GetMode() *stri
 		return (*string)(&vt.Mode)
 	case *BetaResponseInputFilePromptCacheBreakpointParam:
 		return (*string)(&vt.Mode)
+	case *BetaResponseReturnedInputAudioPromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	case *BetaResponseReturnedVideoReferencePromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u betaResponseInputContentUnionParamPromptCacheBreakpoint) GetTtl() *string {
+	switch vt := u.any.(type) {
+	case *BetaResponseInputTextPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *BetaResponseInputImagePromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *BetaResponseInputFilePromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *BetaResponseReturnedInputAudioPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *BetaResponseReturnedVideoReferencePromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
 	}
 	return nil
 }
@@ -13528,6 +15544,8 @@ func init() {
 		apijson.Discriminator[BetaResponseInputTextParam]("input_text"),
 		apijson.Discriminator[BetaResponseInputImageParam]("input_image"),
 		apijson.Discriminator[BetaResponseInputFileParam]("input_file"),
+		apijson.Discriminator[BetaResponseReturnedInputAudioParam]("input_audio"),
+		apijson.Discriminator[BetaResponseReturnedVideoReferenceParam]("input_video_reference"),
 	)
 }
 
@@ -13551,9 +15569,9 @@ type BetaResponseInputFile struct {
 	FileURL string `json:"file_url" format:"uri"`
 	// The name of the file to be sent to the model.
 	Filename string `json:"filename"`
-	// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-	// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-	// token block.
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
 	PromptCacheBreakpoint BetaResponseInputFilePromptCacheBreakpoint `json:"prompt_cache_breakpoint"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -13597,15 +15615,20 @@ const (
 	BetaResponseInputFileDetailHigh BetaResponseInputFileDetail = "high"
 )
 
-// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-// token block.
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
 type BetaResponseInputFilePromptCacheBreakpoint struct {
 	// The breakpoint mode. Always `explicit`.
 	Mode constant.Explicit `json:"mode" default:"explicit"`
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Mode        respjson.Field
+		Ttl         respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -13637,9 +15660,9 @@ type BetaResponseInputFileParam struct {
 	//
 	// Any of "auto", "low", "high".
 	Detail BetaResponseInputFileDetail `json:"detail,omitzero"`
-	// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-	// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-	// token block.
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
 	PromptCacheBreakpoint BetaResponseInputFilePromptCacheBreakpointParam `json:"prompt_cache_breakpoint,omitzero"`
 	// The type of the input item. Always `input_file`.
 	//
@@ -13662,13 +15685,17 @@ func NewBetaResponseInputFilePromptCacheBreakpointParam() BetaResponseInputFileP
 	}
 }
 
-// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-// token block.
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
 //
-// This struct has a constant value, construct it with
-// [NewBetaResponseInputFilePromptCacheBreakpointParam].
+// Use [NewBetaResponseInputFilePromptCacheBreakpointParam] to initialize the
+// constant fields.
 type BetaResponseInputFilePromptCacheBreakpointParam struct {
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl,omitzero"`
 	// The breakpoint mode. Always `explicit`.
 	Mode constant.Explicit `json:"mode" default:"explicit"`
 	paramObj
@@ -13680,6 +15707,12 @@ func (r BetaResponseInputFilePromptCacheBreakpointParam) MarshalJSON() (data []b
 }
 func (r *BetaResponseInputFilePromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaResponseInputFilePromptCacheBreakpointParam](
+		"ttl", "30m", "12h",
+	)
 }
 
 // A file input to the model.
@@ -13702,9 +15735,9 @@ type BetaResponseInputFileContent struct {
 	FileURL string `json:"file_url" api:"nullable" format:"uri"`
 	// The name of the file to be sent to the model.
 	Filename string `json:"filename" api:"nullable"`
-	// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-	// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-	// token block.
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
 	PromptCacheBreakpoint BetaResponseInputFileContentPromptCacheBreakpoint `json:"prompt_cache_breakpoint" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -13749,15 +15782,20 @@ const (
 	BetaResponseInputFileContentDetailHigh BetaResponseInputFileContentDetail = "high"
 )
 
-// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-// token block.
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
 type BetaResponseInputFileContentPromptCacheBreakpoint struct {
 	// The breakpoint mode. Always `explicit`.
 	Mode constant.Explicit `json:"mode" default:"explicit"`
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Mode        respjson.Field
+		Ttl         respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -13781,9 +15819,9 @@ type BetaResponseInputFileContentParam struct {
 	FileURL param.Opt[string] `json:"file_url,omitzero" format:"uri"`
 	// The name of the file to be sent to the model.
 	Filename param.Opt[string] `json:"filename,omitzero"`
-	// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-	// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-	// token block.
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
 	PromptCacheBreakpoint BetaResponseInputFileContentPromptCacheBreakpointParam `json:"prompt_cache_breakpoint,omitzero"`
 	// The detail level of the file to be sent to the model. Use `auto` to let the
 	// system select the detail level; for GPT-5.6 and later models, `auto` uses
@@ -13814,13 +15852,17 @@ func NewBetaResponseInputFileContentPromptCacheBreakpointParam() BetaResponseInp
 	}
 }
 
-// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-// token block.
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
 //
-// This struct has a constant value, construct it with
-// [NewBetaResponseInputFileContentPromptCacheBreakpointParam].
+// Use [NewBetaResponseInputFileContentPromptCacheBreakpointParam] to initialize
+// the constant fields.
 type BetaResponseInputFileContentPromptCacheBreakpointParam struct {
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl,omitzero"`
 	// The breakpoint mode. Always `explicit`.
 	Mode constant.Explicit `json:"mode" default:"explicit"`
 	paramObj
@@ -13832,6 +15874,12 @@ func (r BetaResponseInputFileContentPromptCacheBreakpointParam) MarshalJSON() (d
 }
 func (r *BetaResponseInputFileContentPromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaResponseInputFileContentPromptCacheBreakpointParam](
+		"ttl", "30m", "12h",
+	)
 }
 
 // An image input to the model. Learn about
@@ -13849,9 +15897,9 @@ type BetaResponseInputImage struct {
 	// The URL of the image to be sent to the model. A fully qualified URL or base64
 	// encoded image in a data URL.
 	ImageURL string `json:"image_url" api:"nullable" format:"uri"`
-	// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-	// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-	// token block.
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
 	PromptCacheBreakpoint BetaResponseInputImagePromptCacheBreakpoint `json:"prompt_cache_breakpoint"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -13891,15 +15939,20 @@ const (
 	BetaResponseInputImageDetailOriginal BetaResponseInputImageDetail = "original"
 )
 
-// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-// token block.
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
 type BetaResponseInputImagePromptCacheBreakpoint struct {
 	// The breakpoint mode. Always `explicit`.
 	Mode constant.Explicit `json:"mode" default:"explicit"`
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Mode        respjson.Field
+		Ttl         respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -13926,9 +15979,9 @@ type BetaResponseInputImageParam struct {
 	// The URL of the image to be sent to the model. A fully qualified URL or base64
 	// encoded image in a data URL.
 	ImageURL param.Opt[string] `json:"image_url,omitzero" format:"uri"`
-	// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-	// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-	// token block.
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
 	PromptCacheBreakpoint BetaResponseInputImagePromptCacheBreakpointParam `json:"prompt_cache_breakpoint,omitzero"`
 	// The type of the input item. Always `input_image`.
 	//
@@ -13951,13 +16004,17 @@ func NewBetaResponseInputImagePromptCacheBreakpointParam() BetaResponseInputImag
 	}
 }
 
-// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-// token block.
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
 //
-// This struct has a constant value, construct it with
-// [NewBetaResponseInputImagePromptCacheBreakpointParam].
+// Use [NewBetaResponseInputImagePromptCacheBreakpointParam] to initialize the
+// constant fields.
 type BetaResponseInputImagePromptCacheBreakpointParam struct {
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl,omitzero"`
 	// The breakpoint mode. Always `explicit`.
 	Mode constant.Explicit `json:"mode" default:"explicit"`
 	paramObj
@@ -13969,6 +16026,12 @@ func (r BetaResponseInputImagePromptCacheBreakpointParam) MarshalJSON() (data []
 }
 func (r *BetaResponseInputImagePromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaResponseInputImagePromptCacheBreakpointParam](
+		"ttl", "30m", "12h",
+	)
 }
 
 // An image input to the model. Learn about
@@ -13986,9 +16049,9 @@ type BetaResponseInputImageContent struct {
 	// The URL of the image to be sent to the model. A fully qualified URL or base64
 	// encoded image in a data URL.
 	ImageURL string `json:"image_url" api:"nullable" format:"uri"`
-	// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-	// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-	// token block.
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
 	PromptCacheBreakpoint BetaResponseInputImageContentPromptCacheBreakpoint `json:"prompt_cache_breakpoint" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -14029,15 +16092,20 @@ const (
 	BetaResponseInputImageContentDetailOriginal BetaResponseInputImageContentDetail = "original"
 )
 
-// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-// token block.
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
 type BetaResponseInputImageContentPromptCacheBreakpoint struct {
 	// The breakpoint mode. Always `explicit`.
 	Mode constant.Explicit `json:"mode" default:"explicit"`
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Mode        respjson.Field
+		Ttl         respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -14064,9 +16132,9 @@ type BetaResponseInputImageContentParam struct {
 	//
 	// Any of "low", "high", "auto", "original".
 	Detail BetaResponseInputImageContentDetail `json:"detail,omitzero"`
-	// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-	// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-	// token block.
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
 	PromptCacheBreakpoint BetaResponseInputImageContentPromptCacheBreakpointParam `json:"prompt_cache_breakpoint,omitzero"`
 	// The type of the input item. Always `input_image`.
 	//
@@ -14089,13 +16157,17 @@ func NewBetaResponseInputImageContentPromptCacheBreakpointParam() BetaResponseIn
 	}
 }
 
-// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-// token block.
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
 //
-// This struct has a constant value, construct it with
-// [NewBetaResponseInputImageContentPromptCacheBreakpointParam].
+// Use [NewBetaResponseInputImageContentPromptCacheBreakpointParam] to initialize
+// the constant fields.
 type BetaResponseInputImageContentPromptCacheBreakpointParam struct {
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl,omitzero"`
 	// The breakpoint mode. Always `explicit`.
 	Mode constant.Explicit `json:"mode" default:"explicit"`
 	paramObj
@@ -14107,6 +16179,12 @@ func (r BetaResponseInputImageContentPromptCacheBreakpointParam) MarshalJSON() (
 }
 func (r *BetaResponseInputImageContentPromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaResponseInputImageContentPromptCacheBreakpointParam](
+		"ttl", "30m", "12h",
+	)
 }
 
 // BetaResponseInputItemUnion contains all possible properties and values from
@@ -14121,7 +16199,9 @@ func (r *BetaResponseInputImageContentPromptCacheBreakpointParam) UnmarshalJSON(
 // [BetaResponseToolSearchOutputItemParamResp],
 // [BetaResponseInputItemAdditionalTools],
 // [BetaResponseConfigurationUpdateItemParamResp], [BetaResponseReasoningItem],
-// [BetaResponseCompactionItemParamResp],
+// [BetaResponseReasoningDeadlineParamResp],
+// [BetaResponseCurrentTimeReminderParamResp], [BetaResponseClockCallParamResp],
+// [BetaResponseClockCallOutputParamResp], [BetaResponseCompactionItemParamResp],
 // [BetaResponseInputItemImageGenerationCall],
 // [BetaResponseCodeInterpreterToolCall], [BetaResponseInputItemLocalShellCall],
 // [BetaResponseInputItemLocalShellCallOutput], [BetaResponseInputItemShellCall],
@@ -14149,7 +16229,8 @@ type BetaResponseInputItemUnion struct {
 	// "computer_call_output", "web_search_call", "function_call",
 	// "function_call_output", "agent_message", "multi_agent_call",
 	// "multi_agent_call_output", "tool_search_call", "tool_search_output",
-	// "additional_tools", "configuration_update", "reasoning", "compaction",
+	// "additional_tools", "configuration_update", "reasoning", "reasoning_deadline",
+	// "current_time_reminder", "clock_call", "clock_call_output", "compaction",
 	// "image_generation_call", "code_interpreter_call", "local_shell_call",
 	// "local_shell_call_output", "shell_call", "shell_call_output",
 	// "apply_patch_call", "apply_patch_call_output", "mcp_list_tools",
@@ -14206,7 +16287,7 @@ type BetaResponseInputItemUnion struct {
 	Actions BetaComputerActionList `json:"actions"`
 	// This field is a union of [BetaResponseComputerToolCallOutputScreenshot],
 	// [BetaResponseInputItemFunctionCallOutputOutputUnion],
-	// [[]BetaResponseInputItemMultiAgentCallOutputOutput], [string],
+	// [[]BetaResponseInputItemMultiAgentCallOutputOutput], [string], [string],
 	// [[]BetaResponseFunctionShellCallOutputContent], [string], [string],
 	// [BetaResponseCustomToolCallOutputOutputUnion]
 	Output BetaResponseInputItemUnionOutput `json:"output"`
@@ -14236,10 +16317,17 @@ type BetaResponseInputItemUnion struct {
 	Tools BetaResponseInputItemUnionTools `json:"tools"`
 	// This field is from variant [BetaResponseConfigurationUpdateItemParamResp].
 	Reasoning BetaResponseConfigurationUpdateItemParamReasoningResp `json:"reasoning"`
+	// This field is from variant [BetaResponseConfigurationUpdateItemParamResp].
+	Text BetaResponseConfigurationUpdateItemParamTextResp `json:"text"`
 	// This field is from variant [BetaResponseReasoningItem].
 	Summary          []BetaResponseReasoningItemSummary `json:"summary"`
 	EncryptedContent string                             `json:"encrypted_content"`
-	Result           string                             `json:"result"`
+	// This field is from variant [BetaResponseReasoningDeadlineParamResp].
+	Deadline string `json:"deadline"`
+	Reason   string `json:"reason"`
+	// This field is from variant [BetaResponseCurrentTimeReminderParamResp].
+	CurrentTime string `json:"current_time"`
+	Result      string `json:"result"`
 	// This field is from variant [BetaResponseInputItemImageGenerationCall].
 	Background string `json:"background"`
 	// This field is from variant [BetaResponseInputItemImageGenerationCall].
@@ -14250,7 +16338,9 @@ type BetaResponseInputItemUnion struct {
 	RevisedPrompt string `json:"revised_prompt"`
 	// This field is from variant [BetaResponseInputItemImageGenerationCall].
 	Size string `json:"size"`
-	Code string `json:"code"`
+	// This field is from variant [BetaResponseInputItemImageGenerationCall].
+	SvgUsage BetaResponseInputItemImageGenerationCallSvgUsage `json:"svg_usage"`
+	Code     string                                           `json:"code"`
 	// This field is from variant [BetaResponseCodeInterpreterToolCall].
 	ContainerID string `json:"container_id"`
 	// This field is from variant [BetaResponseCodeInterpreterToolCall].
@@ -14267,8 +16357,6 @@ type BetaResponseInputItemUnion struct {
 	ApprovalRequestID string                          `json:"approval_request_id"`
 	// This field is from variant [BetaResponseInputItemMcpApprovalResponse].
 	Approve bool `json:"approve"`
-	// This field is from variant [BetaResponseInputItemMcpApprovalResponse].
-	Reason string `json:"reason"`
 	// This field is from variant [BetaResponseCustomToolCall].
 	Input string `json:"input"`
 	// This field is from variant [BetaResponseInputItemProgram].
@@ -14299,14 +16387,19 @@ type BetaResponseInputItemUnion struct {
 		Execution                respjson.Field
 		Tools                    respjson.Field
 		Reasoning                respjson.Field
+		Text                     respjson.Field
 		Summary                  respjson.Field
 		EncryptedContent         respjson.Field
+		Deadline                 respjson.Field
+		Reason                   respjson.Field
+		CurrentTime              respjson.Field
 		Result                   respjson.Field
 		Background               respjson.Field
 		OutputFormat             respjson.Field
 		Quality                  respjson.Field
 		RevisedPrompt            respjson.Field
 		Size                     respjson.Field
+		SvgUsage                 respjson.Field
 		Code                     respjson.Field
 		ContainerID              respjson.Field
 		Outputs                  respjson.Field
@@ -14317,7 +16410,6 @@ type BetaResponseInputItemUnion struct {
 		Error                    respjson.Field
 		ApprovalRequestID        respjson.Field
 		Approve                  respjson.Field
-		Reason                   respjson.Field
 		Input                    respjson.Field
 		Fingerprint              respjson.Field
 		raw                      string
@@ -14348,6 +16440,10 @@ func (BetaResponseToolSearchOutputItemParamResp) implBetaResponseInputItemUnion(
 func (BetaResponseInputItemAdditionalTools) implBetaResponseInputItemUnion()         {}
 func (BetaResponseConfigurationUpdateItemParamResp) implBetaResponseInputItemUnion() {}
 func (BetaResponseReasoningItem) implBetaResponseInputItemUnion()                    {}
+func (BetaResponseReasoningDeadlineParamResp) implBetaResponseInputItemUnion()       {}
+func (BetaResponseCurrentTimeReminderParamResp) implBetaResponseInputItemUnion()     {}
+func (BetaResponseClockCallParamResp) implBetaResponseInputItemUnion()               {}
+func (BetaResponseClockCallOutputParamResp) implBetaResponseInputItemUnion()         {}
 func (BetaResponseCompactionItemParamResp) implBetaResponseInputItemUnion()          {}
 func (BetaResponseInputItemImageGenerationCall) implBetaResponseInputItemUnion()     {}
 func (BetaResponseCodeInterpreterToolCall) implBetaResponseInputItemUnion()          {}
@@ -14388,6 +16484,10 @@ func (BetaResponseInputItemProgramOutput) implBetaResponseInputItemUnion()      
 //	case openai.BetaResponseInputItemAdditionalTools:
 //	case openai.BetaResponseConfigurationUpdateItemParamResp:
 //	case openai.BetaResponseReasoningItem:
+//	case openai.BetaResponseReasoningDeadlineParamResp:
+//	case openai.BetaResponseCurrentTimeReminderParamResp:
+//	case openai.BetaResponseClockCallParamResp:
+//	case openai.BetaResponseClockCallOutputParamResp:
 //	case openai.BetaResponseCompactionItemParamResp:
 //	case openai.BetaResponseInputItemImageGenerationCall:
 //	case openai.BetaResponseCodeInterpreterToolCall:
@@ -14442,6 +16542,14 @@ func (u BetaResponseInputItemUnion) AsAny() anyBetaResponseInputItem {
 		return u.AsConfigurationUpdate()
 	case "reasoning":
 		return u.AsReasoning()
+	case "reasoning_deadline":
+		return u.AsReasoningDeadline()
+	case "current_time_reminder":
+		return u.AsCurrentTimeReminder()
+	case "clock_call":
+		return u.AsClockCall()
+	case "clock_call_output":
+		return u.AsClockCallOutput()
 	case "compaction":
 		return u.AsCompaction()
 	case "image_generation_call":
@@ -14565,6 +16673,26 @@ func (u BetaResponseInputItemUnion) AsConfigurationUpdate() (v BetaResponseConfi
 }
 
 func (u BetaResponseInputItemUnion) AsReasoning() (v BetaResponseReasoningItem) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaResponseInputItemUnion) AsReasoningDeadline() (v BetaResponseReasoningDeadlineParamResp) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaResponseInputItemUnion) AsCurrentTimeReminder() (v BetaResponseCurrentTimeReminderParamResp) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaResponseInputItemUnion) AsClockCall() (v BetaResponseClockCallParamResp) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaResponseInputItemUnion) AsClockCallOutput() (v BetaResponseClockCallOutputParamResp) {
 	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -15504,8 +17632,10 @@ func (r *BetaResponseInputItemAgentMessageContentUnion) UnmarshalJSON(data []byt
 type BetaResponseInputItemAgentMessageContentUnionPromptCacheBreakpoint struct {
 	// This field is from variant [BetaResponseInputTextContentPromptCacheBreakpoint].
 	Mode constant.Explicit `json:"mode"`
+	Ttl  string            `json:"ttl"`
 	JSON struct {
 		Mode respjson.Field
+		Ttl  respjson.Field
 		raw  string
 	} `json:"-"`
 }
@@ -16009,7 +18139,7 @@ type BetaResponseInputItemImageGenerationCall struct {
 	Error BetaResponseInputItemImageGenerationCallError `json:"error"`
 	// The output format used for generation.
 	//
-	// Any of "png", "webp", "jpeg".
+	// Any of "png", "webp", "jpeg", "gif", "svg".
 	OutputFormat string `json:"output_format" api:"nullable"`
 	// The quality of the image generated by the image generation tool call. One of
 	// `low`, `medium`, `high`, `xhigh`, `max`, or `auto`.
@@ -16019,7 +18149,8 @@ type BetaResponseInputItemImageGenerationCall struct {
 	// The prompt that was used after any model prompt rewriting.
 	RevisedPrompt string `json:"revised_prompt" api:"nullable"`
 	// The image dimensions as a `WIDTHxHEIGHT` string, for example `1536x864`.
-	Size string `json:"size" api:"nullable"`
+	Size     string                                           `json:"size" api:"nullable"`
+	SvgUsage BetaResponseInputItemImageGenerationCallSvgUsage `json:"svg_usage"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID            respjson.Field
@@ -16034,6 +18165,7 @@ type BetaResponseInputItemImageGenerationCall struct {
 		Quality       respjson.Field
 		RevisedPrompt respjson.Field
 		Size          respjson.Field
+		SvgUsage      respjson.Field
 		ExtraFields   map[string]respjson.Field
 		raw           string
 	} `json:"-"`
@@ -16115,6 +18247,30 @@ func (r BetaResponseInputItemImageGenerationCallErrorModerationDetails) RawJSON(
 	return r.JSON.raw
 }
 func (r *BetaResponseInputItemImageGenerationCallErrorModerationDetails) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type BetaResponseInputItemImageGenerationCallSvgUsage struct {
+	InputTokens     int64  `json:"input_tokens" api:"required"`
+	Model           string `json:"model" api:"required"`
+	OutputTokens    int64  `json:"output_tokens" api:"required"`
+	ReasoningTokens int64  `json:"reasoning_tokens" api:"required"`
+	TotalTokens     int64  `json:"total_tokens" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		InputTokens     respjson.Field
+		Model           respjson.Field
+		OutputTokens    respjson.Field
+		ReasoningTokens respjson.Field
+		TotalTokens     respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseInputItemImageGenerationCallSvgUsage) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseInputItemImageGenerationCallSvgUsage) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -17404,11 +19560,14 @@ func (r *BetaResponseInputItemMcpCallAgent) UnmarshalJSON(data []byte) error {
 type BetaResponseInputItemCompactionTrigger struct {
 	// The type of the item. Always `compaction_trigger`.
 	Type constant.CompactionTrigger `json:"type" default:"compaction_trigger"`
+	// The unique ID of this compaction trigger.
+	ID string `json:"id" api:"nullable"`
 	// The agent that produced this item.
 	Agent BetaResponseInputItemCompactionTriggerAgent `json:"agent" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Type        respjson.Field
+		ID          respjson.Field
 		Agent       respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
@@ -17716,6 +19875,36 @@ func BetaResponseInputItemParamOfReasoning(id string, summary []BetaResponseReas
 	return BetaResponseInputItemUnionParam{OfReasoning: &reasoning}
 }
 
+func BetaResponseInputItemParamOfReasoningDeadline(deadline string, id string, reason BetaResponseReasoningDeadlineParamReason) BetaResponseInputItemUnionParam {
+	var reasoningDeadline BetaResponseReasoningDeadlineParam
+	reasoningDeadline.Deadline = deadline
+	reasoningDeadline.ID = id
+	reasoningDeadline.Reason = reason
+	return BetaResponseInputItemUnionParam{OfReasoningDeadline: &reasoningDeadline}
+}
+
+func BetaResponseInputItemParamOfCurrentTimeReminder(currentTime string, id string) BetaResponseInputItemUnionParam {
+	var currentTimeReminder BetaResponseCurrentTimeReminderParam
+	currentTimeReminder.CurrentTime = currentTime
+	currentTimeReminder.ID = id
+	return BetaResponseInputItemUnionParam{OfCurrentTimeReminder: &currentTimeReminder}
+}
+
+func BetaResponseInputItemParamOfClockCall(callID string, id string) BetaResponseInputItemUnionParam {
+	var clockCall BetaResponseClockCallParam
+	clockCall.CallID = callID
+	clockCall.ID = id
+	return BetaResponseInputItemUnionParam{OfClockCall: &clockCall}
+}
+
+func BetaResponseInputItemParamOfClockCallOutput(callID string, id string, output string) BetaResponseInputItemUnionParam {
+	var clockCallOutput BetaResponseClockCallOutputParam
+	clockCallOutput.CallID = callID
+	clockCallOutput.ID = id
+	clockCallOutput.Output = output
+	return BetaResponseInputItemUnionParam{OfClockCallOutput: &clockCallOutput}
+}
+
 func BetaResponseInputItemParamOfCompaction(encryptedContent string) BetaResponseInputItemUnionParam {
 	var compaction BetaResponseCompactionItemParam
 	compaction.EncryptedContent = encryptedContent
@@ -17839,6 +20028,10 @@ type BetaResponseInputItemUnionParam struct {
 	OfAdditionalTools      *BetaResponseInputItemAdditionalToolsParam      `json:",omitzero,inline"`
 	OfConfigurationUpdate  *BetaResponseConfigurationUpdateItemParam       `json:",omitzero,inline"`
 	OfReasoning            *BetaResponseReasoningItemParam                 `json:",omitzero,inline"`
+	OfReasoningDeadline    *BetaResponseReasoningDeadlineParam             `json:",omitzero,inline"`
+	OfCurrentTimeReminder  *BetaResponseCurrentTimeReminderParam           `json:",omitzero,inline"`
+	OfClockCall            *BetaResponseClockCallParam                     `json:",omitzero,inline"`
+	OfClockCallOutput      *BetaResponseClockCallOutputParam               `json:",omitzero,inline"`
 	OfCompaction           *BetaResponseCompactionItemParam                `json:",omitzero,inline"`
 	OfImageGenerationCall  *BetaResponseInputItemImageGenerationCallParam  `json:",omitzero,inline"`
 	OfCodeInterpreterCall  *BetaResponseCodeInterpreterToolCallParam       `json:",omitzero,inline"`
@@ -17879,6 +20072,10 @@ func (u BetaResponseInputItemUnionParam) MarshalJSON() ([]byte, error) {
 		u.OfAdditionalTools,
 		u.OfConfigurationUpdate,
 		u.OfReasoning,
+		u.OfReasoningDeadline,
+		u.OfCurrentTimeReminder,
+		u.OfClockCall,
+		u.OfClockCallOutput,
 		u.OfCompaction,
 		u.OfImageGenerationCall,
 		u.OfCodeInterpreterCall,
@@ -17968,9 +20165,33 @@ func (u BetaResponseInputItemUnionParam) GetReasoning() *BetaResponseConfigurati
 }
 
 // Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseInputItemUnionParam) GetText() *BetaResponseConfigurationUpdateItemParamText {
+	if vt := u.OfConfigurationUpdate; vt != nil {
+		return &vt.Text
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
 func (u BetaResponseInputItemUnionParam) GetSummary() []BetaResponseReasoningItemSummaryParam {
 	if vt := u.OfReasoning; vt != nil {
 		return vt.Summary
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseInputItemUnionParam) GetDeadline() *string {
+	if vt := u.OfReasoningDeadline; vt != nil {
+		return &vt.Deadline
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseInputItemUnionParam) GetCurrentTime() *string {
+	if vt := u.OfCurrentTimeReminder; vt != nil {
+		return &vt.CurrentTime
 	}
 	return nil
 }
@@ -18011,6 +20232,14 @@ func (u BetaResponseInputItemUnionParam) GetRevisedPrompt() *string {
 func (u BetaResponseInputItemUnionParam) GetSize() *string {
 	if vt := u.OfImageGenerationCall; vt != nil && vt.Size.Valid() {
 		return &vt.Size.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseInputItemUnionParam) GetSvgUsage() *BetaResponseInputItemImageGenerationCallSvgUsageParam {
+	if vt := u.OfImageGenerationCall; vt != nil {
+		return &vt.SvgUsage
 	}
 	return nil
 }
@@ -18059,14 +20288,6 @@ func (u BetaResponseInputItemUnionParam) GetOperation() *BetaResponseInputItemAp
 func (u BetaResponseInputItemUnionParam) GetApprove() *bool {
 	if vt := u.OfMcpApprovalResponse; vt != nil {
 		return &vt.Approve
-	}
-	return nil
-}
-
-// Returns a pointer to the underlying variant's property, if present.
-func (u BetaResponseInputItemUnionParam) GetReason() *string {
-	if vt := u.OfMcpApprovalResponse; vt != nil && vt.Reason.Valid() {
-		return &vt.Reason.Value
 	}
 	return nil
 }
@@ -18146,6 +20367,14 @@ func (u BetaResponseInputItemUnionParam) GetType() *string {
 	} else if vt := u.OfConfigurationUpdate; vt != nil {
 		return (*string)(&vt.Type)
 	} else if vt := u.OfReasoning; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfReasoningDeadline; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfCurrentTimeReminder; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfClockCall; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfClockCallOutput; vt != nil {
 		return (*string)(&vt.Type)
 	} else if vt := u.OfCompaction; vt != nil {
 		return (*string)(&vt.Type)
@@ -18269,6 +20498,14 @@ func (u BetaResponseInputItemUnionParam) GetID() *string {
 		return &vt.ID.Value
 	} else if vt := u.OfReasoning; vt != nil {
 		return (*string)(&vt.ID)
+	} else if vt := u.OfReasoningDeadline; vt != nil {
+		return (*string)(&vt.ID)
+	} else if vt := u.OfCurrentTimeReminder; vt != nil {
+		return (*string)(&vt.ID)
+	} else if vt := u.OfClockCall; vt != nil {
+		return (*string)(&vt.ID)
+	} else if vt := u.OfClockCallOutput; vt != nil {
+		return (*string)(&vt.ID)
 	} else if vt := u.OfCompaction; vt != nil && vt.ID.Valid() {
 		return &vt.ID.Value
 	} else if vt := u.OfImageGenerationCall; vt != nil {
@@ -18299,6 +20536,8 @@ func (u BetaResponseInputItemUnionParam) GetID() *string {
 		return &vt.ID.Value
 	} else if vt := u.OfCustomToolCall; vt != nil && vt.ID.Valid() {
 		return &vt.ID.Value
+	} else if vt := u.OfCompactionTrigger; vt != nil && vt.ID.Valid() {
+		return &vt.ID.Value
 	} else if vt := u.OfItemReference; vt != nil {
 		return (*string)(&vt.ID)
 	} else if vt := u.OfProgram; vt != nil {
@@ -18327,6 +20566,10 @@ func (u BetaResponseInputItemUnionParam) GetCallID() *string {
 		return &vt.CallID.Value
 	} else if vt := u.OfToolSearchOutput; vt != nil && vt.CallID.Valid() {
 		return &vt.CallID.Value
+	} else if vt := u.OfClockCall; vt != nil {
+		return (*string)(&vt.CallID)
+	} else if vt := u.OfClockCallOutput; vt != nil {
+		return (*string)(&vt.CallID)
 	} else if vt := u.OfLocalShellCall; vt != nil {
 		return (*string)(&vt.CallID)
 	} else if vt := u.OfShellCall; vt != nil {
@@ -18403,6 +20646,16 @@ func (u BetaResponseInputItemUnionParam) GetEncryptedContent() *string {
 		return &vt.EncryptedContent.Value
 	} else if vt := u.OfCompaction; vt != nil {
 		return (*string)(&vt.EncryptedContent)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseInputItemUnionParam) GetReason() *string {
+	if vt := u.OfReasoningDeadline; vt != nil {
+		return (*string)(&vt.Reason)
+	} else if vt := u.OfMcpApprovalResponse; vt != nil && vt.Reason.Valid() {
+		return &vt.Reason.Value
 	}
 	return nil
 }
@@ -18836,7 +21089,9 @@ func (u betaResponseInputItemUnionParamAction) GetQueries() []string {
 func (u betaResponseInputItemUnionParamAction) GetQuery() *string {
 	switch vt := u.any.(type) {
 	case *BetaResponseFunctionWebSearchActionSearchParam:
-		return paramutil.AddrIfPresent(vt.Query)
+		if vt.Query.Valid() {
+			return &vt.Query.Value
+		}
 	}
 	return nil
 }
@@ -18881,7 +21136,9 @@ func (u betaResponseInputItemUnionParamAction) GetEnv() map[string]string {
 func (u betaResponseInputItemUnionParamAction) GetUser() *string {
 	switch vt := u.any.(type) {
 	case *BetaResponseInputItemLocalShellCallActionParam:
-		return paramutil.AddrIfPresent(vt.User)
+		if vt.User.Valid() {
+			return &vt.User.Value
+		}
 	}
 	return nil
 }
@@ -18890,7 +21147,9 @@ func (u betaResponseInputItemUnionParamAction) GetUser() *string {
 func (u betaResponseInputItemUnionParamAction) GetWorkingDirectory() *string {
 	switch vt := u.any.(type) {
 	case *BetaResponseInputItemLocalShellCallActionParam:
-		return paramutil.AddrIfPresent(vt.WorkingDirectory)
+		if vt.WorkingDirectory.Valid() {
+			return &vt.WorkingDirectory.Value
+		}
 	}
 	return nil
 }
@@ -18908,7 +21167,9 @@ func (u betaResponseInputItemUnionParamAction) GetCommands() []string {
 func (u betaResponseInputItemUnionParamAction) GetMaxOutputLength() *int64 {
 	switch vt := u.any.(type) {
 	case *BetaResponseInputItemShellCallActionParam:
-		return paramutil.AddrIfPresent(vt.MaxOutputLength)
+		if vt.MaxOutputLength.Valid() {
+			return &vt.MaxOutputLength.Value
+		}
 	}
 	return nil
 }
@@ -18980,7 +21241,9 @@ func (u betaResponseInputItemUnionParamAction) GetY() *int64 {
 func (u betaResponseInputItemUnionParamAction) GetURL() *string {
 	switch vt := u.any.(type) {
 	case *BetaResponseFunctionWebSearchActionOpenPageParam:
-		return paramutil.AddrIfPresent(vt.URL)
+		if vt.URL.Valid() {
+			return &vt.URL.Value
+		}
 	case *BetaResponseFunctionWebSearchActionFindInPageParam:
 		return (*string)(&vt.URL)
 	}
@@ -18991,9 +21254,13 @@ func (u betaResponseInputItemUnionParamAction) GetURL() *string {
 func (u betaResponseInputItemUnionParamAction) GetTimeoutMs() *int64 {
 	switch vt := u.any.(type) {
 	case *BetaResponseInputItemLocalShellCallActionParam:
-		return paramutil.AddrIfPresent(vt.TimeoutMs)
+		if vt.TimeoutMs.Valid() {
+			return &vt.TimeoutMs.Value
+		}
 	case *BetaResponseInputItemShellCallActionParam:
-		return paramutil.AddrIfPresent(vt.TimeoutMs)
+		if vt.TimeoutMs.Valid() {
+			return &vt.TimeoutMs.Value
+		}
 	}
 	return nil
 }
@@ -19026,6 +21293,8 @@ func (u BetaResponseInputItemUnionParam) GetOutput() (res betaResponseInputItemU
 	} else if vt := u.OfFunctionCallOutput; vt != nil {
 		res.any = vt.Output.asAny()
 	} else if vt := u.OfMultiAgentCallOutput; vt != nil {
+		res.any = &vt.Output
+	} else if vt := u.OfClockCallOutput; vt != nil {
 		res.any = &vt.Output
 	} else if vt := u.OfLocalShellCallOutput; vt != nil {
 		res.any = &vt.Output
@@ -19344,6 +21613,10 @@ func init() {
 		apijson.Discriminator[BetaResponseInputItemAdditionalToolsParam]("additional_tools"),
 		apijson.Discriminator[BetaResponseConfigurationUpdateItemParam]("configuration_update"),
 		apijson.Discriminator[BetaResponseReasoningItemParam]("reasoning"),
+		apijson.Discriminator[BetaResponseReasoningDeadlineParam]("reasoning_deadline"),
+		apijson.Discriminator[BetaResponseCurrentTimeReminderParam]("current_time_reminder"),
+		apijson.Discriminator[BetaResponseClockCallParam]("clock_call"),
+		apijson.Discriminator[BetaResponseClockCallOutputParam]("clock_call_output"),
 		apijson.Discriminator[BetaResponseCompactionItemParam]("compaction"),
 		apijson.Discriminator[BetaResponseInputItemImageGenerationCallParam]("image_generation_call"),
 		apijson.Discriminator[BetaResponseCodeInterpreterToolCallParam]("code_interpreter_call"),
@@ -19437,7 +21710,7 @@ type BetaResponseInputItemComputerCallOutputParam struct {
 	// The ID of the computer tool call that produced the output.
 	CallID string `json:"call_id" api:"required"`
 	// A computer screenshot image used with the computer use tool.
-	Output BetaResponseComputerToolCallOutputScreenshotParam `json:"output,omitzero" api:"required"`
+	Output BetaResponseComputerToolCallOutputScreenshotParam `json:"output" api:"required"`
 	// The ID of the computer tool call output.
 	ID param.Opt[string] `json:"id,omitzero"`
 	// The safety checks reported by the API that have been acknowledged by the
@@ -19824,6 +22097,17 @@ func (u betaResponseInputItemAgentMessageContentUnionParamPromptCacheBreakpoint)
 		return (*string)(&vt.Mode)
 	case *BetaResponseInputImageContentPromptCacheBreakpointParam:
 		return (*string)(&vt.Mode)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u betaResponseInputItemAgentMessageContentUnionParamPromptCacheBreakpoint) GetTtl() *string {
+	switch vt := u.any.(type) {
+	case *BetaResponseInputTextContentPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *BetaResponseInputImageContentPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
 	}
 	return nil
 }
@@ -20272,7 +22556,21 @@ type BetaResponseInputItemAdditionalToolsParam struct {
 
 func (r BetaResponseInputItemAdditionalToolsParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemAdditionalToolsParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	// ToParam may preserve a raw JSON override instead of populating the
+	// typed fields. Check the tags on the actual request in either case.
+	data, err = param.MarshalObject(r, (*shadow)(&r))
+	if err != nil {
+		return nil, err
+	}
+	for _, kind := range gjson.GetBytes(data, "tools.#.type").Array() {
+		if kind.Str == "clock" {
+			return nil, fmt.Errorf("BetaResponseInputItemAdditionalToolsParam.Tools: clock is not supported here")
+		}
+		if kind.Str == "video_read" {
+			return nil, fmt.Errorf("BetaResponseInputItemAdditionalToolsParam.Tools: video_read is not supported here")
+		}
+	}
+	return data, nil
 }
 func (r *BetaResponseInputItemAdditionalToolsParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -20321,7 +22619,7 @@ type BetaResponseInputItemImageGenerationCallParam struct {
 	Background param.Opt[string] `json:"background,omitzero"`
 	// The output format used for generation.
 	//
-	// Any of "png", "webp", "jpeg".
+	// Any of "png", "webp", "jpeg", "gif", "svg".
 	OutputFormat param.Opt[string] `json:"output_format,omitzero"`
 	// The quality of the image generated by the image generation tool call. One of
 	// `low`, `medium`, `high`, `xhigh`, `max`, or `auto`.
@@ -20331,7 +22629,8 @@ type BetaResponseInputItemImageGenerationCallParam struct {
 	// The image dimensions as a `WIDTHxHEIGHT` string, for example `1536x864`.
 	Size param.Opt[string] `json:"size,omitzero"`
 	// Details of a moderation failure, when available.
-	Error BetaResponseInputItemImageGenerationCallErrorParam `json:"error,omitzero"`
+	Error    BetaResponseInputItemImageGenerationCallErrorParam    `json:"error,omitzero"`
+	SvgUsage BetaResponseInputItemImageGenerationCallSvgUsageParam `json:"svg_usage,omitzero"`
 	// The type of the image generation call. Always `image_generation_call`.
 	//
 	// This field can be elided, and will marshal its zero value as
@@ -20426,6 +22725,25 @@ func init() {
 	)
 }
 
+// The properties InputTokens, Model, OutputTokens, ReasoningTokens, TotalTokens
+// are required.
+type BetaResponseInputItemImageGenerationCallSvgUsageParam struct {
+	InputTokens     int64  `json:"input_tokens" api:"required"`
+	Model           string `json:"model" api:"required"`
+	OutputTokens    int64  `json:"output_tokens" api:"required"`
+	ReasoningTokens int64  `json:"reasoning_tokens" api:"required"`
+	TotalTokens     int64  `json:"total_tokens" api:"required"`
+	paramObj
+}
+
+func (r BetaResponseInputItemImageGenerationCallSvgUsageParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseInputItemImageGenerationCallSvgUsageParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseInputItemImageGenerationCallSvgUsageParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // A tool call to run a command on the local shell.
 //
 // The properties ID, Action, CallID, Status, Type are required.
@@ -20433,7 +22751,7 @@ type BetaResponseInputItemLocalShellCallParam struct {
 	// The unique ID of the local shell call.
 	ID string `json:"id" api:"required"`
 	// Execute a shell command on the server.
-	Action BetaResponseInputItemLocalShellCallActionParam `json:"action,omitzero" api:"required"`
+	Action BetaResponseInputItemLocalShellCallActionParam `json:"action" api:"required"`
 	// The unique ID of the local shell tool call generated by the model.
 	CallID string `json:"call_id" api:"required"`
 	// The status of the local shell call.
@@ -20567,7 +22885,7 @@ func (r *BetaResponseInputItemLocalShellCallOutputAgentParam) UnmarshalJSON(data
 // The properties Action, CallID, Type are required.
 type BetaResponseInputItemShellCallParam struct {
 	// The shell commands and limits that describe how to run the tool call.
-	Action BetaResponseInputItemShellCallActionParam `json:"action,omitzero" api:"required"`
+	Action BetaResponseInputItemShellCallActionParam `json:"action" api:"required"`
 	// The unique ID of the shell tool call generated by the model.
 	CallID string `json:"call_id" api:"required"`
 	// The unique ID of the shell tool call. Populated when this item is returned via
@@ -21601,6 +23919,8 @@ func (r *BetaResponseInputItemMcpCallAgentParam) UnmarshalJSON(data []byte) erro
 //
 // The property Type is required.
 type BetaResponseInputItemCompactionTriggerParam struct {
+	// The unique ID of this compaction trigger.
+	ID param.Opt[string] `json:"id,omitzero"`
 	// The agent that produced this item.
 	Agent BetaResponseInputItemCompactionTriggerAgentParam `json:"agent,omitzero"`
 	// The type of the item. Always `compaction_trigger`.
@@ -21782,6 +24102,9 @@ type BetaResponseInputMessageContentList []BetaResponseInputContentUnion
 
 type BetaResponseInputMessageContentListParam []BetaResponseInputContentUnionParam
 
+// A message input to the model with a role indicating instruction following
+// hierarchy. Instructions given with the `developer` or `system` role take
+// precedence over instructions given with the `user` role.
 type BetaResponseInputMessageItem struct {
 	// The unique ID of the message input.
 	ID string `json:"id" api:"required"`
@@ -21863,9 +24186,9 @@ type BetaResponseInputText struct {
 	Text string `json:"text" api:"required"`
 	// The type of the input item. Always `input_text`.
 	Type constant.InputText `json:"type" default:"input_text"`
-	// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-	// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-	// token block.
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
 	PromptCacheBreakpoint BetaResponseInputTextPromptCacheBreakpoint `json:"prompt_cache_breakpoint"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -21892,15 +24215,20 @@ func (r BetaResponseInputText) ToParam() BetaResponseInputTextParam {
 	return param.Override[BetaResponseInputTextParam](json.RawMessage(r.RawJSON()))
 }
 
-// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-// token block.
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
 type BetaResponseInputTextPromptCacheBreakpoint struct {
 	// The breakpoint mode. Always `explicit`.
 	Mode constant.Explicit `json:"mode" default:"explicit"`
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Mode        respjson.Field
+		Ttl         respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -21918,9 +24246,9 @@ func (r *BetaResponseInputTextPromptCacheBreakpoint) UnmarshalJSON(data []byte) 
 type BetaResponseInputTextParam struct {
 	// The text input to the model.
 	Text string `json:"text" api:"required"`
-	// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-	// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-	// token block.
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
 	PromptCacheBreakpoint BetaResponseInputTextPromptCacheBreakpointParam `json:"prompt_cache_breakpoint,omitzero"`
 	// The type of the input item. Always `input_text`.
 	//
@@ -21943,13 +24271,17 @@ func NewBetaResponseInputTextPromptCacheBreakpointParam() BetaResponseInputTextP
 	}
 }
 
-// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-// token block.
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
 //
-// This struct has a constant value, construct it with
-// [NewBetaResponseInputTextPromptCacheBreakpointParam].
+// Use [NewBetaResponseInputTextPromptCacheBreakpointParam] to initialize the
+// constant fields.
 type BetaResponseInputTextPromptCacheBreakpointParam struct {
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl,omitzero"`
 	// The breakpoint mode. Always `explicit`.
 	Mode constant.Explicit `json:"mode" default:"explicit"`
 	paramObj
@@ -21963,15 +24295,21 @@ func (r *BetaResponseInputTextPromptCacheBreakpointParam) UnmarshalJSON(data []b
 	return apijson.UnmarshalRoot(data, r)
 }
 
+func init() {
+	apijson.RegisterFieldValidator[BetaResponseInputTextPromptCacheBreakpointParam](
+		"ttl", "30m", "12h",
+	)
+}
+
 // A text input to the model.
 type BetaResponseInputTextContent struct {
 	// The text input to the model.
 	Text string `json:"text" api:"required"`
 	// The type of the input item. Always `input_text`.
 	Type constant.InputText `json:"type" default:"input_text"`
-	// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-	// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-	// token block.
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
 	PromptCacheBreakpoint BetaResponseInputTextContentPromptCacheBreakpoint `json:"prompt_cache_breakpoint" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -21999,15 +24337,20 @@ func (r BetaResponseInputTextContent) ToParam() BetaResponseInputTextContentPara
 	return param.Override[BetaResponseInputTextContentParam](json.RawMessage(r.RawJSON()))
 }
 
-// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-// token block.
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
 type BetaResponseInputTextContentPromptCacheBreakpoint struct {
 	// The breakpoint mode. Always `explicit`.
 	Mode constant.Explicit `json:"mode" default:"explicit"`
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Mode        respjson.Field
+		Ttl         respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -22025,9 +24368,9 @@ func (r *BetaResponseInputTextContentPromptCacheBreakpoint) UnmarshalJSON(data [
 type BetaResponseInputTextContentParam struct {
 	// The text input to the model.
 	Text string `json:"text" api:"required"`
-	// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-	// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-	// token block.
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
 	PromptCacheBreakpoint BetaResponseInputTextContentPromptCacheBreakpointParam `json:"prompt_cache_breakpoint,omitzero"`
 	// The type of the input item. Always `input_text`.
 	//
@@ -22050,13 +24393,17 @@ func NewBetaResponseInputTextContentPromptCacheBreakpointParam() BetaResponseInp
 	}
 }
 
-// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-// token block.
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
 //
-// This struct has a constant value, construct it with
-// [NewBetaResponseInputTextContentPromptCacheBreakpointParam].
+// Use [NewBetaResponseInputTextContentPromptCacheBreakpointParam] to initialize
+// the constant fields.
 type BetaResponseInputTextContentPromptCacheBreakpointParam struct {
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl,omitzero"`
 	// The breakpoint mode. Always `explicit`.
 	Mode constant.Explicit `json:"mode" default:"explicit"`
 	paramObj
@@ -22070,6 +24417,133 @@ func (r *BetaResponseInputTextContentPromptCacheBreakpointParam) UnmarshalJSON(d
 	return apijson.UnmarshalRoot(data, r)
 }
 
+func init() {
+	apijson.RegisterFieldValidator[BetaResponseInputTextContentPromptCacheBreakpointParam](
+		"ttl", "30m", "12h",
+	)
+}
+
+func BetaResponseInputVideoReferenceParamOfClient(videoID string) BetaResponseInputVideoReferenceUnionParam {
+	var client BetaResponseClientVideoReferenceParam
+	client.VideoID = videoID
+	return BetaResponseInputVideoReferenceUnionParam{OfClient: &client}
+}
+
+func BetaResponseInputVideoReferenceParamOfServer(fileID string) BetaResponseInputVideoReferenceUnionParam {
+	var server BetaResponseHostedVideoReferenceParam
+	server.FileID = fileID
+	return BetaResponseInputVideoReferenceUnionParam{OfServer: &server}
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type BetaResponseInputVideoReferenceUnionParam struct {
+	OfClient *BetaResponseClientVideoReferenceParam `json:",omitzero,inline"`
+	OfServer *BetaResponseHostedVideoReferenceParam `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u BetaResponseInputVideoReferenceUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfClient, u.OfServer)
+}
+func (u *BetaResponseInputVideoReferenceUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseInputVideoReferenceUnionParam) GetVideoID() *string {
+	if vt := u.OfClient; vt != nil {
+		return &vt.VideoID
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseInputVideoReferenceUnionParam) GetFileID() *string {
+	if vt := u.OfServer; vt != nil {
+		return &vt.FileID
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseInputVideoReferenceUnionParam) GetExecution() *string {
+	if vt := u.OfClient; vt != nil {
+		return (*string)(&vt.Execution)
+	} else if vt := u.OfServer; vt != nil {
+		return (*string)(&vt.Execution)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseInputVideoReferenceUnionParam) GetType() *string {
+	if vt := u.OfClient; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfServer; vt != nil {
+		return (*string)(&vt.Type)
+	}
+	return nil
+}
+
+// Returns a subunion which exports methods to access subproperties
+//
+// Or use AsAny() to get the underlying value
+func (u BetaResponseInputVideoReferenceUnionParam) GetPromptCacheBreakpoint() (res betaResponseInputVideoReferenceUnionParamPromptCacheBreakpoint) {
+	if vt := u.OfClient; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	} else if vt := u.OfServer; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	}
+	return
+}
+
+// Can have the runtime types
+// [*BetaResponseClientVideoReferencePromptCacheBreakpointParam],
+// [*BetaResponseHostedVideoReferencePromptCacheBreakpointParam]
+type betaResponseInputVideoReferenceUnionParamPromptCacheBreakpoint struct{ any }
+
+// Use the following switch statement to get the type of the union:
+//
+//	switch u.AsAny().(type) {
+//	case *openai.BetaResponseClientVideoReferencePromptCacheBreakpointParam:
+//	case *openai.BetaResponseHostedVideoReferencePromptCacheBreakpointParam:
+//	default:
+//	    fmt.Errorf("not present")
+//	}
+func (u betaResponseInputVideoReferenceUnionParamPromptCacheBreakpoint) AsAny() any { return u.any }
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u betaResponseInputVideoReferenceUnionParamPromptCacheBreakpoint) GetMode() *string {
+	switch vt := u.any.(type) {
+	case *BetaResponseClientVideoReferencePromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	case *BetaResponseHostedVideoReferencePromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u betaResponseInputVideoReferenceUnionParamPromptCacheBreakpoint) GetTtl() *string {
+	switch vt := u.any.(type) {
+	case *BetaResponseClientVideoReferencePromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *BetaResponseHostedVideoReferencePromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	}
+	return nil
+}
+
+func init() {
+	apijson.RegisterUnion[BetaResponseInputVideoReferenceUnionParam](
+		"execution",
+		apijson.Discriminator[BetaResponseClientVideoReferenceParam]("client"),
+		apijson.Discriminator[BetaResponseHostedVideoReferenceParam]("server"),
+	)
+}
+
 // BetaResponseItemUnion contains all possible properties and values from
 // [BetaResponseInputMessageItem], [BetaResponseOutputMessage],
 // [BetaResponseFileSearchToolCall], [BetaResponseComputerToolCall],
@@ -22079,6 +24553,8 @@ func (r *BetaResponseInputTextContentPromptCacheBreakpointParam) UnmarshalJSON(d
 // [BetaResponseItemMultiAgentCallOutput], [BetaResponseToolSearchCall],
 // [BetaResponseToolSearchOutputItem], [BetaResponseItemAdditionalTools],
 // [BetaResponseConfigurationUpdateItem], [BetaResponseReasoningItem],
+// [BetaResponseReasoningDeadline], [BetaResponseCurrentTimeReminder],
+// [BetaResponseClockCall], [BetaResponseClockCallOutput],
 // [BetaResponseItemProgram], [BetaResponseItemProgramOutput],
 // [BetaResponseCompactionItem], [BetaResponseItemImageGenerationCall],
 // [BetaResponseCodeInterpreterToolCall], [BetaResponseItemLocalShellCall],
@@ -22087,7 +24563,9 @@ func (r *BetaResponseInputTextContentPromptCacheBreakpointParam) UnmarshalJSON(d
 // [BetaResponseApplyPatchToolCallOutput], [BetaResponseItemMcpListTools],
 // [BetaResponseItemMcpApprovalRequest], [BetaResponseItemMcpApprovalResponse],
 // [BetaResponseItemMcpCall], [BetaResponseCustomToolCallItem],
-// [BetaResponseCustomToolCallOutputItem].
+// [BetaResponseCustomToolCallOutputItem], [BetaResponseVideoMetadataCall],
+// [BetaResponseVideoReadCall], [BetaResponseVideoMetadataCallOutput],
+// [BetaResponseVideoReadCallOutput].
 //
 // Use the [BetaResponseItemUnion.AsAny] method to switch on the variant.
 //
@@ -22104,13 +24582,15 @@ type BetaResponseItemUnion struct {
 	// "computer_call_output", "web_search_call", "function_call",
 	// "function_call_output", "agent_message", "multi_agent_call",
 	// "multi_agent_call_output", "tool_search_call", "tool_search_output",
-	// "additional_tools", "configuration_update", "reasoning", "program",
+	// "additional_tools", "configuration_update", "reasoning", "reasoning_deadline",
+	// "current_time_reminder", "clock_call", "clock_call_output", "program",
 	// "program_output", "compaction", "image_generation_call",
 	// "code_interpreter_call", "local_shell_call", "local_shell_call_output",
 	// "shell_call", "shell_call_output", "apply_patch_call",
 	// "apply_patch_call_output", "mcp_list_tools", "mcp_approval_request",
 	// "mcp_approval_response", "mcp_call", "custom_tool_call",
-	// "custom_tool_call_output".
+	// "custom_tool_call_output", "video_metadata_call", "video_read_call",
+	// "video_metadata_call_output", "video_read_call_output".
 	Type string `json:"type"`
 	// This field is a union of [BetaResponseInputMessageItemAgent],
 	// [BetaResponseOutputMessageAgent], [BetaResponseFileSearchToolCallAgent],
@@ -22122,6 +24602,8 @@ type BetaResponseItemUnion struct {
 	// [BetaResponseItemMultiAgentCallOutputAgent], [BetaResponseToolSearchCallAgent],
 	// [BetaResponseToolSearchOutputItemAgent], [BetaResponseItemAdditionalToolsAgent],
 	// [BetaResponseConfigurationUpdateItemAgent], [BetaResponseReasoningItemAgent],
+	// [BetaResponseReasoningDeadlineAgent], [BetaResponseCurrentTimeReminderAgent],
+	// [BetaResponseClockCallAgent], [BetaResponseClockCallOutputAgent],
 	// [BetaResponseItemProgramAgent], [BetaResponseItemProgramOutputAgent],
 	// [BetaResponseCompactionItemAgent], [BetaResponseItemImageGenerationCallAgent],
 	// [BetaResponseCodeInterpreterToolCallAgent],
@@ -22133,7 +24615,10 @@ type BetaResponseItemUnion struct {
 	// [BetaResponseApplyPatchToolCallOutputAgent],
 	// [BetaResponseItemMcpListToolsAgent], [BetaResponseItemMcpApprovalRequestAgent],
 	// [BetaResponseItemMcpApprovalResponseAgent], [BetaResponseItemMcpCallAgent],
-	// [BetaResponseCustomToolCallAgent], [BetaResponseCustomToolCallOutputAgent]
+	// [BetaResponseCustomToolCallAgent], [BetaResponseCustomToolCallOutputAgent],
+	// [BetaResponseVideoMetadataCallAgent], [BetaResponseVideoReadCallAgent],
+	// [BetaResponseVideoMetadataCallOutputAgent],
+	// [BetaResponseVideoReadCallOutputAgent]
 	Agent  BetaResponseItemUnionAgent `json:"agent"`
 	Status string                     `json:"status"`
 	// This field is from variant [BetaResponseOutputMessage].
@@ -22154,8 +24639,10 @@ type BetaResponseItemUnion struct {
 	Actions BetaComputerActionList `json:"actions"`
 	// This field is a union of [BetaResponseComputerToolCallOutputScreenshot],
 	// [BetaResponseFunctionToolCallOutputItemOutputUnion], [[]BetaResponseOutputText],
-	// [string], [[]BetaResponseFunctionShellToolCallOutputOutput], [string], [string],
-	// [BetaResponseCustomToolCallOutputOutputUnion]
+	// [string], [string], [[]BetaResponseFunctionShellToolCallOutputOutput], [string],
+	// [string], [BetaResponseCustomToolCallOutputOutputUnion],
+	// [BetaResponseVideoMetadataCallOutputOutputUnion],
+	// [BetaResponseVideoReadCallOutputOutputUnion]
 	Output BetaResponseItemUnionOutput `json:"output"`
 	// This field is from variant [BetaResponseComputerToolCallOutputItem].
 	AcknowledgedSafetyChecks []BetaResponseComputerToolCallOutputItemAcknowledgedSafetyCheck `json:"acknowledged_safety_checks"`
@@ -22184,10 +24671,17 @@ type BetaResponseItemUnion struct {
 	Tools BetaResponseItemUnionTools `json:"tools"`
 	// This field is from variant [BetaResponseConfigurationUpdateItem].
 	Reasoning BetaResponseConfigurationUpdateItemReasoning `json:"reasoning"`
+	// This field is from variant [BetaResponseConfigurationUpdateItem].
+	Text BetaResponseConfigurationUpdateItemText `json:"text"`
 	// This field is from variant [BetaResponseReasoningItem].
 	Summary          []BetaResponseReasoningItemSummary `json:"summary"`
 	EncryptedContent string                             `json:"encrypted_content"`
-	Code             string                             `json:"code"`
+	// This field is from variant [BetaResponseReasoningDeadline].
+	Deadline string `json:"deadline"`
+	Reason   string `json:"reason"`
+	// This field is from variant [BetaResponseCurrentTimeReminder].
+	CurrentTime string `json:"current_time"`
+	Code        string `json:"code"`
 	// This field is from variant [BetaResponseItemProgram].
 	Fingerprint string `json:"fingerprint"`
 	Result      string `json:"result"`
@@ -22201,6 +24695,8 @@ type BetaResponseItemUnion struct {
 	RevisedPrompt string `json:"revised_prompt"`
 	// This field is from variant [BetaResponseItemImageGenerationCall].
 	Size string `json:"size"`
+	// This field is from variant [BetaResponseItemImageGenerationCall].
+	SvgUsage BetaResponseItemImageGenerationCallSvgUsage `json:"svg_usage"`
 	// This field is from variant [BetaResponseCodeInterpreterToolCall].
 	ContainerID string `json:"container_id"`
 	// This field is from variant [BetaResponseCodeInterpreterToolCall].
@@ -22217,11 +24713,21 @@ type BetaResponseItemUnion struct {
 	ApprovalRequestID string                     `json:"approval_request_id"`
 	// This field is from variant [BetaResponseItemMcpApprovalResponse].
 	Approve bool `json:"approve"`
-	// This field is from variant [BetaResponseItemMcpApprovalResponse].
-	Reason string `json:"reason"`
 	// This field is from variant [BetaResponseCustomToolCallItem].
-	Input string `json:"input"`
-	JSON  struct {
+	Input   string `json:"input"`
+	FileID  string `json:"file_id"`
+	VideoID string `json:"video_id"`
+	// This field is from variant [BetaResponseVideoReadCall].
+	Compression float64 `json:"compression"`
+	// This field is from variant [BetaResponseVideoReadCall].
+	EndSeconds float64 `json:"end_seconds"`
+	// This field is from variant [BetaResponseVideoReadCall].
+	Frames BetaResponseVideoFrameOptions `json:"frames"`
+	// This field is from variant [BetaResponseVideoReadCall].
+	Modalities []string `json:"modalities"`
+	// This field is from variant [BetaResponseVideoReadCall].
+	StartSeconds float64 `json:"start_seconds"`
+	JSON         struct {
 		ID                       respjson.Field
 		Content                  respjson.Field
 		Role                     respjson.Field
@@ -22248,8 +24754,12 @@ type BetaResponseItemUnion struct {
 		Execution                respjson.Field
 		Tools                    respjson.Field
 		Reasoning                respjson.Field
+		Text                     respjson.Field
 		Summary                  respjson.Field
 		EncryptedContent         respjson.Field
+		Deadline                 respjson.Field
+		Reason                   respjson.Field
+		CurrentTime              respjson.Field
 		Code                     respjson.Field
 		Fingerprint              respjson.Field
 		Result                   respjson.Field
@@ -22258,6 +24768,7 @@ type BetaResponseItemUnion struct {
 		Quality                  respjson.Field
 		RevisedPrompt            respjson.Field
 		Size                     respjson.Field
+		SvgUsage                 respjson.Field
 		ContainerID              respjson.Field
 		Outputs                  respjson.Field
 		Environment              respjson.Field
@@ -22267,8 +24778,14 @@ type BetaResponseItemUnion struct {
 		Error                    respjson.Field
 		ApprovalRequestID        respjson.Field
 		Approve                  respjson.Field
-		Reason                   respjson.Field
 		Input                    respjson.Field
+		FileID                   respjson.Field
+		VideoID                  respjson.Field
+		Compression              respjson.Field
+		EndSeconds               respjson.Field
+		Frames                   respjson.Field
+		Modalities               respjson.Field
+		StartSeconds             respjson.Field
 		raw                      string
 	} `json:"-"`
 }
@@ -22295,6 +24812,10 @@ func (BetaResponseToolSearchOutputItem) implBetaResponseItemUnion()        {}
 func (BetaResponseItemAdditionalTools) implBetaResponseItemUnion()         {}
 func (BetaResponseConfigurationUpdateItem) implBetaResponseItemUnion()     {}
 func (BetaResponseReasoningItem) implBetaResponseItemUnion()               {}
+func (BetaResponseReasoningDeadline) implBetaResponseItemUnion()           {}
+func (BetaResponseCurrentTimeReminder) implBetaResponseItemUnion()         {}
+func (BetaResponseClockCall) implBetaResponseItemUnion()                   {}
+func (BetaResponseClockCallOutput) implBetaResponseItemUnion()             {}
 func (BetaResponseItemProgram) implBetaResponseItemUnion()                 {}
 func (BetaResponseItemProgramOutput) implBetaResponseItemUnion()           {}
 func (BetaResponseCompactionItem) implBetaResponseItemUnion()              {}
@@ -22312,6 +24833,10 @@ func (BetaResponseItemMcpApprovalResponse) implBetaResponseItemUnion()     {}
 func (BetaResponseItemMcpCall) implBetaResponseItemUnion()                 {}
 func (BetaResponseCustomToolCallItem) implBetaResponseItemUnion()          {}
 func (BetaResponseCustomToolCallOutputItem) implBetaResponseItemUnion()    {}
+func (BetaResponseVideoMetadataCall) implBetaResponseItemUnion()           {}
+func (BetaResponseVideoReadCall) implBetaResponseItemUnion()               {}
+func (BetaResponseVideoMetadataCallOutput) implBetaResponseItemUnion()     {}
+func (BetaResponseVideoReadCallOutput) implBetaResponseItemUnion()         {}
 
 // Use the following switch statement to find the correct variant
 //
@@ -22332,6 +24857,10 @@ func (BetaResponseCustomToolCallOutputItem) implBetaResponseItemUnion()    {}
 //	case openai.BetaResponseItemAdditionalTools:
 //	case openai.BetaResponseConfigurationUpdateItem:
 //	case openai.BetaResponseReasoningItem:
+//	case openai.BetaResponseReasoningDeadline:
+//	case openai.BetaResponseCurrentTimeReminder:
+//	case openai.BetaResponseClockCall:
+//	case openai.BetaResponseClockCallOutput:
 //	case openai.BetaResponseItemProgram:
 //	case openai.BetaResponseItemProgramOutput:
 //	case openai.BetaResponseCompactionItem:
@@ -22349,13 +24878,22 @@ func (BetaResponseCustomToolCallOutputItem) implBetaResponseItemUnion()    {}
 //	case openai.BetaResponseItemMcpCall:
 //	case openai.BetaResponseCustomToolCallItem:
 //	case openai.BetaResponseCustomToolCallOutputItem:
+//	case openai.BetaResponseVideoMetadataCall:
+//	case openai.BetaResponseVideoReadCall:
+//	case openai.BetaResponseVideoMetadataCallOutput:
+//	case openai.BetaResponseVideoReadCallOutput:
 //	default:
 //	  fmt.Errorf("no variant present")
 //	}
 func (u BetaResponseItemUnion) AsAny() anyBetaResponseItem {
 	switch u.Type {
 	case "message":
-		return u.AsOutputMessage()
+		switch u.Role {
+		case "developer", "system", "user":
+			return u.AsMessage()
+		case "assistant":
+			return u.AsOutputMessage()
+		}
 	case "file_search_call":
 		return u.AsFileSearchCall()
 	case "computer_call":
@@ -22384,6 +24922,14 @@ func (u BetaResponseItemUnion) AsAny() anyBetaResponseItem {
 		return u.AsConfigurationUpdate()
 	case "reasoning":
 		return u.AsReasoning()
+	case "reasoning_deadline":
+		return u.AsReasoningDeadline()
+	case "current_time_reminder":
+		return u.AsCurrentTimeReminder()
+	case "clock_call":
+		return u.AsClockCall()
+	case "clock_call_output":
+		return u.AsClockCallOutput()
 	case "program":
 		return u.AsProgram()
 	case "program_output":
@@ -22418,6 +24964,14 @@ func (u BetaResponseItemUnion) AsAny() anyBetaResponseItem {
 		return u.AsCustomToolCall()
 	case "custom_tool_call_output":
 		return u.AsCustomToolCallOutput()
+	case "video_metadata_call":
+		return u.AsVideoMetadataCall()
+	case "video_read_call":
+		return u.AsVideoReadCall()
+	case "video_metadata_call_output":
+		return u.AsVideoMetadataCallOutput()
+	case "video_read_call_output":
+		return u.AsVideoReadCallOutput()
 	}
 	return nil
 }
@@ -22498,6 +25052,26 @@ func (u BetaResponseItemUnion) AsConfigurationUpdate() (v BetaResponseConfigurat
 }
 
 func (u BetaResponseItemUnion) AsReasoning() (v BetaResponseReasoningItem) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaResponseItemUnion) AsReasoningDeadline() (v BetaResponseReasoningDeadline) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaResponseItemUnion) AsCurrentTimeReminder() (v BetaResponseCurrentTimeReminder) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaResponseItemUnion) AsClockCall() (v BetaResponseClockCall) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaResponseItemUnion) AsClockCallOutput() (v BetaResponseClockCallOutput) {
 	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -22583,6 +25157,26 @@ func (u BetaResponseItemUnion) AsCustomToolCall() (v BetaResponseCustomToolCallI
 }
 
 func (u BetaResponseItemUnion) AsCustomToolCallOutput() (v BetaResponseCustomToolCallOutputItem) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaResponseItemUnion) AsVideoMetadataCall() (v BetaResponseVideoMetadataCall) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaResponseItemUnion) AsVideoReadCall() (v BetaResponseVideoReadCall) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaResponseItemUnion) AsVideoMetadataCallOutput() (v BetaResponseVideoMetadataCallOutput) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaResponseItemUnion) AsVideoReadCallOutput() (v BetaResponseVideoReadCallOutput) {
 	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -22750,7 +25344,8 @@ func (r *BetaResponseItemUnionAction) UnmarshalJSON(data []byte) error {
 //
 // If the underlying value is not a json object, one of the following properties
 // will be valid: OfString OfOutputContentList OfBetaResponseOutputTextArray
-// OfBetaResponseFunctionShellToolCallOutputOutputArray]
+// OfBetaResponseFunctionShellToolCallOutputOutputArray
+// OfOutputContentListBetaResponseCustomToolCallOutputOutputOutputContentListItemUnion]
 type BetaResponseItemUnionOutput struct {
 	// This field will be present if the value is a [string] instead of an object.
 	OfString string `json:",inline"`
@@ -22764,21 +25359,50 @@ type BetaResponseItemUnionOutput struct {
 	// This field will be present if the value is a
 	// [[]BetaResponseFunctionShellToolCallOutputOutput] instead of an object.
 	OfBetaResponseFunctionShellToolCallOutputOutputArray []BetaResponseFunctionShellToolCallOutputOutput `json:",inline"`
+	// This field will be present if the value is a
+	// [[]BetaResponseCustomToolCallOutputOutputOutputContentListItemUnion] instead of
+	// an object.
+	OfOutputContentListBetaResponseCustomToolCallOutputOutputOutputContentListItemUnion []BetaResponseCustomToolCallOutputOutputOutputContentListItemUnion `json:",inline"`
 	// This field is from variant [BetaResponseComputerToolCallOutputScreenshot].
 	Type constant.ComputerScreenshot `json:"type"`
 	// This field is from variant [BetaResponseComputerToolCallOutputScreenshot].
 	FileID string `json:"file_id"`
 	// This field is from variant [BetaResponseComputerToolCallOutputScreenshot].
 	ImageURL string `json:"image_url"`
-	JSON     struct {
-		OfString                                             respjson.Field
-		OfOutputContentList                                  respjson.Field
-		OfBetaResponseOutputTextArray                        respjson.Field
-		OfBetaResponseFunctionShellToolCallOutputOutputArray respjson.Field
-		Type                                                 respjson.Field
-		FileID                                               respjson.Field
-		ImageURL                                             respjson.Field
-		raw                                                  string
+	// This field is from variant [BetaResponseVideoMetadataCallOutputOutputUnion].
+	DurationSeconds float64 `json:"duration_seconds"`
+	// This field is from variant [BetaResponseVideoMetadataCallOutputOutputUnion].
+	HasAudio bool `json:"has_audio"`
+	// This field is from variant [BetaResponseVideoMetadataCallOutputOutputUnion].
+	Height int64 `json:"height"`
+	// This field is from variant [BetaResponseVideoMetadataCallOutputOutputUnion].
+	Width int64 `json:"width"`
+	// This field is from variant [BetaResponseVideoMetadataCallOutputOutputUnion].
+	SourceFps float64 `json:"source_fps"`
+	// This field is from variant [BetaResponseVideoReadCallOutputOutputUnion].
+	Audio BetaResponseVideoMediaAudio `json:"audio"`
+	// This field is from variant [BetaResponseVideoReadCallOutputOutputUnion].
+	Frames []BetaResponseVideoMediaFrame `json:"frames"`
+	// This field is from variant [BetaResponseVideoReadCallOutputOutputUnion].
+	PromptCacheBreakpoint BetaResponseVideoMediaPromptCacheBreakpoint `json:"prompt_cache_breakpoint"`
+	JSON                  struct {
+		OfString                                                                            respjson.Field
+		OfOutputContentList                                                                 respjson.Field
+		OfBetaResponseOutputTextArray                                                       respjson.Field
+		OfBetaResponseFunctionShellToolCallOutputOutputArray                                respjson.Field
+		OfOutputContentListBetaResponseCustomToolCallOutputOutputOutputContentListItemUnion respjson.Field
+		Type                                                                                respjson.Field
+		FileID                                                                              respjson.Field
+		ImageURL                                                                            respjson.Field
+		DurationSeconds                                                                     respjson.Field
+		HasAudio                                                                            respjson.Field
+		Height                                                                              respjson.Field
+		Width                                                                               respjson.Field
+		SourceFps                                                                           respjson.Field
+		Audio                                                                               respjson.Field
+		Frames                                                                              respjson.Field
+		PromptCacheBreakpoint                                                               respjson.Field
+		raw                                                                                 string
 	} `json:"-"`
 }
 
@@ -22792,7 +25416,8 @@ func (r *BetaResponseItemUnionOutput) UnmarshalJSON(data []byte) error {
 		if decoded.JSON.OfString.Valid() ||
 			decoded.JSON.OfOutputContentList.Valid() ||
 			decoded.JSON.OfBetaResponseOutputTextArray.Valid() ||
-			decoded.JSON.OfBetaResponseFunctionShellToolCallOutputOutputArray.Valid() {
+			decoded.JSON.OfBetaResponseFunctionShellToolCallOutputOutputArray.Valid() ||
+			decoded.JSON.OfOutputContentListBetaResponseCustomToolCallOutputOutputOutputContentListItemUnion.Valid() {
 			*r = decoded
 			return nil
 		}
@@ -23141,8 +25766,10 @@ func (r *BetaResponseItemAgentMessageContentUnion) UnmarshalJSON(data []byte) er
 type BetaResponseItemAgentMessageContentUnionPromptCacheBreakpoint struct {
 	// This field is from variant [BetaResponseInputTextPromptCacheBreakpoint].
 	Mode constant.Explicit `json:"mode"`
+	Ttl  string            `json:"ttl"`
 	JSON struct {
 		Mode respjson.Field
+		Ttl  respjson.Field
 		raw  string
 	} `json:"-"`
 }
@@ -23226,9 +25853,9 @@ type BetaResponseItemAgentMessageContentComputerScreenshot struct {
 	// Specifies the event type. For a computer screenshot, this property is always set
 	// to `computer_screenshot`.
 	Type constant.ComputerScreenshot `json:"type" default:"computer_screenshot"`
-	// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-	// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-	// token block.
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
 	PromptCacheBreakpoint BetaResponseItemAgentMessageContentComputerScreenshotPromptCacheBreakpoint `json:"prompt_cache_breakpoint"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -23248,15 +25875,20 @@ func (r *BetaResponseItemAgentMessageContentComputerScreenshot) UnmarshalJSON(da
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-// token block.
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
 type BetaResponseItemAgentMessageContentComputerScreenshotPromptCacheBreakpoint struct {
 	// The breakpoint mode. Always `explicit`.
 	Mode constant.Explicit `json:"mode" default:"explicit"`
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Mode        respjson.Field
+		Ttl         respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -23594,7 +26226,7 @@ type BetaResponseItemImageGenerationCall struct {
 	Error BetaResponseItemImageGenerationCallError `json:"error"`
 	// The output format used for generation.
 	//
-	// Any of "png", "webp", "jpeg".
+	// Any of "png", "webp", "jpeg", "gif", "svg".
 	OutputFormat string `json:"output_format" api:"nullable"`
 	// The quality of the image generated by the image generation tool call. One of
 	// `low`, `medium`, `high`, `xhigh`, `max`, or `auto`.
@@ -23604,7 +26236,8 @@ type BetaResponseItemImageGenerationCall struct {
 	// The prompt that was used after any model prompt rewriting.
 	RevisedPrompt string `json:"revised_prompt" api:"nullable"`
 	// The image dimensions as a `WIDTHxHEIGHT` string, for example `1536x864`.
-	Size string `json:"size" api:"nullable"`
+	Size     string                                      `json:"size" api:"nullable"`
+	SvgUsage BetaResponseItemImageGenerationCallSvgUsage `json:"svg_usage"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID            respjson.Field
@@ -23619,6 +26252,7 @@ type BetaResponseItemImageGenerationCall struct {
 		Quality       respjson.Field
 		RevisedPrompt respjson.Field
 		Size          respjson.Field
+		SvgUsage      respjson.Field
 		ExtraFields   map[string]respjson.Field
 		raw           string
 	} `json:"-"`
@@ -23700,6 +26334,30 @@ func (r BetaResponseItemImageGenerationCallErrorModerationDetails) RawJSON() str
 	return r.JSON.raw
 }
 func (r *BetaResponseItemImageGenerationCallErrorModerationDetails) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type BetaResponseItemImageGenerationCallSvgUsage struct {
+	InputTokens     int64  `json:"input_tokens" api:"required"`
+	Model           string `json:"model" api:"required"`
+	OutputTokens    int64  `json:"output_tokens" api:"required"`
+	ReasoningTokens int64  `json:"reasoning_tokens" api:"required"`
+	TotalTokens     int64  `json:"total_tokens" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		InputTokens     respjson.Field
+		Model           respjson.Field
+		OutputTokens    respjson.Field
+		ReasoningTokens respjson.Field
+		TotalTokens     respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseItemImageGenerationCallSvgUsage) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseItemImageGenerationCallSvgUsage) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -24498,13 +27156,124 @@ func (r *BetaResponseMcpListToolsInProgressEventAgent) UnmarshalJSON(data []byte
 	return apijson.UnmarshalRoot(data, r)
 }
 
+func BetaResponseMediaInputItemParamOfUser(content []BetaResponseUserInputContentUnionParam, role BetaResponseMediaUserMessageRole) BetaResponseMediaInputItemUnionParam {
+	var user BetaResponseMediaUserMessageParam
+	user.Content = content
+	user.Role = role
+	return BetaResponseMediaInputItemUnionParam{OfUser: &user}
+}
+
+func BetaResponseMediaInputItemParamOfVideoMetadataCall(callID string, execution BetaResponseVideoMetadataCallInputExecution, id string) BetaResponseMediaInputItemUnionParam {
+	var videoMetadataCall BetaResponseVideoMetadataCallInputParam
+	videoMetadataCall.CallID = callID
+	videoMetadataCall.Execution = execution
+	videoMetadataCall.ID = id
+	return BetaResponseMediaInputItemUnionParam{OfVideoMetadataCall: &videoMetadataCall}
+}
+
+func BetaResponseMediaInputItemParamOfVideoMetadataCallOutput[
+	T BetaResponseVideoMetadataInputParam | string,
+](callID string, output T) BetaResponseMediaInputItemUnionParam {
+	var videoMetadataCallOutput BetaResponseVideoMetadataCallOutputInputParam
+	videoMetadataCallOutput.CallID = callID
+	switch v := any(output).(type) {
+	case BetaResponseVideoMetadataInputParam:
+		videoMetadataCallOutput.Output.OfResponseVideoMetadataInput = &v
+	case string:
+		videoMetadataCallOutput.Output.OfString = param.NewOpt(v)
+	}
+	return BetaResponseMediaInputItemUnionParam{OfVideoMetadataCallOutput: &videoMetadataCallOutput}
+}
+
+func BetaResponseMediaInputItemParamOfVideoReadCallOutput[
+	T BetaResponseVideoMediaInputParam | string,
+](callID string, execution BetaResponseVideoReadCallOutputInputExecution, output T) BetaResponseMediaInputItemUnionParam {
+	var videoReadCallOutput BetaResponseVideoReadCallOutputInputParam
+	videoReadCallOutput.CallID = callID
+	videoReadCallOutput.Execution = execution
+	switch v := any(output).(type) {
+	case BetaResponseVideoMediaInputParam:
+		videoReadCallOutput.Output.OfBetaResponseVideoMediaInput = &v
+	case string:
+		videoReadCallOutput.Output.OfString = param.NewOpt(v)
+	}
+	return BetaResponseMediaInputItemUnionParam{OfVideoReadCallOutput: &videoReadCallOutput}
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type BetaResponseMediaInputItemUnionParam struct {
+	OfUser                       *BetaResponseMediaUserMessageParam             `json:",omitzero,inline"`
+	OfBetaResponseInputItemUnion *BetaResponseInputItemUnionParam               `json:",omitzero,inline"`
+	OfVideoMetadataCall          *BetaResponseVideoMetadataCallInputParam       `json:",omitzero,inline"`
+	OfVideoReadCall              *BetaResponseVideoReadCallInputParam           `json:",omitzero,inline"`
+	OfVideoMetadataCallOutput    *BetaResponseVideoMetadataCallOutputInputParam `json:",omitzero,inline"`
+	OfVideoReadCallOutput        *BetaResponseVideoReadCallOutputInputParam     `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u BetaResponseMediaInputItemUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfUser,
+		u.OfBetaResponseInputItemUnion,
+		u.OfVideoMetadataCall,
+		u.OfVideoReadCall,
+		u.OfVideoMetadataCallOutput,
+		u.OfVideoReadCallOutput)
+}
+func (u *BetaResponseMediaInputItemUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// A user message containing text, images, files, audio, or video references. Each
+// `input_audio` part requires exactly one source, either a base64 data URL in
+// `audio_url` or an uploaded file ID in `file_id`.
+//
+// The properties Content, Role are required.
+type BetaResponseMediaUserMessageParam struct {
+	Content []BetaResponseUserInputContentUnionParam `json:"content,omitzero" api:"required"`
+	// Any of "user".
+	Role BetaResponseMediaUserMessageRole `json:"role,omitzero" api:"required"`
+	// Any of "message".
+	Type BetaResponseMediaUserMessageType `json:"type,omitzero"`
+	paramObj
+}
+
+func (r BetaResponseMediaUserMessageParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseMediaUserMessageParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseMediaUserMessageParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaResponseMediaUserMessageParam](
+		"role", "user",
+	)
+}
+
+type BetaResponseMediaUserMessageRole string
+
+const (
+	BetaResponseMediaUserMessageRoleUser BetaResponseMediaUserMessageRole = "user"
+)
+
+type BetaResponseMediaUserMessageType string
+
+const (
+	BetaResponseMediaUserMessageTypeMessage BetaResponseMediaUserMessageType = "message"
+)
+
 // BetaResponseOutputItemUnion contains all possible properties and values from
 // [BetaResponseOutputMessage], [BetaResponseFileSearchToolCall],
 // [BetaResponseFunctionToolCall], [BetaResponseFunctionToolCallOutputItem],
 // [BetaResponseOutputItemAgentMessage], [BetaResponseOutputItemMultiAgentCall],
 // [BetaResponseOutputItemMultiAgentCallOutput], [BetaResponseFunctionWebSearch],
 // [BetaResponseComputerToolCall], [BetaResponseComputerToolCallOutputItem],
-// [BetaResponseReasoningItem], [BetaResponseOutputItemProgram],
+// [BetaResponseReasoningItem], [BetaResponseReasoningDeadline],
+// [BetaResponseCurrentTimeReminder], [BetaResponseClockCall],
+// [BetaResponseClockCallOutput], [BetaResponseOutputItemProgram],
 // [BetaResponseOutputItemProgramOutput], [BetaResponseToolSearchCall],
 // [BetaResponseToolSearchOutputItem], [BetaResponseOutputItemAdditionalTools],
 // [BetaResponseCompactionItem], [BetaResponseOutputItemImageGenerationCall],
@@ -24515,7 +27284,9 @@ func (r *BetaResponseMcpListToolsInProgressEventAgent) UnmarshalJSON(data []byte
 // [BetaResponseOutputItemMcpCall], [BetaResponseOutputItemMcpListTools],
 // [BetaResponseOutputItemMcpApprovalRequest],
 // [BetaResponseOutputItemMcpApprovalResponse], [BetaResponseCustomToolCall],
-// [BetaResponseCustomToolCallOutputItem].
+// [BetaResponseCustomToolCallOutputItem], [BetaResponseVideoMetadataCall],
+// [BetaResponseVideoMetadataCallOutput], [BetaResponseVideoReadCall],
+// [BetaResponseVideoReadCallOutput].
 //
 // Use the [BetaResponseOutputItemUnion.AsAny] method to switch on the variant.
 //
@@ -24531,12 +27302,15 @@ type BetaResponseOutputItemUnion struct {
 	// Any of "message", "file_search_call", "function_call", "function_call_output",
 	// "agent_message", "multi_agent_call", "multi_agent_call_output",
 	// "web_search_call", "computer_call", "computer_call_output", "reasoning",
-	// "program", "program_output", "tool_search_call", "tool_search_output",
-	// "additional_tools", "compaction", "image_generation_call",
+	// "reasoning_deadline", "current_time_reminder", "clock_call",
+	// "clock_call_output", "program", "program_output", "tool_search_call",
+	// "tool_search_output", "additional_tools", "compaction", "image_generation_call",
 	// "code_interpreter_call", "local_shell_call", "local_shell_call_output",
 	// "shell_call", "shell_call_output", "apply_patch_call",
 	// "apply_patch_call_output", "mcp_call", "mcp_list_tools", "mcp_approval_request",
-	// "mcp_approval_response", "custom_tool_call", "custom_tool_call_output".
+	// "mcp_approval_response", "custom_tool_call", "custom_tool_call_output",
+	// "video_metadata_call", "video_metadata_call_output", "video_read_call",
+	// "video_read_call_output".
 	Type string `json:"type"`
 	// This field is a union of [BetaResponseOutputMessageAgent],
 	// [BetaResponseFileSearchToolCallAgent], [BetaResponseFunctionToolCallAgent],
@@ -24546,6 +27320,8 @@ type BetaResponseOutputItemUnion struct {
 	// [BetaResponseOutputItemMultiAgentCallOutputAgent],
 	// [BetaResponseFunctionWebSearchAgent], [BetaResponseComputerToolCallAgent],
 	// [BetaResponseComputerToolCallOutputItemAgent], [BetaResponseReasoningItemAgent],
+	// [BetaResponseReasoningDeadlineAgent], [BetaResponseCurrentTimeReminderAgent],
+	// [BetaResponseClockCallAgent], [BetaResponseClockCallOutputAgent],
 	// [BetaResponseOutputItemProgramAgent],
 	// [BetaResponseOutputItemProgramOutputAgent], [BetaResponseToolSearchCallAgent],
 	// [BetaResponseToolSearchOutputItemAgent],
@@ -24561,7 +27337,10 @@ type BetaResponseOutputItemUnion struct {
 	// [BetaResponseOutputItemMcpCallAgent], [BetaResponseOutputItemMcpListToolsAgent],
 	// [BetaResponseOutputItemMcpApprovalRequestAgent],
 	// [BetaResponseOutputItemMcpApprovalResponseAgent],
-	// [BetaResponseCustomToolCallAgent], [BetaResponseCustomToolCallOutputAgent]
+	// [BetaResponseCustomToolCallAgent], [BetaResponseCustomToolCallOutputAgent],
+	// [BetaResponseVideoMetadataCallAgent],
+	// [BetaResponseVideoMetadataCallOutputAgent], [BetaResponseVideoReadCallAgent],
+	// [BetaResponseVideoReadCallOutputAgent]
 	Agent BetaResponseOutputItemUnionAgent `json:"agent"`
 	// This field is from variant [BetaResponseOutputMessage].
 	Phase BetaResponseOutputMessagePhase `json:"phase"`
@@ -24586,8 +27365,10 @@ type BetaResponseOutputItemUnion struct {
 	Namespace string                            `json:"namespace"`
 	// This field is a union of [BetaResponseFunctionToolCallOutputItemOutputUnion],
 	// [[]BetaResponseOutputText], [BetaResponseComputerToolCallOutputScreenshot],
-	// [string], [[]BetaResponseFunctionShellToolCallOutputOutput], [string], [string],
-	// [BetaResponseCustomToolCallOutputOutputUnion]
+	// [string], [string], [[]BetaResponseFunctionShellToolCallOutputOutput], [string],
+	// [string], [BetaResponseCustomToolCallOutputOutputUnion],
+	// [BetaResponseVideoMetadataCallOutputOutputUnion],
+	// [BetaResponseVideoReadCallOutputOutputUnion]
 	Output    BetaResponseOutputItemUnionOutput `json:"output"`
 	CreatedBy string                            `json:"created_by"`
 	// This field is from variant [BetaResponseOutputItemAgentMessage].
@@ -24608,7 +27389,12 @@ type BetaResponseOutputItemUnion struct {
 	// This field is from variant [BetaResponseReasoningItem].
 	Summary          []BetaResponseReasoningItemSummary `json:"summary"`
 	EncryptedContent string                             `json:"encrypted_content"`
-	Code             string                             `json:"code"`
+	// This field is from variant [BetaResponseReasoningDeadline].
+	Deadline string `json:"deadline"`
+	Reason   string `json:"reason"`
+	// This field is from variant [BetaResponseCurrentTimeReminder].
+	CurrentTime string `json:"current_time"`
+	Code        string `json:"code"`
 	// This field is from variant [BetaResponseOutputItemProgram].
 	Fingerprint string `json:"fingerprint"`
 	Result      string `json:"result"`
@@ -24626,6 +27412,8 @@ type BetaResponseOutputItemUnion struct {
 	RevisedPrompt string `json:"revised_prompt"`
 	// This field is from variant [BetaResponseOutputItemImageGenerationCall].
 	Size string `json:"size"`
+	// This field is from variant [BetaResponseOutputItemImageGenerationCall].
+	SvgUsage BetaResponseOutputItemImageGenerationCallSvgUsage `json:"svg_usage"`
 	// This field is from variant [BetaResponseCodeInterpreterToolCall].
 	ContainerID string `json:"container_id"`
 	// This field is from variant [BetaResponseCodeInterpreterToolCall].
@@ -24642,11 +27430,21 @@ type BetaResponseOutputItemUnion struct {
 	Error BetaResponseOutputItemUnionError `json:"error"`
 	// This field is from variant [BetaResponseOutputItemMcpApprovalResponse].
 	Approve bool `json:"approve"`
-	// This field is from variant [BetaResponseOutputItemMcpApprovalResponse].
-	Reason string `json:"reason"`
 	// This field is from variant [BetaResponseCustomToolCall].
-	Input string `json:"input"`
-	JSON  struct {
+	Input   string `json:"input"`
+	FileID  string `json:"file_id"`
+	VideoID string `json:"video_id"`
+	// This field is from variant [BetaResponseVideoReadCall].
+	Compression float64 `json:"compression"`
+	// This field is from variant [BetaResponseVideoReadCall].
+	EndSeconds float64 `json:"end_seconds"`
+	// This field is from variant [BetaResponseVideoReadCall].
+	Frames BetaResponseVideoFrameOptions `json:"frames"`
+	// This field is from variant [BetaResponseVideoReadCall].
+	Modalities []string `json:"modalities"`
+	// This field is from variant [BetaResponseVideoReadCall].
+	StartSeconds float64 `json:"start_seconds"`
+	JSON         struct {
 		ID                       respjson.Field
 		Content                  respjson.Field
 		Role                     respjson.Field
@@ -24672,6 +27470,9 @@ type BetaResponseOutputItemUnion struct {
 		AcknowledgedSafetyChecks respjson.Field
 		Summary                  respjson.Field
 		EncryptedContent         respjson.Field
+		Deadline                 respjson.Field
+		Reason                   respjson.Field
+		CurrentTime              respjson.Field
 		Code                     respjson.Field
 		Fingerprint              respjson.Field
 		Result                   respjson.Field
@@ -24682,6 +27483,7 @@ type BetaResponseOutputItemUnion struct {
 		Quality                  respjson.Field
 		RevisedPrompt            respjson.Field
 		Size                     respjson.Field
+		SvgUsage                 respjson.Field
 		ContainerID              respjson.Field
 		Outputs                  respjson.Field
 		Environment              respjson.Field
@@ -24691,8 +27493,14 @@ type BetaResponseOutputItemUnion struct {
 		ApprovalRequestID        respjson.Field
 		Error                    respjson.Field
 		Approve                  respjson.Field
-		Reason                   respjson.Field
 		Input                    respjson.Field
+		FileID                   respjson.Field
+		VideoID                  respjson.Field
+		Compression              respjson.Field
+		EndSeconds               respjson.Field
+		Frames                   respjson.Field
+		Modalities               respjson.Field
+		StartSeconds             respjson.Field
 		raw                      string
 	} `json:"-"`
 }
@@ -24715,6 +27523,10 @@ func (BetaResponseFunctionWebSearch) implBetaResponseOutputItemUnion()          
 func (BetaResponseComputerToolCall) implBetaResponseOutputItemUnion()               {}
 func (BetaResponseComputerToolCallOutputItem) implBetaResponseOutputItemUnion()     {}
 func (BetaResponseReasoningItem) implBetaResponseOutputItemUnion()                  {}
+func (BetaResponseReasoningDeadline) implBetaResponseOutputItemUnion()              {}
+func (BetaResponseCurrentTimeReminder) implBetaResponseOutputItemUnion()            {}
+func (BetaResponseClockCall) implBetaResponseOutputItemUnion()                      {}
+func (BetaResponseClockCallOutput) implBetaResponseOutputItemUnion()                {}
 func (BetaResponseOutputItemProgram) implBetaResponseOutputItemUnion()              {}
 func (BetaResponseOutputItemProgramOutput) implBetaResponseOutputItemUnion()        {}
 func (BetaResponseToolSearchCall) implBetaResponseOutputItemUnion()                 {}
@@ -24735,6 +27547,10 @@ func (BetaResponseOutputItemMcpApprovalRequest) implBetaResponseOutputItemUnion(
 func (BetaResponseOutputItemMcpApprovalResponse) implBetaResponseOutputItemUnion()  {}
 func (BetaResponseCustomToolCall) implBetaResponseOutputItemUnion()                 {}
 func (BetaResponseCustomToolCallOutputItem) implBetaResponseOutputItemUnion()       {}
+func (BetaResponseVideoMetadataCall) implBetaResponseOutputItemUnion()              {}
+func (BetaResponseVideoMetadataCallOutput) implBetaResponseOutputItemUnion()        {}
+func (BetaResponseVideoReadCall) implBetaResponseOutputItemUnion()                  {}
+func (BetaResponseVideoReadCallOutput) implBetaResponseOutputItemUnion()            {}
 
 // Use the following switch statement to find the correct variant
 //
@@ -24750,6 +27566,10 @@ func (BetaResponseCustomToolCallOutputItem) implBetaResponseOutputItemUnion()   
 //	case openai.BetaResponseComputerToolCall:
 //	case openai.BetaResponseComputerToolCallOutputItem:
 //	case openai.BetaResponseReasoningItem:
+//	case openai.BetaResponseReasoningDeadline:
+//	case openai.BetaResponseCurrentTimeReminder:
+//	case openai.BetaResponseClockCall:
+//	case openai.BetaResponseClockCallOutput:
 //	case openai.BetaResponseOutputItemProgram:
 //	case openai.BetaResponseOutputItemProgramOutput:
 //	case openai.BetaResponseToolSearchCall:
@@ -24770,6 +27590,10 @@ func (BetaResponseCustomToolCallOutputItem) implBetaResponseOutputItemUnion()   
 //	case openai.BetaResponseOutputItemMcpApprovalResponse:
 //	case openai.BetaResponseCustomToolCall:
 //	case openai.BetaResponseCustomToolCallOutputItem:
+//	case openai.BetaResponseVideoMetadataCall:
+//	case openai.BetaResponseVideoMetadataCallOutput:
+//	case openai.BetaResponseVideoReadCall:
+//	case openai.BetaResponseVideoReadCallOutput:
 //	default:
 //	  fmt.Errorf("no variant present")
 //	}
@@ -24797,6 +27621,14 @@ func (u BetaResponseOutputItemUnion) AsAny() anyBetaResponseOutputItem {
 		return u.AsComputerCallOutput()
 	case "reasoning":
 		return u.AsReasoning()
+	case "reasoning_deadline":
+		return u.AsReasoningDeadline()
+	case "current_time_reminder":
+		return u.AsCurrentTimeReminder()
+	case "clock_call":
+		return u.AsClockCall()
+	case "clock_call_output":
+		return u.AsClockCallOutput()
 	case "program":
 		return u.AsProgram()
 	case "program_output":
@@ -24837,6 +27669,14 @@ func (u BetaResponseOutputItemUnion) AsAny() anyBetaResponseOutputItem {
 		return u.AsCustomToolCall()
 	case "custom_tool_call_output":
 		return u.AsCustomToolCallOutput()
+	case "video_metadata_call":
+		return u.AsVideoMetadataCall()
+	case "video_metadata_call_output":
+		return u.AsVideoMetadataCallOutput()
+	case "video_read_call":
+		return u.AsVideoReadCall()
+	case "video_read_call_output":
+		return u.AsVideoReadCallOutput()
 	}
 	return nil
 }
@@ -24892,6 +27732,26 @@ func (u BetaResponseOutputItemUnion) AsComputerCallOutput() (v BetaResponseCompu
 }
 
 func (u BetaResponseOutputItemUnion) AsReasoning() (v BetaResponseReasoningItem) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaResponseOutputItemUnion) AsReasoningDeadline() (v BetaResponseReasoningDeadline) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaResponseOutputItemUnion) AsCurrentTimeReminder() (v BetaResponseCurrentTimeReminder) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaResponseOutputItemUnion) AsClockCall() (v BetaResponseClockCall) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaResponseOutputItemUnion) AsClockCallOutput() (v BetaResponseClockCallOutput) {
 	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -24992,6 +27852,26 @@ func (u BetaResponseOutputItemUnion) AsCustomToolCall() (v BetaResponseCustomToo
 }
 
 func (u BetaResponseOutputItemUnion) AsCustomToolCallOutput() (v BetaResponseCustomToolCallOutputItem) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaResponseOutputItemUnion) AsVideoMetadataCall() (v BetaResponseVideoMetadataCall) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaResponseOutputItemUnion) AsVideoMetadataCallOutput() (v BetaResponseVideoMetadataCallOutput) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaResponseOutputItemUnion) AsVideoReadCall() (v BetaResponseVideoReadCall) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaResponseOutputItemUnion) AsVideoReadCallOutput() (v BetaResponseVideoReadCallOutput) {
 	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -25108,7 +27988,8 @@ func (r *BetaResponseOutputItemUnionCaller) UnmarshalJSON(data []byte) error {
 //
 // If the underlying value is not a json object, one of the following properties
 // will be valid: OfString OfOutputContentList OfBetaResponseOutputTextArray
-// OfBetaResponseFunctionShellToolCallOutputOutputArray]
+// OfBetaResponseFunctionShellToolCallOutputOutputArray
+// OfOutputContentListBetaResponseCustomToolCallOutputOutputOutputContentListItemUnion]
 type BetaResponseOutputItemUnionOutput struct {
 	// This field will be present if the value is a [string] instead of an object.
 	OfString string `json:",inline"`
@@ -25122,21 +28003,50 @@ type BetaResponseOutputItemUnionOutput struct {
 	// This field will be present if the value is a
 	// [[]BetaResponseFunctionShellToolCallOutputOutput] instead of an object.
 	OfBetaResponseFunctionShellToolCallOutputOutputArray []BetaResponseFunctionShellToolCallOutputOutput `json:",inline"`
+	// This field will be present if the value is a
+	// [[]BetaResponseCustomToolCallOutputOutputOutputContentListItemUnion] instead of
+	// an object.
+	OfOutputContentListBetaResponseCustomToolCallOutputOutputOutputContentListItemUnion []BetaResponseCustomToolCallOutputOutputOutputContentListItemUnion `json:",inline"`
 	// This field is from variant [BetaResponseComputerToolCallOutputScreenshot].
 	Type constant.ComputerScreenshot `json:"type"`
 	// This field is from variant [BetaResponseComputerToolCallOutputScreenshot].
 	FileID string `json:"file_id"`
 	// This field is from variant [BetaResponseComputerToolCallOutputScreenshot].
 	ImageURL string `json:"image_url"`
-	JSON     struct {
-		OfString                                             respjson.Field
-		OfOutputContentList                                  respjson.Field
-		OfBetaResponseOutputTextArray                        respjson.Field
-		OfBetaResponseFunctionShellToolCallOutputOutputArray respjson.Field
-		Type                                                 respjson.Field
-		FileID                                               respjson.Field
-		ImageURL                                             respjson.Field
-		raw                                                  string
+	// This field is from variant [BetaResponseVideoMetadataCallOutputOutputUnion].
+	DurationSeconds float64 `json:"duration_seconds"`
+	// This field is from variant [BetaResponseVideoMetadataCallOutputOutputUnion].
+	HasAudio bool `json:"has_audio"`
+	// This field is from variant [BetaResponseVideoMetadataCallOutputOutputUnion].
+	Height int64 `json:"height"`
+	// This field is from variant [BetaResponseVideoMetadataCallOutputOutputUnion].
+	Width int64 `json:"width"`
+	// This field is from variant [BetaResponseVideoMetadataCallOutputOutputUnion].
+	SourceFps float64 `json:"source_fps"`
+	// This field is from variant [BetaResponseVideoReadCallOutputOutputUnion].
+	Audio BetaResponseVideoMediaAudio `json:"audio"`
+	// This field is from variant [BetaResponseVideoReadCallOutputOutputUnion].
+	Frames []BetaResponseVideoMediaFrame `json:"frames"`
+	// This field is from variant [BetaResponseVideoReadCallOutputOutputUnion].
+	PromptCacheBreakpoint BetaResponseVideoMediaPromptCacheBreakpoint `json:"prompt_cache_breakpoint"`
+	JSON                  struct {
+		OfString                                                                            respjson.Field
+		OfOutputContentList                                                                 respjson.Field
+		OfBetaResponseOutputTextArray                                                       respjson.Field
+		OfBetaResponseFunctionShellToolCallOutputOutputArray                                respjson.Field
+		OfOutputContentListBetaResponseCustomToolCallOutputOutputOutputContentListItemUnion respjson.Field
+		Type                                                                                respjson.Field
+		FileID                                                                              respjson.Field
+		ImageURL                                                                            respjson.Field
+		DurationSeconds                                                                     respjson.Field
+		HasAudio                                                                            respjson.Field
+		Height                                                                              respjson.Field
+		Width                                                                               respjson.Field
+		SourceFps                                                                           respjson.Field
+		Audio                                                                               respjson.Field
+		Frames                                                                              respjson.Field
+		PromptCacheBreakpoint                                                               respjson.Field
+		raw                                                                                 string
 	} `json:"-"`
 }
 
@@ -25150,7 +28060,8 @@ func (r *BetaResponseOutputItemUnionOutput) UnmarshalJSON(data []byte) error {
 		if decoded.JSON.OfString.Valid() ||
 			decoded.JSON.OfOutputContentList.Valid() ||
 			decoded.JSON.OfBetaResponseOutputTextArray.Valid() ||
-			decoded.JSON.OfBetaResponseFunctionShellToolCallOutputOutputArray.Valid() {
+			decoded.JSON.OfBetaResponseFunctionShellToolCallOutputOutputArray.Valid() ||
+			decoded.JSON.OfOutputContentListBetaResponseCustomToolCallOutputOutputOutputContentListItemUnion.Valid() {
 			*r = decoded
 			return nil
 		}
@@ -25548,8 +28459,10 @@ func (r *BetaResponseOutputItemAgentMessageContentUnion) UnmarshalJSON(data []by
 type BetaResponseOutputItemAgentMessageContentUnionPromptCacheBreakpoint struct {
 	// This field is from variant [BetaResponseInputTextPromptCacheBreakpoint].
 	Mode constant.Explicit `json:"mode"`
+	Ttl  string            `json:"ttl"`
 	JSON struct {
 		Mode respjson.Field
+		Ttl  respjson.Field
 		raw  string
 	} `json:"-"`
 }
@@ -25633,9 +28546,9 @@ type BetaResponseOutputItemAgentMessageContentComputerScreenshot struct {
 	// Specifies the event type. For a computer screenshot, this property is always set
 	// to `computer_screenshot`.
 	Type constant.ComputerScreenshot `json:"type" default:"computer_screenshot"`
-	// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-	// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-	// token block.
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
 	PromptCacheBreakpoint BetaResponseOutputItemAgentMessageContentComputerScreenshotPromptCacheBreakpoint `json:"prompt_cache_breakpoint"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -25657,15 +28570,20 @@ func (r *BetaResponseOutputItemAgentMessageContentComputerScreenshot) UnmarshalJ
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-// token block.
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
 type BetaResponseOutputItemAgentMessageContentComputerScreenshotPromptCacheBreakpoint struct {
 	// The breakpoint mode. Always `explicit`.
 	Mode constant.Explicit `json:"mode" default:"explicit"`
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Mode        respjson.Field
+		Ttl         respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -26005,7 +28923,7 @@ type BetaResponseOutputItemImageGenerationCall struct {
 	Error BetaResponseOutputItemImageGenerationCallError `json:"error"`
 	// The output format used for generation.
 	//
-	// Any of "png", "webp", "jpeg".
+	// Any of "png", "webp", "jpeg", "gif", "svg".
 	OutputFormat string `json:"output_format" api:"nullable"`
 	// The quality of the image generated by the image generation tool call. One of
 	// `low`, `medium`, `high`, `xhigh`, `max`, or `auto`.
@@ -26015,7 +28933,8 @@ type BetaResponseOutputItemImageGenerationCall struct {
 	// The prompt that was used after any model prompt rewriting.
 	RevisedPrompt string `json:"revised_prompt" api:"nullable"`
 	// The image dimensions as a `WIDTHxHEIGHT` string, for example `1536x864`.
-	Size string `json:"size" api:"nullable"`
+	Size     string                                            `json:"size" api:"nullable"`
+	SvgUsage BetaResponseOutputItemImageGenerationCallSvgUsage `json:"svg_usage"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID            respjson.Field
@@ -26030,6 +28949,7 @@ type BetaResponseOutputItemImageGenerationCall struct {
 		Quality       respjson.Field
 		RevisedPrompt respjson.Field
 		Size          respjson.Field
+		SvgUsage      respjson.Field
 		ExtraFields   map[string]respjson.Field
 		raw           string
 	} `json:"-"`
@@ -26111,6 +29031,30 @@ func (r BetaResponseOutputItemImageGenerationCallErrorModerationDetails) RawJSON
 	return r.JSON.raw
 }
 func (r *BetaResponseOutputItemImageGenerationCallErrorModerationDetails) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type BetaResponseOutputItemImageGenerationCallSvgUsage struct {
+	InputTokens     int64  `json:"input_tokens" api:"required"`
+	Model           string `json:"model" api:"required"`
+	OutputTokens    int64  `json:"output_tokens" api:"required"`
+	ReasoningTokens int64  `json:"reasoning_tokens" api:"required"`
+	TotalTokens     int64  `json:"total_tokens" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		InputTokens     respjson.Field
+		Model           respjson.Field
+		OutputTokens    respjson.Field
+		ReasoningTokens respjson.Field
+		TotalTokens     respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseOutputItemImageGenerationCallSvgUsage) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseOutputItemImageGenerationCallSvgUsage) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -27812,7 +30756,10 @@ func (r *BetaResponseOutputTextAnnotationAddedEventAgent) UnmarshalJSON(data []b
 }
 
 // Reference to a prompt template and its variables.
-// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+//
+// This field is deprecated in favor of
+// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
 type BetaResponsePrompt struct {
 	// The unique identifier of the prompt template to use.
 	ID string `json:"id" api:"required"`
@@ -27927,8 +30874,10 @@ func (r *BetaResponsePromptVariableUnion) UnmarshalJSON(data []byte) error {
 type BetaResponsePromptVariableUnionPromptCacheBreakpoint struct {
 	// This field is from variant [BetaResponseInputTextPromptCacheBreakpoint].
 	Mode constant.Explicit `json:"mode"`
+	Ttl  string            `json:"ttl"`
 	JSON struct {
 		Mode respjson.Field
+		Ttl  respjson.Field
 		raw  string
 	} `json:"-"`
 }
@@ -27938,7 +30887,10 @@ func (r *BetaResponsePromptVariableUnionPromptCacheBreakpoint) UnmarshalJSON(dat
 }
 
 // Reference to a prompt template and its variables.
-// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+//
+// This field is deprecated in favor of
+// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
 //
 // The property ID is required.
 type BetaResponsePromptParam struct {
@@ -28094,6 +31046,19 @@ func (u betaResponsePromptVariableUnionParamPromptCacheBreakpoint) GetMode() *st
 	return nil
 }
 
+// Returns a pointer to the underlying variant's property, if present.
+func (u betaResponsePromptVariableUnionParamPromptCacheBreakpoint) GetTtl() *string {
+	switch vt := u.any.(type) {
+	case *BetaResponseInputTextPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *BetaResponseInputImagePromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *BetaResponseInputFilePromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	}
+	return nil
+}
+
 // Emitted when a response is queued and waiting to be processed.
 type BetaResponseQueuedEvent struct {
 	// The full response object that is queued.
@@ -28136,6 +31101,128 @@ type BetaResponseQueuedEventAgent struct {
 // Returns the unmodified JSON received from the API
 func (r BetaResponseQueuedEventAgent) RawJSON() string { return r.JSON.raw }
 func (r *BetaResponseQueuedEventAgent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The UTC deadline for the current turn of persistent reasoning.
+type BetaResponseReasoningDeadline struct {
+	ID string `json:"id" api:"required"`
+	// RFC 3339 timestamp in UTC.
+	Deadline string `json:"deadline" api:"required"`
+	// `activated` starts persistent reasoning, `turn_start` renews it for a new user
+	// turn after a final answer, and `updated` records an explicit renewal.
+	//
+	// Any of "activated", "turn_start", "updated".
+	Reason BetaResponseReasoningDeadlineReason `json:"reason" api:"required"`
+	Type   constant.ReasoningDeadline          `json:"type" default:"reasoning_deadline"`
+	// The agent that produced this item.
+	Agent BetaResponseReasoningDeadlineAgent `json:"agent"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID          respjson.Field
+		Deadline    respjson.Field
+		Reason      respjson.Field
+		Type        respjson.Field
+		Agent       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseReasoningDeadline) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseReasoningDeadline) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// `activated` starts persistent reasoning, `turn_start` renews it for a new user
+// turn after a final answer, and `updated` records an explicit renewal.
+type BetaResponseReasoningDeadlineReason string
+
+const (
+	BetaResponseReasoningDeadlineReasonActivated BetaResponseReasoningDeadlineReason = "activated"
+	BetaResponseReasoningDeadlineReasonTurnStart BetaResponseReasoningDeadlineReason = "turn_start"
+	BetaResponseReasoningDeadlineReasonUpdated   BetaResponseReasoningDeadlineReason = "updated"
+)
+
+// The agent that produced this item.
+type BetaResponseReasoningDeadlineAgent struct {
+	// The canonical name of the agent that produced this item.
+	AgentName string `json:"agent_name" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		AgentName   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseReasoningDeadlineAgent) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseReasoningDeadlineAgent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type BetaResponseReasoningDeadlineParamResp struct {
+	ID string `json:"id" api:"required"`
+	// RFC 3339 timestamp in UTC.
+	Deadline string `json:"deadline" api:"required"`
+	// Any of "activated", "turn_start", "updated".
+	Reason BetaResponseReasoningDeadlineParamReason `json:"reason" api:"required"`
+	Type   constant.ReasoningDeadline               `json:"type" default:"reasoning_deadline"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID          respjson.Field
+		Deadline    respjson.Field
+		Reason      respjson.Field
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseReasoningDeadlineParamResp) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseReasoningDeadlineParamResp) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this BetaResponseReasoningDeadlineParamResp to a
+// BetaResponseReasoningDeadlineParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// BetaResponseReasoningDeadlineParam.Overrides()
+func (r BetaResponseReasoningDeadlineParamResp) ToParam() BetaResponseReasoningDeadlineParam {
+	return param.Override[BetaResponseReasoningDeadlineParam](json.RawMessage(r.RawJSON()))
+}
+
+type BetaResponseReasoningDeadlineParamReason string
+
+const (
+	BetaResponseReasoningDeadlineParamReasonActivated BetaResponseReasoningDeadlineParamReason = "activated"
+	BetaResponseReasoningDeadlineParamReasonTurnStart BetaResponseReasoningDeadlineParamReason = "turn_start"
+	BetaResponseReasoningDeadlineParamReasonUpdated   BetaResponseReasoningDeadlineParamReason = "updated"
+)
+
+// The properties ID, Deadline, Reason, Type are required.
+type BetaResponseReasoningDeadlineParam struct {
+	ID string `json:"id" api:"required"`
+	// RFC 3339 timestamp in UTC.
+	Deadline string `json:"deadline" api:"required"`
+	// Any of "activated", "turn_start", "updated".
+	Reason BetaResponseReasoningDeadlineParamReason `json:"reason,omitzero" api:"required"`
+	// This field can be elided, and will marshal its zero value as
+	// "reasoning_deadline".
+	Type constant.ReasoningDeadline `json:"type" default:"reasoning_deadline"`
+	paramObj
+}
+
+func (r BetaResponseReasoningDeadlineParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseReasoningDeadlineParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseReasoningDeadlineParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -28857,6 +31944,310 @@ type BetaResponseRefusalDoneEventAgent struct {
 func (r BetaResponseRefusalDoneEventAgent) RawJSON() string { return r.JSON.raw }
 func (r *BetaResponseRefusalDoneEventAgent) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+// An audio input to the model.
+type BetaResponseReturnedInputAudio struct {
+	// The type of the input item. Always `input_audio`.
+	Type constant.InputAudio `json:"type" default:"input_audio"`
+	// The base64-encoded audio data URL.
+	AudioURL string `json:"audio_url" format:"uri"`
+	// The ID of the uploaded audio file.
+	FileID string                               `json:"file_id"`
+	Format BetaResponseReturnedInputAudioFormat `json:"format"`
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
+	PromptCacheBreakpoint BetaResponseReturnedInputAudioPromptCacheBreakpoint `json:"prompt_cache_breakpoint"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Type                  respjson.Field
+		AudioURL              respjson.Field
+		FileID                respjson.Field
+		Format                respjson.Field
+		PromptCacheBreakpoint respjson.Field
+		ExtraFields           map[string]respjson.Field
+		raw                   string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseReturnedInputAudio) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseReturnedInputAudio) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this BetaResponseReturnedInputAudio to a
+// BetaResponseReturnedInputAudioParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// BetaResponseReturnedInputAudioParam.Overrides()
+func (r BetaResponseReturnedInputAudio) ToParam() BetaResponseReturnedInputAudioParam {
+	return param.Override[BetaResponseReturnedInputAudioParam](json.RawMessage(r.RawJSON()))
+}
+
+type BetaResponseReturnedInputAudioFormat struct {
+	// The source encoding, such as audio/pcm or audio/wav.
+	Type string `json:"type" api:"required"`
+	// The source sample rate in Hz for raw audio.
+	SampleRate int64 `json:"sample_rate"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Type        respjson.Field
+		SampleRate  respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseReturnedInputAudioFormat) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseReturnedInputAudioFormat) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
+type BetaResponseReturnedInputAudioPromptCacheBreakpoint struct {
+	// The breakpoint mode. Always `explicit`.
+	Mode constant.Explicit `json:"mode" default:"explicit"`
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Mode        respjson.Field
+		Ttl         respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseReturnedInputAudioPromptCacheBreakpoint) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseReturnedInputAudioPromptCacheBreakpoint) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// An audio input to the model.
+//
+// The property Type is required.
+type BetaResponseReturnedInputAudioParam struct {
+	// The base64-encoded audio data URL.
+	AudioURL param.Opt[string] `json:"audio_url,omitzero" format:"uri"`
+	// The ID of the uploaded audio file.
+	FileID param.Opt[string]                         `json:"file_id,omitzero"`
+	Format BetaResponseReturnedInputAudioFormatParam `json:"format,omitzero"`
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
+	PromptCacheBreakpoint BetaResponseReturnedInputAudioPromptCacheBreakpointParam `json:"prompt_cache_breakpoint,omitzero"`
+	// The type of the input item. Always `input_audio`.
+	//
+	// This field can be elided, and will marshal its zero value as "input_audio".
+	Type constant.InputAudio `json:"type" default:"input_audio"`
+	paramObj
+}
+
+func (r BetaResponseReturnedInputAudioParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseReturnedInputAudioParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseReturnedInputAudioParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The property Type is required.
+type BetaResponseReturnedInputAudioFormatParam struct {
+	// The source encoding, such as audio/pcm or audio/wav.
+	Type string `json:"type" api:"required"`
+	// The source sample rate in Hz for raw audio.
+	SampleRate param.Opt[int64] `json:"sample_rate,omitzero"`
+	paramObj
+}
+
+func (r BetaResponseReturnedInputAudioFormatParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseReturnedInputAudioFormatParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseReturnedInputAudioFormatParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func NewBetaResponseReturnedInputAudioPromptCacheBreakpointParam() BetaResponseReturnedInputAudioPromptCacheBreakpointParam {
+	return BetaResponseReturnedInputAudioPromptCacheBreakpointParam{
+		Mode: "explicit",
+	}
+}
+
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
+//
+// Use [NewBetaResponseReturnedInputAudioPromptCacheBreakpointParam] to initialize
+// the constant fields.
+type BetaResponseReturnedInputAudioPromptCacheBreakpointParam struct {
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl,omitzero"`
+	// The breakpoint mode. Always `explicit`.
+	Mode constant.Explicit `json:"mode" default:"explicit"`
+	paramObj
+}
+
+func (r BetaResponseReturnedInputAudioPromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseReturnedInputAudioPromptCacheBreakpointParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseReturnedInputAudioPromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaResponseReturnedInputAudioPromptCacheBreakpointParam](
+		"ttl", "30m", "12h",
+	)
+}
+
+// A stored video reference with its resolved execution mode and source ID.
+type BetaResponseReturnedVideoReference struct {
+	// Any of "client", "server".
+	Execution BetaResponseReturnedVideoReferenceExecution `json:"execution" api:"required"`
+	Type      constant.InputVideoReference                `json:"type" default:"input_video_reference"`
+	// The uploaded file ID returned for server execution.
+	FileID string `json:"file_id"`
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
+	PromptCacheBreakpoint BetaResponseReturnedVideoReferencePromptCacheBreakpoint `json:"prompt_cache_breakpoint"`
+	// The local identifier returned for client execution.
+	VideoID string `json:"video_id"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Execution             respjson.Field
+		Type                  respjson.Field
+		FileID                respjson.Field
+		PromptCacheBreakpoint respjson.Field
+		VideoID               respjson.Field
+		ExtraFields           map[string]respjson.Field
+		raw                   string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseReturnedVideoReference) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseReturnedVideoReference) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this BetaResponseReturnedVideoReference to a
+// BetaResponseReturnedVideoReferenceParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// BetaResponseReturnedVideoReferenceParam.Overrides()
+func (r BetaResponseReturnedVideoReference) ToParam() BetaResponseReturnedVideoReferenceParam {
+	return param.Override[BetaResponseReturnedVideoReferenceParam](json.RawMessage(r.RawJSON()))
+}
+
+type BetaResponseReturnedVideoReferenceExecution string
+
+const (
+	BetaResponseReturnedVideoReferenceExecutionClient BetaResponseReturnedVideoReferenceExecution = "client"
+	BetaResponseReturnedVideoReferenceExecutionServer BetaResponseReturnedVideoReferenceExecution = "server"
+)
+
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
+type BetaResponseReturnedVideoReferencePromptCacheBreakpoint struct {
+	// The breakpoint mode. Always `explicit`.
+	Mode constant.Explicit `json:"mode" default:"explicit"`
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Mode        respjson.Field
+		Ttl         respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseReturnedVideoReferencePromptCacheBreakpoint) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseReturnedVideoReferencePromptCacheBreakpoint) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A stored video reference with its resolved execution mode and source ID.
+//
+// The properties Execution, Type are required.
+type BetaResponseReturnedVideoReferenceParam struct {
+	// Any of "client", "server".
+	Execution BetaResponseReturnedVideoReferenceExecution `json:"execution,omitzero" api:"required"`
+	// The uploaded file ID returned for server execution.
+	FileID param.Opt[string] `json:"file_id,omitzero"`
+	// The local identifier returned for client execution.
+	VideoID param.Opt[string] `json:"video_id,omitzero"`
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
+	PromptCacheBreakpoint BetaResponseReturnedVideoReferencePromptCacheBreakpointParam `json:"prompt_cache_breakpoint,omitzero"`
+	// This field can be elided, and will marshal its zero value as
+	// "input_video_reference".
+	Type constant.InputVideoReference `json:"type" default:"input_video_reference"`
+	paramObj
+}
+
+func (r BetaResponseReturnedVideoReferenceParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseReturnedVideoReferenceParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseReturnedVideoReferenceParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func NewBetaResponseReturnedVideoReferencePromptCacheBreakpointParam() BetaResponseReturnedVideoReferencePromptCacheBreakpointParam {
+	return BetaResponseReturnedVideoReferencePromptCacheBreakpointParam{
+		Mode: "explicit",
+	}
+}
+
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
+//
+// Use [NewBetaResponseReturnedVideoReferencePromptCacheBreakpointParam] to
+// initialize the constant fields.
+type BetaResponseReturnedVideoReferencePromptCacheBreakpointParam struct {
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl,omitzero"`
+	// The breakpoint mode. Always `explicit`.
+	Mode constant.Explicit `json:"mode" default:"explicit"`
+	paramObj
+}
+
+func (r BetaResponseReturnedVideoReferencePromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseReturnedVideoReferencePromptCacheBreakpointParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseReturnedVideoReferencePromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaResponseReturnedVideoReferencePromptCacheBreakpointParam](
+		"ttl", "30m", "12h",
+	)
 }
 
 // A streaming event that indicated a shell command was added to a tool call.
@@ -29873,13 +33264,18 @@ func (r *BetaResponseSteerInputResponseSteerInputItemListItemFunctionCallOutputA
 //
 // Use the methods beginning with 'As' to cast the union to one of its variants.
 type BetaResponseSteerInputResponseSteerInputItemListItemFunctionCallOutputCallerUnion struct {
-	OfBetaResponseSteerInputResponseSteerInputItemListFunctionCallOutputCallerDirect  BetaResponseSteerInputResponseSteerInputItemListFunctionCallOutputCallerDirect  `json:",inline"`
-	OfBetaResponseSteerInputResponseSteerInputItemListFunctionCallOutputCallerProgram BetaResponseSteerInputResponseSteerInputItemListFunctionCallOutputCallerProgram `json:",inline"`
+	OfBetaResponseSteerInputResponseSteerInputItemListFunctionCallOutputCallerDirect BetaResponseSteerInputResponseSteerInputItemListFunctionCallOutputCallerDirect `json:",inline"`
+	// Any of "direct", "program".
 	Type                                                                              string                                                                          `json:"type"`
-	JSON                                                                              struct {
+	OfBetaResponseSteerInputResponseSteerInputItemListFunctionCallOutputCallerProgram BetaResponseSteerInputResponseSteerInputItemListFunctionCallOutputCallerProgram `json:",inline"`
+	// This field is from variant
+	// [BetaResponseSteerInputResponseSteerInputItemListFunctionCallOutputCallerProgram].
+	CallerID string `json:"caller_id"`
+	JSON     struct {
 		OfBetaResponseSteerInputResponseSteerInputItemListFunctionCallOutputCallerDirect  respjson.Field
-		OfBetaResponseSteerInputResponseSteerInputItemListFunctionCallOutputCallerProgram respjson.Field
 		Type                                                                              respjson.Field
+		OfBetaResponseSteerInputResponseSteerInputItemListFunctionCallOutputCallerProgram respjson.Field
+		CallerID                                                                          respjson.Field
 		raw                                                                               string
 	} `json:"-"`
 }
@@ -30483,8 +33879,10 @@ func (r *BetaResponseSteerInputContentUnion) UnmarshalJSON(data []byte) error {
 type BetaResponseSteerInputContentUnionPromptCacheBreakpoint struct {
 	// This field is from variant [BetaResponseInputTextContentPromptCacheBreakpoint].
 	Mode constant.Explicit `json:"mode"`
+	Ttl  string            `json:"ttl"`
 	JSON struct {
 		Mode respjson.Field
+		Ttl  respjson.Field
 		raw  string
 	} `json:"-"`
 }
@@ -30638,6 +34036,19 @@ func (u betaResponseSteerInputContentUnionParamPromptCacheBreakpoint) GetMode() 
 		return (*string)(&vt.Mode)
 	case *BetaResponseInputFileContentPromptCacheBreakpointParam:
 		return (*string)(&vt.Mode)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u betaResponseSteerInputContentUnionParamPromptCacheBreakpoint) GetTtl() *string {
+	switch vt := u.any.(type) {
+	case *BetaResponseInputTextContentPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *BetaResponseInputImageContentPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *BetaResponseInputFileContentPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
 	}
 	return nil
 }
@@ -31074,6 +34485,7 @@ type BetaResponseStreamEventUnion struct {
 	// "response.file_search_call.searching", "response.function_call_arguments.delta",
 	// "response.function_call_arguments.done", "response.shell_call_command.added",
 	// "response.shell_call_command.delta", "response.shell_call_command.done",
+	// "response.shell_call_output_content.delta",
 	// "response.shell_call_output_content.done", "response.in_progress",
 	// "response.failed", "response.incomplete", "response.output_item.added",
 	// "response.output_item.done", "response.reasoning_summary_part.added",
@@ -31113,6 +34525,7 @@ type BetaResponseStreamEventUnion struct {
 	// [BetaResponseShellCallCommandAddedEventAgent],
 	// [BetaResponseShellCallCommandDeltaEventAgent],
 	// [BetaResponseShellCallCommandDoneEventAgent],
+	// [BetaResponseShellCallOutputContentDeltaEventAgent],
 	// [BetaResponseShellCallOutputContentDoneEventAgent],
 	// [BetaResponseInProgressEventAgent], [BetaResponseFailedEventAgent],
 	// [BetaResponseIncompleteEventAgent], [BetaResponseOutputItemAddedEventAgent],
@@ -32457,6 +35870,15 @@ type BetaResponseToolSearchOutputItemParamToolUnionResp struct {
 	Background string `json:"background"`
 	// This field is from variant
 	// [BetaResponseToolSearchOutputItemParamToolImageGeneration].
+	Complexity string `json:"complexity"`
+	// This field is from variant
+	// [BetaResponseToolSearchOutputItemParamToolImageGeneration].
+	FrameCount int64 `json:"frame_count"`
+	// This field is from variant
+	// [BetaResponseToolSearchOutputItemParamToolImageGeneration].
+	FrameDurationMs int64 `json:"frame_duration_ms"`
+	// This field is from variant
+	// [BetaResponseToolSearchOutputItemParamToolImageGeneration].
 	InputFidelity string `json:"input_fidelity"`
 	// This field is from variant
 	// [BetaResponseToolSearchOutputItemParamToolImageGeneration].
@@ -32482,6 +35904,9 @@ type BetaResponseToolSearchOutputItemParamToolUnionResp struct {
 	// This field is from variant
 	// [BetaResponseToolSearchOutputItemParamToolImageGeneration].
 	Size string `json:"size"`
+	// This field is from variant
+	// [BetaResponseToolSearchOutputItemParamToolImageGeneration].
+	Svg BetaResponseToolSearchOutputItemParamToolImageGenerationSvgResp `json:"svg"`
 	// This field is from variant [BetaCustomTool].
 	Format BetaCustomToolFormatUnion `json:"format"`
 	// This field is from variant [BetaToolSearchOutputNamespaceTool].
@@ -32522,6 +35947,9 @@ type BetaResponseToolSearchOutputItemParamToolUnionResp struct {
 		Container          respjson.Field
 		Action             respjson.Field
 		Background         respjson.Field
+		Complexity         respjson.Field
+		FrameCount         respjson.Field
+		FrameDurationMs    respjson.Field
 		InputFidelity      respjson.Field
 		InputImageMask     respjson.Field
 		Model              respjson.Field
@@ -32531,6 +35959,7 @@ type BetaResponseToolSearchOutputItemParamToolUnionResp struct {
 		PartialImages      respjson.Field
 		Quality            respjson.Field
 		Size               respjson.Field
+		Svg                respjson.Field
 		Format             respjson.Field
 		Tools              respjson.Field
 		Execution          respjson.Field
@@ -33264,21 +36693,38 @@ type BetaResponseToolSearchOutputItemParamToolImageGeneration struct {
 	//
 	// Any of "transparent", "opaque", "auto".
 	Background string `json:"background"`
+	// Computation spent planning the image, independently of rendering quality.
+	// Overrides the outer response's `reasoning.effort` for image generation. When
+	// omitted, inherits a supported outer reasoning effort or uses the image model's
+	// configured default. For SVG output, controls the reference image, not the SVG
+	// author's reasoning.
+	//
+	// Any of "low", "medium", "high".
+	Complexity string `json:"complexity"`
+	// Number of GIF frames. Requires `output_format` to be `gif`. Default: 9.
+	FrameCount int64 `json:"frame_count"`
+	// Duration of each GIF frame in milliseconds, rounded to 10 ms. Requires
+	// `output_format` to be `gif`. Default: 200.
+	FrameDurationMs int64 `json:"frame_duration_ms"`
 	// Control how much effort the model will exert to match the style and features,
 	// especially facial features, of input images. Supports `high` and `low` on
-	// `gpt-image-1` and `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For
-	// `gpt-image-2`, omit this parameter. Defaults to `low` on supported models.
+	// `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For `gpt-image-2`, omit
+	// this parameter. Defaults to `low` on supported models.
 	//
 	// Any of "high", "low".
 	InputFidelity string `json:"input_fidelity" api:"nullable"`
 	// Optional mask for inpainting. Contains `image_url` (string, optional) and
 	// `file_id` (string, optional).
 	InputImageMask BetaResponseToolSearchOutputItemParamToolImageGenerationInputImageMaskResp `json:"input_image_mask"`
-	// The image generation model to use. One of `gpt-image-1`, `gpt-image-1-mini`,
-	// `gpt-image-1.5`, `gpt-image-2`, `gpt-image-2-2026-04-21`,
-	// `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-	// `gpt-image-2.5-flare`, `gpt-image-2.5-flare-2026-09-08`, or
-	// `chatgpt-image-latest`. Default: `gpt-image-1`.
+	// The image generation model to use. One of `gpt-image-1-mini`, `gpt-image-1.5`,
+	// `gpt-image-2`, `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
+	// `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`,
+	// `gpt-image-2.5-flare-2026-09-08`, `gpt-image-2.6-sunburst`,
+	// `gpt-image-2.6-flare`, or `chatgpt-image-latest`. Default:
+	// `gpt-image-2.6-sunburst`.
+	//
+	// `gpt-image-1` was shut down on October 23, 2026. Use `gpt-image-2.5-sunburst` or
+	// `gpt-image-2.5-flare` instead.
 	Model string `json:"model"`
 	// Moderation level for the generated image. Default: `auto`.
 	//
@@ -33286,10 +36732,14 @@ type BetaResponseToolSearchOutputItemParamToolImageGeneration struct {
 	Moderation string `json:"moderation"`
 	// Compression level for the output image. Default: 100.
 	OutputCompression int64 `json:"output_compression"`
-	// The output format of the generated image. One of `png`, `webp`, or `jpeg`.
-	// Default: `png`.
+	// The output format of the generated image. One of `png`, `webp`, `jpeg`, `gif`,
+	// or `svg`. Default: `png`. GIF and SVG output require a model that supports the
+	// selected format. GIF output does not support partial image streaming
+	// (`partial_images` greater than `0`), `input_image_mask`, or custom
+	// `output_compression`. Responses lifecycle events can still be streamed for GIF
+	// output.
 	//
-	// Any of "png", "webp", "jpeg".
+	// Any of "png", "webp", "jpeg", "gif", "svg".
 	OutputFormat string `json:"output_format"`
 	// Number of partial images to generate in streaming mode, from 0 (default value)
 	// to 3.
@@ -33312,11 +36762,19 @@ type BetaResponseToolSearchOutputItemParamToolImageGeneration struct {
 	// `1024x1024`, `1536x1024`, and `1024x1536` are supported by the GPT image models;
 	// `auto` is supported for models that allow automatic sizing.
 	Size string `json:"size"`
+	// SVG author model settings. Requires `output_format` to be `svg`. When SVG model
+	// selection is enabled, omitting this object uses the outer response model.
+	// Otherwise, the default SVG author is used and explicit model overrides are
+	// unavailable.
+	Svg BetaResponseToolSearchOutputItemParamToolImageGenerationSvgResp `json:"svg"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Type              respjson.Field
 		Action            respjson.Field
 		Background        respjson.Field
+		Complexity        respjson.Field
+		FrameCount        respjson.Field
+		FrameDurationMs   respjson.Field
 		InputFidelity     respjson.Field
 		InputImageMask    respjson.Field
 		Model             respjson.Field
@@ -33326,6 +36784,7 @@ type BetaResponseToolSearchOutputItemParamToolImageGeneration struct {
 		PartialImages     respjson.Field
 		Quality           respjson.Field
 		Size              respjson.Field
+		Svg               respjson.Field
 		ExtraFields       map[string]respjson.Field
 		raw               string
 	} `json:"-"`
@@ -33358,6 +36817,55 @@ func (r BetaResponseToolSearchOutputItemParamToolImageGenerationInputImageMaskRe
 	return r.JSON.raw
 }
 func (r *BetaResponseToolSearchOutputItemParamToolImageGenerationInputImageMaskResp) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// SVG author model settings. Requires `output_format` to be `svg`. When SVG model
+// selection is enabled, omitting this object uses the outer response model.
+// Otherwise, the default SVG author is used and explicit model overrides are
+// unavailable.
+type BetaResponseToolSearchOutputItemParamToolImageGenerationSvgResp struct {
+	Model string `json:"model"`
+	// Reasoning effort for SVG authoring. When omitted, uses the author model's
+	// default in both Images and Responses.
+	Reasoning BetaResponseToolSearchOutputItemParamToolImageGenerationSvgReasoningResp `json:"reasoning" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Model       respjson.Field
+		Reasoning   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseToolSearchOutputItemParamToolImageGenerationSvgResp) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *BetaResponseToolSearchOutputItemParamToolImageGenerationSvgResp) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Reasoning effort for SVG authoring. When omitted, uses the author model's
+// default in both Images and Responses.
+type BetaResponseToolSearchOutputItemParamToolImageGenerationSvgReasoningResp struct {
+	// Controls how much effort the model should spend on reasoning for this request.
+	//
+	// Any of "none", "minimal", "low", "medium", "high", "xhigh", "max".
+	Effort string `json:"effort"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Effort      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseToolSearchOutputItemParamToolImageGenerationSvgReasoningResp) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *BetaResponseToolSearchOutputItemParamToolImageGenerationSvgReasoningResp) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -33654,6 +37162,30 @@ func (u BetaResponseToolSearchOutputItemParamToolUnion) GetBackground() *string 
 }
 
 // Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseToolSearchOutputItemParamToolUnion) GetComplexity() *string {
+	if vt := u.OfImageGeneration; vt != nil {
+		return &vt.Complexity
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseToolSearchOutputItemParamToolUnion) GetFrameCount() *int64 {
+	if vt := u.OfImageGeneration; vt != nil && vt.FrameCount.Valid() {
+		return &vt.FrameCount.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseToolSearchOutputItemParamToolUnion) GetFrameDurationMs() *int64 {
+	if vt := u.OfImageGeneration; vt != nil && vt.FrameDurationMs.Valid() {
+		return &vt.FrameDurationMs.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
 func (u BetaResponseToolSearchOutputItemParamToolUnion) GetInputFidelity() *string {
 	if vt := u.OfImageGeneration; vt != nil {
 		return &vt.InputFidelity
@@ -33721,6 +37253,14 @@ func (u BetaResponseToolSearchOutputItemParamToolUnion) GetQuality() *string {
 func (u BetaResponseToolSearchOutputItemParamToolUnion) GetSize() *string {
 	if vt := u.OfImageGeneration; vt != nil {
 		return &vt.Size
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseToolSearchOutputItemParamToolUnion) GetSvg() *BetaResponseToolSearchOutputItemParamToolImageGenerationSvg {
+	if vt := u.OfImageGeneration; vt != nil {
+		return &vt.Svg
 	}
 	return nil
 }
@@ -34106,9 +37646,13 @@ func (u betaResponseToolSearchOutputItemParamToolUnionUserLocation) AsAny() any 
 func (u betaResponseToolSearchOutputItemParamToolUnionUserLocation) GetCity() *string {
 	switch vt := u.any.(type) {
 	case *BetaWebSearchToolUserLocationParam:
-		return paramutil.AddrIfPresent(vt.City)
+		if vt.City.Valid() {
+			return &vt.City.Value
+		}
 	case *BetaWebSearchPreviewToolUserLocationParam:
-		return paramutil.AddrIfPresent(vt.City)
+		if vt.City.Valid() {
+			return &vt.City.Value
+		}
 	}
 	return nil
 }
@@ -34117,9 +37661,13 @@ func (u betaResponseToolSearchOutputItemParamToolUnionUserLocation) GetCity() *s
 func (u betaResponseToolSearchOutputItemParamToolUnionUserLocation) GetCountry() *string {
 	switch vt := u.any.(type) {
 	case *BetaWebSearchToolUserLocationParam:
-		return paramutil.AddrIfPresent(vt.Country)
+		if vt.Country.Valid() {
+			return &vt.Country.Value
+		}
 	case *BetaWebSearchPreviewToolUserLocationParam:
-		return paramutil.AddrIfPresent(vt.Country)
+		if vt.Country.Valid() {
+			return &vt.Country.Value
+		}
 	}
 	return nil
 }
@@ -34128,9 +37676,13 @@ func (u betaResponseToolSearchOutputItemParamToolUnionUserLocation) GetCountry()
 func (u betaResponseToolSearchOutputItemParamToolUnionUserLocation) GetRegion() *string {
 	switch vt := u.any.(type) {
 	case *BetaWebSearchToolUserLocationParam:
-		return paramutil.AddrIfPresent(vt.Region)
+		if vt.Region.Valid() {
+			return &vt.Region.Value
+		}
 	case *BetaWebSearchPreviewToolUserLocationParam:
-		return paramutil.AddrIfPresent(vt.Region)
+		if vt.Region.Valid() {
+			return &vt.Region.Value
+		}
 	}
 	return nil
 }
@@ -34139,9 +37691,13 @@ func (u betaResponseToolSearchOutputItemParamToolUnionUserLocation) GetRegion() 
 func (u betaResponseToolSearchOutputItemParamToolUnionUserLocation) GetTimezone() *string {
 	switch vt := u.any.(type) {
 	case *BetaWebSearchToolUserLocationParam:
-		return paramutil.AddrIfPresent(vt.Timezone)
+		if vt.Timezone.Valid() {
+			return &vt.Timezone.Value
+		}
 	case *BetaWebSearchPreviewToolUserLocationParam:
-		return paramutil.AddrIfPresent(vt.Timezone)
+		if vt.Timezone.Valid() {
+			return &vt.Timezone.Value
+		}
 	}
 	return nil
 }
@@ -34526,6 +38082,11 @@ func (r *BetaResponseToolSearchOutputItemParamToolProgrammaticToolCallingParam) 
 //
 // The property Type is required.
 type BetaResponseToolSearchOutputItemParamToolImageGenerationParam struct {
+	// Number of GIF frames. Requires `output_format` to be `gif`. Default: 9.
+	FrameCount param.Opt[int64] `json:"frame_count,omitzero"`
+	// Duration of each GIF frame in milliseconds, rounded to 10 ms. Requires
+	// `output_format` to be `gif`. Default: 200.
+	FrameDurationMs param.Opt[int64] `json:"frame_duration_ms,omitzero"`
 	// Compression level for the output image. Default: 100.
 	OutputCompression param.Opt[int64] `json:"output_compression,omitzero"`
 	// Number of partial images to generate in streaming mode, from 0 (default value)
@@ -34533,8 +38094,8 @@ type BetaResponseToolSearchOutputItemParamToolImageGenerationParam struct {
 	PartialImages param.Opt[int64] `json:"partial_images,omitzero"`
 	// Control how much effort the model will exert to match the style and features,
 	// especially facial features, of input images. Supports `high` and `low` on
-	// `gpt-image-1` and `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For
-	// `gpt-image-2`, omit this parameter. Defaults to `low` on supported models.
+	// `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For `gpt-image-2`, omit
+	// this parameter. Defaults to `low` on supported models.
 	//
 	// Any of "high", "low".
 	InputFidelity string `json:"input_fidelity,omitzero"`
@@ -34554,23 +38115,39 @@ type BetaResponseToolSearchOutputItemParamToolImageGenerationParam struct {
 	//
 	// Any of "transparent", "opaque", "auto".
 	Background string `json:"background,omitzero"`
+	// Computation spent planning the image, independently of rendering quality.
+	// Overrides the outer response's `reasoning.effort` for image generation. When
+	// omitted, inherits a supported outer reasoning effort or uses the image model's
+	// configured default. For SVG output, controls the reference image, not the SVG
+	// author's reasoning.
+	//
+	// Any of "low", "medium", "high".
+	Complexity string `json:"complexity,omitzero"`
 	// Optional mask for inpainting. Contains `image_url` (string, optional) and
 	// `file_id` (string, optional).
 	InputImageMask BetaResponseToolSearchOutputItemParamToolImageGenerationInputImageMask `json:"input_image_mask,omitzero"`
-	// The image generation model to use. One of `gpt-image-1`, `gpt-image-1-mini`,
-	// `gpt-image-1.5`, `gpt-image-2`, `gpt-image-2-2026-04-21`,
-	// `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-	// `gpt-image-2.5-flare`, `gpt-image-2.5-flare-2026-09-08`, or
-	// `chatgpt-image-latest`. Default: `gpt-image-1`.
+	// The image generation model to use. One of `gpt-image-1-mini`, `gpt-image-1.5`,
+	// `gpt-image-2`, `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
+	// `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`,
+	// `gpt-image-2.5-flare-2026-09-08`, `gpt-image-2.6-sunburst`,
+	// `gpt-image-2.6-flare`, or `chatgpt-image-latest`. Default:
+	// `gpt-image-2.6-sunburst`.
+	//
+	// `gpt-image-1` was shut down on October 23, 2026. Use `gpt-image-2.5-sunburst` or
+	// `gpt-image-2.5-flare` instead.
 	Model string `json:"model,omitzero"`
 	// Moderation level for the generated image. Default: `auto`.
 	//
 	// Any of "auto", "low".
 	Moderation string `json:"moderation,omitzero"`
-	// The output format of the generated image. One of `png`, `webp`, or `jpeg`.
-	// Default: `png`.
+	// The output format of the generated image. One of `png`, `webp`, `jpeg`, `gif`,
+	// or `svg`. Default: `png`. GIF and SVG output require a model that supports the
+	// selected format. GIF output does not support partial image streaming
+	// (`partial_images` greater than `0`), `input_image_mask`, or custom
+	// `output_compression`. Responses lifecycle events can still be streamed for GIF
+	// output.
 	//
-	// Any of "png", "webp", "jpeg".
+	// Any of "png", "webp", "jpeg", "gif", "svg".
 	OutputFormat string `json:"output_format,omitzero"`
 	// The quality of the generated image. The GPT image models support `low`,
 	// `medium`, and `high`. `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`,
@@ -34590,6 +38167,11 @@ type BetaResponseToolSearchOutputItemParamToolImageGenerationParam struct {
 	// `1024x1024`, `1536x1024`, and `1024x1536` are supported by the GPT image models;
 	// `auto` is supported for models that allow automatic sizing.
 	Size string `json:"size,omitzero"`
+	// SVG author model settings. Requires `output_format` to be `svg`. When SVG model
+	// selection is enabled, omitting this object uses the outer response model.
+	// Otherwise, the default SVG author is used and explicit model overrides are
+	// unavailable.
+	Svg BetaResponseToolSearchOutputItemParamToolImageGenerationSvg `json:"svg,omitzero"`
 	// The type of the image generation tool. Always `image_generation`.
 	//
 	// This field can be elided, and will marshal its zero value as "image_generation".
@@ -34613,13 +38195,16 @@ func init() {
 		"background", "transparent", "opaque", "auto",
 	)
 	apijson.RegisterFieldValidator[BetaResponseToolSearchOutputItemParamToolImageGenerationParam](
+		"complexity", "low", "medium", "high",
+	)
+	apijson.RegisterFieldValidator[BetaResponseToolSearchOutputItemParamToolImageGenerationParam](
 		"input_fidelity", "high", "low",
 	)
 	apijson.RegisterFieldValidator[BetaResponseToolSearchOutputItemParamToolImageGenerationParam](
 		"moderation", "auto", "low",
 	)
 	apijson.RegisterFieldValidator[BetaResponseToolSearchOutputItemParamToolImageGenerationParam](
-		"output_format", "png", "webp", "jpeg",
+		"output_format", "png", "webp", "jpeg", "gif", "svg",
 	)
 	apijson.RegisterFieldValidator[BetaResponseToolSearchOutputItemParamToolImageGenerationParam](
 		"quality", "low", "medium", "high", "xhigh", "max", "auto",
@@ -34642,6 +38227,50 @@ func (r BetaResponseToolSearchOutputItemParamToolImageGenerationInputImageMask) 
 }
 func (r *BetaResponseToolSearchOutputItemParamToolImageGenerationInputImageMask) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+// SVG author model settings. Requires `output_format` to be `svg`. When SVG model
+// selection is enabled, omitting this object uses the outer response model.
+// Otherwise, the default SVG author is used and explicit model overrides are
+// unavailable.
+type BetaResponseToolSearchOutputItemParamToolImageGenerationSvg struct {
+	Model param.Opt[string] `json:"model,omitzero"`
+	// Reasoning effort for SVG authoring. When omitted, uses the author model's
+	// default in both Images and Responses.
+	Reasoning BetaResponseToolSearchOutputItemParamToolImageGenerationSvgReasoning `json:"reasoning,omitzero"`
+	paramObj
+}
+
+func (r BetaResponseToolSearchOutputItemParamToolImageGenerationSvg) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseToolSearchOutputItemParamToolImageGenerationSvg
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseToolSearchOutputItemParamToolImageGenerationSvg) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Reasoning effort for SVG authoring. When omitted, uses the author model's
+// default in both Images and Responses.
+type BetaResponseToolSearchOutputItemParamToolImageGenerationSvgReasoning struct {
+	// Controls how much effort the model should spend on reasoning for this request.
+	//
+	// Any of "none", "minimal", "low", "medium", "high", "xhigh", "max".
+	Effort string `json:"effort,omitzero"`
+	paramObj
+}
+
+func (r BetaResponseToolSearchOutputItemParamToolImageGenerationSvgReasoning) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseToolSearchOutputItemParamToolImageGenerationSvgReasoning
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseToolSearchOutputItemParamToolImageGenerationSvgReasoning) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaResponseToolSearchOutputItemParamToolImageGenerationSvgReasoning](
+		"effort", "none", "minimal", "low", "medium", "high", "xhigh", "max",
+	)
 }
 
 func NewBetaResponseToolSearchOutputItemParamToolLocalShellParam() BetaResponseToolSearchOutputItemParamToolLocalShellParam {
@@ -34722,19 +38351,43 @@ type BetaResponseUsageInputTokensDetails struct {
 	CacheWriteTokens int64 `json:"cache_write_tokens" api:"required"`
 	// The number of tokens that were retrieved from the cache.
 	// [More on prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching).
-	CachedTokens int64 `json:"cached_tokens" api:"required"`
+	CachedTokens            int64                                                      `json:"cached_tokens" api:"required"`
+	CacheWriteTokensDetails BetaResponseUsageInputTokensDetailsCacheWriteTokensDetails `json:"cache_write_tokens_details"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		CacheWriteTokens respjson.Field
-		CachedTokens     respjson.Field
-		ExtraFields      map[string]respjson.Field
-		raw              string
+		CacheWriteTokens        respjson.Field
+		CachedTokens            respjson.Field
+		CacheWriteTokensDetails respjson.Field
+		ExtraFields             map[string]respjson.Field
+		raw                     string
 	} `json:"-"`
 }
 
 // Returns the unmodified JSON received from the API
 func (r BetaResponseUsageInputTokensDetails) RawJSON() string { return r.JSON.raw }
 func (r *BetaResponseUsageInputTokensDetails) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type BetaResponseUsageInputTokensDetailsCacheWriteTokensDetails struct {
+	// The number of input tokens written with 12-hour retention.
+	Ttl12hTokens int64 `json:"ttl_12h_tokens" api:"required"`
+	// The number of input tokens written with 30-minute retention.
+	Ttl30mTokens int64 `json:"ttl_30m_tokens" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Ttl12hTokens respjson.Field
+		Ttl30mTokens respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseUsageInputTokensDetailsCacheWriteTokensDetails) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *BetaResponseUsageInputTokensDetailsCacheWriteTokensDetails) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -34753,6 +38406,1340 @@ type BetaResponseUsageOutputTokensDetails struct {
 // Returns the unmodified JSON received from the API
 func (r BetaResponseUsageOutputTokensDetails) RawJSON() string { return r.JSON.raw }
 func (r *BetaResponseUsageOutputTokensDetails) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func BetaResponseUserInputContentParamOfInputText(text string) BetaResponseUserInputContentUnionParam {
+	var inputText BetaResponseInputTextContentParam
+	inputText.Text = text
+	return BetaResponseUserInputContentUnionParam{OfInputText: &inputText}
+}
+
+func BetaResponseUserInputContentParamOfAudioURL(audioURL string) BetaResponseUserInputContentUnionParam {
+	var variant BetaResponseInputAudioURLParam
+	variant.AudioURL = audioURL
+	return BetaResponseUserInputContentUnionParam{OfAudioURL: &variant}
+}
+
+func BetaResponseUserInputContentParamOfAudioFile(fileID string) BetaResponseUserInputContentUnionParam {
+	var audioFile BetaResponseInputAudioFileParam
+	audioFile.FileID = fileID
+	return BetaResponseUserInputContentUnionParam{OfAudioFile: &audioFile}
+}
+
+func BetaResponseUserInputContentParamOfClientVideoReference(videoID string) BetaResponseUserInputContentUnionParam {
+	var clientVideoReference BetaResponseClientVideoReferenceParam
+	clientVideoReference.VideoID = videoID
+	return BetaResponseUserInputContentUnionParam{OfClientVideoReference: &clientVideoReference}
+}
+
+func BetaResponseUserInputContentParamOfHostedVideoReference(fileID string) BetaResponseUserInputContentUnionParam {
+	var hostedVideoReference BetaResponseHostedVideoReferenceParam
+	hostedVideoReference.FileID = fileID
+	return BetaResponseUserInputContentUnionParam{OfHostedVideoReference: &hostedVideoReference}
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type BetaResponseUserInputContentUnionParam struct {
+	OfInputText            *BetaResponseInputTextContentParam     `json:",omitzero,inline"`
+	OfInputImage           *BetaResponseInputImageContentParam    `json:",omitzero,inline"`
+	OfInputFile            *BetaResponseInputFileContentParam     `json:",omitzero,inline"`
+	OfAudioURL             *BetaResponseInputAudioURLParam        `json:",omitzero,inline"`
+	OfAudioFile            *BetaResponseInputAudioFileParam       `json:",omitzero,inline"`
+	OfClientVideoReference *BetaResponseClientVideoReferenceParam `json:",omitzero,inline"`
+	OfHostedVideoReference *BetaResponseHostedVideoReferenceParam `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u BetaResponseUserInputContentUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfInputText,
+		u.OfInputImage,
+		u.OfInputFile,
+		u.OfAudioURL,
+		u.OfAudioFile,
+		u.OfClientVideoReference,
+		u.OfHostedVideoReference)
+}
+func (u *BetaResponseUserInputContentUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseUserInputContentUnionParam) GetText() *string {
+	if vt := u.OfInputText; vt != nil {
+		return &vt.Text
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseUserInputContentUnionParam) GetImageURL() *string {
+	if vt := u.OfInputImage; vt != nil && vt.ImageURL.Valid() {
+		return &vt.ImageURL.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseUserInputContentUnionParam) GetFileData() *string {
+	if vt := u.OfInputFile; vt != nil && vt.FileData.Valid() {
+		return &vt.FileData.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseUserInputContentUnionParam) GetFileURL() *string {
+	if vt := u.OfInputFile; vt != nil && vt.FileURL.Valid() {
+		return &vt.FileURL.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseUserInputContentUnionParam) GetFilename() *string {
+	if vt := u.OfInputFile; vt != nil && vt.Filename.Valid() {
+		return &vt.Filename.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseUserInputContentUnionParam) GetAudioURL() *string {
+	if vt := u.OfAudioURL; vt != nil {
+		return &vt.AudioURL
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseUserInputContentUnionParam) GetVideoID() *string {
+	if vt := u.OfClientVideoReference; vt != nil {
+		return &vt.VideoID
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseUserInputContentUnionParam) GetType() *string {
+	if vt := u.OfInputText; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfInputImage; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfInputFile; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfAudioURL; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfAudioFile; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfClientVideoReference; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfHostedVideoReference; vt != nil {
+		return (*string)(&vt.Type)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseUserInputContentUnionParam) GetDetail() *string {
+	if vt := u.OfInputImage; vt != nil {
+		return (*string)(&vt.Detail)
+	} else if vt := u.OfInputFile; vt != nil {
+		return (*string)(&vt.Detail)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseUserInputContentUnionParam) GetFileID() *string {
+	if vt := u.OfInputImage; vt != nil && vt.FileID.Valid() {
+		return &vt.FileID.Value
+	} else if vt := u.OfInputFile; vt != nil && vt.FileID.Valid() {
+		return &vt.FileID.Value
+	} else if vt := u.OfAudioFile; vt != nil {
+		return (*string)(&vt.FileID)
+	} else if vt := u.OfHostedVideoReference; vt != nil {
+		return (*string)(&vt.FileID)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseUserInputContentUnionParam) GetExecution() *string {
+	if vt := u.OfClientVideoReference; vt != nil {
+		return (*string)(&vt.Execution)
+	} else if vt := u.OfHostedVideoReference; vt != nil {
+		return (*string)(&vt.Execution)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's Format property, if present.
+func (u BetaResponseUserInputContentUnionParam) GetFormat() *BetaResponseInputAudioFormatUnionParam {
+	if vt := u.OfAudioURL; vt != nil {
+		return &vt.Format
+	} else if vt := u.OfAudioFile; vt != nil {
+		return &vt.Format
+	}
+	return nil
+}
+
+// Returns a subunion which exports methods to access subproperties
+//
+// Or use AsAny() to get the underlying value
+func (u BetaResponseUserInputContentUnionParam) GetPromptCacheBreakpoint() (res betaResponseUserInputContentUnionParamPromptCacheBreakpoint) {
+	if vt := u.OfInputText; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	} else if vt := u.OfInputImage; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	} else if vt := u.OfInputFile; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	} else if vt := u.OfAudioURL; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	} else if vt := u.OfAudioFile; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	} else if vt := u.OfClientVideoReference; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	} else if vt := u.OfHostedVideoReference; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	}
+	return
+}
+
+// Can have the runtime types
+// [*BetaResponseInputTextContentPromptCacheBreakpointParam],
+// [*BetaResponseInputImageContentPromptCacheBreakpointParam],
+// [*BetaResponseInputFileContentPromptCacheBreakpointParam],
+// [*BetaResponseInputAudioURLPromptCacheBreakpointParam],
+// [*BetaResponseInputAudioFilePromptCacheBreakpointParam],
+// [*BetaResponseClientVideoReferencePromptCacheBreakpointParam],
+// [*BetaResponseHostedVideoReferencePromptCacheBreakpointParam]
+type betaResponseUserInputContentUnionParamPromptCacheBreakpoint struct{ any }
+
+// Use the following switch statement to get the type of the union:
+//
+//	switch u.AsAny().(type) {
+//	case *openai.BetaResponseInputTextContentPromptCacheBreakpointParam:
+//	case *openai.BetaResponseInputImageContentPromptCacheBreakpointParam:
+//	case *openai.BetaResponseInputFileContentPromptCacheBreakpointParam:
+//	case *openai.BetaResponseInputAudioURLPromptCacheBreakpointParam:
+//	case *openai.BetaResponseInputAudioFilePromptCacheBreakpointParam:
+//	case *openai.BetaResponseClientVideoReferencePromptCacheBreakpointParam:
+//	case *openai.BetaResponseHostedVideoReferencePromptCacheBreakpointParam:
+//	default:
+//	    fmt.Errorf("not present")
+//	}
+func (u betaResponseUserInputContentUnionParamPromptCacheBreakpoint) AsAny() any { return u.any }
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u betaResponseUserInputContentUnionParamPromptCacheBreakpoint) GetMode() *string {
+	switch vt := u.any.(type) {
+	case *BetaResponseInputTextContentPromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	case *BetaResponseInputImageContentPromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	case *BetaResponseInputFileContentPromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	case *BetaResponseInputAudioURLPromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	case *BetaResponseInputAudioFilePromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	case *BetaResponseClientVideoReferencePromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	case *BetaResponseHostedVideoReferencePromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u betaResponseUserInputContentUnionParamPromptCacheBreakpoint) GetTtl() *string {
+	switch vt := u.any.(type) {
+	case *BetaResponseInputTextContentPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *BetaResponseInputImageContentPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *BetaResponseInputFileContentPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *BetaResponseInputAudioURLPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *BetaResponseInputAudioFilePromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *BetaResponseClientVideoReferencePromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *BetaResponseHostedVideoReferencePromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	}
+	return nil
+}
+
+func init() {
+	apijson.RegisterUnion[BetaResponseUserInputContentUnionParam](
+		"type",
+		apijson.Discriminator[BetaResponseInputTextContentParam]("input_text"),
+		apijson.Discriminator[BetaResponseInputImageContentParam]("input_image"),
+		apijson.Discriminator[BetaResponseInputFileContentParam]("input_file"),
+		apijson.Discriminator[BetaResponseInputAudioURLParam]("input_audio"),
+		apijson.Discriminator[BetaResponseInputAudioFileParam]("input_audio"),
+		apijson.Discriminator[BetaResponseClientVideoReferenceParam]("input_video_reference"),
+		apijson.Discriminator[BetaResponseHostedVideoReferenceParam]("input_video_reference"),
+	)
+}
+
+// Frame sampling, resizing, and crop options for a video read.
+type BetaResponseVideoFrameOptions struct {
+	// The requested frame sampling rate in frames per second.
+	Fps float64 `json:"fps" api:"required"`
+	// A rectangle in full-resolution display pixels measured from the top-left corner
+	// of the source. Apply the crop before resizing.
+	Crop BetaResponseVideoFrameOptionsCrop `json:"crop" api:"nullable"`
+	// The output frame dimensions in pixels after cropping.
+	Size BetaResponseVideoFrameOptionsSize `json:"size" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Fps         respjson.Field
+		Crop        respjson.Field
+		Size        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseVideoFrameOptions) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseVideoFrameOptions) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this BetaResponseVideoFrameOptions to a
+// BetaResponseVideoFrameOptionsParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// BetaResponseVideoFrameOptionsParam.Overrides()
+func (r BetaResponseVideoFrameOptions) ToParam() BetaResponseVideoFrameOptionsParam {
+	return param.Override[BetaResponseVideoFrameOptionsParam](json.RawMessage(r.RawJSON()))
+}
+
+// A rectangle in full-resolution display pixels measured from the top-left corner
+// of the source. Apply the crop before resizing.
+type BetaResponseVideoFrameOptionsCrop struct {
+	Height int64 `json:"height" api:"required"`
+	Width  int64 `json:"width" api:"required"`
+	X      int64 `json:"x" api:"required"`
+	Y      int64 `json:"y" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Height      respjson.Field
+		Width       respjson.Field
+		X           respjson.Field
+		Y           respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseVideoFrameOptionsCrop) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseVideoFrameOptionsCrop) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The output frame dimensions in pixels after cropping.
+type BetaResponseVideoFrameOptionsSize struct {
+	Height int64 `json:"height" api:"required"`
+	Width  int64 `json:"width" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Height      respjson.Field
+		Width       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseVideoFrameOptionsSize) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseVideoFrameOptionsSize) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Frame sampling, resizing, and crop options for a video read.
+//
+// The property Fps is required.
+type BetaResponseVideoFrameOptionsParam struct {
+	// The requested frame sampling rate in frames per second.
+	Fps float64 `json:"fps" api:"required"`
+	// A rectangle in full-resolution display pixels measured from the top-left corner
+	// of the source. Apply the crop before resizing.
+	Crop BetaResponseVideoFrameOptionsCropParam `json:"crop,omitzero"`
+	// The output frame dimensions in pixels after cropping.
+	Size BetaResponseVideoFrameOptionsSizeParam `json:"size,omitzero"`
+	paramObj
+}
+
+func (r BetaResponseVideoFrameOptionsParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseVideoFrameOptionsParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseVideoFrameOptionsParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A rectangle in full-resolution display pixels measured from the top-left corner
+// of the source. Apply the crop before resizing.
+//
+// The properties Height, Width, X, Y are required.
+type BetaResponseVideoFrameOptionsCropParam struct {
+	Height int64 `json:"height" api:"required"`
+	Width  int64 `json:"width" api:"required"`
+	X      int64 `json:"x" api:"required"`
+	Y      int64 `json:"y" api:"required"`
+	paramObj
+}
+
+func (r BetaResponseVideoFrameOptionsCropParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseVideoFrameOptionsCropParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseVideoFrameOptionsCropParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The output frame dimensions in pixels after cropping.
+//
+// The properties Height, Width are required.
+type BetaResponseVideoFrameOptionsSizeParam struct {
+	Height int64 `json:"height" api:"required"`
+	Width  int64 `json:"width" api:"required"`
+	paramObj
+}
+
+func (r BetaResponseVideoFrameOptionsSizeParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseVideoFrameOptionsSizeParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseVideoFrameOptionsSizeParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Timestamped frames and audio for a requested video interval.
+type BetaResponseVideoMedia struct {
+	Audio  BetaResponseVideoMediaAudio   `json:"audio"`
+	Frames []BetaResponseVideoMediaFrame `json:"frames"`
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
+	PromptCacheBreakpoint BetaResponseVideoMediaPromptCacheBreakpoint `json:"prompt_cache_breakpoint"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Audio                 respjson.Field
+		Frames                respjson.Field
+		PromptCacheBreakpoint respjson.Field
+		ExtraFields           map[string]respjson.Field
+		raw                   string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseVideoMedia) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseVideoMedia) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type BetaResponseVideoMediaAudio struct {
+	StartSeconds float64 `json:"start_seconds" api:"required"`
+	AudioURL     string  `json:"audio_url"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		StartSeconds respjson.Field
+		AudioURL     respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseVideoMediaAudio) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseVideoMediaAudio) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type BetaResponseVideoMediaFrame struct {
+	TimestampSeconds float64 `json:"timestamp_seconds" api:"required"`
+	ImageURL         string  `json:"image_url"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		TimestampSeconds respjson.Field
+		ImageURL         respjson.Field
+		ExtraFields      map[string]respjson.Field
+		raw              string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseVideoMediaFrame) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseVideoMediaFrame) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
+type BetaResponseVideoMediaPromptCacheBreakpoint struct {
+	// The breakpoint mode. Always `explicit`.
+	Mode constant.Explicit `json:"mode" default:"explicit"`
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Mode        respjson.Field
+		Ttl         respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseVideoMediaPromptCacheBreakpoint) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseVideoMediaPromptCacheBreakpoint) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Timestamped frames and audio for a requested video interval.
+type BetaResponseVideoMediaInputParam struct {
+	Audio BetaResponseVideoMediaInputAudioParam `json:"audio,omitzero"`
+	// Frames in strictly increasing timestamp order. For a client read, supply at
+	// least one frame if frames were requested. For a server read, replay the returned
+	// media unchanged. The requested interval may contain only audio or only frames,
+	// even when both were requested.
+	Frames []BetaResponseVideoMediaInputFrameParam `json:"frames,omitzero"`
+	// Marks the end of the prompt prefix through all frames and audio in this read.
+	PromptCacheBreakpoint BetaResponseVideoMediaInputPromptCacheBreakpointParam `json:"prompt_cache_breakpoint,omitzero"`
+	paramObj
+}
+
+func (r BetaResponseVideoMediaInputParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseVideoMediaInputParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseVideoMediaInputParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The properties AudioURL, StartSeconds are required.
+type BetaResponseVideoMediaInputAudioParam struct {
+	// For a client read, supply one WAV or M4A recording at least 12.5 milliseconds
+	// long as an inline base64 data URL. When replaying a server read, pass back the
+	// original `audio/pcm` data URL unchanged. It contains mono 24 kHz PCM16 audio.
+	AudioURL string `json:"audio_url" api:"required"`
+	// The recording's start time in source seconds. For a client-executed read, match
+	// the requested start. A server read may start at the first available sample.
+	StartSeconds float64 `json:"start_seconds" api:"required"`
+	paramObj
+}
+
+func (r BetaResponseVideoMediaInputAudioParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseVideoMediaInputAudioParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseVideoMediaInputAudioParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The properties ImageURL, TimestampSeconds are required.
+type BetaResponseVideoMediaInputFrameParam struct {
+	// A PNG or JPEG frame as an inline base64 data URL. Each image may be up to 50 MiB
+	// before base64 encoding.
+	ImageURL string `json:"image_url" api:"required"`
+	// The decoded frame's timestamp in source seconds. It must fall in the requested
+	// interval, inclusive of the start and exclusive of the end, with the end capped
+	// at the source duration.
+	TimestampSeconds float64 `json:"timestamp_seconds" api:"required"`
+	paramObj
+}
+
+func (r BetaResponseVideoMediaInputFrameParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseVideoMediaInputFrameParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseVideoMediaInputFrameParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Marks the end of the prompt prefix through all frames and audio in this read.
+//
+// The property Mode is required.
+type BetaResponseVideoMediaInputPromptCacheBreakpointParam struct {
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl,omitzero"`
+	// The breakpoint mode. Always `explicit`.
+	//
+	// This field can be elided, and will marshal its zero value as "explicit".
+	Mode constant.Explicit `json:"mode" default:"explicit"`
+	paramObj
+}
+
+func (r BetaResponseVideoMediaInputPromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseVideoMediaInputPromptCacheBreakpointParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseVideoMediaInputPromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaResponseVideoMediaInputPromptCacheBreakpointParam](
+		"ttl", "30m", "12h",
+	)
+}
+
+// Properties of the source video.
+type BetaResponseVideoMetadata struct {
+	DurationSeconds float64 `json:"duration_seconds" api:"required"`
+	HasAudio        bool    `json:"has_audio" api:"required"`
+	Height          int64   `json:"height" api:"required"`
+	Width           int64   `json:"width" api:"required"`
+	SourceFps       float64 `json:"source_fps"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		DurationSeconds respjson.Field
+		HasAudio        respjson.Field
+		Height          respjson.Field
+		Width           respjson.Field
+		SourceFps       respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseVideoMetadata) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseVideoMetadata) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A request to return the source video's metadata.
+type BetaResponseVideoMetadataCall struct {
+	ID     string `json:"id" api:"required"`
+	CallID string `json:"call_id" api:"required"`
+	// Any of "client", "server".
+	Execution BetaResponseVideoMetadataCallExecution `json:"execution" api:"required"`
+	Type      constant.VideoMetadataCall             `json:"type" default:"video_metadata_call"`
+	// The agent that produced this item.
+	Agent BetaResponseVideoMetadataCallAgent `json:"agent"`
+	// The uploaded video file ID for a server read.
+	FileID  string `json:"file_id"`
+	VideoID string `json:"video_id"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID          respjson.Field
+		CallID      respjson.Field
+		Execution   respjson.Field
+		Type        respjson.Field
+		Agent       respjson.Field
+		FileID      respjson.Field
+		VideoID     respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseVideoMetadataCall) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseVideoMetadataCall) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type BetaResponseVideoMetadataCallExecution string
+
+const (
+	BetaResponseVideoMetadataCallExecutionClient BetaResponseVideoMetadataCallExecution = "client"
+	BetaResponseVideoMetadataCallExecutionServer BetaResponseVideoMetadataCallExecution = "server"
+)
+
+// The agent that produced this item.
+type BetaResponseVideoMetadataCallAgent struct {
+	// The canonical name of the agent that produced this item.
+	AgentName string `json:"agent_name" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		AgentName   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseVideoMetadataCallAgent) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseVideoMetadataCallAgent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A request to return the source video's metadata.
+//
+// The properties ID, CallID, Execution, Type are required.
+type BetaResponseVideoMetadataCallInputParam struct {
+	ID     string `json:"id" api:"required"`
+	CallID string `json:"call_id" api:"required"`
+	// Any of "client", "server".
+	Execution BetaResponseVideoMetadataCallInputExecution `json:"execution,omitzero" api:"required"`
+	// The uploaded video file ID for server execution, 1 to 64 UTF-8 bytes.
+	FileID param.Opt[string] `json:"file_id,omitzero"`
+	// The client video ID, 1 to 64 UTF-8 bytes.
+	VideoID param.Opt[string] `json:"video_id,omitzero"`
+	// The agent that produced this item.
+	Agent BetaResponseVideoMetadataCallInputAgentParam `json:"agent,omitzero"`
+	// This field can be elided, and will marshal its zero value as
+	// "video_metadata_call".
+	Type constant.VideoMetadataCall `json:"type" default:"video_metadata_call"`
+	paramObj
+}
+
+func (r BetaResponseVideoMetadataCallInputParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseVideoMetadataCallInputParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseVideoMetadataCallInputParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type BetaResponseVideoMetadataCallInputExecution string
+
+const (
+	BetaResponseVideoMetadataCallInputExecutionClient BetaResponseVideoMetadataCallInputExecution = "client"
+	BetaResponseVideoMetadataCallInputExecutionServer BetaResponseVideoMetadataCallInputExecution = "server"
+)
+
+// The agent that produced this item.
+//
+// The property AgentName is required.
+type BetaResponseVideoMetadataCallInputAgentParam struct {
+	// The canonical name of the agent that produced this item.
+	AgentName string `json:"agent_name" api:"required"`
+	paramObj
+}
+
+func (r BetaResponseVideoMetadataCallInputAgentParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseVideoMetadataCallInputAgentParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseVideoMetadataCallInputAgentParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Metadata returned in response to a video call.
+type BetaResponseVideoMetadataCallOutput struct {
+	ID     string `json:"id" api:"required"`
+	CallID string `json:"call_id" api:"required"`
+	// Any of "client", "server".
+	Execution BetaResponseVideoMetadataCallOutputExecution `json:"execution" api:"required"`
+	// Properties of the source video.
+	Output BetaResponseVideoMetadataCallOutputOutputUnion `json:"output" api:"required"`
+	Type   constant.VideoMetadataCallOutput               `json:"type" default:"video_metadata_call_output"`
+	// The agent that produced this item.
+	Agent BetaResponseVideoMetadataCallOutputAgent `json:"agent"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID          respjson.Field
+		CallID      respjson.Field
+		Execution   respjson.Field
+		Output      respjson.Field
+		Type        respjson.Field
+		Agent       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseVideoMetadataCallOutput) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseVideoMetadataCallOutput) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type BetaResponseVideoMetadataCallOutputExecution string
+
+const (
+	BetaResponseVideoMetadataCallOutputExecutionClient BetaResponseVideoMetadataCallOutputExecution = "client"
+	BetaResponseVideoMetadataCallOutputExecutionServer BetaResponseVideoMetadataCallOutputExecution = "server"
+)
+
+// BetaResponseVideoMetadataCallOutputOutputUnion contains all possible properties
+// and values from [BetaResponseVideoMetadata], [string].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString]
+type BetaResponseVideoMetadataCallOutputOutputUnion struct {
+	// This field is from variant [BetaResponseVideoMetadata].
+	DurationSeconds float64 `json:"duration_seconds"`
+	// This field is from variant [BetaResponseVideoMetadata].
+	HasAudio bool `json:"has_audio"`
+	// This field is from variant [BetaResponseVideoMetadata].
+	Height int64 `json:"height"`
+	// This field is from variant [BetaResponseVideoMetadata].
+	Width int64 `json:"width"`
+	// This field is from variant [BetaResponseVideoMetadata].
+	SourceFps float64 `json:"source_fps"`
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	JSON     struct {
+		DurationSeconds respjson.Field
+		HasAudio        respjson.Field
+		Height          respjson.Field
+		Width           respjson.Field
+		SourceFps       respjson.Field
+		OfString        respjson.Field
+		raw             string
+	} `json:"-"`
+}
+
+func (u BetaResponseVideoMetadataCallOutputOutputUnion) AsBetaResponseVideoMetadata() (v BetaResponseVideoMetadata) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaResponseVideoMetadataCallOutputOutputUnion) AsString() (v string) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u BetaResponseVideoMetadataCallOutputOutputUnion) RawJSON() string { return u.JSON.raw }
+
+func (r *BetaResponseVideoMetadataCallOutputOutputUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The agent that produced this item.
+type BetaResponseVideoMetadataCallOutputAgent struct {
+	// The canonical name of the agent that produced this item.
+	AgentName string `json:"agent_name" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		AgentName   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseVideoMetadataCallOutputAgent) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseVideoMetadataCallOutputAgent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Source video metadata or a diagnostic from a server metadata call.
+//
+// The properties CallID, Output, Type are required.
+type BetaResponseVideoMetadataCallOutputInputParam struct {
+	CallID string `json:"call_id" api:"required"`
+	// Properties of the source video.
+	Output BetaResponseVideoMetadataCallOutputInputOutputUnionParam `json:"output,omitzero" api:"required"`
+	ID     param.Opt[string]                                        `json:"id,omitzero"`
+	// The agent that produced this item.
+	Agent BetaResponseVideoMetadataCallOutputInputAgentParam `json:"agent,omitzero"`
+	// Any of "client", "server".
+	Execution BetaResponseVideoMetadataCallOutputInputExecution `json:"execution,omitzero"`
+	// This field can be elided, and will marshal its zero value as
+	// "video_metadata_call_output".
+	Type constant.VideoMetadataCallOutput `json:"type" default:"video_metadata_call_output"`
+	paramObj
+}
+
+func (r BetaResponseVideoMetadataCallOutputInputParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseVideoMetadataCallOutputInputParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseVideoMetadataCallOutputInputParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type BetaResponseVideoMetadataCallOutputInputOutputUnionParam struct {
+	OfResponseVideoMetadataInput *BetaResponseVideoMetadataInputParam `json:",omitzero,inline"`
+	OfString                     param.Opt[string]                    `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u BetaResponseVideoMetadataCallOutputInputOutputUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfResponseVideoMetadataInput, u.OfString)
+}
+func (u *BetaResponseVideoMetadataCallOutputInputOutputUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// The agent that produced this item.
+//
+// The property AgentName is required.
+type BetaResponseVideoMetadataCallOutputInputAgentParam struct {
+	// The canonical name of the agent that produced this item.
+	AgentName string `json:"agent_name" api:"required"`
+	paramObj
+}
+
+func (r BetaResponseVideoMetadataCallOutputInputAgentParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseVideoMetadataCallOutputInputAgentParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseVideoMetadataCallOutputInputAgentParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type BetaResponseVideoMetadataCallOutputInputExecution string
+
+const (
+	BetaResponseVideoMetadataCallOutputInputExecutionClient BetaResponseVideoMetadataCallOutputInputExecution = "client"
+	BetaResponseVideoMetadataCallOutputInputExecutionServer BetaResponseVideoMetadataCallOutputInputExecution = "server"
+)
+
+// Properties of the source video.
+//
+// The properties DurationSeconds, HasAudio, Height, Width are required.
+type BetaResponseVideoMetadataInputParam struct {
+	DurationSeconds float64 `json:"duration_seconds" api:"required"`
+	HasAudio        bool    `json:"has_audio" api:"required"`
+	Height          int64   `json:"height" api:"required"`
+	Width           int64   `json:"width" api:"required"`
+	// The source frame rate. Required for client-executed metadata calls.
+	SourceFps param.Opt[float64] `json:"source_fps,omitzero"`
+	paramObj
+}
+
+func (r BetaResponseVideoMetadataInputParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseVideoMetadataInputParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseVideoMetadataInputParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A request to read an interval of video.
+type BetaResponseVideoReadCall struct {
+	ID     string `json:"id" api:"required"`
+	CallID string `json:"call_id" api:"required"`
+	// Any of "in_progress", "completed", "incomplete".
+	Status BetaResponseVideoReadCallStatus `json:"status" api:"required"`
+	Type   constant.VideoReadCall          `json:"type" default:"video_read_call"`
+	// The agent that produced this item.
+	Agent       BetaResponseVideoReadCallAgent `json:"agent"`
+	Compression float64                        `json:"compression"`
+	EndSeconds  float64                        `json:"end_seconds"`
+	// Any of "client", "server".
+	Execution BetaResponseVideoReadCallExecution `json:"execution"`
+	// The uploaded video file ID for a server read.
+	FileID string `json:"file_id"`
+	// Frame sampling, resizing, and crop options for a video read.
+	Frames BetaResponseVideoFrameOptions `json:"frames"`
+	// Any of "frames", "audio".
+	Modalities   []string `json:"modalities"`
+	StartSeconds float64  `json:"start_seconds"`
+	VideoID      string   `json:"video_id"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID           respjson.Field
+		CallID       respjson.Field
+		Status       respjson.Field
+		Type         respjson.Field
+		Agent        respjson.Field
+		Compression  respjson.Field
+		EndSeconds   respjson.Field
+		Execution    respjson.Field
+		FileID       respjson.Field
+		Frames       respjson.Field
+		Modalities   respjson.Field
+		StartSeconds respjson.Field
+		VideoID      respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseVideoReadCall) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseVideoReadCall) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type BetaResponseVideoReadCallStatus string
+
+const (
+	BetaResponseVideoReadCallStatusInProgress BetaResponseVideoReadCallStatus = "in_progress"
+	BetaResponseVideoReadCallStatusCompleted  BetaResponseVideoReadCallStatus = "completed"
+	BetaResponseVideoReadCallStatusIncomplete BetaResponseVideoReadCallStatus = "incomplete"
+)
+
+// The agent that produced this item.
+type BetaResponseVideoReadCallAgent struct {
+	// The canonical name of the agent that produced this item.
+	AgentName string `json:"agent_name" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		AgentName   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseVideoReadCallAgent) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseVideoReadCallAgent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type BetaResponseVideoReadCallExecution string
+
+const (
+	BetaResponseVideoReadCallExecutionClient BetaResponseVideoReadCallExecution = "client"
+	BetaResponseVideoReadCallExecutionServer BetaResponseVideoReadCallExecution = "server"
+)
+
+// A request to read an interval of video. Only completed calls can be replayed.
+//
+// The properties ID, CallID, EndSeconds, Execution, Modalities, StartSeconds,
+// Status, Type are required.
+type BetaResponseVideoReadCallInputParam struct {
+	ID         string  `json:"id" api:"required"`
+	CallID     string  `json:"call_id" api:"required"`
+	EndSeconds float64 `json:"end_seconds" api:"required"`
+	// Any of "client", "server".
+	Execution BetaResponseVideoReadCallInputExecution `json:"execution,omitzero" api:"required"`
+	// Any of "frames", "audio".
+	Modalities   []string           `json:"modalities,omitzero" api:"required"`
+	StartSeconds float64            `json:"start_seconds" api:"required"`
+	Compression  param.Opt[float64] `json:"compression,omitzero"`
+	// The uploaded video file ID for server execution, 1 to 64 UTF-8 bytes.
+	FileID param.Opt[string] `json:"file_id,omitzero"`
+	// The client video ID, 1 to 64 UTF-8 bytes.
+	VideoID param.Opt[string] `json:"video_id,omitzero"`
+	// The agent that produced this item.
+	Agent BetaResponseVideoReadCallInputAgentParam `json:"agent,omitzero"`
+	// Frame sampling, resizing, and crop options for a video read.
+	Frames BetaResponseVideoFrameOptionsParam `json:"frames,omitzero"`
+	// This field can be elided, and will marshal its zero value as "completed".
+	Status constant.Completed `json:"status" default:"completed"`
+	// This field can be elided, and will marshal its zero value as "video_read_call".
+	Type constant.VideoReadCall `json:"type" default:"video_read_call"`
+	paramObj
+}
+
+func (r BetaResponseVideoReadCallInputParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseVideoReadCallInputParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseVideoReadCallInputParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type BetaResponseVideoReadCallInputExecution string
+
+const (
+	BetaResponseVideoReadCallInputExecutionClient BetaResponseVideoReadCallInputExecution = "client"
+	BetaResponseVideoReadCallInputExecutionServer BetaResponseVideoReadCallInputExecution = "server"
+)
+
+// The agent that produced this item.
+//
+// The property AgentName is required.
+type BetaResponseVideoReadCallInputAgentParam struct {
+	// The canonical name of the agent that produced this item.
+	AgentName string `json:"agent_name" api:"required"`
+	paramObj
+}
+
+func (r BetaResponseVideoReadCallInputAgentParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseVideoReadCallInputAgentParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseVideoReadCallInputAgentParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Frames, audio, or a diagnostic returned in response to a video read call.
+type BetaResponseVideoReadCallOutput struct {
+	ID     string `json:"id" api:"required"`
+	CallID string `json:"call_id" api:"required"`
+	// Any of "client", "server".
+	Execution BetaResponseVideoReadCallOutputExecution `json:"execution" api:"required"`
+	// Any of "in_progress", "completed", "incomplete".
+	Status BetaResponseVideoReadCallOutputStatus `json:"status" api:"required"`
+	Type   constant.VideoReadCallOutput          `json:"type" default:"video_read_call_output"`
+	// The agent that produced this item.
+	Agent BetaResponseVideoReadCallOutputAgent `json:"agent"`
+	// Timestamped frames and audio for a requested video interval.
+	Output BetaResponseVideoReadCallOutputOutputUnion `json:"output"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID          respjson.Field
+		CallID      respjson.Field
+		Execution   respjson.Field
+		Status      respjson.Field
+		Type        respjson.Field
+		Agent       respjson.Field
+		Output      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseVideoReadCallOutput) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseVideoReadCallOutput) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type BetaResponseVideoReadCallOutputExecution string
+
+const (
+	BetaResponseVideoReadCallOutputExecutionClient BetaResponseVideoReadCallOutputExecution = "client"
+	BetaResponseVideoReadCallOutputExecutionServer BetaResponseVideoReadCallOutputExecution = "server"
+)
+
+type BetaResponseVideoReadCallOutputStatus string
+
+const (
+	BetaResponseVideoReadCallOutputStatusInProgress BetaResponseVideoReadCallOutputStatus = "in_progress"
+	BetaResponseVideoReadCallOutputStatusCompleted  BetaResponseVideoReadCallOutputStatus = "completed"
+	BetaResponseVideoReadCallOutputStatusIncomplete BetaResponseVideoReadCallOutputStatus = "incomplete"
+)
+
+// The agent that produced this item.
+type BetaResponseVideoReadCallOutputAgent struct {
+	// The canonical name of the agent that produced this item.
+	AgentName string `json:"agent_name" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		AgentName   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseVideoReadCallOutputAgent) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseVideoReadCallOutputAgent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// BetaResponseVideoReadCallOutputOutputUnion contains all possible properties and
+// values from [BetaResponseVideoMedia], [string].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString]
+type BetaResponseVideoReadCallOutputOutputUnion struct {
+	// This field is from variant [BetaResponseVideoMedia].
+	Audio BetaResponseVideoMediaAudio `json:"audio"`
+	// This field is from variant [BetaResponseVideoMedia].
+	Frames []BetaResponseVideoMediaFrame `json:"frames"`
+	// This field is from variant [BetaResponseVideoMedia].
+	PromptCacheBreakpoint BetaResponseVideoMediaPromptCacheBreakpoint `json:"prompt_cache_breakpoint"`
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	JSON     struct {
+		Audio                 respjson.Field
+		Frames                respjson.Field
+		PromptCacheBreakpoint respjson.Field
+		OfString              respjson.Field
+		raw                   string
+	} `json:"-"`
+}
+
+func (u BetaResponseVideoReadCallOutputOutputUnion) AsBetaResponseVideoMedia() (v BetaResponseVideoMedia) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaResponseVideoReadCallOutputOutputUnion) AsString() (v string) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u BetaResponseVideoReadCallOutputOutputUnion) RawJSON() string { return u.JSON.raw }
+
+func (r *BetaResponseVideoReadCallOutputOutputUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Media or a diagnostic supplied in response to a video read call.
+//
+// The properties CallID, Execution, Output, Status, Type are required.
+type BetaResponseVideoReadCallOutputInputParam struct {
+	CallID string `json:"call_id" api:"required"`
+	// Any of "client", "server".
+	Execution BetaResponseVideoReadCallOutputInputExecution `json:"execution,omitzero" api:"required"`
+	// Return a diagnostic string if the requested media could not be read.
+	Output BetaResponseVideoReadCallOutputInputOutputUnionParam `json:"output,omitzero" api:"required"`
+	ID     param.Opt[string]                                    `json:"id,omitzero"`
+	// The agent that produced this item.
+	Agent BetaResponseVideoReadCallOutputInputAgentParam `json:"agent,omitzero"`
+	// The tool finished processing the call and returned media or a diagnostic.
+	//
+	// This field can be elided, and will marshal its zero value as "completed".
+	Status constant.Completed `json:"status" default:"completed"`
+	// This field can be elided, and will marshal its zero value as
+	// "video_read_call_output".
+	Type constant.VideoReadCallOutput `json:"type" default:"video_read_call_output"`
+	paramObj
+}
+
+func (r BetaResponseVideoReadCallOutputInputParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseVideoReadCallOutputInputParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseVideoReadCallOutputInputParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type BetaResponseVideoReadCallOutputInputExecution string
+
+const (
+	BetaResponseVideoReadCallOutputInputExecutionClient BetaResponseVideoReadCallOutputInputExecution = "client"
+	BetaResponseVideoReadCallOutputInputExecutionServer BetaResponseVideoReadCallOutputInputExecution = "server"
+)
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type BetaResponseVideoReadCallOutputInputOutputUnionParam struct {
+	OfBetaResponseVideoMediaInput *BetaResponseVideoMediaInputParam `json:",omitzero,inline"`
+	OfString                      param.Opt[string]                 `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u BetaResponseVideoReadCallOutputInputOutputUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfBetaResponseVideoMediaInput, u.OfString)
+}
+func (u *BetaResponseVideoReadCallOutputInputOutputUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// The agent that produced this item.
+//
+// The property AgentName is required.
+type BetaResponseVideoReadCallOutputInputAgentParam struct {
+	// The canonical name of the agent that produced this item.
+	AgentName string `json:"agent_name" api:"required"`
+	paramObj
+}
+
+func (r BetaResponseVideoReadCallOutputInputAgentParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseVideoReadCallOutputInputAgentParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseVideoReadCallOutputInputAgentParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Reads metadata, frames, and audio from video references in user messages. Supply
+// this tool once. Set `execution` on the tool and each new reference to the same
+// value. With `server`, supply a Files API `file_id` on the reference. The service
+// performs reads and includes calls and their outputs in the response. With
+// `client`, supply a local `video_id` and fulfill the returned calls. Hosted reads
+// require unrestricted processing and cannot be combined with tools that require a
+// client handoff. In the beta Responses API, hosted reads also cannot be combined
+// with `multi_agent.enabled: true`. Both modes support response creation and
+// compaction. Neither mode supports Conversations, signed assistant history, or
+// input token counting. Background requests require `store: false` and inline
+// history without `previous_response_id`. For client reads with `store: true`,
+// send the matching tool outputs with `previous_response_id` set to the response
+// that requested them. With stateless HTTP, replay prior input and response items
+// in order before appending the tool outputs. For hosted replay, include the
+// original video reference and completed calls with their matching results in
+// order. On a WebSocket connection, use `previous_response_id` on that same
+// connection to continue an unstored response. The combined inline image and audio
+// data in `input`, including data URL prefixes and encoded bytes, must be less
+// than 512 MiB per request.
+type BetaResponseVideoReadTool struct {
+	// Where to read the video source.
+	//
+	// Any of "client", "server".
+	Execution BetaResponseVideoReadToolExecution `json:"execution" api:"required"`
+	// The tool type. Always `video_read`.
+	Type constant.VideoRead `json:"type" default:"video_read"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Execution   respjson.Field
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseVideoReadTool) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseVideoReadTool) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this BetaResponseVideoReadTool to a
+// BetaResponseVideoReadToolParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// BetaResponseVideoReadToolParam.Overrides()
+func (r BetaResponseVideoReadTool) ToParam() BetaResponseVideoReadToolParam {
+	return param.Override[BetaResponseVideoReadToolParam](json.RawMessage(r.RawJSON()))
+}
+
+// Where to read the video source.
+type BetaResponseVideoReadToolExecution string
+
+const (
+	BetaResponseVideoReadToolExecutionClient BetaResponseVideoReadToolExecution = "client"
+	BetaResponseVideoReadToolExecutionServer BetaResponseVideoReadToolExecution = "server"
+)
+
+// Reads metadata, frames, and audio from video references in user messages. Supply
+// this tool once. Set `execution` on the tool and each new reference to the same
+// value. With `server`, supply a Files API `file_id` on the reference. The service
+// performs reads and includes calls and their outputs in the response. With
+// `client`, supply a local `video_id` and fulfill the returned calls. Hosted reads
+// require unrestricted processing and cannot be combined with tools that require a
+// client handoff. In the beta Responses API, hosted reads also cannot be combined
+// with `multi_agent.enabled: true`. Both modes support response creation and
+// compaction. Neither mode supports Conversations, signed assistant history, or
+// input token counting. Background requests require `store: false` and inline
+// history without `previous_response_id`. For client reads with `store: true`,
+// send the matching tool outputs with `previous_response_id` set to the response
+// that requested them. With stateless HTTP, replay prior input and response items
+// in order before appending the tool outputs. For hosted replay, include the
+// original video reference and completed calls with their matching results in
+// order. On a WebSocket connection, use `previous_response_id` on that same
+// connection to continue an unstored response. The combined inline image and audio
+// data in `input`, including data URL prefixes and encoded bytes, must be less
+// than 512 MiB per request.
+//
+// The properties Execution, Type are required.
+type BetaResponseVideoReadToolParam struct {
+	// Where to read the video source.
+	//
+	// Any of "client", "server".
+	Execution BetaResponseVideoReadToolExecution `json:"execution,omitzero" api:"required"`
+	// The tool type. Always `video_read`.
+	//
+	// This field can be elided, and will marshal its zero value as "video_read".
+	Type constant.VideoRead `json:"type" default:"video_read"`
+	paramObj
+}
+
+func (r BetaResponseVideoReadToolParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseVideoReadToolParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseVideoReadToolParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -34900,6 +39887,470 @@ func (r *BetaResponseWebSearchCallSearchingEventAgent) UnmarshalJSON(data []byte
 	return apijson.UnmarshalRoot(data, r)
 }
 
+func BetaResponseWebsocketInputItemParamOfUser[
+	T string | []BetaResponseWebsocketUserMessageContentContentPartUnionParam,
+](content T, role BetaResponseWebsocketUserMessageRole) BetaResponseWebsocketInputItemUnionParam {
+	var user BetaResponseWebsocketUserMessageParam
+	switch v := any(content).(type) {
+	case string:
+		user.Content.OfString = param.NewOpt(v)
+	case []BetaResponseWebsocketUserMessageContentContentPartUnionParam:
+		user.Content.OfContentParts = v
+	}
+	user.Role = role
+	return BetaResponseWebsocketInputItemUnionParam{OfUser: &user}
+}
+
+func BetaResponseWebsocketInputItemParamOfVideoMetadataCall(callID string, execution BetaResponseVideoMetadataCallInputExecution, id string) BetaResponseWebsocketInputItemUnionParam {
+	var videoMetadataCall BetaResponseVideoMetadataCallInputParam
+	videoMetadataCall.CallID = callID
+	videoMetadataCall.Execution = execution
+	videoMetadataCall.ID = id
+	return BetaResponseWebsocketInputItemUnionParam{OfVideoMetadataCall: &videoMetadataCall}
+}
+
+func BetaResponseWebsocketInputItemParamOfVideoMetadataCallOutput[
+	T BetaResponseVideoMetadataInputParam | string,
+](callID string, output T) BetaResponseWebsocketInputItemUnionParam {
+	var videoMetadataCallOutput BetaResponseVideoMetadataCallOutputInputParam
+	videoMetadataCallOutput.CallID = callID
+	switch v := any(output).(type) {
+	case BetaResponseVideoMetadataInputParam:
+		videoMetadataCallOutput.Output.OfResponseVideoMetadataInput = &v
+	case string:
+		videoMetadataCallOutput.Output.OfString = param.NewOpt(v)
+	}
+	return BetaResponseWebsocketInputItemUnionParam{OfVideoMetadataCallOutput: &videoMetadataCallOutput}
+}
+
+func BetaResponseWebsocketInputItemParamOfVideoReadCallOutput[
+	T BetaResponseVideoMediaInputParam | string,
+](callID string, execution BetaResponseVideoReadCallOutputInputExecution, output T) BetaResponseWebsocketInputItemUnionParam {
+	var videoReadCallOutput BetaResponseVideoReadCallOutputInputParam
+	videoReadCallOutput.CallID = callID
+	videoReadCallOutput.Execution = execution
+	switch v := any(output).(type) {
+	case BetaResponseVideoMediaInputParam:
+		videoReadCallOutput.Output.OfBetaResponseVideoMediaInput = &v
+	case string:
+		videoReadCallOutput.Output.OfString = param.NewOpt(v)
+	}
+	return BetaResponseWebsocketInputItemUnionParam{OfVideoReadCallOutput: &videoReadCallOutput}
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type BetaResponseWebsocketInputItemUnionParam struct {
+	OfBetaResponseInputItemUnion *BetaResponseInputItemUnionParam               `json:",omitzero,inline"`
+	OfUser                       *BetaResponseWebsocketUserMessageParam         `json:",omitzero,inline"`
+	OfVideoMetadataCall          *BetaResponseVideoMetadataCallInputParam       `json:",omitzero,inline"`
+	OfVideoReadCall              *BetaResponseVideoReadCallInputParam           `json:",omitzero,inline"`
+	OfVideoMetadataCallOutput    *BetaResponseVideoMetadataCallOutputInputParam `json:",omitzero,inline"`
+	OfVideoReadCallOutput        *BetaResponseVideoReadCallOutputInputParam     `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u BetaResponseWebsocketInputItemUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfBetaResponseInputItemUnion,
+		u.OfUser,
+		u.OfVideoMetadataCall,
+		u.OfVideoReadCall,
+		u.OfVideoMetadataCallOutput,
+		u.OfVideoReadCallOutput)
+}
+func (u *BetaResponseWebsocketInputItemUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// A user message with text, images, files, audio, video references, or temporary
+// content buffers. Buffer references are only accepted over WebSocket, in the
+// content of a user message.
+//
+// The properties Content, Role are required.
+type BetaResponseWebsocketUserMessageParam struct {
+	Content BetaResponseWebsocketUserMessageContentUnionParam `json:"content,omitzero" api:"required"`
+	// Any of "user".
+	Role BetaResponseWebsocketUserMessageRole `json:"role,omitzero" api:"required"`
+	// The agent that produced this item.
+	Agent BetaResponseWebsocketUserMessageAgentParam `json:"agent,omitzero"`
+	// The status of the item, populated when items are returned via API.
+	//
+	// Any of "in_progress", "completed", "incomplete".
+	Status BetaResponseWebsocketUserMessageStatus `json:"status,omitzero"`
+	// Any of "message".
+	Type BetaResponseWebsocketUserMessageType `json:"type,omitzero"`
+	paramObj
+}
+
+func (r BetaResponseWebsocketUserMessageParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseWebsocketUserMessageParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseWebsocketUserMessageParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaResponseWebsocketUserMessageParam](
+		"role", "user",
+	)
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type BetaResponseWebsocketUserMessageContentUnionParam struct {
+	OfString       param.Opt[string]                                              `json:",omitzero,inline"`
+	OfContentParts []BetaResponseWebsocketUserMessageContentContentPartUnionParam `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u BetaResponseWebsocketUserMessageContentUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfString, u.OfContentParts)
+}
+func (u *BetaResponseWebsocketUserMessageContentUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+func BetaResponseWebsocketUserMessageContentContentPartParamOfInputText(text string) BetaResponseWebsocketUserMessageContentContentPartUnionParam {
+	var inputText BetaResponseInputTextContentParam
+	inputText.Text = text
+	return BetaResponseWebsocketUserMessageContentContentPartUnionParam{OfInputText: &inputText}
+}
+
+func BetaResponseWebsocketUserMessageContentContentPartParamOfInputAudio(audioURL string) BetaResponseWebsocketUserMessageContentContentPartUnionParam {
+	var inputAudio BetaResponseInputAudioURLParam
+	inputAudio.AudioURL = audioURL
+	return BetaResponseWebsocketUserMessageContentContentPartUnionParam{OfInputAudio: &inputAudio}
+}
+
+func BetaResponseWebsocketUserMessageContentContentPartParamOfInputAudio2(fileID string) BetaResponseWebsocketUserMessageContentContentPartUnionParam {
+	var inputAudio BetaResponseInputAudioFileParam
+	inputAudio.FileID = fileID
+	return BetaResponseWebsocketUserMessageContentContentPartUnionParam{OfInputAudio2: &inputAudio}
+}
+
+func BetaResponseWebsocketUserMessageContentContentPartParamOfClient(videoID string) BetaResponseWebsocketUserMessageContentContentPartUnionParam {
+	var client BetaResponseClientVideoReferenceParam
+	client.VideoID = videoID
+	return BetaResponseWebsocketUserMessageContentContentPartUnionParam{OfClient: &client}
+}
+
+func BetaResponseWebsocketUserMessageContentContentPartParamOfServer(fileID string) BetaResponseWebsocketUserMessageContentContentPartUnionParam {
+	var server BetaResponseHostedVideoReferenceParam
+	server.FileID = fileID
+	return BetaResponseWebsocketUserMessageContentContentPartUnionParam{OfServer: &server}
+}
+
+func BetaResponseWebsocketUserMessageContentContentPartParamOfContentPartBufferReference(bufferID string) BetaResponseWebsocketUserMessageContentContentPartUnionParam {
+	var contentPartBufferReference BetaResponseContentPartBufferReferenceParam
+	contentPartBufferReference.BufferID = bufferID
+	return BetaResponseWebsocketUserMessageContentContentPartUnionParam{OfContentPartBufferReference: &contentPartBufferReference}
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type BetaResponseWebsocketUserMessageContentContentPartUnionParam struct {
+	OfInputText                  *BetaResponseInputTextContentParam           `json:",omitzero,inline"`
+	OfInputImage                 *BetaResponseInputImageContentParam          `json:",omitzero,inline"`
+	OfInputFile                  *BetaResponseInputFileContentParam           `json:",omitzero,inline"`
+	OfInputAudio                 *BetaResponseInputAudioURLParam              `json:",omitzero,inline"`
+	OfInputAudio2                *BetaResponseInputAudioFileParam             `json:",omitzero,inline"`
+	OfClient                     *BetaResponseClientVideoReferenceParam       `json:",omitzero,inline"`
+	OfServer                     *BetaResponseHostedVideoReferenceParam       `json:",omitzero,inline"`
+	OfContentPartBufferReference *BetaResponseContentPartBufferReferenceParam `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u BetaResponseWebsocketUserMessageContentContentPartUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfInputText,
+		u.OfInputImage,
+		u.OfInputFile,
+		u.OfInputAudio,
+		u.OfInputAudio2,
+		u.OfClient,
+		u.OfServer,
+		u.OfContentPartBufferReference)
+}
+func (u *BetaResponseWebsocketUserMessageContentContentPartUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseWebsocketUserMessageContentContentPartUnionParam) GetText() *string {
+	if vt := u.OfInputText; vt != nil {
+		return &vt.Text
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseWebsocketUserMessageContentContentPartUnionParam) GetImageURL() *string {
+	if vt := u.OfInputImage; vt != nil && vt.ImageURL.Valid() {
+		return &vt.ImageURL.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseWebsocketUserMessageContentContentPartUnionParam) GetFileData() *string {
+	if vt := u.OfInputFile; vt != nil && vt.FileData.Valid() {
+		return &vt.FileData.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseWebsocketUserMessageContentContentPartUnionParam) GetFileURL() *string {
+	if vt := u.OfInputFile; vt != nil && vt.FileURL.Valid() {
+		return &vt.FileURL.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseWebsocketUserMessageContentContentPartUnionParam) GetFilename() *string {
+	if vt := u.OfInputFile; vt != nil && vt.Filename.Valid() {
+		return &vt.Filename.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseWebsocketUserMessageContentContentPartUnionParam) GetAudioURL() *string {
+	if vt := u.OfInputAudio; vt != nil {
+		return &vt.AudioURL
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseWebsocketUserMessageContentContentPartUnionParam) GetVideoID() *string {
+	if vt := u.OfClient; vt != nil {
+		return &vt.VideoID
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseWebsocketUserMessageContentContentPartUnionParam) GetBufferID() *string {
+	if vt := u.OfContentPartBufferReference; vt != nil {
+		return &vt.BufferID
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseWebsocketUserMessageContentContentPartUnionParam) GetType() *string {
+	if vt := u.OfInputText; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfInputImage; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfInputFile; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfInputAudio; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfInputAudio2; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfClient; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfServer; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfContentPartBufferReference; vt != nil {
+		return (*string)(&vt.Type)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseWebsocketUserMessageContentContentPartUnionParam) GetDetail() *string {
+	if vt := u.OfInputImage; vt != nil {
+		return (*string)(&vt.Detail)
+	} else if vt := u.OfInputFile; vt != nil {
+		return (*string)(&vt.Detail)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseWebsocketUserMessageContentContentPartUnionParam) GetFileID() *string {
+	if vt := u.OfInputImage; vt != nil && vt.FileID.Valid() {
+		return &vt.FileID.Value
+	} else if vt := u.OfInputFile; vt != nil && vt.FileID.Valid() {
+		return &vt.FileID.Value
+	} else if vt := u.OfInputAudio2; vt != nil {
+		return (*string)(&vt.FileID)
+	} else if vt := u.OfServer; vt != nil {
+		return (*string)(&vt.FileID)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseWebsocketUserMessageContentContentPartUnionParam) GetExecution() *string {
+	if vt := u.OfClient; vt != nil {
+		return (*string)(&vt.Execution)
+	} else if vt := u.OfServer; vt != nil {
+		return (*string)(&vt.Execution)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's Format property, if present.
+func (u BetaResponseWebsocketUserMessageContentContentPartUnionParam) GetFormat() *BetaResponseInputAudioFormatUnionParam {
+	if vt := u.OfInputAudio; vt != nil {
+		return &vt.Format
+	} else if vt := u.OfInputAudio2; vt != nil {
+		return &vt.Format
+	}
+	return nil
+}
+
+// Returns a subunion which exports methods to access subproperties
+//
+// Or use AsAny() to get the underlying value
+func (u BetaResponseWebsocketUserMessageContentContentPartUnionParam) GetPromptCacheBreakpoint() (res betaResponseWebsocketUserMessageContentContentPartUnionParamPromptCacheBreakpoint) {
+	if vt := u.OfInputText; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	} else if vt := u.OfInputImage; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	} else if vt := u.OfInputFile; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	} else if vt := u.OfInputAudio; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	} else if vt := u.OfInputAudio2; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	} else if vt := u.OfClient; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	} else if vt := u.OfServer; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	}
+	return
+}
+
+// Can have the runtime types
+// [*BetaResponseInputTextContentPromptCacheBreakpointParam],
+// [*BetaResponseInputImageContentPromptCacheBreakpointParam],
+// [*BetaResponseInputFileContentPromptCacheBreakpointParam],
+// [*BetaResponseInputAudioURLPromptCacheBreakpointParam],
+// [*BetaResponseInputAudioFilePromptCacheBreakpointParam],
+// [*BetaResponseClientVideoReferencePromptCacheBreakpointParam],
+// [*BetaResponseHostedVideoReferencePromptCacheBreakpointParam]
+type betaResponseWebsocketUserMessageContentContentPartUnionParamPromptCacheBreakpoint struct{ any }
+
+// Use the following switch statement to get the type of the union:
+//
+//	switch u.AsAny().(type) {
+//	case *openai.BetaResponseInputTextContentPromptCacheBreakpointParam:
+//	case *openai.BetaResponseInputImageContentPromptCacheBreakpointParam:
+//	case *openai.BetaResponseInputFileContentPromptCacheBreakpointParam:
+//	case *openai.BetaResponseInputAudioURLPromptCacheBreakpointParam:
+//	case *openai.BetaResponseInputAudioFilePromptCacheBreakpointParam:
+//	case *openai.BetaResponseClientVideoReferencePromptCacheBreakpointParam:
+//	case *openai.BetaResponseHostedVideoReferencePromptCacheBreakpointParam:
+//	default:
+//	    fmt.Errorf("not present")
+//	}
+func (u betaResponseWebsocketUserMessageContentContentPartUnionParamPromptCacheBreakpoint) AsAny() any {
+	return u.any
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u betaResponseWebsocketUserMessageContentContentPartUnionParamPromptCacheBreakpoint) GetMode() *string {
+	switch vt := u.any.(type) {
+	case *BetaResponseInputTextContentPromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	case *BetaResponseInputImageContentPromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	case *BetaResponseInputFileContentPromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	case *BetaResponseInputAudioURLPromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	case *BetaResponseInputAudioFilePromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	case *BetaResponseClientVideoReferencePromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	case *BetaResponseHostedVideoReferencePromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u betaResponseWebsocketUserMessageContentContentPartUnionParamPromptCacheBreakpoint) GetTtl() *string {
+	switch vt := u.any.(type) {
+	case *BetaResponseInputTextContentPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *BetaResponseInputImageContentPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *BetaResponseInputFileContentPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *BetaResponseInputAudioURLPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *BetaResponseInputAudioFilePromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *BetaResponseClientVideoReferencePromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *BetaResponseHostedVideoReferencePromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	}
+	return nil
+}
+
+func init() {
+	apijson.RegisterUnion[BetaResponseWebsocketUserMessageContentContentPartUnionParam](
+		"type",
+		apijson.Discriminator[BetaResponseInputTextContentParam]("input_text"),
+		apijson.Discriminator[BetaResponseInputImageContentParam]("input_image"),
+		apijson.Discriminator[BetaResponseInputFileContentParam]("input_file"),
+		apijson.Discriminator[BetaResponseInputAudioURLParam]("input_audio"),
+		apijson.Discriminator[BetaResponseInputAudioFileParam]("input_audio"),
+		apijson.Discriminator[BetaResponseClientVideoReferenceParam]("input_video_reference"),
+		apijson.Discriminator[BetaResponseHostedVideoReferenceParam]("input_video_reference"),
+		apijson.Discriminator[BetaResponseContentPartBufferReferenceParam]("content_part_buffer_reference"),
+	)
+}
+
+type BetaResponseWebsocketUserMessageRole string
+
+const (
+	BetaResponseWebsocketUserMessageRoleUser BetaResponseWebsocketUserMessageRole = "user"
+)
+
+// The agent that produced this item.
+//
+// The property AgentName is required.
+type BetaResponseWebsocketUserMessageAgentParam struct {
+	// The canonical name of the agent that produced this item.
+	AgentName string `json:"agent_name" api:"required"`
+	paramObj
+}
+
+func (r BetaResponseWebsocketUserMessageAgentParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseWebsocketUserMessageAgentParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseWebsocketUserMessageAgentParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The status of the item, populated when items are returned via API.
+type BetaResponseWebsocketUserMessageStatus string
+
+const (
+	BetaResponseWebsocketUserMessageStatusInProgress BetaResponseWebsocketUserMessageStatus = "in_progress"
+	BetaResponseWebsocketUserMessageStatusCompleted  BetaResponseWebsocketUserMessageStatus = "completed"
+	BetaResponseWebsocketUserMessageStatusIncomplete BetaResponseWebsocketUserMessageStatus = "incomplete"
+)
+
+type BetaResponseWebsocketUserMessageType string
+
+const (
+	BetaResponseWebsocketUserMessageTypeMessage BetaResponseWebsocketUserMessageType = "message"
+)
+
 func BetaResponsesClientEventParamOfResponseSteer[
 	T string | []BetaResponseSteerInputResponseSteerInputItemListItemUnionParam,
 ](input T, previousResponseID string) BetaResponsesClientEventUnionParam {
@@ -34921,18 +40372,46 @@ func BetaResponsesClientEventParamOfResponseInject(input []BetaResponseInputItem
 	return BetaResponsesClientEventUnionParam{OfResponseInject: &responseInject}
 }
 
+func BetaResponsesClientEventParamOfContentPartBufferCreate(bufferID string, content BetaResponseContentPartBufferAudioParam) BetaResponsesClientEventUnionParam {
+	var contentPartBufferCreate BetaResponseContentPartBufferCreateEventParam
+	contentPartBufferCreate.BufferID = bufferID
+	contentPartBufferCreate.Content = content
+	return BetaResponsesClientEventUnionParam{OfContentPartBufferCreate: &contentPartBufferCreate}
+}
+
+func BetaResponsesClientEventParamOfContentPartBufferAppend(bufferID string, data string) BetaResponsesClientEventUnionParam {
+	var contentPartBufferAppend BetaResponseContentPartBufferAppendEventParam
+	contentPartBufferAppend.BufferID = bufferID
+	contentPartBufferAppend.Data = data
+	return BetaResponsesClientEventUnionParam{OfContentPartBufferAppend: &contentPartBufferAppend}
+}
+
+func BetaResponsesClientEventParamOfContentPartBufferDelete(bufferID string) BetaResponsesClientEventUnionParam {
+	var contentPartBufferDelete BetaResponseContentPartBufferDeleteEventParam
+	contentPartBufferDelete.BufferID = bufferID
+	return BetaResponsesClientEventUnionParam{OfContentPartBufferDelete: &contentPartBufferDelete}
+}
+
 // Only one field can be non-zero.
 //
 // Use [param.IsOmitted] to confirm if a field is set.
 type BetaResponsesClientEventUnionParam struct {
-	OfResponseCreate *BetaResponsesClientEventResponseCreateParam `json:",omitzero,inline"`
-	OfResponseSteer  *BetaResponseSteerEventParam                 `json:",omitzero,inline"`
-	OfResponseInject *BetaResponseInjectEventParam                `json:",omitzero,inline"`
+	OfResponseCreate          *BetaResponsesClientEventResponseCreateParam   `json:",omitzero,inline"`
+	OfResponseSteer           *BetaResponseSteerEventParam                   `json:",omitzero,inline"`
+	OfResponseInject          *BetaResponseInjectEventParam                  `json:",omitzero,inline"`
+	OfContentPartBufferCreate *BetaResponseContentPartBufferCreateEventParam `json:",omitzero,inline"`
+	OfContentPartBufferAppend *BetaResponseContentPartBufferAppendEventParam `json:",omitzero,inline"`
+	OfContentPartBufferDelete *BetaResponseContentPartBufferDeleteEventParam `json:",omitzero,inline"`
 	paramUnion
 }
 
 func (u BetaResponsesClientEventUnionParam) MarshalJSON() ([]byte, error) {
-	return param.MarshalUnion(u, u.OfResponseCreate, u.OfResponseSteer, u.OfResponseInject)
+	return param.MarshalUnion(u, u.OfResponseCreate,
+		u.OfResponseSteer,
+		u.OfResponseInject,
+		u.OfContentPartBufferCreate,
+		u.OfContentPartBufferAppend,
+		u.OfContentPartBufferDelete)
 }
 func (u *BetaResponsesClientEventUnionParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
@@ -34955,6 +40434,14 @@ func (u BetaResponsesClientEventUnionParam) GetBackground() *bool {
 }
 
 // Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponsesClientEventUnionParam) GetBackgroundOptions() *BetaResponsesClientEventResponseCreateBackgroundOptionsParam {
+	if vt := u.OfResponseCreate; vt != nil {
+		return &vt.BackgroundOptions
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
 func (u BetaResponsesClientEventUnionParam) GetContextManagement() []BetaResponsesClientEventResponseCreateContextManagementParam {
 	if vt := u.OfResponseCreate; vt != nil {
 		return vt.ContextManagement
@@ -34966,6 +40453,22 @@ func (u BetaResponsesClientEventUnionParam) GetContextManagement() []BetaRespons
 func (u BetaResponsesClientEventUnionParam) GetConversation() *BetaResponsesClientEventResponseCreateConversationUnionParam {
 	if vt := u.OfResponseCreate; vt != nil {
 		return &vt.Conversation
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponsesClientEventUnionParam) GetGenerate() *bool {
+	if vt := u.OfResponseCreate; vt != nil && vt.Generate.Valid() {
+		return &vt.Generate.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponsesClientEventUnionParam) GetImage() *BetaResponsesClientEventResponseCreateImageParam {
+	if vt := u.OfResponseCreate; vt != nil {
+		return &vt.Image
 	}
 	return nil
 }
@@ -35099,6 +40602,14 @@ func (u BetaResponsesClientEventUnionParam) GetServiceTier() *string {
 }
 
 // Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponsesClientEventUnionParam) GetStorageRouting() *BetaResponsesClientEventResponseCreateStorageRoutingParam {
+	if vt := u.OfResponseCreate; vt != nil {
+		return &vt.StorageRouting
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
 func (u BetaResponsesClientEventUnionParam) GetStore() *bool {
 	if vt := u.OfResponseCreate; vt != nil && vt.Store.Valid() {
 		return &vt.Store.Value
@@ -35110,14 +40621,6 @@ func (u BetaResponsesClientEventUnionParam) GetStore() *bool {
 func (u BetaResponsesClientEventUnionParam) GetStream() *bool {
 	if vt := u.OfResponseCreate; vt != nil && vt.Stream.Valid() {
 		return &vt.Stream.Value
-	}
-	return nil
-}
-
-// Returns a pointer to the underlying variant's property, if present.
-func (u BetaResponsesClientEventUnionParam) GetStreamID() *string {
-	if vt := u.OfResponseCreate; vt != nil && vt.StreamID.Valid() {
-		return &vt.StreamID.Value
 	}
 	return nil
 }
@@ -35203,12 +40706,34 @@ func (u BetaResponsesClientEventUnionParam) GetResponseID() *string {
 }
 
 // Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponsesClientEventUnionParam) GetContent() *BetaResponseContentPartBufferAudioParam {
+	if vt := u.OfContentPartBufferCreate; vt != nil {
+		return &vt.Content
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponsesClientEventUnionParam) GetData() *string {
+	if vt := u.OfContentPartBufferAppend; vt != nil {
+		return &vt.Data
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
 func (u BetaResponsesClientEventUnionParam) GetType() *string {
 	if vt := u.OfResponseCreate; vt != nil {
 		return (*string)(&vt.Type)
 	} else if vt := u.OfResponseSteer; vt != nil {
 		return (*string)(&vt.Type)
 	} else if vt := u.OfResponseInject; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfContentPartBufferCreate; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfContentPartBufferAppend; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfContentPartBufferDelete; vt != nil {
 		return (*string)(&vt.Type)
 	}
 	return nil
@@ -35220,6 +40745,32 @@ func (u BetaResponsesClientEventUnionParam) GetPreviousResponseID() *string {
 		return &vt.PreviousResponseID.Value
 	} else if vt := u.OfResponseSteer; vt != nil {
 		return (*string)(&vt.PreviousResponseID)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponsesClientEventUnionParam) GetStreamID() *string {
+	if vt := u.OfResponseCreate; vt != nil && vt.StreamID.Valid() {
+		return &vt.StreamID.Value
+	} else if vt := u.OfContentPartBufferCreate; vt != nil && vt.StreamID.Valid() {
+		return &vt.StreamID.Value
+	} else if vt := u.OfContentPartBufferAppend; vt != nil && vt.StreamID.Valid() {
+		return &vt.StreamID.Value
+	} else if vt := u.OfContentPartBufferDelete; vt != nil && vt.StreamID.Valid() {
+		return &vt.StreamID.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponsesClientEventUnionParam) GetBufferID() *string {
+	if vt := u.OfContentPartBufferCreate; vt != nil {
+		return (*string)(&vt.BufferID)
+	} else if vt := u.OfContentPartBufferAppend; vt != nil {
+		return (*string)(&vt.BufferID)
+	} else if vt := u.OfContentPartBufferDelete; vt != nil {
+		return (*string)(&vt.BufferID)
 	}
 	return nil
 }
@@ -35239,6 +40790,7 @@ func (u BetaResponsesClientEventUnionParam) GetInput() (res betaResponsesClientE
 }
 
 // Can have the runtime types [*string], [*BetaResponseInputParam],
+// [*BetaWebSocketInputItemListParam],
 // [_[]BetaResponseSteerInputResponseSteerInputItemListItemUnionParam],
 // [_[]BetaResponseInputItemUnionParam]
 type betaResponsesClientEventUnionParamInput struct{ any }
@@ -35248,6 +40800,7 @@ type betaResponsesClientEventUnionParamInput struct{ any }
 //	switch u.AsAny().(type) {
 //	case *string:
 //	case *openai.BetaResponseInputParam:
+//	case *openai.BetaWebSocketInputItemListParam:
 //	case *[]openai.BetaResponseSteerInputResponseSteerInputItemListItemUnionParam:
 //	case *[]openai.BetaResponseInputItemUnionParam:
 //	default:
@@ -35261,12 +40814,19 @@ func init() {
 		apijson.Discriminator[BetaResponsesClientEventResponseCreateParam]("response.create"),
 		apijson.Discriminator[BetaResponseSteerEventParam]("response.steer"),
 		apijson.Discriminator[BetaResponseInjectEventParam]("response.inject"),
+		apijson.Discriminator[BetaResponseContentPartBufferCreateEventParam]("content_part_buffer.create"),
+		apijson.Discriminator[BetaResponseContentPartBufferAppendEventParam]("content_part_buffer.append"),
+		apijson.Discriminator[BetaResponseContentPartBufferDeleteEventParam]("content_part_buffer.delete"),
 	)
 }
 
 // Client event for creating a response over a persistent WebSocket connection.
 // This payload uses the same top-level fields as `POST /v1/responses`, plus
-// WebSocket-only envelope metadata.
+// WebSocket-only envelope metadata and content buffer references in user messages.
+// A referenced buffer must belong to this connection and lane. The server consumes
+// it once when accepting the request; no separate commit event is needed. Do not
+// automatically resend a request after an error or connection loss when acceptance
+// is uncertain.
 //
 // Notes:
 //
@@ -35339,6 +40899,10 @@ type BetaResponsesClientEventResponseCreateParam struct {
 	// [Streaming section below](https://developers.openai.com/api/reference/resources/responses/streaming-events)
 	// for more information.
 	Stream param.Opt[bool] `json:"stream,omitzero"`
+	// Whether to generate output for this response. Defaults to true when omitted. Set
+	// to false to prepare request state without model output; the response ID can be
+	// used as previous_response_id on a later turn.
+	Generate param.Opt[bool] `json:"generate,omitzero"`
 	// Specify additional output data to include in the model response. Currently
 	// supported values are:
 	//
@@ -35380,8 +40944,7 @@ type BetaResponsesClientEventResponseCreateParam struct {
 	// response completes.
 	Conversation BetaResponsesClientEventResponseCreateConversationUnionParam `json:"conversation,omitzero"`
 	// Set of 16 key-value pairs that can be attached to an object. This can be useful
-	// for storing additional information about the object in a structured format, and
-	// querying for objects via API or the dashboard.
+	// for storing additional information about the object in a structured format.
 	//
 	// Keys are strings with a maximum length of 64 characters. Values are strings with
 	// a maximum length of 512 characters.
@@ -35391,7 +40954,12 @@ type BetaResponsesClientEventResponseCreateParam struct {
 	// Configuration for server-hosted multi-agent execution.
 	MultiAgent BetaResponsesClientEventResponseCreateMultiAgentParam `json:"multi_agent,omitzero"`
 	// Reference to a prompt template and its variables.
-	// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+	//
+	// This field is deprecated in favor of
+	// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+	// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
+	//
+	// Deprecated: deprecated
 	Prompt BetaResponsePromptParam `json:"prompt,omitzero"`
 	// Deprecated. Use `prompt_cache_options.ttl` instead.
 	//
@@ -35447,13 +41015,17 @@ type BetaResponsesClientEventResponseCreateParam struct {
 	//
 	// Any of "auto", "default", "flex", "scale", "priority", "fast", "ultrafast".
 	ServiceTier string `json:"service_tier,omitzero"`
+	// Routing for customer-hosted PSP storage.
+	StorageRouting BetaResponsesClientEventResponseCreateStorageRoutingParam `json:"storage_routing,omitzero"`
 	// Options for streaming responses. Only set this when you set `stream: true`.
 	StreamOptions BetaResponsesClientEventResponseCreateStreamOptionsParam `json:"stream_options,omitzero"`
 	// The truncation strategy to use for the model response.
 	//
 	//   - `auto`: If the input to this Response exceeds the model's context window size,
 	//     the model will truncate the response to fit the context window by dropping
-	//     items from the beginning of the conversation.
+	//     items from the beginning of the conversation. On some models, trimming can
+	//     begin earlier because the API subtracts the model's maximum output allowance
+	//     from its input limit, even if you set a lower `max_output_tokens`.
 	//   - `disabled` (default): If the input size will exceed the context window size
 	//     for a model, the request will fail with a 400 error.
 	//
@@ -35463,19 +41035,18 @@ type BetaResponsesClientEventResponseCreateParam struct {
 	Truncation string `json:"truncation,omitzero"`
 	// Domain-specific access programs to use for this request.
 	AccessPrograms BetaResponsesClientEventResponseCreateAccessProgramsParam `json:"access_programs,omitzero"`
-	// Text, image, or file inputs to the model, used to generate a response.
-	//
-	// Learn more:
-	//
-	//   - [Text inputs and outputs](https://developers.openai.com/api/docs/guides/text)
-	//   - [Image inputs](https://developers.openai.com/api/docs/guides/images-vision)
-	//   - [File inputs](https://developers.openai.com/api/docs/guides/file-inputs)
-	//   - [Conversation state](https://developers.openai.com/api/docs/guides/conversation-state)
-	//   - [Function calling](https://developers.openai.com/api/docs/guides/function-calling)
+	// Options for background execution on HTTP requests. The `2h` and `8h` completion
+	// windows require `background: true`, Standard processing, and `stream: false` or
+	// omitted.
+	BackgroundOptions BetaResponsesClientEventResponseCreateBackgroundOptionsParam `json:"background_options,omitzero"`
+	// Request level image options.
+	Image BetaResponsesClientEventResponseCreateImageParam `json:"image,omitzero"`
+	// Input for a response over WebSocket. User messages may reference temporary
+	// content buffers on this connection and lane.
 	Input BetaResponsesClientEventResponseCreateInputUnionParam `json:"input,omitzero"`
-	// Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide
-	// range of models with different capabilities, performance characteristics, and
-	// price points. Refer to the
+	// Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
+	// wide range of models with different capabilities, performance characteristics,
+	// and price points. Refer to the
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
 	Model BetaResponsesClientEventResponseCreateModel `json:"model,omitzero"`
@@ -35485,7 +41056,7 @@ type BetaResponsesClientEventResponseCreateParam struct {
 	// request can write up to four breakpoints. For cache matching, OpenAI considers
 	// up to the latest 80 breakpoints in the conversation, without a content-block
 	// lookback limit. Set `mode` to `explicit` to disable the implicit breakpoint. The
-	// `ttl` defaults to `30m`, which is currently the only supported value. See the
+	// `ttl` defaults to `30m`. Supported lifetimes depend on the API. See the
 	// [prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching)
 	// for current details.
 	PromptCacheOptions BetaResponsesClientEventResponseCreatePromptCacheOptionsParam `json:"prompt_cache_options,omitzero"`
@@ -35579,6 +41150,35 @@ func init() {
 	)
 }
 
+// Options for background execution on HTTP requests. The `2h` and `8h` completion
+// windows require `background: true`, Standard processing, and `stream: false` or
+// omitted.
+type BetaResponsesClientEventResponseCreateBackgroundOptionsParam struct {
+	// A customer-provided opaque identifier used to prioritize related background
+	// requests. It does not add prior history to the input.
+	ContinuationID param.Opt[string] `json:"continuation_id,omitzero"`
+	// The completion window for background execution. Defaults to `soonest`; `2h` and
+	// `8h` select discounted background execution.
+	//
+	// Any of "soonest", "2h", "8h".
+	CompletionWindow string `json:"completion_window,omitzero"`
+	paramObj
+}
+
+func (r BetaResponsesClientEventResponseCreateBackgroundOptionsParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponsesClientEventResponseCreateBackgroundOptionsParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponsesClientEventResponseCreateBackgroundOptionsParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaResponsesClientEventResponseCreateBackgroundOptionsParam](
+		"completion_window", "soonest", "2h", "8h",
+	)
+}
+
 // The property Type is required.
 type BetaResponsesClientEventResponseCreateContextManagementParam struct {
 	// The context management entry type. Currently only 'compaction' is supported.
@@ -35612,17 +41212,46 @@ func (u *BetaResponsesClientEventResponseCreateConversationUnionParam) Unmarshal
 	return apijson.UnmarshalRoot(data, u)
 }
 
+// Request level image options.
+type BetaResponsesClientEventResponseCreateImageParam struct {
+	// Controls image context compression. The default, `auto`, depends on the model,
+	// transport, and input. WebSocket and HTTP requests can represent the same tool
+	// images differently, reducing prompt cache reuse. When replaying history with the
+	// same model, pass the `enabled` or `disabled` value from the earlier response's
+	// `image.context_compression` field, if present. Models that don't support
+	// compression reject `enabled`.
+	//
+	// Any of "auto", "enabled", "disabled".
+	ContextCompression string `json:"context_compression,omitzero"`
+	paramObj
+}
+
+func (r BetaResponsesClientEventResponseCreateImageParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponsesClientEventResponseCreateImageParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponsesClientEventResponseCreateImageParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaResponsesClientEventResponseCreateImageParam](
+		"context_compression", "auto", "enabled", "disabled",
+	)
+}
+
 // Only one field can be non-zero.
 //
 // Use [param.IsOmitted] to confirm if a field is set.
 type BetaResponsesClientEventResponseCreateInputUnionParam struct {
-	OfString   param.Opt[string]       `json:",omitzero,inline"`
-	OfResponse *BetaResponseInputParam `json:",omitzero,inline"`
+	OfString                 param.Opt[string]                `json:",omitzero,inline"`
+	OfResponse               *BetaResponseInputParam          `json:",omitzero,inline"`
+	OfWebSocketInputItemList *BetaWebSocketInputItemListParam `json:",omitzero,inline"`
 	paramUnion
 }
 
 func (u BetaResponsesClientEventResponseCreateInputUnionParam) MarshalJSON() ([]byte, error) {
-	return param.MarshalUnion(u, u.OfString, u.OfResponse)
+	return param.MarshalUnion(u, u.OfString, u.OfResponse, u.OfWebSocketInputItemList)
 }
 func (u *BetaResponsesClientEventResponseCreateInputUnionParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
@@ -35633,20 +41262,26 @@ func (u *BetaResponsesClientEventResponseCreateInputUnionParam) asAny() any {
 		return &u.OfString.Value
 	} else if !param.IsOmitted(u.OfResponse) {
 		return u.OfResponse
+	} else if !param.IsOmitted(u.OfWebSocketInputItemList) {
+		return u.OfWebSocketInputItemList
 	}
 	return nil
 }
 
-// Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide
-// range of models with different capabilities, performance characteristics, and
-// price points. Refer to the
+// Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
+// wide range of models with different capabilities, performance characteristics,
+// and price points. Refer to the
 // [model guide](https://developers.openai.com/api/docs/models) to browse and
 // compare available models.
 type BetaResponsesClientEventResponseCreateModel = string
 
 const (
 	BetaResponsesClientEventResponseCreateModelGPT6Astra         BetaResponsesClientEventResponseCreateModel = "gpt-6-astra"
+	BetaResponsesClientEventResponseCreateModelGPT6_2Astra       BetaResponsesClientEventResponseCreateModel = "gpt-6.2-astra"
+	BetaResponsesClientEventResponseCreateModelGPT6_3Astra       BetaResponsesClientEventResponseCreateModel = "gpt-6.3-astra"
 	BetaResponsesClientEventResponseCreateModelGPT6_1Sol         BetaResponsesClientEventResponseCreateModel = "gpt-6.1-sol"
+	BetaResponsesClientEventResponseCreateModelGPT6_2Sol         BetaResponsesClientEventResponseCreateModel = "gpt-6.2-sol"
+	BetaResponsesClientEventResponseCreateModelGPT6_1Terra       BetaResponsesClientEventResponseCreateModel = "gpt-6.1-terra"
 	BetaResponsesClientEventResponseCreateModelGPT6Sol           BetaResponsesClientEventResponseCreateModel = "gpt-6-sol"
 	BetaResponsesClientEventResponseCreateModelGPT6Luna          BetaResponsesClientEventResponseCreateModel = "gpt-6-luna"
 	BetaResponsesClientEventResponseCreateModelGPT5_6Sol         BetaResponsesClientEventResponseCreateModel = "gpt-5.6-sol"
@@ -35661,6 +41296,9 @@ const (
 	// replacements.
 	BetaResponsesClientEventResponseCreateModelGPT5_4Nano           BetaResponsesClientEventResponseCreateModel = "gpt-5.4-nano"
 	BetaResponsesClientEventResponseCreateModelGPT5_4Mini2026_03_17 BetaResponsesClientEventResponseCreateModel = "gpt-5.4-mini-2026-03-17"
+	// Deprecated: Announced shutdown date: 2027-04-01. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
 	BetaResponsesClientEventResponseCreateModelGPT5_4Nano2026_03_17 BetaResponsesClientEventResponseCreateModel = "gpt-5.4-nano-2026-03-17"
 	// Deprecated: Announced shutdown date: 2026-08-10. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
@@ -35677,7 +41315,10 @@ const (
 	// Deprecated: Announced shutdown date: 2027-04-01. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
 	// replacements.
-	BetaResponsesClientEventResponseCreateModelGPT5_1            BetaResponsesClientEventResponseCreateModel = "gpt-5.1"
+	BetaResponsesClientEventResponseCreateModelGPT5_1 BetaResponsesClientEventResponseCreateModel = "gpt-5.1"
+	// Deprecated: Announced shutdown date: 2027-04-01. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
 	BetaResponsesClientEventResponseCreateModelGPT5_1_2025_11_13 BetaResponsesClientEventResponseCreateModel = "gpt-5.1-2025-11-13"
 	// Deprecated: Announced shutdown date: 2026-07-23. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
@@ -36006,7 +41647,17 @@ const (
 	BetaResponsesClientEventResponseCreateModelGPTDaybreakBlueLatest BetaResponsesClientEventResponseCreateModel = "gpt-daybreak-blue-latest"
 	BetaResponsesClientEventResponseCreateModelGPTDaybreakRedLatest  BetaResponsesClientEventResponseCreateModel = "gpt-daybreak-red-latest"
 	BetaResponsesClientEventResponseCreateModelGPT5_6Cyber           BetaResponsesClientEventResponseCreateModel = "gpt-5.6-cyber"
+	BetaResponsesClientEventResponseCreateModelGPT6Cyber             BetaResponsesClientEventResponseCreateModel = "gpt-6-cyber"
 	BetaResponsesClientEventResponseCreateModelGPTRosalindResearch   BetaResponsesClientEventResponseCreateModel = "gpt-rosalind-research"
+	BetaResponsesClientEventResponseCreateModelGPT6Rosalind          BetaResponsesClientEventResponseCreateModel = "gpt-6-rosalind"
+	BetaResponsesClientEventResponseCreateModelGPT6_2AstraLaw        BetaResponsesClientEventResponseCreateModel = "gpt-6.2-astra-law"
+	BetaResponsesClientEventResponseCreateModelGPT6AstraHealthcare   BetaResponsesClientEventResponseCreateModel = "gpt-6-astra-healthcare"
+	BetaResponsesClientEventResponseCreateModelGPT6_1SolHealthcare   BetaResponsesClientEventResponseCreateModel = "gpt-6.1-sol-healthcare"
+	BetaResponsesClientEventResponseCreateModelGPT6_2AstraHealthcare BetaResponsesClientEventResponseCreateModel = "gpt-6.2-astra-healthcare"
+	BetaResponsesClientEventResponseCreateModelGPT6_2SolHealthcare   BetaResponsesClientEventResponseCreateModel = "gpt-6.2-sol-healthcare"
+	BetaResponsesClientEventResponseCreateModelGPT6_3AstraHealthcare BetaResponsesClientEventResponseCreateModel = "gpt-6.3-astra-healthcare"
+	BetaResponsesClientEventResponseCreateModelGPT6_1TerraHealthcare BetaResponsesClientEventResponseCreateModel = "gpt-6.1-terra-healthcare"
+	BetaResponsesClientEventResponseCreateModelGPT6LunaHealthcare    BetaResponsesClientEventResponseCreateModel = "gpt-6-luna-healthcare"
 )
 
 // Configuration for running moderation on the input and output of this response.
@@ -36097,7 +41748,7 @@ func init() {
 // The property Enabled is required.
 type BetaResponsesClientEventResponseCreateMultiAgentParam struct {
 	// Whether to enable server-hosted multi-agent execution for this response.
-	Enabled bool `json:"enabled" api:"required"`
+	Enabled param.Opt[bool] `json:"enabled,omitzero" api:"required"`
 	// `max_concurrent_subagents` sets the maximum number of subagents that can be
 	// active simultaneously across the entire agent tree. It includes all
 	// descendants—children, grandchildren, and deeper subagents—but excludes the root
@@ -36122,7 +41773,7 @@ func (r *BetaResponsesClientEventResponseCreateMultiAgentParam) UnmarshalJSON(da
 // request can write up to four breakpoints. For cache matching, OpenAI considers
 // up to the latest 80 breakpoints in the conversation, without a content-block
 // lookback limit. Set `mode` to `explicit` to disable the implicit breakpoint. The
-// `ttl` defaults to `30m`, which is currently the only supported value. See the
+// `ttl` defaults to `30m`. Supported lifetimes depend on the API. See the
 // [prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching)
 // for current details.
 type BetaResponsesClientEventResponseCreatePromptCacheOptionsParam struct {
@@ -36142,10 +41793,10 @@ type BetaResponsesClientEventResponseCreatePromptCacheOptionsParam struct {
 	// Any of "implicit", "explicit".
 	Mode string `json:"mode,omitzero"`
 	// The minimum lifetime applied to every implicit and explicit cache breakpoint
-	// written by the request. Defaults to `30m`, which is currently the only supported
-	// value. The backend may retain cache entries for longer.
+	// written by the request. Supported values are `30m` (the default) and `12h`. The
+	// backend may retain cache entries for longer.
 	//
-	// Any of "30m".
+	// Any of "30m", "12h".
 	Ttl string `json:"ttl,omitzero"`
 	paramObj
 }
@@ -36163,7 +41814,7 @@ func init() {
 		"mode", "implicit", "explicit",
 	)
 	apijson.RegisterFieldValidator[BetaResponsesClientEventResponseCreatePromptCacheOptionsParam](
-		"ttl", "30m",
+		"ttl", "30m", "12h",
 	)
 }
 
@@ -36207,6 +41858,8 @@ type BetaResponsesClientEventResponseCreateReasoningParam struct {
 	//
 	// Any of "auto", "concise", "detailed".
 	Summary string `json:"summary,omitzero"`
+	// Experimental reasoning capabilities.
+	Experimental BetaResponsesClientEventResponseCreateReasoningExperimentalParam `json:"experimental,omitzero"`
 	// Controls the reasoning execution mode for the request.
 	//
 	// When returned on a response, this is the effective execution mode.
@@ -36235,6 +41888,75 @@ func init() {
 	apijson.RegisterFieldValidator[BetaResponsesClientEventResponseCreateReasoningParam](
 		"summary", "auto", "concise", "detailed",
 	)
+}
+
+// Experimental reasoning capabilities.
+type BetaResponsesClientEventResponseCreateReasoningExperimentalParam struct {
+	// To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+	// tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+	// instructions keep the existing deadline. A new user turn after a final answer
+	// starts another 24 hours.
+	Persistent BetaResponsesClientEventResponseCreateReasoningExperimentalPersistentParam `json:"persistent,omitzero"`
+	paramObj
+}
+
+func (r BetaResponsesClientEventResponseCreateReasoningExperimentalParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponsesClientEventResponseCreateReasoningExperimentalParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponsesClientEventResponseCreateReasoningExperimentalParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+// tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+// instructions keep the existing deadline. A new user turn after a final answer
+// starts another 24 hours.
+//
+// The property Deadline is required.
+type BetaResponsesClientEventResponseCreateReasoningExperimentalPersistentParam struct {
+	// Allow up to 24 hours for the turn, including time spent waiting for tools. The
+	// `reasoning_deadline` item records the exact UTC cutoff.
+	//
+	// Any of "24h".
+	Deadline string `json:"deadline,omitzero" api:"required"`
+	paramObj
+}
+
+func (r BetaResponsesClientEventResponseCreateReasoningExperimentalPersistentParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponsesClientEventResponseCreateReasoningExperimentalPersistentParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponsesClientEventResponseCreateReasoningExperimentalPersistentParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaResponsesClientEventResponseCreateReasoningExperimentalPersistentParam](
+		"deadline", "24h",
+	)
+}
+
+type BetaResponsesClientEventResponseCreateReasoningMode string
+
+const (
+	BetaResponsesClientEventResponseCreateReasoningModeStandard BetaResponsesClientEventResponseCreateReasoningMode = "standard"
+	BetaResponsesClientEventResponseCreateReasoningModePro      BetaResponsesClientEventResponseCreateReasoningMode = "pro"
+)
+
+// Routing for customer-hosted PSP storage.
+type BetaResponsesClientEventResponseCreateStorageRoutingParam struct {
+	// Customer-provided routing key for PSP storage.
+	RoutingKey param.Opt[string] `json:"routing_key,omitzero"`
+	paramObj
+}
+
+func (r BetaResponsesClientEventResponseCreateStorageRoutingParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponsesClientEventResponseCreateStorageRoutingParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponsesClientEventResponseCreateStorageRoutingParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
 }
 
 // Options for streaming responses. Only set this when you set `stream: true`.
@@ -36430,7 +42152,10 @@ func (r *BetaResponsesClientEventResponseCreateToolChoiceBetaSpecificProgrammati
 // [BetaResponsesServerEventBetaResponseCustomToolCallInputWsDone],
 // [BetaResponsesServerEventBetaResponseWsError], [BetaResponseSteerAcceptedEvent],
 // [BetaResponseSteerPendingEvent], [BetaResponseSteerFailedEvent],
-// [BetaResponseInjectCreatedEvent], [BetaResponseInjectFailedEvent].
+// [BetaResponseInjectCreatedEvent], [BetaResponseInjectFailedEvent],
+// [BetaResponseContentPartBufferCreatedEvent],
+// [BetaResponseContentPartBufferAppendedEvent],
+// [BetaResponseContentPartBufferDeletedEvent].
 //
 // Use the [BetaResponsesServerEventUnion.AsAny] method to switch on the variant.
 //
@@ -36500,6 +42225,9 @@ type BetaResponsesServerEventUnion struct {
 	OfBetaResponseSteerFailedEvent                                          BetaResponseSteerFailedEvent                                          `json:",inline"`
 	OfBetaResponseInjectCreatedEvent                                        BetaResponseInjectCreatedEvent                                        `json:",inline"`
 	OfBetaResponseInjectFailedEvent                                         BetaResponseInjectFailedEvent                                         `json:",inline"`
+	OfBetaResponseContentPartBufferCreatedEvent                             BetaResponseContentPartBufferCreatedEvent                             `json:",inline"`
+	OfBetaResponseContentPartBufferAppendedEvent                            BetaResponseContentPartBufferAppendedEvent                            `json:",inline"`
+	OfBetaResponseContentPartBufferDeletedEvent                             BetaResponseContentPartBufferDeletedEvent                             `json:",inline"`
 	Type                                                                    string                                                                `json:"type"`
 	JSON                                                                    struct {
 		OfBetaResponsesServerEventBetaResponseAudioWsDelta                      respjson.Field
@@ -36566,6 +42294,9 @@ type BetaResponsesServerEventUnion struct {
 		OfBetaResponseSteerFailedEvent                                          respjson.Field
 		OfBetaResponseInjectCreatedEvent                                        respjson.Field
 		OfBetaResponseInjectFailedEvent                                         respjson.Field
+		OfBetaResponseContentPartBufferCreatedEvent                             respjson.Field
+		OfBetaResponseContentPartBufferAppendedEvent                            respjson.Field
+		OfBetaResponseContentPartBufferDeletedEvent                             respjson.Field
 		Type                                                                    respjson.Field
 		raw                                                                     string
 	} `json:"-"`
@@ -36678,6 +42409,9 @@ func (BetaResponseSteerPendingEvent) implBetaResponsesServerEventUnion()        
 func (BetaResponseSteerFailedEvent) implBetaResponsesServerEventUnion()                {}
 func (BetaResponseInjectCreatedEvent) implBetaResponsesServerEventUnion()              {}
 func (BetaResponseInjectFailedEvent) implBetaResponsesServerEventUnion()               {}
+func (BetaResponseContentPartBufferCreatedEvent) implBetaResponsesServerEventUnion()   {}
+func (BetaResponseContentPartBufferAppendedEvent) implBetaResponsesServerEventUnion()  {}
+func (BetaResponseContentPartBufferDeletedEvent) implBetaResponsesServerEventUnion()   {}
 
 // Use the following switch statement to find the correct variant
 //
@@ -36746,6 +42480,9 @@ func (BetaResponseInjectFailedEvent) implBetaResponsesServerEventUnion()        
 //	case openai.BetaResponseSteerFailedEvent:
 //	case openai.BetaResponseInjectCreatedEvent:
 //	case openai.BetaResponseInjectFailedEvent:
+//	case openai.BetaResponseContentPartBufferCreatedEvent:
+//	case openai.BetaResponseContentPartBufferAppendedEvent:
+//	case openai.BetaResponseContentPartBufferDeletedEvent:
 //	default:
 //	  fmt.Errorf("no variant present")
 //	}
@@ -36879,6 +42616,12 @@ func (u BetaResponsesServerEventUnion) AsAny() anyBetaResponsesServerEvent {
 		return u.AsBetaResponseInjectCreatedEvent()
 	case "response.inject.failed":
 		return u.AsBetaResponseInjectFailedEvent()
+	case "content_part_buffer.created":
+		return u.AsBetaResponseContentPartBufferCreatedEvent()
+	case "content_part_buffer.appended":
+		return u.AsBetaResponseContentPartBufferAppendedEvent()
+	case "content_part_buffer.deleted":
+		return u.AsBetaResponseContentPartBufferDeletedEvent()
 	}
 	return nil
 }
@@ -37199,6 +42942,21 @@ func (u BetaResponsesServerEventUnion) AsBetaResponseInjectCreatedEvent() (v Bet
 }
 
 func (u BetaResponsesServerEventUnion) AsBetaResponseInjectFailedEvent() (v BetaResponseInjectFailedEvent) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaResponsesServerEventUnion) AsBetaResponseContentPartBufferCreatedEvent() (v BetaResponseContentPartBufferCreatedEvent) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaResponsesServerEventUnion) AsBetaResponseContentPartBufferAppendedEvent() (v BetaResponseContentPartBufferAppendedEvent) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaResponsesServerEventUnion) AsBetaResponseContentPartBufferDeletedEvent() (v BetaResponseContentPartBufferDeletedEvent) {
 	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -37547,6 +43305,21 @@ func (r *BetaResponsesServerEventUnion) unmarshalWebsocketEvent(data []byte) err
 			return err
 		}
 		r.JSON.OfBetaResponseInjectFailedEvent = respjson.NewField(r.JSON.raw)
+	case "content_part_buffer.created":
+		if err := apijson.UnmarshalRoot(data, &r.OfBetaResponseContentPartBufferCreatedEvent); err != nil {
+			return err
+		}
+		r.JSON.OfBetaResponseContentPartBufferCreatedEvent = respjson.NewField(r.JSON.raw)
+	case "content_part_buffer.appended":
+		if err := apijson.UnmarshalRoot(data, &r.OfBetaResponseContentPartBufferAppendedEvent); err != nil {
+			return err
+		}
+		r.JSON.OfBetaResponseContentPartBufferAppendedEvent = respjson.NewField(r.JSON.raw)
+	case "content_part_buffer.deleted":
+		if err := apijson.UnmarshalRoot(data, &r.OfBetaResponseContentPartBufferDeletedEvent); err != nil {
+			return err
+		}
+		r.JSON.OfBetaResponseContentPartBufferDeletedEvent = respjson.NewField(r.JSON.raw)
 	}
 	return nil
 }
@@ -39746,7 +45519,7 @@ type BetaResponsesServerEventBetaResponseWsError struct {
 	// The HTTP status code associated with a WebSocket protocol error.
 	Status int64 `json:"status"`
 	// The WebSocket lane that emitted this event. This field is present when the
-	// originating `response.create` event supplied a `stream_id`.
+	// originating client event supplied a `stream_id`.
 	StreamID string `json:"stream_id"`
 	// The type of the event. Always `error`.
 	Type constant.Error `json:"type" default:"error"`
@@ -39779,6 +45552,8 @@ type BetaResponsesServerEventBetaResponseWsErrorError struct {
 	Param string `json:"param" api:"required"`
 	// The error type that was emitted.
 	Type string `json:"type" api:"required"`
+	// Optional context for a content buffer error.
+	Details BetaResponsesServerEventBetaResponseWsErrorErrorDetails `json:"details"`
 	// The response headers that were emitted with the error, if any.
 	Headers      map[string]string                                            `json:"headers"`
 	Misalignment BetaResponsesServerEventBetaResponseWsErrorErrorMisalignment `json:"misalignment"`
@@ -39788,6 +45563,7 @@ type BetaResponsesServerEventBetaResponseWsErrorError struct {
 		Message      respjson.Field
 		Param        respjson.Field
 		Type         respjson.Field
+		Details      respjson.Field
 		Headers      respjson.Field
 		Misalignment respjson.Field
 		ExtraFields  map[string]respjson.Field
@@ -39798,6 +45574,27 @@ type BetaResponsesServerEventBetaResponseWsErrorError struct {
 // Returns the unmodified JSON received from the API
 func (r BetaResponsesServerEventBetaResponseWsErrorError) RawJSON() string { return r.JSON.raw }
 func (r *BetaResponsesServerEventBetaResponseWsErrorError) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Optional context for a content buffer error.
+type BetaResponsesServerEventBetaResponseWsErrorErrorDetails struct {
+	// The affected buffer, when known.
+	BufferID string `json:"buffer_id"`
+	// Unix expiration timestamp, present only if the buffer remains live.
+	ExpiresAt int64 `json:"expires_at"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		BufferID    respjson.Field
+		ExpiresAt   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponsesServerEventBetaResponseWsErrorErrorDetails) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponsesServerEventBetaResponseWsErrorErrorDetails) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -39924,10 +45721,10 @@ func (r *BetaSkillReferenceParam) UnmarshalJSON(data []byte) error {
 // BetaToolUnion contains all possible properties and values from
 // [BetaFunctionTool], [BetaFileSearchTool], [BetaComputerTool],
 // [BetaComputerUsePreviewTool], [BetaWebSearchTool], [BetaToolMcp],
-// [BetaToolCodeInterpreter], [BetaToolProgrammaticToolCalling],
+// [BetaToolCodeInterpreter], [BetaClockTool], [BetaToolProgrammaticToolCalling],
 // [BetaToolImageGeneration], [BetaToolLocalShell], [BetaFunctionShellTool],
 // [BetaCustomTool], [BetaNamespaceTool], [BetaToolSearchTool],
-// [BetaWebSearchPreviewTool], [BetaApplyPatchTool].
+// [BetaWebSearchPreviewTool], [BetaApplyPatchTool], [BetaResponseVideoReadTool].
 //
 // Use the methods beginning with 'As' to cast the union to one of its variants.
 type BetaToolUnion struct {
@@ -39936,9 +45733,9 @@ type BetaToolUnion struct {
 	// This field is from variant [BetaFunctionTool].
 	Strict bool `json:"strict"`
 	// Any of "function", "file_search", "computer", "computer_use_preview", nil,
-	// "mcp", "code_interpreter", "programmatic_tool_calling", "image_generation",
-	// "local_shell", "shell", "custom", "namespace", "tool_search", nil,
-	// "apply_patch".
+	// "mcp", "code_interpreter", "clock", "programmatic_tool_calling",
+	// "image_generation", "local_shell", "shell", "custom", "namespace",
+	// "tool_search", nil, "apply_patch", "video_read".
 	Type           string   `json:"type"`
 	AllowedCallers []string `json:"allowed_callers"`
 	Async          bool     `json:"async"`
@@ -39993,6 +45790,12 @@ type BetaToolUnion struct {
 	// This field is from variant [BetaToolImageGeneration].
 	Background string `json:"background"`
 	// This field is from variant [BetaToolImageGeneration].
+	Complexity string `json:"complexity"`
+	// This field is from variant [BetaToolImageGeneration].
+	FrameCount int64 `json:"frame_count"`
+	// This field is from variant [BetaToolImageGeneration].
+	FrameDurationMs int64 `json:"frame_duration_ms"`
+	// This field is from variant [BetaToolImageGeneration].
 	InputFidelity string `json:"input_fidelity"`
 	// This field is from variant [BetaToolImageGeneration].
 	InputImageMask BetaToolImageGenerationInputImageMask `json:"input_image_mask"`
@@ -40010,6 +45813,8 @@ type BetaToolUnion struct {
 	Quality string `json:"quality"`
 	// This field is from variant [BetaToolImageGeneration].
 	Size string `json:"size"`
+	// This field is from variant [BetaToolImageGeneration].
+	Svg BetaToolImageGenerationSvg `json:"svg"`
 	// This field is from variant [BetaCustomTool].
 	Format BetaCustomToolFormatUnion `json:"format"`
 	// This field is from variant [BetaNamespaceTool].
@@ -40050,6 +45855,9 @@ type BetaToolUnion struct {
 		Container          respjson.Field
 		Action             respjson.Field
 		Background         respjson.Field
+		Complexity         respjson.Field
+		FrameCount         respjson.Field
+		FrameDurationMs    respjson.Field
 		InputFidelity      respjson.Field
 		InputImageMask     respjson.Field
 		Model              respjson.Field
@@ -40059,6 +45867,7 @@ type BetaToolUnion struct {
 		PartialImages      respjson.Field
 		Quality            respjson.Field
 		Size               respjson.Field
+		Svg                respjson.Field
 		Format             respjson.Field
 		Tools              respjson.Field
 		Execution          respjson.Field
@@ -40098,6 +45907,11 @@ func (u BetaToolUnion) AsMcp() (v BetaToolMcp) {
 }
 
 func (u BetaToolUnion) AsCodeInterpreter() (v BetaToolCodeInterpreter) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaToolUnion) AsClock() (v BetaClockTool) {
 	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -40143,6 +45957,11 @@ func (u BetaToolUnion) AsWebSearchPreview() (v BetaWebSearchPreviewTool) {
 }
 
 func (u BetaToolUnion) AsApplyPatch() (v BetaApplyPatchTool) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaToolUnion) AsVideoRead() (v BetaResponseVideoReadTool) {
 	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -40771,21 +46590,38 @@ type BetaToolImageGeneration struct {
 	//
 	// Any of "transparent", "opaque", "auto".
 	Background string `json:"background"`
+	// Computation spent planning the image, independently of rendering quality.
+	// Overrides the outer response's `reasoning.effort` for image generation. When
+	// omitted, inherits a supported outer reasoning effort or uses the image model's
+	// configured default. For SVG output, controls the reference image, not the SVG
+	// author's reasoning.
+	//
+	// Any of "low", "medium", "high".
+	Complexity string `json:"complexity"`
+	// Number of GIF frames. Requires `output_format` to be `gif`. Default: 9.
+	FrameCount int64 `json:"frame_count"`
+	// Duration of each GIF frame in milliseconds, rounded to 10 ms. Requires
+	// `output_format` to be `gif`. Default: 200.
+	FrameDurationMs int64 `json:"frame_duration_ms"`
 	// Control how much effort the model will exert to match the style and features,
 	// especially facial features, of input images. Supports `high` and `low` on
-	// `gpt-image-1` and `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For
-	// `gpt-image-2`, omit this parameter. Defaults to `low` on supported models.
+	// `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For `gpt-image-2`, omit
+	// this parameter. Defaults to `low` on supported models.
 	//
 	// Any of "high", "low".
 	InputFidelity string `json:"input_fidelity" api:"nullable"`
 	// Optional mask for inpainting. Contains `image_url` (string, optional) and
 	// `file_id` (string, optional).
 	InputImageMask BetaToolImageGenerationInputImageMask `json:"input_image_mask"`
-	// The image generation model to use. One of `gpt-image-1`, `gpt-image-1-mini`,
-	// `gpt-image-1.5`, `gpt-image-2`, `gpt-image-2-2026-04-21`,
-	// `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-	// `gpt-image-2.5-flare`, `gpt-image-2.5-flare-2026-09-08`, or
-	// `chatgpt-image-latest`. Default: `gpt-image-1`.
+	// The image generation model to use. One of `gpt-image-1-mini`, `gpt-image-1.5`,
+	// `gpt-image-2`, `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
+	// `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`,
+	// `gpt-image-2.5-flare-2026-09-08`, `gpt-image-2.6-sunburst`,
+	// `gpt-image-2.6-flare`, or `chatgpt-image-latest`. Default:
+	// `gpt-image-2.6-sunburst`.
+	//
+	// `gpt-image-1` was shut down on October 23, 2026. Use `gpt-image-2.5-sunburst` or
+	// `gpt-image-2.5-flare` instead.
 	Model string `json:"model"`
 	// Moderation level for the generated image. Default: `auto`.
 	//
@@ -40793,10 +46629,14 @@ type BetaToolImageGeneration struct {
 	Moderation string `json:"moderation"`
 	// Compression level for the output image. Default: 100.
 	OutputCompression int64 `json:"output_compression"`
-	// The output format of the generated image. One of `png`, `webp`, or `jpeg`.
-	// Default: `png`.
+	// The output format of the generated image. One of `png`, `webp`, `jpeg`, `gif`,
+	// or `svg`. Default: `png`. GIF and SVG output require a model that supports the
+	// selected format. GIF output does not support partial image streaming
+	// (`partial_images` greater than `0`), `input_image_mask`, or custom
+	// `output_compression`. Responses lifecycle events can still be streamed for GIF
+	// output.
 	//
-	// Any of "png", "webp", "jpeg".
+	// Any of "png", "webp", "jpeg", "gif", "svg".
 	OutputFormat string `json:"output_format"`
 	// Number of partial images to generate in streaming mode, from 0 (default value)
 	// to 3.
@@ -40819,11 +46659,19 @@ type BetaToolImageGeneration struct {
 	// `1024x1024`, `1536x1024`, and `1024x1536` are supported by the GPT image models;
 	// `auto` is supported for models that allow automatic sizing.
 	Size string `json:"size"`
+	// SVG author model settings. Requires `output_format` to be `svg`. When SVG model
+	// selection is enabled, omitting this object uses the outer response model.
+	// Otherwise, the default SVG author is used and explicit model overrides are
+	// unavailable.
+	Svg BetaToolImageGenerationSvg `json:"svg"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Type              respjson.Field
 		Action            respjson.Field
 		Background        respjson.Field
+		Complexity        respjson.Field
+		FrameCount        respjson.Field
+		FrameDurationMs   respjson.Field
 		InputFidelity     respjson.Field
 		InputImageMask    respjson.Field
 		Model             respjson.Field
@@ -40833,6 +46681,7 @@ type BetaToolImageGeneration struct {
 		PartialImages     respjson.Field
 		Quality           respjson.Field
 		Size              respjson.Field
+		Svg               respjson.Field
 		ExtraFields       map[string]respjson.Field
 		raw               string
 	} `json:"-"`
@@ -40863,6 +46712,51 @@ type BetaToolImageGenerationInputImageMask struct {
 // Returns the unmodified JSON received from the API
 func (r BetaToolImageGenerationInputImageMask) RawJSON() string { return r.JSON.raw }
 func (r *BetaToolImageGenerationInputImageMask) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// SVG author model settings. Requires `output_format` to be `svg`. When SVG model
+// selection is enabled, omitting this object uses the outer response model.
+// Otherwise, the default SVG author is used and explicit model overrides are
+// unavailable.
+type BetaToolImageGenerationSvg struct {
+	Model string `json:"model"`
+	// Reasoning effort for SVG authoring. When omitted, uses the author model's
+	// default in both Images and Responses.
+	Reasoning BetaToolImageGenerationSvgReasoning `json:"reasoning" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Model       respjson.Field
+		Reasoning   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaToolImageGenerationSvg) RawJSON() string { return r.JSON.raw }
+func (r *BetaToolImageGenerationSvg) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Reasoning effort for SVG authoring. When omitted, uses the author model's
+// default in both Images and Responses.
+type BetaToolImageGenerationSvgReasoning struct {
+	// Controls how much effort the model should spend on reasoning for this request.
+	//
+	// Any of "none", "minimal", "low", "medium", "high", "xhigh", "max".
+	Effort string `json:"effort"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Effort      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaToolImageGenerationSvgReasoning) RawJSON() string { return r.JSON.raw }
+func (r *BetaToolImageGenerationSvgReasoning) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -40951,6 +46845,12 @@ func BetaToolParamOfWebSearchPreview(type_ BetaWebSearchPreviewToolType) BetaToo
 	return BetaToolUnionParam{OfWebSearchPreview: &variant}
 }
 
+func BetaToolParamOfVideoRead(execution BetaResponseVideoReadToolExecution) BetaToolUnionParam {
+	var videoRead BetaResponseVideoReadToolParam
+	videoRead.Execution = execution
+	return BetaToolUnionParam{OfVideoRead: &videoRead}
+}
+
 // Only one field can be non-zero.
 //
 // Use [param.IsOmitted] to confirm if a field is set.
@@ -40962,6 +46862,7 @@ type BetaToolUnionParam struct {
 	OfWebSearch               *BetaWebSearchToolParam               `json:",omitzero,inline"`
 	OfMcp                     *BetaToolMcpParam                     `json:",omitzero,inline"`
 	OfCodeInterpreter         *BetaToolCodeInterpreterParam         `json:",omitzero,inline"`
+	OfClock                   *BetaClockToolParam                   `json:",omitzero,inline"`
 	OfProgrammaticToolCalling *BetaToolProgrammaticToolCallingParam `json:",omitzero,inline"`
 	OfImageGeneration         *BetaToolImageGenerationParam         `json:",omitzero,inline"`
 	OfLocalShell              *BetaToolLocalShellParam              `json:",omitzero,inline"`
@@ -40971,6 +46872,7 @@ type BetaToolUnionParam struct {
 	OfToolSearch              *BetaToolSearchToolParam              `json:",omitzero,inline"`
 	OfWebSearchPreview        *BetaWebSearchPreviewToolParam        `json:",omitzero,inline"`
 	OfApplyPatch              *BetaApplyPatchToolParam              `json:",omitzero,inline"`
+	OfVideoRead               *BetaResponseVideoReadToolParam       `json:",omitzero,inline"`
 	paramUnion
 }
 
@@ -40982,6 +46884,7 @@ func (u BetaToolUnionParam) MarshalJSON() ([]byte, error) {
 		u.OfWebSearch,
 		u.OfMcp,
 		u.OfCodeInterpreter,
+		u.OfClock,
 		u.OfProgrammaticToolCalling,
 		u.OfImageGeneration,
 		u.OfLocalShell,
@@ -40990,7 +46893,8 @@ func (u BetaToolUnionParam) MarshalJSON() ([]byte, error) {
 		u.OfNamespace,
 		u.OfToolSearch,
 		u.OfWebSearchPreview,
-		u.OfApplyPatch)
+		u.OfApplyPatch,
+		u.OfVideoRead)
 }
 func (u *BetaToolUnionParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
@@ -41157,6 +47061,30 @@ func (u BetaToolUnionParam) GetBackground() *string {
 }
 
 // Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolUnionParam) GetComplexity() *string {
+	if vt := u.OfImageGeneration; vt != nil {
+		return &vt.Complexity
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolUnionParam) GetFrameCount() *int64 {
+	if vt := u.OfImageGeneration; vt != nil && vt.FrameCount.Valid() {
+		return &vt.FrameCount.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolUnionParam) GetFrameDurationMs() *int64 {
+	if vt := u.OfImageGeneration; vt != nil && vt.FrameDurationMs.Valid() {
+		return &vt.FrameDurationMs.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
 func (u BetaToolUnionParam) GetInputFidelity() *string {
 	if vt := u.OfImageGeneration; vt != nil {
 		return &vt.InputFidelity
@@ -41229,6 +47157,14 @@ func (u BetaToolUnionParam) GetSize() *string {
 }
 
 // Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolUnionParam) GetSvg() *BetaToolImageGenerationSvgParam {
+	if vt := u.OfImageGeneration; vt != nil {
+		return &vt.Svg
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
 func (u BetaToolUnionParam) GetFormat() *BetaCustomToolFormatUnionParam {
 	if vt := u.OfCustom; vt != nil {
 		return &vt.Format
@@ -41240,14 +47176,6 @@ func (u BetaToolUnionParam) GetFormat() *BetaCustomToolFormatUnionParam {
 func (u BetaToolUnionParam) GetTools() []BetaNamespaceToolToolUnionParam {
 	if vt := u.OfNamespace; vt != nil {
 		return vt.Tools
-	}
-	return nil
-}
-
-// Returns a pointer to the underlying variant's property, if present.
-func (u BetaToolUnionParam) GetExecution() *string {
-	if vt := u.OfToolSearch; vt != nil {
-		return (*string)(&vt.Execution)
 	}
 	return nil
 }
@@ -41288,6 +47216,8 @@ func (u BetaToolUnionParam) GetType() *string {
 		return (*string)(&vt.Type)
 	} else if vt := u.OfCodeInterpreter; vt != nil {
 		return (*string)(&vt.Type)
+	} else if vt := u.OfClock; vt != nil {
+		return (*string)(&vt.Type)
 	} else if vt := u.OfProgrammaticToolCalling; vt != nil {
 		return (*string)(&vt.Type)
 	} else if vt := u.OfImageGeneration; vt != nil {
@@ -41305,6 +47235,8 @@ func (u BetaToolUnionParam) GetType() *string {
 	} else if vt := u.OfWebSearchPreview; vt != nil {
 		return (*string)(&vt.Type)
 	} else if vt := u.OfApplyPatch; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfVideoRead; vt != nil {
 		return (*string)(&vt.Type)
 	}
 	return nil
@@ -41352,6 +47284,16 @@ func (u BetaToolUnionParam) GetSearchContextSize() *string {
 		return (*string)(&vt.SearchContextSize)
 	} else if vt := u.OfWebSearchPreview; vt != nil {
 		return (*string)(&vt.SearchContextSize)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolUnionParam) GetExecution() *string {
+	if vt := u.OfToolSearch; vt != nil {
+		return (*string)(&vt.Execution)
+	} else if vt := u.OfVideoRead; vt != nil {
+		return (*string)(&vt.Execution)
 	}
 	return nil
 }
@@ -41609,9 +47551,13 @@ func (u betaToolUnionParamUserLocation) AsAny() any { return u.any }
 func (u betaToolUnionParamUserLocation) GetCity() *string {
 	switch vt := u.any.(type) {
 	case *BetaWebSearchToolUserLocationParam:
-		return paramutil.AddrIfPresent(vt.City)
+		if vt.City.Valid() {
+			return &vt.City.Value
+		}
 	case *BetaWebSearchPreviewToolUserLocationParam:
-		return paramutil.AddrIfPresent(vt.City)
+		if vt.City.Valid() {
+			return &vt.City.Value
+		}
 	}
 	return nil
 }
@@ -41620,9 +47566,13 @@ func (u betaToolUnionParamUserLocation) GetCity() *string {
 func (u betaToolUnionParamUserLocation) GetCountry() *string {
 	switch vt := u.any.(type) {
 	case *BetaWebSearchToolUserLocationParam:
-		return paramutil.AddrIfPresent(vt.Country)
+		if vt.Country.Valid() {
+			return &vt.Country.Value
+		}
 	case *BetaWebSearchPreviewToolUserLocationParam:
-		return paramutil.AddrIfPresent(vt.Country)
+		if vt.Country.Valid() {
+			return &vt.Country.Value
+		}
 	}
 	return nil
 }
@@ -41631,9 +47581,13 @@ func (u betaToolUnionParamUserLocation) GetCountry() *string {
 func (u betaToolUnionParamUserLocation) GetRegion() *string {
 	switch vt := u.any.(type) {
 	case *BetaWebSearchToolUserLocationParam:
-		return paramutil.AddrIfPresent(vt.Region)
+		if vt.Region.Valid() {
+			return &vt.Region.Value
+		}
 	case *BetaWebSearchPreviewToolUserLocationParam:
-		return paramutil.AddrIfPresent(vt.Region)
+		if vt.Region.Valid() {
+			return &vt.Region.Value
+		}
 	}
 	return nil
 }
@@ -41642,9 +47596,13 @@ func (u betaToolUnionParamUserLocation) GetRegion() *string {
 func (u betaToolUnionParamUserLocation) GetTimezone() *string {
 	switch vt := u.any.(type) {
 	case *BetaWebSearchToolUserLocationParam:
-		return paramutil.AddrIfPresent(vt.Timezone)
+		if vt.Timezone.Valid() {
+			return &vt.Timezone.Value
+		}
 	case *BetaWebSearchPreviewToolUserLocationParam:
-		return paramutil.AddrIfPresent(vt.Timezone)
+		if vt.Timezone.Valid() {
+			return &vt.Timezone.Value
+		}
 	}
 	return nil
 }
@@ -41671,6 +47629,7 @@ func init() {
 		apijson.Discriminator[BetaWebSearchToolParam]("web_search_2025_08_26"),
 		apijson.Discriminator[BetaToolMcpParam]("mcp"),
 		apijson.Discriminator[BetaToolCodeInterpreterParam]("code_interpreter"),
+		apijson.Discriminator[BetaClockToolParam]("clock"),
 		apijson.Discriminator[BetaToolProgrammaticToolCallingParam]("programmatic_tool_calling"),
 		apijson.Discriminator[BetaToolImageGenerationParam]("image_generation"),
 		apijson.Discriminator[BetaToolLocalShellParam]("local_shell"),
@@ -41681,6 +47640,7 @@ func init() {
 		apijson.Discriminator[BetaWebSearchPreviewToolParam]("web_search_preview"),
 		apijson.Discriminator[BetaWebSearchPreviewToolParam]("web_search_preview_2025_03_11"),
 		apijson.Discriminator[BetaApplyPatchToolParam]("apply_patch"),
+		apijson.Discriminator[BetaResponseVideoReadToolParam]("video_read"),
 	)
 }
 
@@ -42029,6 +47989,11 @@ func (r *BetaToolProgrammaticToolCallingParam) UnmarshalJSON(data []byte) error 
 //
 // The property Type is required.
 type BetaToolImageGenerationParam struct {
+	// Number of GIF frames. Requires `output_format` to be `gif`. Default: 9.
+	FrameCount param.Opt[int64] `json:"frame_count,omitzero"`
+	// Duration of each GIF frame in milliseconds, rounded to 10 ms. Requires
+	// `output_format` to be `gif`. Default: 200.
+	FrameDurationMs param.Opt[int64] `json:"frame_duration_ms,omitzero"`
 	// Compression level for the output image. Default: 100.
 	OutputCompression param.Opt[int64] `json:"output_compression,omitzero"`
 	// Number of partial images to generate in streaming mode, from 0 (default value)
@@ -42036,8 +48001,8 @@ type BetaToolImageGenerationParam struct {
 	PartialImages param.Opt[int64] `json:"partial_images,omitzero"`
 	// Control how much effort the model will exert to match the style and features,
 	// especially facial features, of input images. Supports `high` and `low` on
-	// `gpt-image-1` and `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For
-	// `gpt-image-2`, omit this parameter. Defaults to `low` on supported models.
+	// `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For `gpt-image-2`, omit
+	// this parameter. Defaults to `low` on supported models.
 	//
 	// Any of "high", "low".
 	InputFidelity string `json:"input_fidelity,omitzero"`
@@ -42057,23 +48022,39 @@ type BetaToolImageGenerationParam struct {
 	//
 	// Any of "transparent", "opaque", "auto".
 	Background string `json:"background,omitzero"`
+	// Computation spent planning the image, independently of rendering quality.
+	// Overrides the outer response's `reasoning.effort` for image generation. When
+	// omitted, inherits a supported outer reasoning effort or uses the image model's
+	// configured default. For SVG output, controls the reference image, not the SVG
+	// author's reasoning.
+	//
+	// Any of "low", "medium", "high".
+	Complexity string `json:"complexity,omitzero"`
 	// Optional mask for inpainting. Contains `image_url` (string, optional) and
 	// `file_id` (string, optional).
 	InputImageMask BetaToolImageGenerationInputImageMaskParam `json:"input_image_mask,omitzero"`
-	// The image generation model to use. One of `gpt-image-1`, `gpt-image-1-mini`,
-	// `gpt-image-1.5`, `gpt-image-2`, `gpt-image-2-2026-04-21`,
-	// `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-	// `gpt-image-2.5-flare`, `gpt-image-2.5-flare-2026-09-08`, or
-	// `chatgpt-image-latest`. Default: `gpt-image-1`.
+	// The image generation model to use. One of `gpt-image-1-mini`, `gpt-image-1.5`,
+	// `gpt-image-2`, `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
+	// `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`,
+	// `gpt-image-2.5-flare-2026-09-08`, `gpt-image-2.6-sunburst`,
+	// `gpt-image-2.6-flare`, or `chatgpt-image-latest`. Default:
+	// `gpt-image-2.6-sunburst`.
+	//
+	// `gpt-image-1` was shut down on October 23, 2026. Use `gpt-image-2.5-sunburst` or
+	// `gpt-image-2.5-flare` instead.
 	Model string `json:"model,omitzero"`
 	// Moderation level for the generated image. Default: `auto`.
 	//
 	// Any of "auto", "low".
 	Moderation string `json:"moderation,omitzero"`
-	// The output format of the generated image. One of `png`, `webp`, or `jpeg`.
-	// Default: `png`.
+	// The output format of the generated image. One of `png`, `webp`, `jpeg`, `gif`,
+	// or `svg`. Default: `png`. GIF and SVG output require a model that supports the
+	// selected format. GIF output does not support partial image streaming
+	// (`partial_images` greater than `0`), `input_image_mask`, or custom
+	// `output_compression`. Responses lifecycle events can still be streamed for GIF
+	// output.
 	//
-	// Any of "png", "webp", "jpeg".
+	// Any of "png", "webp", "jpeg", "gif", "svg".
 	OutputFormat string `json:"output_format,omitzero"`
 	// The quality of the generated image. The GPT image models support `low`,
 	// `medium`, and `high`. `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`,
@@ -42093,6 +48074,11 @@ type BetaToolImageGenerationParam struct {
 	// `1024x1024`, `1536x1024`, and `1024x1536` are supported by the GPT image models;
 	// `auto` is supported for models that allow automatic sizing.
 	Size string `json:"size,omitzero"`
+	// SVG author model settings. Requires `output_format` to be `svg`. When SVG model
+	// selection is enabled, omitting this object uses the outer response model.
+	// Otherwise, the default SVG author is used and explicit model overrides are
+	// unavailable.
+	Svg BetaToolImageGenerationSvgParam `json:"svg,omitzero"`
 	// The type of the image generation tool. Always `image_generation`.
 	//
 	// This field can be elided, and will marshal its zero value as "image_generation".
@@ -42116,13 +48102,16 @@ func init() {
 		"background", "transparent", "opaque", "auto",
 	)
 	apijson.RegisterFieldValidator[BetaToolImageGenerationParam](
+		"complexity", "low", "medium", "high",
+	)
+	apijson.RegisterFieldValidator[BetaToolImageGenerationParam](
 		"input_fidelity", "high", "low",
 	)
 	apijson.RegisterFieldValidator[BetaToolImageGenerationParam](
 		"moderation", "auto", "low",
 	)
 	apijson.RegisterFieldValidator[BetaToolImageGenerationParam](
-		"output_format", "png", "webp", "jpeg",
+		"output_format", "png", "webp", "jpeg", "gif", "svg",
 	)
 	apijson.RegisterFieldValidator[BetaToolImageGenerationParam](
 		"quality", "low", "medium", "high", "xhigh", "max", "auto",
@@ -42145,6 +48134,50 @@ func (r BetaToolImageGenerationInputImageMaskParam) MarshalJSON() (data []byte, 
 }
 func (r *BetaToolImageGenerationInputImageMaskParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+// SVG author model settings. Requires `output_format` to be `svg`. When SVG model
+// selection is enabled, omitting this object uses the outer response model.
+// Otherwise, the default SVG author is used and explicit model overrides are
+// unavailable.
+type BetaToolImageGenerationSvgParam struct {
+	Model param.Opt[string] `json:"model,omitzero"`
+	// Reasoning effort for SVG authoring. When omitted, uses the author model's
+	// default in both Images and Responses.
+	Reasoning BetaToolImageGenerationSvgReasoningParam `json:"reasoning,omitzero"`
+	paramObj
+}
+
+func (r BetaToolImageGenerationSvgParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaToolImageGenerationSvgParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaToolImageGenerationSvgParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Reasoning effort for SVG authoring. When omitted, uses the author model's
+// default in both Images and Responses.
+type BetaToolImageGenerationSvgReasoningParam struct {
+	// Controls how much effort the model should spend on reasoning for this request.
+	//
+	// Any of "none", "minimal", "low", "medium", "high", "xhigh", "max".
+	Effort string `json:"effort,omitzero"`
+	paramObj
+}
+
+func (r BetaToolImageGenerationSvgReasoningParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaToolImageGenerationSvgReasoningParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaToolImageGenerationSvgReasoningParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaToolImageGenerationSvgReasoningParam](
+		"effort", "none", "minimal", "low", "medium", "high", "xhigh", "max",
+	)
 }
 
 func NewBetaToolLocalShellParam() BetaToolLocalShellParam {
@@ -43082,6 +49115,10 @@ type BetaWebSearchPreviewTool struct {
 	//
 	// Any of "web_search_preview", "web_search_preview_2025_03_11".
 	Type BetaWebSearchPreviewToolType `json:"type" api:"required"`
+	// Response only. Omit this field when using `web_search_preview` or
+	// `web_search_preview_2025_03_11`. To choose which content types to search, use
+	// `web_search`.
+	//
 	// Any of "text", "image".
 	SearchContentTypes []string `json:"search_content_types"`
 	// High level guidance for the amount of context window space to use for the
@@ -43188,6 +49225,10 @@ type BetaWebSearchPreviewToolParam struct {
 	// States. To avoid this fallback, pass `{"type": "approximate"}` without location
 	// fields. To localize results, provide the relevant location fields.
 	UserLocation BetaWebSearchPreviewToolUserLocationParam `json:"user_location,omitzero"`
+	// Response only. Omit this field when using `web_search_preview` or
+	// `web_search_preview_2025_03_11`. To choose which content types to search, use
+	// `web_search`.
+	//
 	// Any of "text", "image".
 	SearchContentTypes []string `json:"search_content_types,omitzero"`
 	// High level guidance for the amount of context window space to use for the
@@ -43449,6 +49490,8 @@ func init() {
 	)
 }
 
+type BetaWebSocketInputItemListParam []BetaResponseWebsocketInputItemUnionParam
+
 type BetaResponseNewParams struct {
 	// Whether to run the model response in the background.
 	// [Learn more](https://developers.openai.com/api/docs/guides/background).
@@ -43539,8 +49582,7 @@ type BetaResponseNewParams struct {
 	//     in the zero data retention program).
 	Include []BetaResponseIncludable `json:"include,omitzero"`
 	// Set of 16 key-value pairs that can be attached to an object. This can be useful
-	// for storing additional information about the object in a structured format, and
-	// querying for objects via API or the dashboard.
+	// for storing additional information about the object in a structured format.
 	//
 	// Keys are strings with a maximum length of 64 characters. Values are strings with
 	// a maximum length of 512 characters.
@@ -43550,7 +49592,10 @@ type BetaResponseNewParams struct {
 	// Configuration for server-hosted multi-agent execution.
 	MultiAgent BetaResponseNewParamsMultiAgent `json:"multi_agent,omitzero"`
 	// Reference to a prompt template and its variables.
-	// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+	//
+	// This field is deprecated in favor of
+	// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+	// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
 	Prompt BetaResponsePromptParam `json:"prompt,omitzero"`
 	// Deprecated. Use `prompt_cache_options.ttl` instead.
 	//
@@ -43604,13 +49649,17 @@ type BetaResponseNewParams struct {
 	//
 	// Any of "auto", "default", "flex", "scale", "priority", "fast", "ultrafast".
 	ServiceTier BetaResponseNewParamsServiceTier `json:"service_tier,omitzero"`
+	// Routing for customer-hosted PSP storage.
+	StorageRouting BetaResponseNewParamsStorageRouting `json:"storage_routing,omitzero"`
 	// Options for streaming responses. Only set this when you set `stream: true`.
 	StreamOptions BetaResponseNewParamsStreamOptions `json:"stream_options,omitzero"`
 	// The truncation strategy to use for the model response.
 	//
 	//   - `auto`: If the input to this Response exceeds the model's context window size,
 	//     the model will truncate the response to fit the context window by dropping
-	//     items from the beginning of the conversation.
+	//     items from the beginning of the conversation. On some models, trimming can
+	//     begin earlier because the API subtracts the model's maximum output allowance
+	//     from its input limit, even if you set a lower `max_output_tokens`.
 	//   - `disabled` (default): If the input size will exceed the context window size
 	//     for a model, the request will fail with a 400 error.
 	//
@@ -43618,19 +49667,23 @@ type BetaResponseNewParams struct {
 	Truncation BetaResponseNewParamsTruncation `json:"truncation,omitzero"`
 	// Domain-specific access programs to use for this request.
 	AccessPrograms BetaResponseNewParamsAccessPrograms `json:"access_programs,omitzero"`
-	// Text, image, or file inputs to the model, used to generate a response.
-	//
-	// Learn more:
-	//
-	//   - [Text inputs and outputs](https://developers.openai.com/api/docs/guides/text)
-	//   - [Image inputs](https://developers.openai.com/api/docs/guides/images-vision)
-	//   - [File inputs](https://developers.openai.com/api/docs/guides/file-inputs)
-	//   - [Conversation state](https://developers.openai.com/api/docs/guides/conversation-state)
-	//   - [Function calling](https://developers.openai.com/api/docs/guides/function-calling)
+	// Options for background execution on HTTP requests. The `2h` and `8h` completion
+	// windows require `background: true`, Standard processing, and `stream: false` or
+	// omitted.
+	BackgroundOptions BetaResponseNewParamsBackgroundOptions `json:"background_options,omitzero"`
+	// Request level image options.
+	Image BetaResponseNewParamsImage `json:"image,omitzero"`
+	// Text, image, file, audio, or video inputs used to generate a response. Audio
+	// parts are accepted only in a user message's content array. For each
+	// `input_audio` part, supply exactly one of `audio_url` (a base64 data URL) or
+	// `file_id` (an uploaded audio file). Remote audio URLs are not supported. For
+	// video, set the same `execution` on `video_read` and each new
+	// `input_video_reference`. Use `file_id` for server execution or `video_id` for
+	// client execution.
 	Input BetaResponseNewParamsInputUnion `json:"input,omitzero"`
-	// Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide
-	// range of models with different capabilities, performance characteristics, and
-	// price points. Refer to the
+	// Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
+	// wide range of models with different capabilities, performance characteristics,
+	// and price points. Refer to the
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
 	Model BetaResponseNewParamsModel `json:"model,omitzero"`
@@ -43640,7 +49693,7 @@ type BetaResponseNewParams struct {
 	// request can write up to four breakpoints. For cache matching, OpenAI considers
 	// up to the latest 80 breakpoints in the conversation, without a content-block
 	// lookback limit. Set `mode` to `explicit` to disable the implicit breakpoint. The
-	// `ttl` defaults to `30m`, which is currently the only supported value. See the
+	// `ttl` defaults to `30m`. Supported lifetimes depend on the API. See the
 	// [prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching)
 	// for current details.
 	PromptCacheOptions BetaResponseNewParamsPromptCacheOptions `json:"prompt_cache_options,omitzero"`
@@ -43720,6 +49773,35 @@ func init() {
 	)
 }
 
+// Options for background execution on HTTP requests. The `2h` and `8h` completion
+// windows require `background: true`, Standard processing, and `stream: false` or
+// omitted.
+type BetaResponseNewParamsBackgroundOptions struct {
+	// A customer-provided opaque identifier used to prioritize related background
+	// requests. It does not add prior history to the input.
+	ContinuationID param.Opt[string] `json:"continuation_id,omitzero"`
+	// The completion window for background execution. Defaults to `soonest`; `2h` and
+	// `8h` select discounted background execution.
+	//
+	// Any of "soonest", "2h", "8h".
+	CompletionWindow string `json:"completion_window,omitzero"`
+	paramObj
+}
+
+func (r BetaResponseNewParamsBackgroundOptions) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseNewParamsBackgroundOptions
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseNewParamsBackgroundOptions) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaResponseNewParamsBackgroundOptions](
+		"completion_window", "soonest", "2h", "8h",
+	)
+}
+
 // The property Type is required.
 type BetaResponseNewParamsContextManagement struct {
 	// The context management entry type. Currently only 'compaction' is supported.
@@ -43753,32 +49835,65 @@ func (u *BetaResponseNewParamsConversationUnion) UnmarshalJSON(data []byte) erro
 	return apijson.UnmarshalRoot(data, u)
 }
 
+// Request level image options.
+type BetaResponseNewParamsImage struct {
+	// Controls image context compression. The default, `auto`, depends on the model,
+	// transport, and input. WebSocket and HTTP requests can represent the same tool
+	// images differently, reducing prompt cache reuse. When replaying history with the
+	// same model, pass the `enabled` or `disabled` value from the earlier response's
+	// `image.context_compression` field, if present. Models that don't support
+	// compression reject `enabled`.
+	//
+	// Any of "auto", "enabled", "disabled".
+	ContextCompression string `json:"context_compression,omitzero"`
+	paramObj
+}
+
+func (r BetaResponseNewParamsImage) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseNewParamsImage
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseNewParamsImage) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaResponseNewParamsImage](
+		"context_compression", "auto", "enabled", "disabled",
+	)
+}
+
 // Only one field can be non-zero.
 //
 // Use [param.IsOmitted] to confirm if a field is set.
 type BetaResponseNewParamsInputUnion struct {
-	OfString        param.Opt[string]      `json:",omitzero,inline"`
-	OfInputItemList BetaResponseInputParam `json:",omitzero,inline"`
+	OfString             param.Opt[string]                      `json:",omitzero,inline"`
+	OfInputItemList      BetaResponseInputParam                 `json:",omitzero,inline"`
+	OfMediaInputItemList []BetaResponseMediaInputItemUnionParam `json:",omitzero,inline"`
 	paramUnion
 }
 
 func (u BetaResponseNewParamsInputUnion) MarshalJSON() ([]byte, error) {
-	return param.MarshalUnion(u, u.OfString, u.OfInputItemList)
+	return param.MarshalUnion(u, u.OfString, u.OfInputItemList, u.OfMediaInputItemList)
 }
 func (u *BetaResponseNewParamsInputUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
 }
 
-// Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide
-// range of models with different capabilities, performance characteristics, and
-// price points. Refer to the
+// Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
+// wide range of models with different capabilities, performance characteristics,
+// and price points. Refer to the
 // [model guide](https://developers.openai.com/api/docs/models) to browse and
 // compare available models.
 type BetaResponseNewParamsModel string
 
 const (
 	BetaResponseNewParamsModelGPT6Astra         BetaResponseNewParamsModel = "gpt-6-astra"
+	BetaResponseNewParamsModelGPT6_2Astra       BetaResponseNewParamsModel = "gpt-6.2-astra"
+	BetaResponseNewParamsModelGPT6_3Astra       BetaResponseNewParamsModel = "gpt-6.3-astra"
 	BetaResponseNewParamsModelGPT6_1Sol         BetaResponseNewParamsModel = "gpt-6.1-sol"
+	BetaResponseNewParamsModelGPT6_2Sol         BetaResponseNewParamsModel = "gpt-6.2-sol"
+	BetaResponseNewParamsModelGPT6_1Terra       BetaResponseNewParamsModel = "gpt-6.1-terra"
 	BetaResponseNewParamsModelGPT6Sol           BetaResponseNewParamsModel = "gpt-6-sol"
 	BetaResponseNewParamsModelGPT6Luna          BetaResponseNewParamsModel = "gpt-6-luna"
 	BetaResponseNewParamsModelGPT5_6Sol         BetaResponseNewParamsModel = "gpt-5.6-sol"
@@ -43793,6 +49908,9 @@ const (
 	// replacements.
 	BetaResponseNewParamsModelGPT5_4Nano           BetaResponseNewParamsModel = "gpt-5.4-nano"
 	BetaResponseNewParamsModelGPT5_4Mini2026_03_17 BetaResponseNewParamsModel = "gpt-5.4-mini-2026-03-17"
+	// Deprecated: Announced shutdown date: 2027-04-01. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
 	BetaResponseNewParamsModelGPT5_4Nano2026_03_17 BetaResponseNewParamsModel = "gpt-5.4-nano-2026-03-17"
 	// Deprecated: Announced shutdown date: 2026-08-10. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
@@ -43809,7 +49927,10 @@ const (
 	// Deprecated: Announced shutdown date: 2027-04-01. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
 	// replacements.
-	BetaResponseNewParamsModelGPT5_1            BetaResponseNewParamsModel = "gpt-5.1"
+	BetaResponseNewParamsModelGPT5_1 BetaResponseNewParamsModel = "gpt-5.1"
+	// Deprecated: Announced shutdown date: 2027-04-01. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
 	BetaResponseNewParamsModelGPT5_1_2025_11_13 BetaResponseNewParamsModel = "gpt-5.1-2025-11-13"
 	// Deprecated: Announced shutdown date: 2026-07-23. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
@@ -44138,7 +50259,17 @@ const (
 	BetaResponseNewParamsModelGPTDaybreakBlueLatest BetaResponseNewParamsModel = "gpt-daybreak-blue-latest"
 	BetaResponseNewParamsModelGPTDaybreakRedLatest  BetaResponseNewParamsModel = "gpt-daybreak-red-latest"
 	BetaResponseNewParamsModelGPT5_6Cyber           BetaResponseNewParamsModel = "gpt-5.6-cyber"
+	BetaResponseNewParamsModelGPT6Cyber             BetaResponseNewParamsModel = "gpt-6-cyber"
 	BetaResponseNewParamsModelGPTRosalindResearch   BetaResponseNewParamsModel = "gpt-rosalind-research"
+	BetaResponseNewParamsModelGPT6Rosalind          BetaResponseNewParamsModel = "gpt-6-rosalind"
+	BetaResponseNewParamsModelGPT6_2AstraLaw        BetaResponseNewParamsModel = "gpt-6.2-astra-law"
+	BetaResponseNewParamsModelGPT6AstraHealthcare   BetaResponseNewParamsModel = "gpt-6-astra-healthcare"
+	BetaResponseNewParamsModelGPT6_1SolHealthcare   BetaResponseNewParamsModel = "gpt-6.1-sol-healthcare"
+	BetaResponseNewParamsModelGPT6_2AstraHealthcare BetaResponseNewParamsModel = "gpt-6.2-astra-healthcare"
+	BetaResponseNewParamsModelGPT6_2SolHealthcare   BetaResponseNewParamsModel = "gpt-6.2-sol-healthcare"
+	BetaResponseNewParamsModelGPT6_3AstraHealthcare BetaResponseNewParamsModel = "gpt-6.3-astra-healthcare"
+	BetaResponseNewParamsModelGPT6_1TerraHealthcare BetaResponseNewParamsModel = "gpt-6.1-terra-healthcare"
+	BetaResponseNewParamsModelGPT6LunaHealthcare    BetaResponseNewParamsModel = "gpt-6-luna-healthcare"
 )
 
 // Configuration for running moderation on the input and output of this response.
@@ -44229,7 +50360,7 @@ func init() {
 // The property Enabled is required.
 type BetaResponseNewParamsMultiAgent struct {
 	// Whether to enable server-hosted multi-agent execution for this response.
-	Enabled bool `json:"enabled" api:"required"`
+	Enabled param.Opt[bool] `json:"enabled,omitzero" api:"required"`
 	// `max_concurrent_subagents` sets the maximum number of subagents that can be
 	// active simultaneously across the entire agent tree. It includes all
 	// descendants—children, grandchildren, and deeper subagents—but excludes the root
@@ -44254,7 +50385,7 @@ func (r *BetaResponseNewParamsMultiAgent) UnmarshalJSON(data []byte) error {
 // request can write up to four breakpoints. For cache matching, OpenAI considers
 // up to the latest 80 breakpoints in the conversation, without a content-block
 // lookback limit. Set `mode` to `explicit` to disable the implicit breakpoint. The
-// `ttl` defaults to `30m`, which is currently the only supported value. See the
+// `ttl` defaults to `30m`. Supported lifetimes depend on the API. See the
 // [prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching)
 // for current details.
 type BetaResponseNewParamsPromptCacheOptions struct {
@@ -44274,10 +50405,10 @@ type BetaResponseNewParamsPromptCacheOptions struct {
 	// Any of "implicit", "explicit".
 	Mode string `json:"mode,omitzero"`
 	// The minimum lifetime applied to every implicit and explicit cache breakpoint
-	// written by the request. Defaults to `30m`, which is currently the only supported
-	// value. The backend may retain cache entries for longer.
+	// written by the request. Supported values are `30m` (the default) and `12h`. The
+	// backend may retain cache entries for longer.
 	//
-	// Any of "30m".
+	// Any of "30m", "12h".
 	Ttl string `json:"ttl,omitzero"`
 	paramObj
 }
@@ -44295,7 +50426,7 @@ func init() {
 		"mode", "implicit", "explicit",
 	)
 	apijson.RegisterFieldValidator[BetaResponseNewParamsPromptCacheOptions](
-		"ttl", "30m",
+		"ttl", "30m", "12h",
 	)
 }
 
@@ -44363,6 +50494,8 @@ type BetaResponseNewParamsReasoning struct {
 	//
 	// Any of "auto", "concise", "detailed".
 	Summary string `json:"summary,omitzero"`
+	// Experimental reasoning capabilities.
+	Experimental BetaResponseNewParamsReasoningExperimental `json:"experimental,omitzero"`
 	// Controls the reasoning execution mode for the request.
 	//
 	// When returned on a response, this is the effective execution mode.
@@ -44392,6 +50525,60 @@ func init() {
 		"summary", "auto", "concise", "detailed",
 	)
 }
+
+// Experimental reasoning capabilities.
+type BetaResponseNewParamsReasoningExperimental struct {
+	// To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+	// tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+	// instructions keep the existing deadline. A new user turn after a final answer
+	// starts another 24 hours.
+	Persistent BetaResponseNewParamsReasoningExperimentalPersistent `json:"persistent,omitzero"`
+	paramObj
+}
+
+func (r BetaResponseNewParamsReasoningExperimental) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseNewParamsReasoningExperimental
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseNewParamsReasoningExperimental) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+// tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+// instructions keep the existing deadline. A new user turn after a final answer
+// starts another 24 hours.
+//
+// The property Deadline is required.
+type BetaResponseNewParamsReasoningExperimentalPersistent struct {
+	// Allow up to 24 hours for the turn, including time spent waiting for tools. The
+	// `reasoning_deadline` item records the exact UTC cutoff.
+	//
+	// Any of "24h".
+	Deadline string `json:"deadline,omitzero" api:"required"`
+	paramObj
+}
+
+func (r BetaResponseNewParamsReasoningExperimentalPersistent) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseNewParamsReasoningExperimentalPersistent
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseNewParamsReasoningExperimentalPersistent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaResponseNewParamsReasoningExperimentalPersistent](
+		"deadline", "24h",
+	)
+}
+
+type BetaResponseNewParamsReasoningMode string
+
+const (
+	BetaResponseNewParamsReasoningModeStandard BetaResponseNewParamsReasoningMode = "standard"
+	BetaResponseNewParamsReasoningModePro      BetaResponseNewParamsReasoningMode = "pro"
+)
 
 // Specifies the processing type used for serving the request.
 //
@@ -44430,6 +50617,21 @@ const (
 	BetaResponseNewParamsServiceTierFast      BetaResponseNewParamsServiceTier = "fast"
 	BetaResponseNewParamsServiceTierUltrafast BetaResponseNewParamsServiceTier = "ultrafast"
 )
+
+// Routing for customer-hosted PSP storage.
+type BetaResponseNewParamsStorageRouting struct {
+	// Customer-provided routing key for PSP storage.
+	RoutingKey param.Opt[string] `json:"routing_key,omitzero"`
+	paramObj
+}
+
+func (r BetaResponseNewParamsStorageRouting) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseNewParamsStorageRouting
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseNewParamsStorageRouting) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
 
 // Options for streaming responses. Only set this when you set `stream: true`.
 type BetaResponseNewParamsStreamOptions struct {
@@ -44567,7 +50769,9 @@ func (r *BetaResponseNewParamsToolChoiceBetaSpecificProgrammaticToolCallingParam
 //
 //   - `auto`: If the input to this Response exceeds the model's context window size,
 //     the model will truncate the response to fit the context window by dropping
-//     items from the beginning of the conversation.
+//     items from the beginning of the conversation. On some models, trimming can
+//     begin earlier because the API subtracts the model's maximum output allowance
+//     from its input limit, even if you set a lower `max_output_tokens`.
 //   - `disabled` (default): If the input size will exceed the context window size
 //     for a model, the request will fail with a 400 error.
 type BetaResponseNewParamsTruncation string
@@ -44616,9 +50820,9 @@ type BetaResponseCancelParams struct {
 }
 
 type BetaResponseCompactParams struct {
-	// Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide
-	// range of models with different capabilities, performance characteristics, and
-	// price points. Refer to the
+	// Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
+	// wide range of models with different capabilities, performance characteristics,
+	// and price points. Refer to the
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
 	Model BetaResponseCompactParamsModel `json:"model,omitzero" api:"required"`
@@ -44634,7 +50838,15 @@ type BetaResponseCompactParams struct {
 	PreviousResponseID param.Opt[string] `json:"previous_response_id,omitzero"`
 	// A key to use when reading from or writing to the prompt cache.
 	PromptCacheKey param.Opt[string] `json:"prompt_cache_key,omitzero"`
-	// Text, image, or file inputs to the model, used to generate a response
+	// A stable identifier used for safety monitoring and abuse detection.
+	SafetyIdentifier param.Opt[string] `json:"safety_identifier,omitzero"`
+	// Text, image, file, audio, or video inputs used to generate a response. Audio
+	// parts are accepted only in a user message's content array. For each
+	// `input_audio` part, supply exactly one of `audio_url` (a base64 data URL) or
+	// `file_id` (an uploaded audio file). Remote audio URLs are not supported. For
+	// video, set the same `execution` on `video_read` and each new
+	// `input_video_reference`. Use `file_id` for server execution or `video_id` for
+	// client execution.
 	Input BetaResponseCompactParamsInputUnion `json:"input,omitzero"`
 	// Options for prompt caching. Supported for `gpt-5.6` and later models. By
 	// default, OpenAI automatically chooses one implicit cache breakpoint. You can add
@@ -44642,7 +50854,7 @@ type BetaResponseCompactParams struct {
 	// request can write up to four breakpoints. For cache matching, OpenAI considers
 	// up to the latest 80 breakpoints in the conversation, without a content-block
 	// lookback limit. Set `mode` to `explicit` to disable the implicit breakpoint. The
-	// `ttl` defaults to `30m`, which is currently the only supported value. See the
+	// `ttl` defaults to `30m`. Supported lifetimes depend on the API. See the
 	// [prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching)
 	// for current details.
 	PromptCacheOptions BetaResponseCompactParamsPromptCacheOptions `json:"prompt_cache_options,omitzero"`
@@ -44650,6 +50862,8 @@ type BetaResponseCompactParams struct {
 	//
 	// Any of "in_memory", "24h".
 	PromptCacheRetention BetaResponseCompactParamsPromptCacheRetention `json:"prompt_cache_retention,omitzero"`
+	// Configuration options for reasoning behavior.
+	Reasoning BetaResponseCompactParamsReasoning `json:"reasoning,omitzero"`
 	// Specifies the processing type used for serving the request. - If set to 'auto',
 	// then the request will be processed with the service tier configured in the
 	// Project settings. Unless otherwise configured, the Project will use 'default'. -
@@ -44669,6 +50883,10 @@ type BetaResponseCompactParams struct {
 	//
 	// Any of "auto", "default", "fast", "flex", "priority".
 	ServiceTier BetaResponseCompactParamsServiceTier `json:"service_tier,omitzero"`
+	// A list of tools that the model may call while generating the response.
+	Tools []BetaToolUnionParam `json:"tools,omitzero"`
+	// Request level image options.
+	Image BetaResponseCompactParamsImage `json:"image,omitzero"`
 	// Any of "responses_multi_agent=v1".
 	Betas []string `header:"openai-beta,omitzero" json:"-"`
 	paramObj
@@ -44682,16 +50900,20 @@ func (r *BetaResponseCompactParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide
-// range of models with different capabilities, performance characteristics, and
-// price points. Refer to the
+// Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
+// wide range of models with different capabilities, performance characteristics,
+// and price points. Refer to the
 // [model guide](https://developers.openai.com/api/docs/models) to browse and
 // compare available models.
 type BetaResponseCompactParamsModel string
 
 const (
 	BetaResponseCompactParamsModelGPT6Astra         BetaResponseCompactParamsModel = "gpt-6-astra"
+	BetaResponseCompactParamsModelGPT6_2Astra       BetaResponseCompactParamsModel = "gpt-6.2-astra"
+	BetaResponseCompactParamsModelGPT6_3Astra       BetaResponseCompactParamsModel = "gpt-6.3-astra"
 	BetaResponseCompactParamsModelGPT6_1Sol         BetaResponseCompactParamsModel = "gpt-6.1-sol"
+	BetaResponseCompactParamsModelGPT6_2Sol         BetaResponseCompactParamsModel = "gpt-6.2-sol"
+	BetaResponseCompactParamsModelGPT6_1Terra       BetaResponseCompactParamsModel = "gpt-6.1-terra"
 	BetaResponseCompactParamsModelGPT6Sol           BetaResponseCompactParamsModel = "gpt-6-sol"
 	BetaResponseCompactParamsModelGPT6Luna          BetaResponseCompactParamsModel = "gpt-6-luna"
 	BetaResponseCompactParamsModelGPT5_6Sol         BetaResponseCompactParamsModel = "gpt-5.6-sol"
@@ -44706,6 +50928,9 @@ const (
 	// replacements.
 	BetaResponseCompactParamsModelGPT5_4Nano           BetaResponseCompactParamsModel = "gpt-5.4-nano"
 	BetaResponseCompactParamsModelGPT5_4Mini2026_03_17 BetaResponseCompactParamsModel = "gpt-5.4-mini-2026-03-17"
+	// Deprecated: Announced shutdown date: 2027-04-01. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
 	BetaResponseCompactParamsModelGPT5_4Nano2026_03_17 BetaResponseCompactParamsModel = "gpt-5.4-nano-2026-03-17"
 	// Deprecated: Announced shutdown date: 2026-08-10. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
@@ -44722,7 +50947,10 @@ const (
 	// Deprecated: Announced shutdown date: 2027-04-01. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
 	// replacements.
-	BetaResponseCompactParamsModelGPT5_1            BetaResponseCompactParamsModel = "gpt-5.1"
+	BetaResponseCompactParamsModelGPT5_1 BetaResponseCompactParamsModel = "gpt-5.1"
+	// Deprecated: Announced shutdown date: 2027-04-01. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
 	BetaResponseCompactParamsModelGPT5_1_2025_11_13 BetaResponseCompactParamsModel = "gpt-5.1-2025-11-13"
 	// Deprecated: Announced shutdown date: 2026-07-23. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
@@ -45051,20 +51279,59 @@ const (
 	BetaResponseCompactParamsModelGPTDaybreakBlueLatest BetaResponseCompactParamsModel = "gpt-daybreak-blue-latest"
 	BetaResponseCompactParamsModelGPTDaybreakRedLatest  BetaResponseCompactParamsModel = "gpt-daybreak-red-latest"
 	BetaResponseCompactParamsModelGPT5_6Cyber           BetaResponseCompactParamsModel = "gpt-5.6-cyber"
+	BetaResponseCompactParamsModelGPT6Cyber             BetaResponseCompactParamsModel = "gpt-6-cyber"
 	BetaResponseCompactParamsModelGPTRosalindResearch   BetaResponseCompactParamsModel = "gpt-rosalind-research"
+	BetaResponseCompactParamsModelGPT6Rosalind          BetaResponseCompactParamsModel = "gpt-6-rosalind"
+	BetaResponseCompactParamsModelGPT6_2AstraLaw        BetaResponseCompactParamsModel = "gpt-6.2-astra-law"
+	BetaResponseCompactParamsModelGPT6AstraHealthcare   BetaResponseCompactParamsModel = "gpt-6-astra-healthcare"
+	BetaResponseCompactParamsModelGPT6_1SolHealthcare   BetaResponseCompactParamsModel = "gpt-6.1-sol-healthcare"
+	BetaResponseCompactParamsModelGPT6_2AstraHealthcare BetaResponseCompactParamsModel = "gpt-6.2-astra-healthcare"
+	BetaResponseCompactParamsModelGPT6_2SolHealthcare   BetaResponseCompactParamsModel = "gpt-6.2-sol-healthcare"
+	BetaResponseCompactParamsModelGPT6_3AstraHealthcare BetaResponseCompactParamsModel = "gpt-6.3-astra-healthcare"
+	BetaResponseCompactParamsModelGPT6_1TerraHealthcare BetaResponseCompactParamsModel = "gpt-6.1-terra-healthcare"
+	BetaResponseCompactParamsModelGPT6LunaHealthcare    BetaResponseCompactParamsModel = "gpt-6-luna-healthcare"
 )
+
+// Request level image options.
+type BetaResponseCompactParamsImage struct {
+	// Controls image context compression. The default, `auto`, depends on the model,
+	// transport, and input. WebSocket and HTTP requests can represent the same tool
+	// images differently, reducing prompt cache reuse. When replaying history with the
+	// same model, pass the `enabled` or `disabled` value from the earlier response's
+	// `image.context_compression` field, if present. Models that don't support
+	// compression reject `enabled`.
+	//
+	// Any of "auto", "enabled", "disabled".
+	ContextCompression string `json:"context_compression,omitzero"`
+	paramObj
+}
+
+func (r BetaResponseCompactParamsImage) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseCompactParamsImage
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseCompactParamsImage) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaResponseCompactParamsImage](
+		"context_compression", "auto", "enabled", "disabled",
+	)
+}
 
 // Only one field can be non-zero.
 //
 // Use [param.IsOmitted] to confirm if a field is set.
 type BetaResponseCompactParamsInputUnion struct {
-	OfString                     param.Opt[string]                 `json:",omitzero,inline"`
-	OfBetaResponseInputItemArray []BetaResponseInputItemUnionParam `json:",omitzero,inline"`
+	OfString                     param.Opt[string]                      `json:",omitzero,inline"`
+	OfBetaResponseInputItemArray []BetaResponseInputItemUnionParam      `json:",omitzero,inline"`
+	OfMediaInputItemList         []BetaResponseMediaInputItemUnionParam `json:",omitzero,inline"`
 	paramUnion
 }
 
 func (u BetaResponseCompactParamsInputUnion) MarshalJSON() ([]byte, error) {
-	return param.MarshalUnion(u, u.OfString, u.OfBetaResponseInputItemArray)
+	return param.MarshalUnion(u, u.OfString, u.OfBetaResponseInputItemArray, u.OfMediaInputItemList)
 }
 func (u *BetaResponseCompactParamsInputUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
@@ -45076,7 +51343,7 @@ func (u *BetaResponseCompactParamsInputUnion) UnmarshalJSON(data []byte) error {
 // request can write up to four breakpoints. For cache matching, OpenAI considers
 // up to the latest 80 breakpoints in the conversation, without a content-block
 // lookback limit. Set `mode` to `explicit` to disable the implicit breakpoint. The
-// `ttl` defaults to `30m`, which is currently the only supported value. See the
+// `ttl` defaults to `30m`. Supported lifetimes depend on the API. See the
 // [prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching)
 // for current details.
 type BetaResponseCompactParamsPromptCacheOptions struct {
@@ -45121,6 +51388,131 @@ type BetaResponseCompactParamsPromptCacheRetention string
 const (
 	BetaResponseCompactParamsPromptCacheRetentionInMemory BetaResponseCompactParamsPromptCacheRetention = "in_memory"
 	BetaResponseCompactParamsPromptCacheRetention24h      BetaResponseCompactParamsPromptCacheRetention = "24h"
+)
+
+// Configuration options for reasoning behavior.
+type BetaResponseCompactParamsReasoning struct {
+	// Controls which reasoning items are rendered back to the model on later turns. If
+	// omitted or set to `auto`, the model determines the context mode. The `gpt-5.6`
+	// model family defaults to `all_turns`; earlier models default to `current_turn`.
+	//
+	// When returned on a response, this is the effective reasoning context mode used
+	// for the response.
+	//
+	// Any of "auto", "current_turn", "all_turns".
+	Context string `json:"context,omitzero"`
+	// Constrains effort on reasoning for reasoning models. Currently supported values
+	// are `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`. Reducing
+	// reasoning effort can result in faster responses and fewer tokens used on
+	// reasoning in a response. Not all reasoning models support every value. See the
+	// [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning) for
+	// model-specific support.
+	//
+	// Any of "none", "minimal", "low", "medium", "high", "xhigh", "max".
+	Effort string `json:"effort,omitzero"`
+	// **Deprecated:** use `summary` instead.
+	//
+	// A summary of the reasoning performed by the model. This can be useful for
+	// debugging and understanding the model's reasoning process. One of `auto`,
+	// `concise`, or `detailed`.
+	//
+	// Any of "auto", "concise", "detailed".
+	//
+	// Deprecated: deprecated
+	GenerateSummary string `json:"generate_summary,omitzero"`
+	// A summary of the reasoning performed by the model. This can be useful for
+	// debugging and understanding the model's reasoning process. One of `auto`,
+	// `concise`, or `detailed`.
+	//
+	// `concise` is supported for `computer-use-preview` models and all reasoning
+	// models after `gpt-5`.
+	//
+	// Any of "auto", "concise", "detailed".
+	Summary string `json:"summary,omitzero"`
+	// Experimental reasoning capabilities.
+	Experimental BetaResponseCompactParamsReasoningExperimental `json:"experimental,omitzero"`
+	// Controls the reasoning execution mode for the request.
+	//
+	// When returned on a response, this is the effective execution mode.
+	Mode string `json:"mode,omitzero"`
+	paramObj
+}
+
+func (r BetaResponseCompactParamsReasoning) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseCompactParamsReasoning
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseCompactParamsReasoning) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaResponseCompactParamsReasoning](
+		"context", "auto", "current_turn", "all_turns",
+	)
+	apijson.RegisterFieldValidator[BetaResponseCompactParamsReasoning](
+		"effort", "none", "minimal", "low", "medium", "high", "xhigh", "max",
+	)
+	apijson.RegisterFieldValidator[BetaResponseCompactParamsReasoning](
+		"generate_summary", "auto", "concise", "detailed",
+	)
+	apijson.RegisterFieldValidator[BetaResponseCompactParamsReasoning](
+		"summary", "auto", "concise", "detailed",
+	)
+}
+
+// Experimental reasoning capabilities.
+type BetaResponseCompactParamsReasoningExperimental struct {
+	// To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+	// tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+	// instructions keep the existing deadline. A new user turn after a final answer
+	// starts another 24 hours.
+	Persistent BetaResponseCompactParamsReasoningExperimentalPersistent `json:"persistent,omitzero"`
+	paramObj
+}
+
+func (r BetaResponseCompactParamsReasoningExperimental) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseCompactParamsReasoningExperimental
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseCompactParamsReasoningExperimental) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+// tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+// instructions keep the existing deadline. A new user turn after a final answer
+// starts another 24 hours.
+//
+// The property Deadline is required.
+type BetaResponseCompactParamsReasoningExperimentalPersistent struct {
+	// Allow up to 24 hours for the turn, including time spent waiting for tools. The
+	// `reasoning_deadline` item records the exact UTC cutoff.
+	//
+	// Any of "24h".
+	Deadline string `json:"deadline,omitzero" api:"required"`
+	paramObj
+}
+
+func (r BetaResponseCompactParamsReasoningExperimentalPersistent) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseCompactParamsReasoningExperimentalPersistent
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *BetaResponseCompactParamsReasoningExperimentalPersistent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaResponseCompactParamsReasoningExperimentalPersistent](
+		"deadline", "24h",
+	)
+}
+
+type BetaResponseCompactParamsReasoningMode string
+
+const (
+	BetaResponseCompactParamsReasoningModeStandard BetaResponseCompactParamsReasoningMode = "standard"
+	BetaResponseCompactParamsReasoningModePro      BetaResponseCompactParamsReasoningMode = "pro"
 )
 
 // Specifies the processing type used for serving the request. - If set to 'auto',

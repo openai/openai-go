@@ -9,15 +9,31 @@ Use the `bedrock` package to configure the normal OpenAI client for Amazon Bedro
 
 Runtime hostnames use the correct suffix for the selected AWS partition. Canonical Runtime, FIPS, and dual-stack `BaseURL` overrides automatically select the endpoint family when `Endpoint` is omitted. Canonical AWS hosts must use HTTPS and match the configured region and endpoint. Custom or proxy hosts default to the Mantle signer; set `EndpointRuntime` explicitly when a custom host requires Runtime signing.
 
-## Runtime Chat Completions
+## Mantle base URL
+
+Check the base URL on the AWS model card. For inference, [GPT-5.5](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-55.html) uses the SDK default (`/openai/v1`), while [Kimi K2.5](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-moonshot-ai-kimi-k2-5.html) uses `/v1`. The client uses the same base URL for every request, so create separate clients if you need both paths.
+
+For Kimi K2.5, set `BaseURL` when creating the client:
+
+```go
+client, err := bedrock.NewClient(context.Background(), bedrock.Config{
+	AWSRegion: "us-east-1",
+	BaseURL:   "https://bedrock-mantle.us-east-1.api.aws/v1",
+})
+if err != nil {
+	panic(err)
+}
+```
+
+Alternatively, omit `BaseURL` and set `AWS_BEDROCK_BASE_URL` to the same URL. An explicit `BaseURL` takes precedence.
+
+## Runtime endpoint
 
 ```go
 import (
 	"context"
-	"fmt"
 
-	"github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/bedrock"
+	"github.com/openai/openai-go/v4/bedrock"
 )
 
 client, err := bedrock.NewClient(context.Background(), bedrock.Config{
@@ -27,15 +43,6 @@ client, err := bedrock.NewClient(context.Background(), bedrock.Config{
 if err != nil {
 	panic(err)
 }
-
-completion, err := client.Chat.Completions.New(context.Background(), openai.ChatCompletionNewParams{
-	Model:    openai.ChatModel("us.openai.gpt-5.6-sol"),
-	Messages: []openai.ChatCompletionMessageParamUnion{openai.UserMessage("Say hello!")},
-})
-if err != nil {
-	panic(err)
-}
-fmt.Println(completion.Choices[0].Message.Content)
 ```
 
 The target US cross-Region inference profile IDs are `us.openai.gpt-5.6-sol`, `us.openai.gpt-5.6-terra`, and `us.openai.gpt-5.6-luna`. A global profile such as `global.openai.gpt-5.6-sol` requires account, role, and AWS Organizations policy access. The deployment requires the complete inference profile ID, not a bare model ID.
@@ -62,16 +69,6 @@ Credential precedence is unchanged:
 4. The standard AWS credential chain.
 
 An expired `AWS_BEARER_TOKEN_BEDROCK` takes precedence over the implicit AWS credential chain. Unset it or configure an explicit AWS profile or credentials provider when SigV4 is required. Bearer providers are evaluated before each request attempt; AWS credentials and SigV4 signatures are refreshed as needed for retries. AWS determines whether a given deployment accepts bearer authentication.
-
-The runnable Runtime Chat example defaults to SigV4 and clears any ambient Bedrock bearer token so it cannot shadow the default AWS credentials provider:
-
-```sh
-AWS_REGION=us-east-1 go -C examples run ./bedrock-runtime
-AWS_REGION=us-east-1 BEDROCK_MODEL=us.openai.gpt-5.6-terra BEDROCK_STREAM=1 go -C examples run ./bedrock-runtime
-AWS_REGION=us-east-1 BEDROCK_AUTH=bearer BEDROCK_MODEL=us.openai.gpt-5.6-luna go -C examples run ./bedrock-runtime
-```
-
-Run these commands from the repository root. Bearer mode requires `AWS_BEARER_TOKEN_BEDROCK`. Streaming is opt-in and requires support from the selected AWS deployment.
 
 ## Optional live verification
 

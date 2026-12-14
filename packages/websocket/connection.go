@@ -13,7 +13,7 @@ import (
 	"time"
 
 	wire "github.com/coder/websocket"
-	"github.com/openai/openai-go/v3/internal/websockettransport"
+	"github.com/openai/openai-go/v4/internal/websockettransport"
 )
 
 var (
@@ -90,13 +90,17 @@ type queue[T any] struct {
 // the WebSocket library's closing handshake, including its pending writes.
 type upgradeTransport struct {
 	http.RoundTripper
-	body *upgradeBody
+	body          *upgradeBody
+	finishOpening func()
 }
 
 func (t *upgradeTransport) RoundTrip(request *http.Request) (*http.Response, error) {
 	response, err := websockettransport.RoundTrip(t.RoundTripper, request)
 	if err == nil && response != nil && response.StatusCode == http.StatusSwitchingProtocols {
 		if body, ok := response.Body.(io.ReadWriteCloser); ok {
+			if opening, ok := body.(interface{ CompleteWebSocketOpening() }); ok {
+				t.finishOpening = opening.CompleteWebSocketOpening
+			}
 			t.body = &upgradeBody{ReadWriteCloser: body}
 			response.Body = t.body
 		}
@@ -176,6 +180,11 @@ func Dial[T any](ctx context.Context, request *http.Request, client *http.Client
 	handshakeClient := *client
 	handshakeClient.Timeout = 0
 	transport := &upgradeTransport{RoundTripper: client.Transport}
+	defer func() {
+		if transport.finishOpening != nil {
+			transport.finishOpening()
+		}
+	}()
 	if transport.RoundTripper == nil {
 		transport.RoundTripper = http.DefaultTransport
 	}
@@ -489,7 +498,13 @@ func (c *Connection[T]) Reconnect(ctx context.Context, open func(context.Context
 	c.reconnecting = true
 	c.reconnectCancel = cancel
 	c.mu.Unlock()
-	defer cancel()
+	defer func() {
+		c.mu.Lock()
+		c.reconnecting = false
+		c.reconnectCancel = nil
+		c.mu.Unlock()
+		cancel()
+	}()
 	stopRetirement := context.AfterFunc(ctx, func() { _ = c.transport.Close() })
 	_ = c.close(false)
 	stopRetirement()
@@ -508,8 +523,6 @@ func (c *Connection[T]) Reconnect(ctx context.Context, open func(context.Context
 	c.mu.Lock()
 	closed := c.userClosed
 	canceled := ctx.Err()
-	c.reconnecting = false
-	c.reconnectCancel = nil
 	if err == nil && !closed && canceled == nil {
 		c.userClosed = true
 	}

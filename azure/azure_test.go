@@ -3,6 +3,7 @@ package azure
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"io"
 	"mime/multipart"
@@ -13,14 +14,15 @@ import (
 	"strconv"
 	"strings"
 	"sync/atomic"
+	"syscall"
 	"testing"
 	"time"
 
 	"github.com/Azure/azure-sdk-for-go/sdk/azcore/fake"
-	"github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/internal/apijson"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
+	"github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
 )
 
 var invalidJSONRouteBodies = []struct {
@@ -164,13 +166,73 @@ func TestAzureJSONRoutesRejectInvalidBodiesBeforeTransport(t *testing.T) {
 	}
 }
 
+func TestAzureImageGenerationUsesDeploymentOnlyInPath(t *testing.T) {
+	attempts := 0
+	client := openai.NewClient(
+		WithEndpoint("https://example.test/gateway/azure", "2024-10-21"),
+		WithAPIKey("test"),
+		option.WithMaxRetries(1),
+		option.WithHTTPClient(&http.Client{Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
+			attempts++
+			if got := req.URL.EscapedPath(); got != "/gateway/azure/openai/deployments/image%2Fblue/images/generations" {
+				t.Errorf("unexpected deployment path %q", got)
+			}
+			if got := req.URL.Query().Get("api-version"); got != "2024-10-21" {
+				t.Errorf("unexpected API version %q", got)
+			}
+			body, err := io.ReadAll(req.Body)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var fields map[string]json.RawMessage
+			if err = json.Unmarshal(body, &fields); err != nil {
+				t.Fatal(err)
+			}
+			if fields["model"] != nil || string(fields["prompt"]) != `"a tree"` || string(fields["extra"]) != `{"model":9007199254740993}` {
+				t.Errorf("unexpected image body %s", body)
+			}
+			if req.ContentLength != int64(len(body)) || req.GetBody == nil {
+				t.Fatal("incorrect content length or missing replay function")
+			}
+			replay, err := req.GetBody()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got, err := io.ReadAll(replay); err != nil || !bytes.Equal(got, body) {
+				t.Errorf("replayed body = %s, err = %v", got, err)
+			}
+			if closeErr := replay.Close(); closeErr != nil {
+				t.Fatal(closeErr)
+			}
+			status := http.StatusOK
+			if attempts == 1 {
+				status = http.StatusServiceUnavailable
+			}
+			return &http.Response{
+				StatusCode: status,
+				Header:     http.Header{"Content-Type": {"application/json"}, "Retry-After-Ms": {"1"}},
+				Body:       io.NopCloser(strings.NewReader(`{"data":[]}`)),
+				Request:    req,
+			}, nil
+		})}),
+	)
+	_, err := client.Images.Generate(t.Context(), openai.ImageGenerateParams{
+		Model: "image/blue", Prompt: "a tree",
+	}, option.WithJSONSet("extra.model", int64(9007199254740993)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if attempts != 2 {
+		t.Fatalf("got %d attempts, want 2", attempts)
+	}
+}
+
 func TestAzureJSONRoutesPreserveValidBodyAndRewritePath(t *testing.T) {
 	routes := []string{
 		"/completions",
 		"/chat/completions",
 		"/embeddings",
 		"/audio/speech",
-		"/images/generations",
 	}
 	body := []byte("{\n  \"model\" : \"deployment-name\",\n  \"input\" : \"unchanged\"\n}\n")
 
@@ -1018,6 +1080,20 @@ func TestAzureUnsafeHTTPMatchesProxyBypass(t *testing.T) {
 
 				transport := http.DefaultTransport.(*http.Transport).Clone()
 				transport.Proxy = http.ProxyFromEnvironment
+				if host.host == "localhost" {
+					// Simulate an unavailable opposite family while exercising the real
+					// security dialer. Otherwise another test can own that family's port.
+					// This test must remain nonparallel while changing the package dialer.
+					savedDialer := azureLoopbackDialer
+					azureLoopbackDialer.ControlContext = func(_ context.Context, network, _ string, _ syscall.RawConn) error {
+						if network != host.network {
+							return errors.New("address family unavailable in test fixture")
+						}
+						return nil
+					}
+					t.Cleanup(func() { azureLoopbackDialer = savedDialer })
+				}
+				t.Cleanup(transport.CloseIdleConnections)
 
 				endpoint := "http://" + host.host + ":" + originURL.Port()
 				client := openai.NewClient(
@@ -1025,11 +1101,11 @@ func TestAzureUnsafeHTTPMatchesProxyBypass(t *testing.T) {
 					auth.option(),
 					WithUnsafeAllowHTTP(),
 					option.WithMaxRetries(0),
-					option.WithHTTPClient(&http.Client{Transport: transport}),
+					option.WithHTTPClient(&http.Client{Transport: transport, Timeout: 5 * time.Second}),
 				)
 
 				var res map[string]any
-				requestErr := client.Execute(context.Background(), http.MethodGet, "models", nil, &res)
+				requestErr := client.Execute(t.Context(), http.MethodGet, "models", nil, &res)
 				if !host.wantAllowed {
 					if requestErr == nil || !strings.Contains(requestErr.Error(), "azure: authenticated requests require HTTPS") {
 						t.Errorf("expected HTTPS requirement error, got %v", requestErr)

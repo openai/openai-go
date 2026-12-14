@@ -8,7 +8,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/openai/openai-go/v3/packages/param"
 	"reflect"
 	"strconv"
 	"sync"
@@ -16,6 +15,9 @@ import (
 	"unsafe"
 
 	"github.com/tidwall/gjson"
+
+	"github.com/openai/openai-go/v4/internal/encoding/json/sentinel"
+	"github.com/openai/openai-go/v4/packages/param"
 )
 
 // decoders is a synchronized map with roughly the following type:
@@ -37,6 +39,19 @@ func UnmarshalRoot(raw []byte, to any) error {
 	return d.unmarshal(raw, to)
 }
 
+// UnmarshalWrappedObject decodes an object into body while preserving the
+// wrapper's root decoding behavior for null and non-object values.
+func UnmarshalWrappedObject(raw []byte, wrapper, body any) error {
+	result := gjson.ParseBytes(raw)
+	target := wrapper
+	d := &decoderBuilder{dateFormat: time.RFC3339, root: true}
+	if result.IsObject() {
+		target = body
+		d.preserveWrappedParamNulls = true
+	}
+	return d.unmarshalResult(result, target)
+}
+
 // decoderBuilder contains the 'compile-time' state of the decoder.
 type decoderBuilder struct {
 	// Whether or not this is the first element and called by [UnmarshalRoot], see
@@ -44,15 +59,21 @@ type decoderBuilder struct {
 	root bool
 	// The dateFormat (a format string for [time.Format]) which is chosen by the
 	// last struct tag that was seen.
-	dateFormat string
+	dateFormat                string
+	preserveWrappedParamNulls bool
 }
 
 // decoderState contains the 'run-time' state of the decoder.
 type decoderState struct {
 	strict                            bool
 	exactness                         exactness
+	listScore                         *unionListScore
+	unmatchedFields                   int
 	validator                         *validationEntry
 	preserveUnknownDiscriminatedUnion bool
+	opaqueUnionItem                   bool
+	scoreOpaqueItems                  bool
+	checkRequiredFields               bool
 }
 
 // Exactness refers to how close to the type the result was if deserialization
@@ -72,6 +93,11 @@ const (
 	exact
 )
 
+// Count non-exact items from worst to best. Among lists with the same
+// minimum exactness, prefer fewer loose items, then fewer with extra fields.
+// If both counts tie, compare the total number of unmatched fields.
+type unionListScore [exact]int
+
 type decoderFunc func(node gjson.Result, value reflect.Value, state *decoderState) error
 
 type decoderField struct {
@@ -82,18 +108,20 @@ type decoderField struct {
 }
 
 type decoderEntry struct {
-	typ        reflect.Type
-	dateFormat string
-	root       bool
+	typ     reflect.Type
+	builder decoderBuilder
 }
 
 func (d *decoderBuilder) unmarshal(raw []byte, to any) error {
+	return d.unmarshalResult(gjson.ParseBytes(raw), to)
+}
+
+func (d *decoderBuilder) unmarshalResult(result gjson.Result, to any) error {
 	value := reflect.ValueOf(to).Elem()
-	result := gjson.ParseBytes(raw)
 	if !value.IsValid() {
 		return fmt.Errorf("apijson: cannot marshal into invalid value")
 	}
-	return d.typeDecoder(value.Type())(result, value, &decoderState{strict: false, exactness: exact})
+	return d.typeDecoder(value.Type())(result, value, &decoderState{exactness: exact})
 }
 
 // unmarshalWithExactness is used for internal testing purposes.
@@ -109,11 +137,7 @@ func (d *decoderBuilder) unmarshalWithExactness(raw []byte, to any) (exactness, 
 }
 
 func (d *decoderBuilder) typeDecoder(t reflect.Type) decoderFunc {
-	entry := decoderEntry{
-		typ:        t,
-		dateFormat: d.dateFormat,
-		root:       d.root,
-	}
+	entry := decoderEntry{typ: t, builder: *d}
 
 	if fi, ok := decoders.Load(entry); ok {
 		return fi.(decoderFunc)
@@ -172,12 +196,44 @@ func unmarshalerDecoder(n gjson.Result, v reflect.Value, state *decoderState) er
 	return v.Interface().(json.Unmarshaler).UnmarshalJSON([]byte(n.Raw))
 }
 
-func isRegisteredStructUnionSlice(t reflect.Type) bool {
-	if t.Kind() != reflect.Slice {
+// Generated parameter unmarshallers delegate to UnmarshalRoot. Reuse its root
+// decoder with this builder's settings so nested fields retain wrapped nulls.
+func (d *decoderBuilder) preserveWrappedParamDecoder(t reflect.Type, fallback decoderFunc) decoderFunc {
+	if !t.Implements(reflect.TypeFor[param.ParamStruct]()) || (!d.preserveWrappedParamNulls && !isStructUnion(t)) {
+		return fallback
+	}
+	nested := *d
+	nested.root = true
+	nested.dateFormat = time.RFC3339
+	decode := nested.typeDecoder(t)
+	if d.preserveWrappedParamNulls {
+		return decode
+	}
+	// A nested union such as an audio format must contribute to the outer
+	// candidate's score. Its generated UnmarshalJSON resets the score.
+	return func(node gjson.Result, value reflect.Value, state *decoderState) error {
+		if state.checkRequiredFields {
+			return decode(node, value, state)
+		}
+		return fallback(node, value, state)
+	}
+}
+
+// A list can contain a tagged union directly or a composite that adds
+// variants to one. Both must score their elements in the caller's state.
+func isTaggedUnionSlice(t reflect.Type) bool {
+	if t.Kind() != reflect.Slice || !isStructUnion(t.Elem()) {
 		return false
 	}
-	_, registered := unionRegistry[t.Elem()]
-	return registered && isStructUnion(t.Elem())
+	if _, registered := unionRegistry[t.Elem()]; registered {
+		return true
+	}
+	for field := range t.Elem().Fields() {
+		if field.Type.Kind() == reflect.Pointer && unionRegistry[field.Type.Elem()].discriminatorKey != "" && isStructUnion(field.Type.Elem()) {
+			return true
+		}
+	}
+	return false
 }
 
 func (d *decoderBuilder) newTypeDecoder(t reflect.Type) decoderFunc {
@@ -193,17 +249,27 @@ func (d *decoderBuilder) newTypeDecoder(t reflect.Type) decoderFunc {
 
 	// Named union-list roots need UnmarshalJSON for encoding/json, but nested
 	// apijson decodes must retain the parent state for exactness selection.
-	if isRegisteredStructUnionSlice(t) {
+	if isTaggedUnionSlice(t) {
 		d.root = false
 		return d.newArrayTypeDecoder(t)
 	}
 
+	// A union such as string | []ContentPart can wrap the tagged list.
+	// Its generated UnmarshalJSON would reset the parent match score.
+	if !d.root && isStructUnion(t) {
+		for field := range t.Fields() {
+			if isTaggedUnionSlice(field.Type) {
+				return d.newStructUnionDecoder(t)
+			}
+		}
+	}
+
 	if !d.root && t.Implements(reflect.TypeOf((*json.Unmarshaler)(nil)).Elem()) {
-		return unmarshalerDecoder
+		return d.preserveWrappedParamDecoder(t, unmarshalerDecoder)
 	}
 	if !d.root && reflect.PointerTo(t).Implements(reflect.TypeOf((*json.Unmarshaler)(nil)).Elem()) {
 		if _, ok := unionVariants[t]; !ok {
-			return indirectUnmarshalerDecoder
+			return d.preserveWrappedParamDecoder(t, indirectUnmarshalerDecoder)
 		}
 	}
 	d.root = false
@@ -218,7 +284,8 @@ func (d *decoderBuilder) newTypeDecoder(t reflect.Type) decoderFunc {
 	switch t.Kind() {
 	case reflect.Pointer:
 		inner := t.Elem()
-		innerBuilder := decoderBuilder{root: isRoot, dateFormat: d.dateFormat}
+		innerBuilder := *d
+		innerBuilder.root = isRoot
 		innerDecoder := innerBuilder.typeDecoder(inner)
 
 		return func(n gjson.Result, v reflect.Value, state *decoderState) error {
@@ -267,6 +334,10 @@ func (d *decoderBuilder) newMapDecoder(t reflect.Type) decoderFunc {
 	itemDecoder := d.typeDecoder(itemType)
 
 	return func(node gjson.Result, value reflect.Value, state *decoderState) (err error) {
+		if !node.IsObject() && node.Type != gjson.Null {
+			return fmt.Errorf("apijson: could not deserialize to an object")
+		}
+
 		mapValue := reflect.MakeMapWithSize(t, len(node.Map()))
 
 		node.ForEach(func(key, value gjson.Result) bool {
@@ -308,13 +379,12 @@ func (d *decoderBuilder) newMapDecoder(t reflect.Type) decoderFunc {
 }
 
 func (d *decoderBuilder) newArrayTypeDecoder(t reflect.Type) decoderFunc {
-	itemType := t.Elem()
-	itemDecoder := d.typeDecoder(itemType)
-	preserveUnknownUnion := false
-	if _, registered := unionRegistry[itemType]; registered && isStructUnion(itemType) {
-		itemDecoder = d.newStructUnionDecoder(itemType)
-		preserveUnknownUnion = true
+	preserveUnknownUnion := isTaggedUnionSlice(t)
+	itemBuilder := *d
+	if preserveUnknownUnion {
+		itemBuilder.root = true
 	}
+	itemDecoder := itemBuilder.typeDecoder(t.Elem())
 
 	return func(node gjson.Result, value reflect.Value, state *decoderState) (err error) {
 		if !node.IsArray() {
@@ -328,12 +398,29 @@ func (d *decoderBuilder) newArrayTypeDecoder(t reflect.Type) decoderFunc {
 			itemState := state
 			if preserveUnknownUnion {
 				copy := *state
+				// Score each item independently. Nested lists contribute to the
+				// item's match without inflating the outer list's item counts.
+				copy.exactness = exact
+				copy.unmatchedFields = 0
+				copy.listScore = nil
+				copy.opaqueUnionItem = false
 				copy.preserveUnknownDiscriminatedUnion = true
 				itemState = &copy
 			}
 			err = itemDecoder(itemNode, arrayValue.Index(i), itemState)
 			if err != nil {
 				return err
+			}
+			if preserveUnknownUnion {
+				state.unmatchedFields += itemState.unmatchedFields
+				// Nested opaque parts lower the enclosing item's match quality
+				// even though only the outer list counts that item.
+				if state.scoreOpaqueItems && itemState.opaqueUnionItem {
+					itemState.exactness = loose
+				}
+			}
+			if state.listScore != nil && itemState.exactness < exact {
+				state.listScore[itemState.exactness]++
 			}
 			if itemState.exactness < state.exactness {
 				state.exactness = itemState.exactness
@@ -345,6 +432,25 @@ func (d *decoderBuilder) newArrayTypeDecoder(t reflect.Type) decoderFunc {
 	}
 }
 
+// paramNullValue returns an explicit null assignable to t, if the field can
+// represent one.
+func paramNullValue(t reflect.Type) reflect.Value {
+	switch t.Kind() {
+	case reflect.Struct:
+		value := reflect.New(t).Elem()
+		if preserveParamJSON(value, "null") {
+			return value
+		}
+	case reflect.Map, reflect.Slice:
+		return sentinel.NullValue(t)
+	case reflect.Interface:
+		if t.NumMethod() == 0 {
+			return reflect.ValueOf(param.Null[any]())
+		}
+	}
+	return reflect.Value{}
+}
+
 func (d *decoderBuilder) newStructTypeDecoder(t reflect.Type, isRoot bool) decoderFunc {
 	// map of json field name to struct field decoders
 	decoderFields := map[string]decoderField{}
@@ -353,6 +459,7 @@ func (d *decoderBuilder) newStructTypeDecoder(t reflect.Type, isRoot bool) decod
 	var inlineDecoders []decoderField
 
 	validationEntries := validationRegistry[t]
+	paramRoot := isRoot && t.Implements(reflect.TypeFor[param.ParamStruct]())
 
 	for i := 0; i < t.NumField(); i++ {
 		idx := []int{i}
@@ -420,6 +527,7 @@ func (d *decoderBuilder) newStructTypeDecoder(t reflect.Type, isRoot bool) decod
 	}
 
 	selectInline := inlineUnionSelector(t, inlineDecoders)
+	preserveWrappedParamNulls := d.preserveWrappedParamNulls
 	return func(node gjson.Result, value reflect.Value, state *decoderState) (err error) {
 		// Plain structs represent JSON objects. Inline structs represent
 		// unions and may legitimately decode from scalar or array values.
@@ -491,8 +599,20 @@ func (d *decoderBuilder) newStructTypeDecoder(t reflect.Type, isRoot bool) decod
 		}
 		untypedExtraFields := map[string]Field{}
 
-		for fieldName, itemNode := range node.Map() {
+		fields := node.Map()
+		if paramRoot && state.checkRequiredFields {
+			for name, field := range decoderFields {
+				if field.tag.required && !fields[name].Exists() {
+					// A stored variant may represent the omission without adding
+					// a zero value when the request is serialized again.
+					state.exactness = min(state.exactness, extras)
+					state.unmatchedFields++
+				}
+			}
+		}
+		for fieldName, itemNode := range fields {
 			df, explicit := decoderFields[fieldName]
+			preserveParamNull := preserveWrappedParamNulls && explicit
 			var (
 				dest reflect.Value
 				fn   decoderFunc
@@ -509,9 +629,24 @@ func (d *decoderBuilder) newStructTypeDecoder(t reflect.Type, isRoot bool) decod
 
 			isValid := false
 			if dest.IsValid() && itemNode.Type != gjson.Null {
+				if preserveParamNull {
+					// A new value replaces a previously decoded explicit null.
+					if p, ok := dest.Interface().(param.ParamStruct); ok && param.IsNull(p) {
+						dest.SetZero()
+					}
+				}
 				err = fn(itemNode, dest, state)
 				if err == nil {
 					isValid = true
+				} else if explicit && paramRoot {
+					if state.checkRequiredFields && df.tag.required {
+						// Inferring a variant from a field that did not decode
+						// would silently drop the field on the next marshal.
+						return err
+					}
+					// An invalid field is tolerated for loose decoding but cannot
+					// make a partially decoded union candidate an exact match.
+					state.exactness = loose
 				}
 			}
 
@@ -519,6 +654,13 @@ func (d *decoderBuilder) newStructTypeDecoder(t reflect.Type, isRoot bool) decod
 			if itemNode.Type == gjson.Null && dest.IsValid() && dest.Type().Implements(reflect.TypeOf((*param.Optional)(nil)).Elem()) {
 				_ = dest.Addr().Interface().(json.Unmarshaler).UnmarshalJSON([]byte(itemNode.Raw))
 				continue
+			}
+
+			if preserveParamNull && itemNode.Type == gjson.Null {
+				if nullValue := paramNullValue(dest.Type()); nullValue.IsValid() {
+					dest.Set(nullValue)
+					continue
+				}
 			}
 
 			if itemNode.Type == gjson.Null {
@@ -554,11 +696,9 @@ func (d *decoderBuilder) newStructTypeDecoder(t reflect.Type, isRoot bool) decod
 		}
 
 		// Set exactness to 'extras' if there are untyped, extra fields.
-		if len(untypedExtraFields) > 0 && state.exactness > extras {
-			state.exactness = extras
-		}
-
 		if len(untypedExtraFields) > 0 {
+			state.exactness = min(state.exactness, extras)
+			state.unmatchedFields += len(untypedExtraFields)
 			setMetadataExtraFields(value, []int{-1}, "ExtraFields", untypedExtraFields)
 		}
 		return nil

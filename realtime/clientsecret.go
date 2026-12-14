@@ -8,13 +8,13 @@ import (
 	"net/http"
 	"slices"
 
-	"github.com/openai/openai-go/v3/internal/apijson"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/packages/respjson"
-	"github.com/openai/openai-go/v3/responses"
-	"github.com/openai/openai-go/v3/shared/constant"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/packages/respjson"
+	"github.com/openai/openai-go/v4/responses"
+	"github.com/openai/openai-go/v4/shared/constant"
 )
 
 // ClientSecretService contains methods and other services that help with
@@ -104,7 +104,12 @@ type RealtimeSessionCreateResponse struct {
 	// Any of "text", "audio".
 	OutputModalities []string `json:"output_modalities"`
 	// Reference to a prompt template and its variables.
-	// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+	//
+	// This field is deprecated in favor of
+	// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+	// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
+	//
+	// Deprecated: deprecated
 	Prompt responses.ResponsePrompt `json:"prompt" api:"nullable"`
 	// Configuration for reasoning-capable Realtime models such as `gpt-realtime-2`.
 	Reasoning RealtimeReasoning `json:"reasoning"`
@@ -196,7 +201,7 @@ type RealtimeSessionCreateResponseAudioInput struct {
 	// sent to VAD and the model. Filtering the audio can improve VAD and turn
 	// detection accuracy (reducing false positives) and model performance by improving
 	// perception of the input audio.
-	NoiseReduction RealtimeSessionCreateResponseAudioInputNoiseReduction `json:"noise_reduction"`
+	NoiseReduction RealtimeSessionCreateResponseAudioInputNoiseReduction `json:"noise_reduction" api:"nullable"`
 	Transcription  AudioTranscription                                    `json:"transcription"`
 	// Configuration for turn detection, ether Server VAD or Semantic VAD. This can be
 	// set to `null` to turn off, in which case the client must manually trigger model
@@ -238,6 +243,10 @@ func (r *RealtimeSessionCreateResponseAudioInput) UnmarshalJSON(data []byte) err
 // detection accuracy (reducing false positives) and model performance by improving
 // perception of the input audio.
 type RealtimeSessionCreateResponseAudioInputNoiseReduction struct {
+	// Input noise suppression strength. Higher values apply more suppression. Defaults
+	// to 1 when noise reduction is first enabled. Omitting strength from a session
+	// update preserves the current strength.
+	Strength float64 `json:"strength"`
 	// Type of noise reduction. `near_field` is for close-talking microphones such as
 	// headphones, `far_field` is for far-field microphones such as laptop or
 	// conference room microphones.
@@ -246,6 +255,7 @@ type RealtimeSessionCreateResponseAudioInputNoiseReduction struct {
 	Type NoiseReductionType `json:"type"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
+		Strength    respjson.Field
 		Type        respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
@@ -527,11 +537,17 @@ func (r *RealtimeSessionCreateResponseMaxOutputTokensUnion) UnmarshalJSON(data [
 type RealtimeSessionCreateResponseModel string
 
 const (
-	RealtimeSessionCreateResponseModelGPTRealtime                        RealtimeSessionCreateResponseModel = "gpt-realtime"
-	RealtimeSessionCreateResponseModelGPTRealtime1_5                     RealtimeSessionCreateResponseModel = "gpt-realtime-1.5"
-	RealtimeSessionCreateResponseModelGPTRealtime2                       RealtimeSessionCreateResponseModel = "gpt-realtime-2"
-	RealtimeSessionCreateResponseModelGPTRealtime2_1                     RealtimeSessionCreateResponseModel = "gpt-realtime-2.1"
-	RealtimeSessionCreateResponseModelGPTRealtime2_1Mini                 RealtimeSessionCreateResponseModel = "gpt-realtime-2.1-mini"
+	// Deprecated: Announced shutdown date: 2027-01-20. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
+	RealtimeSessionCreateResponseModelGPTRealtime        RealtimeSessionCreateResponseModel = "gpt-realtime"
+	RealtimeSessionCreateResponseModelGPTRealtime1_5     RealtimeSessionCreateResponseModel = "gpt-realtime-1.5"
+	RealtimeSessionCreateResponseModelGPTRealtime2       RealtimeSessionCreateResponseModel = "gpt-realtime-2"
+	RealtimeSessionCreateResponseModelGPTRealtime2_1     RealtimeSessionCreateResponseModel = "gpt-realtime-2.1"
+	RealtimeSessionCreateResponseModelGPTRealtime2_1Mini RealtimeSessionCreateResponseModel = "gpt-realtime-2.1-mini"
+	// Deprecated: Announced shutdown date: 2027-01-20. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
 	RealtimeSessionCreateResponseModelGPTRealtime2025_08_28              RealtimeSessionCreateResponseModel = "gpt-realtime-2025-08-28"
 	RealtimeSessionCreateResponseModelGPT4oRealtimePreview               RealtimeSessionCreateResponseModel = "gpt-4o-realtime-preview"
 	RealtimeSessionCreateResponseModelGPT4oRealtimePreview2024_10_01     RealtimeSessionCreateResponseModel = "gpt-4o-realtime-preview-2024-10-01"
@@ -539,13 +555,25 @@ const (
 	RealtimeSessionCreateResponseModelGPT4oRealtimePreview2025_06_03     RealtimeSessionCreateResponseModel = "gpt-4o-realtime-preview-2025-06-03"
 	RealtimeSessionCreateResponseModelGPT4oMiniRealtimePreview           RealtimeSessionCreateResponseModel = "gpt-4o-mini-realtime-preview"
 	RealtimeSessionCreateResponseModelGPT4oMiniRealtimePreview2024_12_17 RealtimeSessionCreateResponseModel = "gpt-4o-mini-realtime-preview-2024-12-17"
-	RealtimeSessionCreateResponseModelGPTRealtimeMini                    RealtimeSessionCreateResponseModel = "gpt-realtime-mini"
-	RealtimeSessionCreateResponseModelGPTRealtimeMini2025_10_06          RealtimeSessionCreateResponseModel = "gpt-realtime-mini-2025-10-06"
-	RealtimeSessionCreateResponseModelGPTRealtimeMini2025_12_15          RealtimeSessionCreateResponseModel = "gpt-realtime-mini-2025-12-15"
-	RealtimeSessionCreateResponseModelGPTAudio1_5                        RealtimeSessionCreateResponseModel = "gpt-audio-1.5"
-	RealtimeSessionCreateResponseModelGPTAudioMini                       RealtimeSessionCreateResponseModel = "gpt-audio-mini"
-	RealtimeSessionCreateResponseModelGPTAudioMini2025_10_06             RealtimeSessionCreateResponseModel = "gpt-audio-mini-2025-10-06"
-	RealtimeSessionCreateResponseModelGPTAudioMini2025_12_15             RealtimeSessionCreateResponseModel = "gpt-audio-mini-2025-12-15"
+	// Deprecated: Announced shutdown date: 2027-01-20. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
+	RealtimeSessionCreateResponseModelGPTRealtimeMini           RealtimeSessionCreateResponseModel = "gpt-realtime-mini"
+	RealtimeSessionCreateResponseModelGPTRealtimeMini2025_10_06 RealtimeSessionCreateResponseModel = "gpt-realtime-mini-2025-10-06"
+	// Deprecated: Announced shutdown date: 2027-01-20. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
+	RealtimeSessionCreateResponseModelGPTRealtimeMini2025_12_15 RealtimeSessionCreateResponseModel = "gpt-realtime-mini-2025-12-15"
+	RealtimeSessionCreateResponseModelGPTAudio1_5               RealtimeSessionCreateResponseModel = "gpt-audio-1.5"
+	// Deprecated: Announced shutdown date: 2027-01-20. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
+	RealtimeSessionCreateResponseModelGPTAudioMini           RealtimeSessionCreateResponseModel = "gpt-audio-mini"
+	RealtimeSessionCreateResponseModelGPTAudioMini2025_10_06 RealtimeSessionCreateResponseModel = "gpt-audio-mini-2025-10-06"
+	// Deprecated: Announced shutdown date: 2027-01-20. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
+	RealtimeSessionCreateResponseModelGPTAudioMini2025_12_15 RealtimeSessionCreateResponseModel = "gpt-audio-mini-2025-12-15"
 )
 
 // RealtimeSessionCreateResponseToolChoiceUnion contains all possible properties
@@ -1084,7 +1112,7 @@ type RealtimeTranscriptionSessionCreateResponseAudioInput struct {
 	// The PCM audio format. Only a 24kHz sample rate is supported.
 	Format RealtimeAudioFormatsUnion `json:"format"`
 	// Configuration for input audio noise reduction.
-	NoiseReduction RealtimeTranscriptionSessionCreateResponseAudioInputNoiseReduction `json:"noise_reduction"`
+	NoiseReduction RealtimeTranscriptionSessionCreateResponseAudioInputNoiseReduction `json:"noise_reduction" api:"nullable"`
 	Transcription  AudioTranscription                                                 `json:"transcription"`
 	// Configuration for turn detection. Can be set to `null` to turn off. Server VAD
 	// means that the model will detect the start and end of speech based on audio
@@ -1110,6 +1138,10 @@ func (r *RealtimeTranscriptionSessionCreateResponseAudioInput) UnmarshalJSON(dat
 
 // Configuration for input audio noise reduction.
 type RealtimeTranscriptionSessionCreateResponseAudioInputNoiseReduction struct {
+	// Input noise suppression strength. Higher values apply more suppression. Defaults
+	// to 1 when noise reduction is first enabled. Omitting strength from a session
+	// update preserves the current strength.
+	Strength float64 `json:"strength"`
 	// Type of noise reduction. `near_field` is for close-talking microphones such as
 	// headphones, `far_field` is for far-field microphones such as laptop or
 	// conference room microphones.
@@ -1118,6 +1150,7 @@ type RealtimeTranscriptionSessionCreateResponseAudioInputNoiseReduction struct {
 	Type NoiseReductionType `json:"type"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
+		Strength    respjson.Field
 		Type        respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
@@ -1359,12 +1392,14 @@ func (r *ClientSecretNewResponseSessionUnionAudioInput) UnmarshalJSON(data []byt
 // For type safety it is recommended to directly use a variant of the
 // [ClientSecretNewResponseSessionUnion].
 type ClientSecretNewResponseSessionUnionAudioInputNoiseReduction struct {
+	Strength float64 `json:"strength"`
 	// This field is from variant
 	// [RealtimeSessionCreateResponseAudioInputNoiseReduction].
 	Type NoiseReductionType `json:"type"`
 	JSON struct {
-		Type respjson.Field
-		raw  string
+		Strength respjson.Field
+		Type     respjson.Field
+		raw      string
 	} `json:"-"`
 }
 
@@ -1674,6 +1709,21 @@ type clientSecretNewParamsSessionUnionAudioInputNoiseReduction struct{ any }
 //	    fmt.Errorf("not present")
 //	}
 func (u clientSecretNewParamsSessionUnionAudioInputNoiseReduction) AsAny() any { return u.any }
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u clientSecretNewParamsSessionUnionAudioInputNoiseReduction) GetStrength() *float64 {
+	switch vt := u.any.(type) {
+	case *RealtimeAudioConfigInputNoiseReductionParam:
+		if vt.Strength.Valid() {
+			return &vt.Strength.Value
+		}
+	case *RealtimeTranscriptionSessionAudioInputNoiseReductionParam:
+		if vt.Strength.Valid() {
+			return &vt.Strength.Value
+		}
+	}
+	return nil
+}
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u clientSecretNewParamsSessionUnionAudioInputNoiseReduction) GetType() *string {

@@ -8,11 +8,11 @@ import (
 	"os"
 	"testing"
 
-	"github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/internal/testutil"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/responses"
-	"github.com/openai/openai-go/v3/shared"
+	"github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/internal/testutil"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/responses"
+	"github.com/openai/openai-go/v4/shared"
 )
 
 func TestResponseNewWithOptionalParams(t *testing.T) {
@@ -34,6 +34,10 @@ func TestResponseNewWithOptionalParams(t *testing.T) {
 			Cyber: "standard",
 		},
 		Background: openai.Bool(true),
+		BackgroundOptions: responses.ResponseNewParamsBackgroundOptions{
+			CompletionWindow: "soonest",
+			ContinuationID:   openai.String("continuation_id"),
+		},
 		ContextManagement: []responses.ResponseNewParamsContextManagement{{
 			Type:             "compaction",
 			CompactThreshold: openai.Int(1000),
@@ -41,9 +45,12 @@ func TestResponseNewWithOptionalParams(t *testing.T) {
 		Conversation: responses.ResponseNewParamsConversationUnion{
 			OfString: openai.String("string"),
 		},
+		Image: responses.ResponseNewParamsImage{
+			ContextCompression: "auto",
+		},
 		Include: []responses.ResponseIncludable{responses.ResponseIncludableFileSearchCallResults},
 		Input: responses.ResponseNewParamsInputUnion{
-			OfString: openai.String("string"),
+			OfString: openai.String("Write a one-sentence bedtime story about a unicorn."),
 		},
 		Instructions:    openai.String("instructions"),
 		MaxOutputTokens: openai.Int(16),
@@ -51,7 +58,7 @@ func TestResponseNewWithOptionalParams(t *testing.T) {
 		Metadata: shared.Metadata{
 			"foo": "string",
 		},
-		Model: shared.ResponsesModel("gpt-6-astra"),
+		Model: shared.ResponsesModel("gpt-6.3-astra"),
 		Moderation: responses.ResponseNewParamsModeration{
 			Model: "model",
 			Policy: responses.ResponseNewParamsModerationPolicy{
@@ -83,15 +90,23 @@ func TestResponseNewWithOptionalParams(t *testing.T) {
 		},
 		PromptCacheRetention: responses.ResponseNewParamsPromptCacheRetentionInMemory,
 		Reasoning: shared.ReasoningParam{
-			Context:         shared.ReasoningContextAuto,
-			Effort:          shared.ReasoningEffortNone,
+			Context: shared.ReasoningContextAuto,
+			Effort:  shared.ReasoningEffortNone,
+			Experimental: shared.ReasoningExperimentalParam{
+				Persistent: shared.ReasoningExperimentalPersistentParam{
+					Deadline: "24h",
+				},
+			},
 			GenerateSummary: shared.ReasoningGenerateSummaryAuto,
 			Mode:            shared.ReasoningModeStandard,
 			Summary:         shared.ReasoningSummaryAuto,
 		},
 		SafetyIdentifier: openai.String("safety-identifier-1234"),
 		ServiceTier:      responses.ResponseNewParamsServiceTierAuto,
-		Store:            openai.Bool(true),
+		StorageRouting: responses.ResponseNewParamsStorageRouting{
+			RoutingKey: openai.String("x"),
+		},
+		Store: openai.Bool(true),
 		StreamOptions: responses.ResponseNewParamsStreamOptions{
 			IncludeObfuscation: openai.Bool(true),
 		},
@@ -231,6 +246,9 @@ func TestResponseCompactWithOptionalParams(t *testing.T) {
 	)
 	_, err := client.Responses.Compact(context.TODO(), responses.ResponseCompactParams{
 		Model: responses.ResponseCompactParamsModelGPT6Astra,
+		Image: responses.ResponseCompactParamsImage{
+			ContextCompression: "auto",
+		},
 		Input: responses.ResponseCompactParamsInputUnion{
 			OfString: openai.String("string"),
 		},
@@ -242,7 +260,36 @@ func TestResponseCompactWithOptionalParams(t *testing.T) {
 			Ttl:  "30m",
 		},
 		PromptCacheRetention: responses.ResponseCompactParamsPromptCacheRetentionInMemory,
-		ServiceTier:          responses.ResponseCompactParamsServiceTierAuto,
+		Reasoning: shared.ReasoningParam{
+			Context: shared.ReasoningContextAuto,
+			Effort:  shared.ReasoningEffortNone,
+			Experimental: shared.ReasoningExperimentalParam{
+				Persistent: shared.ReasoningExperimentalPersistentParam{
+					Deadline: "24h",
+				},
+			},
+			GenerateSummary: shared.ReasoningGenerateSummaryAuto,
+			Mode:            shared.ReasoningModeStandard,
+			Summary:         shared.ReasoningSummaryAuto,
+		},
+		SafetyIdentifier: openai.String("safety_identifier"),
+		ServiceTier:      responses.ResponseCompactParamsServiceTierAuto,
+		Tools: []responses.ToolUnionParam{{
+			OfFunction: &responses.FunctionToolParam{
+				Name: "name",
+				Parameters: map[string]any{
+					"foo": "bar",
+				},
+				Strict:         openai.Bool(true),
+				AllowedCallers: []string{"direct"},
+				Async:          openai.Bool(true),
+				DeferLoading:   openai.Bool(true),
+				Description:    openai.String("description"),
+				OutputSchema: map[string]any{
+					"foo": "bar",
+				},
+			},
+		}},
 	})
 	if err != nil {
 		var apierr *openai.Error

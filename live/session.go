@@ -8,12 +8,12 @@ import (
 	"net/http"
 	"slices"
 
-	"github.com/openai/openai-go/v3/internal/apijson"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/packages/respjson"
-	"github.com/openai/openai-go/v3/shared/constant"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/packages/respjson"
+	"github.com/openai/openai-go/v4/shared/constant"
 )
 
 // SessionService contains methods and other services that help with interacting
@@ -57,7 +57,7 @@ func (r *SessionService) Accept(ctx context.Context, sessionID string, body Sess
 func (r *SessionService) DownloadRecording(ctx context.Context, sessionID string, opts ...option.RequestOption) (res *http.Response, err error) {
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
-	opts = append([]option.RequestOption{option.WithHeader("Accept", "application/binary")}, opts...)
+	opts = append([]option.RequestOption{option.WithHeader("Accept", "audio/wav")}, opts...)
 	if sessionID == "" {
 		err = errors.New("missing required session_id parameter")
 		return nil, err
@@ -192,7 +192,7 @@ func (r *SessionForkResponseTransport) UnmarshalJSON(data []byte) error {
 type SessionAcceptParams struct {
 	// Model and startup configuration for the Live session that answers the incoming
 	// SIP call.
-	Session SessionAcceptParamsSession `json:"session,omitzero" api:"required"`
+	Session SessionAcceptParamsSession `json:"session" api:"required"`
 	paramObj
 }
 
@@ -219,6 +219,9 @@ type SessionAcceptParamsSession struct {
 	// Limited to 16,384 client-supplied tokens. Omitted or blank instructions use
 	// server defaults. Immutable after startup.
 	Instructions param.Opt[string] `json:"instructions,omitzero"`
+	// A stable identifier for your end user, used for safety monitoring and abuse
+	// detection.
+	SafetyIdentifier param.Opt[string] `json:"safety_identifier,omitzero"`
 	// Whether to store the session for later forking and recording download. Defaults
 	// to false for new sessions.
 	Store param.Opt[bool] `json:"store,omitzero"`
@@ -254,12 +257,11 @@ func (r *SessionAcceptParamsSession) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// The Live model. Required in the session configuration for every transport; do
-// not pass it as a URL query parameter.
 type SessionAcceptParamsSessionModel string
 
 const (
-	SessionAcceptParamsSessionModelGPTLive1 SessionAcceptParamsSessionModel = "gpt-live-1"
+	SessionAcceptParamsSessionModelGPTLive1   SessionAcceptParamsSessionModel = "gpt-live-1"
+	SessionAcceptParamsSessionModelGPTLive1_1 SessionAcceptParamsSessionModel = "gpt-live-1.1"
 )
 
 // Startup audio output configuration. SIP negotiates the media format;
@@ -360,6 +362,18 @@ func (u SessionAcceptParamsSessionDelegationUnion) GetType() *string {
 	return nil
 }
 
+// Returns a pointer to the underlying variant's property, if present.
+func (u SessionAcceptParamsSessionDelegationUnion) GetAcknowledgementDelayMs() *int64 {
+	if vt := u.OfClient; vt != nil && vt.AcknowledgementDelayMs.Valid() {
+		return &vt.AcknowledgementDelayMs.Value
+	} else if vt := u.OfResponses; vt != nil && vt.AcknowledgementDelayMs.Valid() {
+		return &vt.AcknowledgementDelayMs.Value
+	} else if vt := u.OfDecisions; vt != nil && vt.AcknowledgementDelayMs.Valid() {
+		return &vt.AcknowledgementDelayMs.Value
+	}
+	return nil
+}
+
 func init() {
 	apijson.RegisterUnion[SessionAcceptParamsSessionDelegationUnion](
 		"type",
@@ -375,7 +389,14 @@ func init() {
 type SessionAcceptParamsSessionDelegationResponses struct {
 	// Backend model, prompt, and tools used when the Live session delegates a task to
 	// Responses.
-	Responses ResponsesDelegationConfigParam `json:"responses,omitzero" api:"required"`
+	Responses ResponsesDelegationConfigParam `json:"responses" api:"required"`
+	// Milliseconds to wait before requesting an automatic spoken acknowledgement for a
+	// delegation. The model may still speak before this delay. Any commentary or
+	// thinking appended to the session cancels all pending acknowledgements, including
+	// those for other delegations. Defaults to 400 for Decisions sessions and 0
+	// (request immediately) for other sessions. Omission in a session update preserves
+	// the current value. Updates apply to subsequent delegations.
+	AcknowledgementDelayMs param.Opt[int64] `json:"acknowledgement_delay_ms,omitzero"`
 	// The delegation owner. Always `responses` for tasks handled by the Responses API.
 	//
 	// This field can be elided, and will marshal its zero value as "responses".
@@ -394,6 +415,12 @@ func (r *SessionAcceptParamsSessionDelegationResponses) UnmarshalJSON(data []byt
 // The properties Decisions, Type are required.
 type SessionAcceptParamsSessionDelegationDecisions struct {
 	Decisions DecisionsDelegationConfigParam `json:"decisions" api:"required"`
+	// Milliseconds to wait before requesting an automatic spoken acknowledgement for a
+	// delegation. The model may still speak before this delay. Any commentary or
+	// thinking appended to the session cancels all pending acknowledgements, including
+	// those for other delegations. Defaults to 400. Updates apply to subsequent
+	// delegations.
+	AcknowledgementDelayMs param.Opt[int64] `json:"acknowledgement_delay_ms,omitzero"`
 	// This field can be elided, and will marshal its zero value as "decisions".
 	Type constant.Decisions `json:"type" default:"decisions"`
 	paramObj
@@ -409,7 +436,7 @@ func (r *SessionAcceptParamsSessionDelegationDecisions) UnmarshalJSON(data []byt
 
 type SessionForkParams struct {
 	// WebRTC transport with an SDP offer for the new connection to the forked session.
-	Transport SessionForkParamsTransport `json:"transport,omitzero" api:"required"`
+	Transport SessionForkParamsTransport `json:"transport" api:"required"`
 	// Optional configuration overrides for the new Live session. Omit this object or
 	// send an empty object to inherit the stored session's settings.
 	Session MediaSessionForkConfigParam `json:"session,omitzero"`

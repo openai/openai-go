@@ -5,6 +5,7 @@ package openai
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"maps"
@@ -12,13 +13,13 @@ import (
 	"net/http"
 	"slices"
 
-	"github.com/openai/openai-go/v3/internal/apiform"
-	"github.com/openai/openai-go/v3/internal/apijson"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/packages/respjson"
-	"github.com/openai/openai-go/v3/shared/constant"
+	"github.com/openai/openai-go/v4/internal/apiform"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/packages/respjson"
+	"github.com/openai/openai-go/v4/shared/constant"
 	"github.com/tidwall/gjson"
 	"github.com/tidwall/sjson"
 )
@@ -60,6 +61,26 @@ func (r *AudioVoiceService) New(ctx context.Context, body AudioVoiceNewParams, o
 	opts = slices.Concat(preClientOpts, r.Options, opts)
 	path := "audio/voices"
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
+	return res, err
+}
+
+// Deletes a voice created from a text prompt or an audio sample.
+//
+// Requires voice write permission and access to the voice's project. Access to
+// voices created from recordings is limited to eligible customers. See the
+// [custom voices guide](https://developers.openai.com/api/docs/guides/custom-voices).
+//
+// Deleting a voice does not delete its consent recording. Deleting an already
+// deleted voice returns a 404 error.
+func (r *AudioVoiceService) Delete(ctx context.Context, voiceID string, opts ...option.RequestOption) (res *VoiceDeleted, err error) {
+	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
+	opts = slices.Concat(preClientOpts, r.Options, opts)
+	if voiceID == "" {
+		err = errors.New("missing required voice_id parameter")
+		return nil, err
+	}
+	path := requestconfig.FormatPath("audio/voices/%s", voiceID)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodDelete, path, nil, &res, opts...)
 	return res, err
 }
 
@@ -108,6 +129,29 @@ const (
 	VoiceTypeAudioSample VoiceType = "audio_sample"
 	VoiceTypePrompt      VoiceType = "prompt"
 )
+
+type VoiceDeleted struct {
+	// The voice identifier.
+	ID string `json:"id" api:"required"`
+	// Whether the voice was deleted.
+	Deleted bool `json:"deleted" api:"required"`
+	// The object type, which is always `audio.voice.deleted`.
+	Object constant.AudioVoiceDeleted `json:"object" default:"audio.voice.deleted"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID          respjson.Field
+		Deleted     respjson.Field
+		Object      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r VoiceDeleted) RawJSON() string { return r.JSON.raw }
+func (r *VoiceDeleted) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
 
 type AudioVoiceNewParams struct {
 
@@ -170,7 +214,6 @@ func (u AudioVoiceNewParams) MarshalMultipart() (data []byte, contentType string
 	if populatedVariants > 1 {
 		return nil, "", fmt.Errorf("expected union to have only one present variant, got %d", populatedVariants)
 	}
-
 	var selected interface {
 		apiform.Marshaler
 		param.ParamStruct
@@ -205,11 +248,11 @@ func (u AudioVoiceNewParams) MarshalMultipart() (data []byte, contentType string
 		}
 		return buf.Bytes(), writer.FormDataContentType(), nil
 	}
-
 	if len(u.ExtraFields()) > 0 {
 		data, err = param.MarshalObject(u, struct{}{})
 		return data, "application/json", err
 	}
+
 	data, err = param.MarshalUnion(u)
 	return data, "application/json", err
 }

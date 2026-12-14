@@ -3,11 +3,14 @@ package auth
 import (
 	"errors"
 	"net/http"
+	"reflect"
 	"strings"
 
-	"github.com/openai/openai-go/v3/internal/requestconfig"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
 )
 
+// WorkloadIdentityMiddleware passes an authenticated copy of req to next.
+// Direct callers own the destination and transport used by next.
 func WorkloadIdentityMiddleware(
 	wia *WorkloadIdentityAuth,
 	httpClient HTTPDoer,
@@ -17,10 +20,29 @@ func WorkloadIdentityMiddleware(
 	if req == nil || req.Header == nil || next == nil {
 		return nil, errors.New("workload identity requires a non-nil request, header map, and handler")
 	}
+	identity, _, comparable := workloadHTTPIdentity(httpClient)
+	cache, httpClient, release := wia.acquireCache(httpClient)
+	defer release()
+	if scope := requestconfig.RequestRetryScopeFromContext(req.Context()); scope != nil {
+		// Retain authentication state only for this logical request, even when
+		// the selected doer cannot participate in the global cache. A Value keys
+		// the existing boxed doer without comparing its non-comparable contents
+		// or conflating distinct closures through their shared code pointer.
+		var requestIdentity any = identity
+		if !comparable {
+			requestIdentity = reflect.ValueOf(httpClient)
+		}
+		key := struct {
+			auth     *WorkloadIdentityAuth
+			identity any
+		}{wia, requestIdentity}
+		cache = scope.LoadOrStoreAuthenticationCache(key, cache).(*workloadTokenCache)
+	}
+
 	hadBody := req.Body != nil && req.Body != http.NoBody
-	token, err := wia.GetToken(req.Context(), httpClient)
+	token, err := cache.getToken(req.Context(), httpClient)
 	if err != nil {
-		return nil, err
+		return nil, requestconfig.MarkAuthenticationFailure(req.Context(), err)
 	}
 
 	authenticated := req.Clone(req.Context())
@@ -32,12 +54,12 @@ func WorkloadIdentityMiddleware(
 		return resp, err
 	}
 
-	wia.invalidateToken(token)
+	cache.invalidateToken(token)
 
 	if scope := requestconfig.RequestRetryScopeFromContext(req.Context()); scope != nil {
 		replayable := !hadBody || (req.GetBody != nil && scope.AllowBodyReplay())
 		if replayable && scope.TryOuterReplay() {
-			return unauthorizedRetryResponse(resp, true), nil
+			return requestconfig.MarkAuthenticationReplay(req.Context(), unauthorizedRetryResponse(resp, true)), nil
 		}
 		if resp.Header.Get("x-should-retry") == "true" {
 			return unauthorizedRetryResponse(resp, false), nil
@@ -52,7 +74,7 @@ func WorkloadIdentityMiddleware(
 
 	retryReq := req.Clone(req.Context())
 
-	token, err = wia.GetToken(req.Context(), httpClient)
+	token, err = cache.getToken(req.Context(), httpClient)
 	if err != nil {
 		if resp.Body != nil {
 			_ = resp.Body.Close()
@@ -66,7 +88,7 @@ func WorkloadIdentityMiddleware(
 	}
 	resp, err = next(retryReq)
 	if err == nil && resp != nil && resp.StatusCode == http.StatusUnauthorized {
-		wia.invalidateToken(token)
+		cache.invalidateToken(token)
 	}
 	return x509UnsignedResponse(resp), err
 }

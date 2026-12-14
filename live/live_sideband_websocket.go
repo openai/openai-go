@@ -6,8 +6,8 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/websocket"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/websocket"
 	"github.com/tidwall/gjson"
 )
 
@@ -38,11 +38,6 @@ func (r *SidebandService) Connect(ctx context.Context, sessionID string, options
 			return nil, err
 		}
 		ctx = request.Context()
-		if timeout := cfg.WebSocketOpenTimeout(); timeout > 0 {
-			var cancel context.CancelFunc
-			ctx, cancel = context.WithTimeout(ctx, timeout)
-			defer cancel()
-		}
 		connection, err := websocket.Dial(ctx, request, client, options, decodeSidebandWebsocketEvent, func(sidebandWebsocketEvent) string { return "" })
 		if err != nil {
 			return nil, err
@@ -72,7 +67,7 @@ func decodeSidebandWebsocketEvent(data []byte) (sidebandWebsocketEvent, error) {
 
 func (e sidebandWebsocketEvent) decode() (ConnectServerEventUnion, error) {
 	var event ConnectServerEventUnion
-	err := event.unmarshalWebsocketEvent(e.data)
+	err := event.unmarshalWebsocketEventWithRawType(e.data)
 	return event, err
 }
 
@@ -90,6 +85,23 @@ func (c *SidebandConnection) Recv(ctx context.Context) (ConnectServerEventUnion,
 		return zero, err
 	}
 	return event.decode()
+}
+
+// SendRaw writes a JSON event once without changing its bytes. Success means a
+// local write, not acknowledgment. A websocket.DeliveryError reports uncertainty.
+func (c *SidebandConnection) SendRaw(ctx context.Context, data json.RawMessage) error {
+	return c.connection.Send(ctx, data)
+}
+
+// RecvRaw receives the next event not claimed by an attached lane, preserving
+// its original JSON. Canceling ctx cancels only this wait. Typed and raw reads
+// consume the same ordered event queue.
+func (c *SidebandConnection) RecvRaw(ctx context.Context) (json.RawMessage, error) {
+	event, err := c.connection.Recv(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return event.data, nil
 }
 
 // Close performs a bounded closing handshake and releases connection resources.

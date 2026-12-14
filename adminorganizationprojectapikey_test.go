@@ -8,9 +8,9 @@ import (
 	"os"
 	"testing"
 
-	"github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/internal/testutil"
-	"github.com/openai/openai-go/v3/option"
+	"github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/internal/testutil"
+	"github.com/openai/openai-go/v4/option"
 )
 
 func TestAdminOrganizationProjectAPIKeyGet(t *testing.T) {
@@ -62,6 +62,9 @@ func TestAdminOrganizationProjectAPIKeyUpdateWithOptionalParams(t *testing.T) {
 		openai.AdminOrganizationProjectAPIKeyUpdateParams{
 			ExpiresInSeconds: 1,
 			Scopes:           []string{"api.all.read"},
+			SpendLimit: openai.AdminOrganizationProjectAPIKeyUpdateParamsSpendLimit{
+				ThresholdAmount: 1,
+			},
 		},
 	)
 	if err != nil {
@@ -94,6 +97,7 @@ func TestAdminOrganizationProjectAPIKeyListWithOptionalParams(t *testing.T) {
 			After:              openai.String("after"),
 			Limit:              openai.Int(0),
 			OwnerProjectAccess: openai.AdminOrganizationProjectAPIKeyListParamsOwnerProjectAccessActive,
+			Status:             openai.AdminOrganizationProjectAPIKeyListParamsStatusActive,
 		},
 	)
 	if err != nil {

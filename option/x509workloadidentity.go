@@ -8,8 +8,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/openai/openai-go/v3/auth"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
+	"github.com/openai/openai-go/v4/auth"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
 )
 
 const x509WorkloadAPIBaseURL = "https://mtls.api.openai.com/v1/"
@@ -89,12 +89,14 @@ func WithX509WorkloadIdentity(config auth.X509WorkloadIdentity) RequestOption {
 						response, dispatchErr := next(authenticated)
 						authenticationFailed = dispatchErr == nil && response != nil &&
 							response.StatusCode == http.StatusUnauthorized
-						return response, dispatchErr
+						// Redact before the auth middleware marks the response for
+						// replay so callers receive the same sanitized response it marked.
+						return redactX509Response(response), dispatchErr
 					})
 				if err != nil && authenticationFailed {
 					return nil, requestconfig.WithNoRetryError(err)
 				}
-				return redactX509Response(response), err
+				return response, err
 			}).Apply(final)
 		}).Apply(cfg)
 	})

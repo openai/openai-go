@@ -8,9 +8,9 @@ import (
 	"os"
 	"testing"
 
-	"github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/internal/testutil"
-	"github.com/openai/openai-go/v3/option"
+	"github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/internal/testutil"
+	"github.com/openai/openai-go/v4/option"
 )
 
 func TestBetaAgentNewWithOptionalParams(t *testing.T) {
@@ -28,13 +28,19 @@ func TestBetaAgentNewWithOptionalParams(t *testing.T) {
 		option.WithAdminAPIKey("My Admin API Key"),
 	)
 	_, err := client.Beta.Agents.New(context.TODO(), openai.BetaAgentNewParams{
-		Model:        "model",
+		Model: "model",
+		Compaction: openai.BetaAgentNewParamsCompaction{
+			Async: openai.Bool(true),
+		},
+		Experimental: openai.BetaAgentNewParamsExperimental{
+			TimeAwareness: openai.Bool(true),
+		},
 		Instructions: openai.String("instructions"),
 		Metadata: map[string]string{
 			"foo": "string",
 		},
 		MultiAgent: openai.MultiAgentConfigParam{
-			Enabled:                true,
+			Enabled:                openai.Bool(true),
 			MaxConcurrentSubagents: openai.Int(1),
 		},
 		Name: openai.String("name"),
@@ -56,6 +62,7 @@ func TestBetaAgentNewWithOptionalParams(t *testing.T) {
 				Parameters: map[string]any{
 					"foo": "bar",
 				},
+				Async:        openai.Bool(true),
 				DeferLoading: openai.Bool(true),
 			},
 		}},
@@ -111,13 +118,19 @@ func TestBetaAgentUpdateWithOptionalParams(t *testing.T) {
 		context.TODO(),
 		"agent_id",
 		openai.BetaAgentUpdateParams{
+			Compaction: openai.BetaAgentUpdateParamsCompaction{
+				Async: openai.Bool(true),
+			},
+			Experimental: openai.BetaAgentUpdateParamsExperimental{
+				TimeAwareness: openai.Bool(true),
+			},
 			Instructions: openai.String("instructions"),
 			Metadata: map[string]string{
 				"foo": "string",
 			},
 			Model: openai.String("model"),
 			MultiAgent: openai.MultiAgentConfigParam{
-				Enabled:                true,
+				Enabled:                openai.Bool(true),
 				MaxConcurrentSubagents: openai.Int(1),
 			},
 			Name: openai.String("name"),
@@ -139,6 +152,7 @@ func TestBetaAgentUpdateWithOptionalParams(t *testing.T) {
 					Parameters: map[string]any{
 						"foo": "bar",
 					},
+					Async:        openai.Bool(true),
 					DeferLoading: openai.Bool(true),
 				},
 			}},

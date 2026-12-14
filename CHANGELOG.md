@@ -1,5 +1,608 @@
 # Changelog
 
+## [4.7.0](https://github.com/openai/openai-go/compare/v4.6.0...v4.7.0) (2026-12-12)
+
+
+### Features
+
+* **api:** support agent session expiration ([#1392](https://github.com/openai/openai-go/issues/1392)) ([8f3ebc0](https://github.com/openai/openai-go/commit/8f3ebc0a6c20348e4b40764c78c1a6d86718f423))
+* expose retry waits and call summaries in Go ([#1389](https://github.com/openai/openai-go/issues/1389)) ([d46d7a5](https://github.com/openai/openai-go/commit/d46d7a5e44fca77117fbc96bdc3734c8977c3ee7))
+
+
+### Bug Fixes
+
+* report authentication retries and caller cancellation causes accurately ([#1391](https://github.com/openai/openai-go/issues/1391)) ([79f143d](https://github.com/openai/openai-go/commit/79f143d2463bca841fe9183ef0ef31292fffd222))
+
+## [4.6.0](https://github.com/openai/openai-go/compare/v4.5.0...v4.6.0) (2026-12-11)
+
+
+### Features
+
+* **api:** add GPT-6.3 Astra to Responses and Chat Completions ([161533e](https://github.com/openai/openai-go/commit/161533ea64f46909ee7b218169444983240f0e9d))
+* **api:** add hosted and client-side video reads ([161533e](https://github.com/openai/openai-go/commit/161533ea64f46909ee7b218169444983240f0e9d))
+* **api:** add persistent reasoning and clock tools to Responses ([161533e](https://github.com/openai/openai-go/commit/161533ea64f46909ee7b218169444983240f0e9d))
+* **api:** add Responses audio inputs and WebSocket audio buffering ([161533e](https://github.com/openai/openai-go/commit/161533ea64f46909ee7b218169444983240f0e9d))
+* **api:** add three Healthcare models for Responses ([161533e](https://github.com/openai/openai-go/commit/161533ea64f46909ee7b218169444983240f0e9d))
+
+## [4.5.0](https://github.com/openai/openai-go/compare/v4.4.0...v4.5.0) (2026-12-11)
+
+
+### Features
+
+* add Embedding.Float32 for numeric vectors ([#1377](https://github.com/openai/openai-go/issues/1377)) ([ba22c3b](https://github.com/openai/openai-go/commit/ba22c3b84fa9dae7fe567100a18fb3f494ace69b))
+* **api:** add organization and project text watermarking settings ([#1386](https://github.com/openai/openai-go/issues/1386)) ([495eaa2](https://github.com/openai/openai-go/commit/495eaa237e6e24ebee381ac67105d4920b2cdd5e))
+* **api:** expose image model IDs in responses ([#1369](https://github.com/openai/openai-go/issues/1369)) ([4208538](https://github.com/openai/openai-go/commit/42085381fc2f1622945bf76c8111ac9cc20ff916))
+* **responses:** add a function tool constructor with a description ([#1379](https://github.com/openai/openai-go/issues/1379)) ([1890f03](https://github.com/openai/openai-go/commit/1890f030d23591b37801e6a2992f8138ff415100))
+* **responses:** decode structured output from the final answer ([#1382](https://github.com/openai/openai-go/issues/1382)) ([0a38cb0](https://github.com/openai/openai-go/commit/0a38cb077209d6d8122cb349acf8a7186ff1f58c))
+* **responses:** expose output text parts with annotations ([#1378](https://github.com/openai/openai-go/issues/1378)) ([558bd42](https://github.com/openai/openai-go/commit/558bd427191fb0ab8b24a40773cd9d1ee58c21d3))
+
+
+### Bug Fixes
+
+* **azure:** omit model from deployment-scoped image requests ([#1383](https://github.com/openai/openai-go/issues/1383)) ([3ba5e58](https://github.com/openai/openai-go/commit/3ba5e58fcefdd530f834108616067fc37413d1f2))
+* **examples:** preserve recursive references in Structured Outputs schemas ([#1373](https://github.com/openai/openai-go/issues/1373)) ([be7d55e](https://github.com/openai/openai-go/commit/be7d55e0b5b141a26f78f5ba607200e507b02b37))
+* follow next cursors through empty pages ([#1381](https://github.com/openai/openai-go/issues/1381)) ([7c1d9fe](https://github.com/openai/openai-go/commit/7c1d9fee10d7022fd5f77c252e3d2e3c64388973))
+* guard API error dumps when HTTP metadata is missing ([#1380](https://github.com/openai/openai-go/issues/1380)) ([63b8c15](https://github.com/openai/openai-go/commit/63b8c15e45e80e06ee5f9a2dfb06e6b8415dd3b2))
+* honor per-attempt timeouts across retries ([#1385](https://github.com/openai/openai-go/issues/1385)) ([915613b](https://github.com/openai/openai-go/commit/915613b2c0816dfbdb50873c60b4cf0fe945a811))
+* preserve bytes.Reader offsets across request retries ([#1384](https://github.com/openai/openai-go/issues/1384)) ([e193aa9](https://github.com/openai/openai-go/commit/e193aa91e3f6ee5e88e7d8caea1904c3f76d0d41))
+* **ssestream:** ignore one leading UTF-8 BOM ([#1376](https://github.com/openai/openai-go/issues/1376)) ([b7aa1aa](https://github.com/openai/openai-go/commit/b7aa1aac6461f9dbec6b47fecea4a54ac207ab62))
+* **ssestream:** synchronize decoder registration and lookup ([#1375](https://github.com/openai/openai-go/issues/1375)) ([ecb637d](https://github.com/openai/openai-go/commit/ecb637deeb075c440c817c8b246d22e4e40a2865))
+
+
+### Documentation
+
+* **bedrock:** explain how to choose the Mantle base URL ([#1372](https://github.com/openai/openai-go/issues/1372)) ([2921a21](https://github.com/openai/openai-go/commit/2921a213915e6dd4b4230185dc739d8faebb3f3d))
+* explain omitempty in the Structured Outputs example ([#1370](https://github.com/openai/openai-go/issues/1370)) ([0818685](https://github.com/openai/openai-go/commit/08186856c6ff5abed33d10f75091be0da81d280e))
+* fix middleware timing and union tags in README examples ([#1371](https://github.com/openai/openai-go/issues/1371)) ([826c4aa](https://github.com/openai/openai-go/commit/826c4aa840fe0721ee049ef94c0a24b820827bcc))
+
+
+### Build System
+
+* **deps:** bump github.com/aws/aws-sdk-go-v2/config in / ([#1344](https://github.com/openai/openai-go/issues/1344)) ([fa2628e](https://github.com/openai/openai-go/commit/fa2628e7be9a58de514328d2863b4c9c4e5f968a))
+
+## [4.4.0](https://github.com/openai/openai-go/compare/v4.3.0...v4.4.0) (2026-12-08)
+
+
+### Features
+
+* **api:** add custom endpoints and storage routing ([#1352](https://github.com/openai/openai-go/issues/1352)) ([6486bf1](https://github.com/openai/openai-go/commit/6486bf1d231e14c5260a6fa1abb98d6c90ada27c))
+* **api:** add moderation controls for image edits ([#1359](https://github.com/openai/openai-go/issues/1359)) ([0a7ef81](https://github.com/openai/openai-go/commit/0a7ef81f712b788263e87fd7ec8643a38f11d2b4))
+
+
+### Bug Fixes
+
+* **api:** clarify compacted response output contents ([#1365](https://github.com/openai/openai-go/issues/1365)) ([23b8bdc](https://github.com/openai/openai-go/commit/23b8bdcc5aa5be27755172cc57d32338863ded72))
+* **api:** clarify image context compression behavior ([#1367](https://github.com/openai/openai-go/issues/1367)) ([0224ac4](https://github.com/openai/openai-go/commit/0224ac459284b134cbc6548a750536c1ce06ed61))
+* **api:** document owner invite restriction ([#1368](https://github.com/openai/openai-go/issues/1368)) ([340ad4e](https://github.com/openai/openai-go/commit/340ad4ed20960090ad281985580c4ce6f2d11df8))
+* **api:** redact the signing secret in the API example ([#1363](https://github.com/openai/openai-go/issues/1363)) ([08012b1](https://github.com/openai/openai-go/commit/08012b1a6563a8b2f3df4bd831606e426cbf07b9))
+* **api:** represent fixed schema values with const ([#1366](https://github.com/openai/openai-go/issues/1366)) ([6809ebc](https://github.com/openai/openai-go/commit/6809ebcccdf81538d736561ee41edf3d29722654))
+
+
+### Build System
+
+* **deps:** bump github.com/tidwall/gjson in / ([#1360](https://github.com/openai/openai-go/issues/1360)) ([8945802](https://github.com/openai/openai-go/commit/8945802240ce26b361cb5b9e0475ee2a644d24d4))
+* **deps:** bump github.com/tidwall/sjson in / ([#1265](https://github.com/openai/openai-go/issues/1265)) ([62df6a8](https://github.com/openai/openai-go/commit/62df6a84f5ad90e495c4b97416daa08e1a74acd5))
+* **deps:** bump the codeql group across 1 directory with 2 updates ([#1343](https://github.com/openai/openai-go/issues/1343)) ([97562a5](https://github.com/openai/openai-go/commit/97562a546f62f8c806e8a8cf99df78e1795ee3f2))
+
+## [4.3.0](https://github.com/openai/openai-go/compare/v4.2.0...v4.3.0) (2026-12-05)
+
+
+### Features
+
+* **api:** add memory and history to beta agents ([#1354](https://github.com/openai/openai-go/issues/1354)) ([262c0ac](https://github.com/openai/openai-go/commit/262c0acd7dd98d0cd84c99cb4095993b26c36059))
+
+## [4.2.0](https://github.com/openai/openai-go/compare/v4.1.0...v4.2.0) (2026-12-04)
+
+
+### Features
+
+* **api:** add organization profile and policy management ([#1353](https://github.com/openai/openai-go/issues/1353)) ([6f5f066](https://github.com/openai/openai-go/commit/6f5f066bab07d853ba7e1c1201f36e1f4a7d256f))
+* **api:** add project key status and completion window data ([#1350](https://github.com/openai/openai-go/issues/1350)) ([04b6fa3](https://github.com/openai/openai-go/commit/04b6fa3cab81121a273bf1fdd18d31f9d6ff3768))
+
+## [4.1.0](https://github.com/openai/openai-go/compare/v4.0.0...v4.1.0) (2026-12-03)
+
+
+### Features
+
+* **api:** support monthly spend limits on project API keys ([#1349](https://github.com/openai/openai-go/issues/1349)) ([6c12355](https://github.com/openai/openai-go/commit/6c1235532c14d2817cf0d95e86ce58d34859c0b4))
+
+
+### Chores
+
+* **api:** preserve Go v4 compatibility ([#1346](https://github.com/openai/openai-go/issues/1346)) ([3d28303](https://github.com/openai/openai-go/commit/3d283033acb13fc2c0a4d87eaaf5d083e44f9833))
+
+## [4.0.0](https://github.com/openai/openai-go/compare/v3.111.0...v4.0.0) (2026-12-02)
+
+OpenAI Go v4 introduces breaking changes to SDK types, authentication, and several APIs.
+
+See the [v4 migration guide](https://github.com/openai/openai-go/blob/v4.0.0/docs/MIGRATION_4.0.0.md) for upgrade instructions and before/after examples.
+
+### Upgrading
+
+Install v4:
+
+```sh
+go get github.com/openai/openai-go/v4@v4.0.0
+```
+
+Update imports from `/v3` to `/v4`. The separate Vertex module continues using `/v3`.
+
+### Breaking changes
+
+- **Removed APIs:** Remove retired Assistants, Beta Threads, and Videos APIs and retired model constants.
+- **Embeddings:** Support float arrays and base64-encoded strings.
+- **Graders:** Use named entries in MultiGrader.
+- **Live API:** Update delegation tool choices and Decisions types.
+- **Responses:** Include retained input messages in compaction output.
+- **Requests:** Correct serialization of optional booleans and required objects.
+- **Headers:** Allow per-call options to override typed headers.
+- **Authentication:** Require HTTPS for authenticated remote requests and isolate workload identity token caches.
+- **Webhooks:** Require at least 24 bytes for legacy raw signing keys.
+- **Azure:** Applications using Microsoft Entra ID must manage their Azure Identity dependency.
+
+### Bug fixes
+
+- Allow nullable Realtime noise reduction configuration. ([#1338](https://github.com/openai/openai-go/pull/1338))
+
+## [3.111.0](https://github.com/openai/openai-go/compare/v3.110.0...v3.111.0) (2026-12-01)
+
+
+### Features
+
+* **api:** add health alert rules and notification retrieval ([#1334](https://github.com/openai/openai-go/issues/1334)) ([33d0584](https://github.com/openai/openai-go/commit/33d05843224daf809523cef046cdf432cca9beca))
+
+
+### Build System
+
+* **deps:** bump actions/create-github-app-token from 3.3.0 to 3.4.0 ([#1311](https://github.com/openai/openai-go/issues/1311)) ([c6e7645](https://github.com/openai/openai-go/commit/c6e76450f97be8707702951bb41ec060e3853c92))
+* **deps:** bump actions/setup-go from 7.0.0 to 7.1.0 ([#1310](https://github.com/openai/openai-go/issues/1310)) ([bf6817a](https://github.com/openai/openai-go/commit/bf6817aaba05dacc4e82871571a56e4e96badec8))
+* **deps:** bump github.com/aws/aws-sdk-go-v2/config in / ([#1263](https://github.com/openai/openai-go/issues/1263)) ([a33fe76](https://github.com/openai/openai-go/commit/a33fe769bdd65e0e1b1892f5c3f0b3308f561610))
+* **deps:** bump github.com/tidwall/gjson in / ([#1291](https://github.com/openai/openai-go/issues/1291)) ([a660b12](https://github.com/openai/openai-go/commit/a660b12b5943110ffb20ec5e4c65cfee7a6a6b3a))
+* **deps:** bump openai/codex-action from 1.13 to 1.14 ([#1308](https://github.com/openai/openai-go/issues/1308)) ([b1737bd](https://github.com/openai/openai-go/commit/b1737bd2d2de0fbf22ff7c958d07f0681e348265))
+* **deps:** bump the codeql group with 2 updates ([#1309](https://github.com/openai/openai-go/issues/1309)) ([feaa493](https://github.com/openai/openai-go/commit/feaa493555b2f87c362375475c309bdf7b229cc2))
+
+## [3.110.0](https://github.com/openai/openai-go/compare/v3.109.0...v3.110.0) (2026-12-01)
+
+
+### Features
+
+* **api:** document Live SIP audio codec preferences ([#1336](https://github.com/openai/openai-go/issues/1336)) ([f624315](https://github.com/openai/openai-go/commit/f624315b9ada49ce85f8dc5cf02e009e0b618e3e))
+* **examples:** make examples runnable and add live program tests ([#1332](https://github.com/openai/openai-go/issues/1332)) ([c26b328](https://github.com/openai/openai-go/commit/c26b328cc7b61a9d1ec0f7c85bd1d1a9bb2d5b34))
+
+
+### Bug Fixes
+
+* **api:** clarify access-program token-counting docs ([#1321](https://github.com/openai/openai-go/issues/1321)) ([3afa787](https://github.com/openai/openai-go/commit/3afa787e4a0a59ace94607662cc93c58df03761c))
+
+
+### Chores
+
+* **api:** preserve Evals deprecation annotations ([#1333](https://github.com/openai/openai-go/issues/1333)) ([04aa4e2](https://github.com/openai/openai-go/commit/04aa4e2b040764279743d02385947d6e488b2e6e))
+
+
+### Documentation
+
+* use GPT-6.2 Sol in SDK examples ([#1322](https://github.com/openai/openai-go/issues/1322)) ([6aa2761](https://github.com/openai/openai-go/commit/6aa2761fa5d576e4cdd829f387d6a8282b9a36e3))
+
+## [3.109.0](https://github.com/openai/openai-go/compare/v3.108.0...v3.109.0) (2026-11-30)
+
+
+### Features
+
+* **api:** add access programs to agent sessions ([#1315](https://github.com/openai/openai-go/issues/1315)) ([0fb0d6e](https://github.com/openai/openai-go/commit/0fb0d6e83e73844b0cf98a7cacaefe7f4d700a2a))
+* **api:** add access programs to input token counts ([#1317](https://github.com/openai/openai-go/issues/1317)) ([daaffed](https://github.com/openai/openai-go/commit/daaffed6edebc38cb4e579bd77184d871636ed01))
+
+
+### Bug Fixes
+
+* **api:** mark saved prompt references as deprecated ([#1320](https://github.com/openai/openai-go/issues/1320)) ([08dd5dc](https://github.com/openai/openai-go/commit/08dd5dcb65585626d8763a28e4bbd15a0b0334fe))
+
+## [3.108.0](https://github.com/openai/openai-go/compare/v3.107.0...v3.108.0) (2026-11-26)
+
+
+### Features
+
+* **api:** add conversation safety identifiers ([#1302](https://github.com/openai/openai-go/issues/1302)) ([2e115ac](https://github.com/openai/openai-go/commit/2e115ac210b95e346a7c671ab43641d19366946a))
+* **api:** add response compaction safety metadata ([#1297](https://github.com/openai/openai-go/issues/1297)) ([31b04a5](https://github.com/openai/openai-go/commit/31b04a56681e10efb9a46d83bcd6430dfae557d2))
+
+
+### Bug Fixes
+
+* **api:** correct metadata documentation ([#1301](https://github.com/openai/openai-go/issues/1301)) ([ef3f526](https://github.com/openai/openai-go/commit/ef3f526362f26524899c2eb27f3f0aa31a4ea1ea))
+* **api:** document metadata querying support ([#1300](https://github.com/openai/openai-go/issues/1300)) ([888de71](https://github.com/openai/openai-go/commit/888de71bc42d7e68bbedd8a5421c771fb51517dc))
+* **api:** document the increased agent tool configuration limit ([#1306](https://github.com/openai/openai-go/issues/1306)) ([55f3f78](https://github.com/openai/openai-go/commit/55f3f788173738598a2e80b3438ff5ae5d5fb9cc))
+* **api:** express fixed schema values with const ([#1305](https://github.com/openai/openai-go/issues/1305)) ([429a67b](https://github.com/openai/openai-go/commit/429a67baac9004b64aa67b0d586aa8612a5aafef))
+* **api:** represent assistant event discriminators as constants ([#1303](https://github.com/openai/openai-go/issues/1303)) ([ad647f6](https://github.com/openai/openai-go/commit/ad647f631df317800b8076e94748eb6fc7eff250))
+* **api:** use const for fixed OpenAPI schema values ([#1304](https://github.com/openai/openai-go/issues/1304)) ([93d82c8](https://github.com/openai/openai-go/commit/93d82c891ba9d4a86b0777e02cddbf8c727377e6))
+
+
+### Chores
+
+* **api:** correct metadata documentation ([#1298](https://github.com/openai/openai-go/issues/1298)) ([5955b06](https://github.com/openai/openai-go/commit/5955b0651da5d0369cb573beee14c575f24db34f))
+
+## [3.107.0](https://github.com/openai/openai-go/compare/v3.106.0...v3.107.0) (2026-11-24)
+
+
+### Features
+
+* **api:** add healthcare model IDs for Responses ([#1294](https://github.com/openai/openai-go/issues/1294)) ([2bac9a9](https://github.com/openai/openai-go/commit/2bac9a921e5c3335cbac2d2e050d427f9e14d468))
+
+## [3.106.0](https://github.com/openai/openai-go/compare/v3.105.0...v3.106.0) (2026-11-22)
+
+
+### Features
+
+* **api:** add agent session spending controls ([#1289](https://github.com/openai/openai-go/issues/1289)) ([29c2c82](https://github.com/openai/openai-go/commit/29c2c82c3282b75818bd0e1c3d449b38921ec238))
+* **api:** add spend limit notification settings ([#1287](https://github.com/openai/openai-go/issues/1287)) ([34bdddb](https://github.com/openai/openai-go/commit/34bdddb850628926a698740290cabb0839f4a8a9))
+
+## [3.105.0](https://github.com/openai/openai-go/compare/v3.104.0...v3.105.0) (2026-11-19)
+
+
+### Features
+
+* **api:** support Live WebRTC standby ([#1284](https://github.com/openai/openai-go/issues/1284)) ([fcbeddb](https://github.com/openai/openai-go/commit/fcbeddb47021389b70e141442104e3995225edce))
+
+## [3.104.0](https://github.com/openai/openai-go/compare/v3.103.0...v3.104.0) (2026-11-19)
+
+
+### Features
+
+* **api:** add gpt-live-1.1 to Live model choices ([#1282](https://github.com/openai/openai-go/issues/1282)) ([c548658](https://github.com/openai/openai-go/commit/c54865857ce1dcc4a491e1d0f610850003c674db))
+
+## [3.103.0](https://github.com/openai/openai-go/compare/v3.102.0...v3.103.0) (2026-11-18)
+
+
+### Features
+
+* **api:** add the CSAM moderation response model constant ([#1280](https://github.com/openai/openai-go/issues/1280)) ([e59ebe1](https://github.com/openai/openai-go/commit/e59ebe105ed1af04b1f3c63ae9d51fc1356a62b3))
+* **api:** configure Live MCP tools and read approval filters ([#1271](https://github.com/openai/openai-go/issues/1271)) ([30e06c7](https://github.com/openai/openai-go/commit/30e06c74cd98e828c895bb1731f0b85180da677d))
+* **api:** hide Managed Agents session budget controls and events ([#1279](https://github.com/openai/openai-go/issues/1279)) ([8f7a60e](https://github.com/openai/openai-go/commit/8f7a60ee8747dd0c61dd11ec75fe2b017b5f367c))
+
+
+### Build System
+
+* **deps:** bump cloud.google.com/go/auth from 0.24.2 to 0.24.3 in /v3/vertex ([#1266](https://github.com/openai/openai-go/issues/1266)) ([3abf262](https://github.com/openai/openai-go/commit/3abf262631a843e9e40d2355cbc35b067541bff7))
+* **deps:** bump github.com/aws/aws-sdk-go-v2 in / ([#1262](https://github.com/openai/openai-go/issues/1262)) ([398b72a](https://github.com/openai/openai-go/commit/398b72a813ab7548f83eddfbc248669ab3772681))
+* **deps:** bump github.com/Azure/azure-sdk-for-go/sdk/azcore in / ([#1261](https://github.com/openai/openai-go/issues/1261)) ([8ea5b78](https://github.com/openai/openai-go/commit/8ea5b786706094721493c546f8a4e66d2030de00))
+* **deps:** bump github.com/tidwall/gjson in / ([#1264](https://github.com/openai/openai-go/issues/1264)) ([b801adb](https://github.com/openai/openai-go/commit/b801adb39903b20839357965b1fd004a05144e64))
+* **deps:** bump the codeql group with 2 updates ([#1268](https://github.com/openai/openai-go/issues/1268)) ([f585c9a](https://github.com/openai/openai-go/commit/f585c9a38301a9fbb0e453b76f436f73c3acc280))
+
+## [3.102.0](https://github.com/openai/openai-go/compare/v3.101.0...v3.102.0) (2026-11-17)
+
+
+### Features
+
+* **api:** type Managed Agents budget events ([#1274](https://github.com/openai/openai-go/issues/1274)) ([7d320e4](https://github.com/openai/openai-go/commit/7d320e4dc592b2b93929aa3ca964a1828a7a16c1))
+
+## [3.101.0](https://github.com/openai/openai-go/compare/v3.100.0...v3.101.0) (2026-11-17)
+
+
+### Features
+
+* **api:** add 2-hour and 8-hour Responses background windows ([1a6de5e](https://github.com/openai/openai-go/commit/1a6de5e3f5f86c2626b5195b47b41b37b6675dc8))
+* **api:** add the GPT-6.2 Astra Law Responses model identifier ([1a6de5e](https://github.com/openai/openai-go/commit/1a6de5e3f5f86c2626b5195b47b41b37b6675dc8))
+* **api:** add the GPT-6.2 Astra model identifier ([1a6de5e](https://github.com/openai/openai-go/commit/1a6de5e3f5f86c2626b5195b47b41b37b6675dc8))
+* **api:** add the GPT-6.2 Sol model identifier ([1a6de5e](https://github.com/openai/openai-go/commit/1a6de5e3f5f86c2626b5195b47b41b37b6675dc8))
+
+## [3.100.0](https://github.com/openai/openai-go/compare/v3.99.0...v3.100.0) (2026-11-16)
+
+
+### Features
+
+* **api:** add MCP approvals and Live transport events ([#1255](https://github.com/openai/openai-go/issues/1255)) ([4281497](https://github.com/openai/openai-go/commit/428149726d74749b6b42b5e571ca8e146e3527cd))
+* **api:** add schedule pause reasons ([#1269](https://github.com/openai/openai-go/issues/1269)) ([6c47107](https://github.com/openai/openai-go/commit/6c47107b759522a70819b8dcd8237d72ea877289))
+* **api:** deliver beta Agents session errors as stream events ([#1270](https://github.com/openai/openai-go/issues/1270)) ([a97b182](https://github.com/openai/openai-go/commit/a97b1826f1d6157554740364129a10fc73ee398a))
+
+
+### Bug Fixes
+
+* **api:** represent fixed schema values with const ([#1257](https://github.com/openai/openai-go/issues/1257)) ([d5d7034](https://github.com/openai/openai-go/commit/d5d7034713929d8dbb59ea770a062129371d449d))
+
+## [3.99.0](https://github.com/openai/openai-go/compare/v3.98.0...v3.99.0) (2026-11-12)
+
+
+### Features
+
+* **api:** decode reasoning input transformations on responses ([#1251](https://github.com/openai/openai-go/issues/1251)) ([fdf7743](https://github.com/openai/openai-go/commit/fdf774366001768f31d7385daa1078937dd27f63))
+
+
+### Bug Fixes
+
+* **examples:** handle structured output completion and final answers ([#1249](https://github.com/openai/openai-go/issues/1249)) ([d28b18e](https://github.com/openai/openai-go/commit/d28b18e262f369106de4f9dce38b2252e7d8ecd1))
+
+
+### Documentation
+
+* simplify review handoff instructions ([#1244](https://github.com/openai/openai-go/issues/1244)) ([509b662](https://github.com/openai/openai-go/commit/509b6628f7ed50f8b9b6e63616f234ae2eaa724c))
+
+
+### Build System
+
+* **deps:** bump github.com/aws/aws-sdk-go-v2 in / ([#1228](https://github.com/openai/openai-go/issues/1228)) ([680961e](https://github.com/openai/openai-go/commit/680961e04fd9cccbf9b3569289cacea9194c67ba))
+* **deps:** bump github.com/aws/aws-sdk-go-v2/config in / ([#1229](https://github.com/openai/openai-go/issues/1229)) ([3d2f45c](https://github.com/openai/openai-go/commit/3d2f45caf3d1c1d4acc631537d0dce70e95dfb26))
+* **deps:** bump github.com/Azure/azure-sdk-for-go/sdk/azidentity in / ([#1155](https://github.com/openai/openai-go/issues/1155)) ([ad7d72c](https://github.com/openai/openai-go/commit/ad7d72caef326705d8093dd9f51b1e742df3621f))
+
+## [3.98.0](https://github.com/openai/openai-go/compare/v3.97.0...v3.98.0) (2026-11-09)
+
+
+### Features
+
+* **agents:** Configure session prompt-cache TTL (`30m` or `12h`) and inspect the selected TTL on sessions and turns.
+* **agents:** Support asynchronous function tools.
+* **agents:** Configure event-stream obfuscation and expose padding on 33 event types. For existing session streams, use `option.WithQuery("include_obfuscation", "false")` to disable it.
+* **agents:** Recognize the `max_output_tokens` turn error code.
+* **responses:** Configure image context compression for create, compact, and WebSocket requests; report the effective policy in responses.
+* **responses:** Add `gpt-6-rosalind` to beta Responses model constants.
+* **images:** Support SVG image edits with author-model and reasoning-effort options.
+* **realtime:** Configure input noise-reduction strength for Realtime, transcription, and translation sessions.
+* **admin:** Support organization external keys backed by Oracle Cloud Infrastructure Vault.
+
+### Bug fixes
+
+* **request unions:** Return pointers to stored optional values, so mutations affect the serialized request, including explicit zero values. Omitted and null values still return `nil`.
+
+### Documentation
+
+* Clarify image-edit markup compatibility, image token-usage descriptions, and supported image formats for content-provenance checks.
+
+## [3.97.0](https://github.com/openai/openai-go/compare/v3.96.0...v3.97.0) (2026-11-08)
+
+
+### Features
+
+* **api:** add agent scheduling APIs ([#1225](https://github.com/openai/openai-go/issues/1225)) ([80eee78](https://github.com/openai/openai-go/commit/80eee787aa06bacf51f3269af3ee77e1ec9ca7a0))
+
+
+### Documentation
+
+* consolidate AGENTS.md guidance ([#1223](https://github.com/openai/openai-go/issues/1223)) ([1996c65](https://github.com/openai/openai-go/commit/1996c655a3e95e976b4c3a75e93ad27b7c19d56a))
+
+## [3.96.0](https://github.com/openai/openai-go/compare/v3.95.0...v3.96.0) (2026-11-05)
+
+
+### Features
+
+* **api:** add a model option for Responses ([#1220](https://github.com/openai/openai-go/issues/1220)) ([94977c6](https://github.com/openai/openai-go/commit/94977c6163b613787fb7ee38ec086a727e002e86))
+
+## [3.95.0](https://github.com/openai/openai-go/compare/v3.94.0...v3.95.0) (2026-11-05)
+
+
+### Features
+
+* **api:** add Australia, India, and Japan residency options ([#1218](https://github.com/openai/openai-go/issues/1218)) ([6d16502](https://github.com/openai/openai-go/commit/6d16502078401697dc2e830bea0a893071320706))
+* **api:** add GPT-6 Rosalind to the model catalog ([#1216](https://github.com/openai/openai-go/issues/1216)) ([a47bab2](https://github.com/openai/openai-go/commit/a47bab2d14b3f540ec75bf0058fb047cf2619e8d))
+* **api:** add image complexity and GIF and SVG output controls ([#1219](https://github.com/openai/openai-go/issues/1219)) ([6e7ade4](https://github.com/openai/openai-go/commit/6e7ade4c8ef4d07df93504b1bf16d435a4b389ea))
+
+## [3.94.0](https://github.com/openai/openai-go/compare/v3.93.0...v3.94.0) (2026-11-04)
+
+
+### Features
+
+* **api:** add project service tier settings ([#1212](https://github.com/openai/openai-go/issues/1212)) ([90fa868](https://github.com/openai/openai-go/commit/90fa868bcc4e769e0fb242222b3fa088e800b224))
+* **api:** add Responses cache-write usage details ([#1213](https://github.com/openai/openai-go/issues/1213)) ([d3c5a9a](https://github.com/openai/openai-go/commit/d3c5a9a1669c3999fc99ea568d1c33d5abb7dc6c))
+
+
+### Documentation
+
+* clarify generated-file ownership ([#1214](https://github.com/openai/openai-go/issues/1214)) ([709822f](https://github.com/openai/openai-go/commit/709822fc83b994e9cddf7d48cec2d36280feea38))
+
+
+### Build System
+
+* **deps:** bump github.com/Azure/azure-sdk-for-go/sdk/azcore in / ([#1096](https://github.com/openai/openai-go/issues/1096)) ([74ab0b2](https://github.com/openai/openai-go/commit/74ab0b2f65999a5d3b62199b4e39e519543cc328))
+
+## [3.93.0](https://github.com/openai/openai-go/compare/v3.92.0...v3.93.0) (2026-11-03)
+
+
+### Features
+
+* **api:** add workload identity providers and federation rules ([#1209](https://github.com/openai/openai-go/issues/1209)) ([6f36b01](https://github.com/openai/openai-go/commit/6f36b01a1f95584ba01debeaa7868d9b972fa338))
+
+## [3.92.0](https://github.com/openai/openai-go/compare/v3.91.1...v3.92.0) (2026-11-03)
+
+
+### Features
+
+* **api:** expand Live Responses delegation tools ([#1208](https://github.com/openai/openai-go/issues/1208)) ([b587c9d](https://github.com/openai/openai-go/commit/b587c9d74994245db466f20c8d5011bb61b662d7))
+* **realtime:** support typed existing-item references ([#1202](https://github.com/openai/openai-go/issues/1202)) ([355b804](https://github.com/openai/openai-go/commit/355b8040e4886d9a3124e9b1145343d23c3558e7))
+* **responses:** add opt-in WebSocket final response reconstruction ([#1197](https://github.com/openai/openai-go/issues/1197)) ([cdd7106](https://github.com/openai/openai-go/commit/cdd7106aba2c2b773a38ebe20f6478b50c2d219f))
+* **responses:** collect MCP argument progress ([#1198](https://github.com/openai/openai-go/issues/1198)) ([e54229a](https://github.com/openai/openai-go/commit/e54229af78b2cfa71a0f3de3b025c5d9b1503e1e))
+
+
+### Build System
+
+* **deps:** bump github.com/aws/aws-sdk-go-v2 in / ([#1204](https://github.com/openai/openai-go/issues/1204)) ([5a39fe8](https://github.com/openai/openai-go/commit/5a39fe8886edd8c00b1aff99eed7889c93e72358))
+* **deps:** bump github.com/aws/aws-sdk-go-v2/config in / ([#1205](https://github.com/openai/openai-go/issues/1205)) ([80ff174](https://github.com/openai/openai-go/commit/80ff174acd1a50b69042c75befc50e3d5ed3bdee))
+* **deps:** bump github.com/tidwall/gjson in / ([#1053](https://github.com/openai/openai-go/issues/1053)) ([ee3b8fd](https://github.com/openai/openai-go/commit/ee3b8fdd1e4b968a1cc55db7e7b700d06a8ae1bd))
+* **deps:** bump the codeql group with 2 updates ([#1207](https://github.com/openai/openai-go/issues/1207)) ([82b0e09](https://github.com/openai/openai-go/commit/82b0e0925500fdf933b07f0cea6171f0ff79ab63))
+
+## [3.91.1](https://github.com/openai/openai-go/compare/v3.91.0...v3.91.1) (2026-11-01)
+
+
+### Documentation
+
+* add a Live WebSocket guide ([#1193](https://github.com/openai/openai-go/issues/1193)) ([326baf5](https://github.com/openai/openai-go/commit/326baf59ab934cd9fe1391f57e9b3757e1299ac9))
+
+## [3.91.0](https://github.com/openai/openai-go/compare/v3.90.0...v3.91.0) (2026-10-31)
+
+
+### Features
+
+* **api:** add agent context compaction settings ([#1185](https://github.com/openai/openai-go/issues/1185)) ([62622e8](https://github.com/openai/openai-go/commit/62622e89022c50e2727055e619d718cdf3c1edaa))
+* **api:** add agent session review and tool settings ([#1192](https://github.com/openai/openai-go/issues/1192)) ([aaaead8](https://github.com/openai/openai-go/commit/aaaead871f1506ef48b04c82ccd087406b2505ce))
+* **api:** add experimental agent time awareness ([#1187](https://github.com/openai/openai-go/issues/1187)) ([8425357](https://github.com/openai/openai-go/commit/8425357977f434e6106621fefa27217c68ddca99))
+* **api:** add image edit markup overlays ([#1186](https://github.com/openai/openai-go/issues/1186)) ([ec997d4](https://github.com/openai/openai-go/commit/ec997d432ce984059935c76ac8780ee72717e2b5))
+* **api:** add SIP DTMF commands and delivery events ([#1183](https://github.com/openai/openai-go/issues/1183)) ([59bfd63](https://github.com/openai/openai-go/commit/59bfd63a94997c116f69a77e83a250d2d3afc565))
+* **api:** preserve Live Decision item fields ([#1189](https://github.com/openai/openai-go/issues/1189)) ([9c45f99](https://github.com/openai/openai-go/commit/9c45f995a60f1d47fff524c49f64ecfcc97ea87a))
+* **api:** support text formats on Responses configuration updates ([#1188](https://github.com/openai/openai-go/issues/1188)) ([381e5e4](https://github.com/openai/openai-go/commit/381e5e442f6a6dd4624fac82ac93ddb614d8c1fe))
+* **api:** support typed Responses WebSocket warmup ([#1191](https://github.com/openai/openai-go/issues/1191)) ([f9ea3da](https://github.com/openai/openai-go/commit/f9ea3dab7698247f9bc7ae985ef295d6e932b7ea))
+
+
+### Bug Fixes
+
+* preserve refusal deltas in Responses WebSocket snapshots ([#1190](https://github.com/openai/openai-go/issues/1190)) ([361a993](https://github.com/openai/openai-go/commit/361a99371e066a91d1be578a07a615b4eca08d40))
+
+## [3.90.0](https://github.com/openai/openai-go/compare/v3.89.0...v3.90.0) (2026-10-28)
+
+
+### Features
+
+* **api:** add image and web search usage to responses ([#1179](https://github.com/openai/openai-go/issues/1179)) ([59cb4a5](https://github.com/openai/openai-go/commit/59cb4a5c12e4bcb31c13571406e65ff33c304239))
+* **api:** add organization external key management ([#1180](https://github.com/openai/openai-go/issues/1180)) ([bcf55b4](https://github.com/openai/openai-go/commit/bcf55b48b7eb99db59a7aa90c80080033e131475))
+* **api:** filter agent sessions by metadata ([#1178](https://github.com/openai/openai-go/issues/1178)) ([0819c8b](https://github.com/openai/openai-go/commit/0819c8bc538bebc6829798a7d09aae5d79c572d3))
+
+
+### Bug Fixes
+
+* **examples:** check each WebSocket response before continuing ([#1161](https://github.com/openai/openai-go/issues/1161)) ([2638013](https://github.com/openai/openai-go/commit/26380134f82098ed5066e4a1f4162a680f913595))
+
+
+### Chores
+
+* **api:** document upcoming model shutdowns ([#1177](https://github.com/openai/openai-go/issues/1177)) ([af9a64a](https://github.com/openai/openai-go/commit/af9a64a871c214afd477d0e536f91031d960fcea))
+* **api:** update image-model documentation ([#1175](https://github.com/openai/openai-go/issues/1175)) ([071de86](https://github.com/openai/openai-go/commit/071de8692d9ab4e362d20a15bce9d5d363fa28b8))
+* enforce generated-file ownership ([#1169](https://github.com/openai/openai-go/issues/1169)) ([8bfabbe](https://github.com/openai/openai-go/commit/8bfabbe62b3d81493f77e5a828731b68bc5a6367))
+
+## [3.89.0](https://github.com/openai/openai-go/compare/v3.88.0...v3.89.0) (2026-10-27)
+
+
+### Features
+
+* **api:** add prompt cache breakpoint TTL options ([#1162](https://github.com/openai/openai-go/issues/1162)) ([51a5817](https://github.com/openai/openai-go/commit/51a58179206a7aacda919e11a39d576c1ff2bb5b))
+
+
+### Bug Fixes
+
+* **api:** isolate decoded null collections ([#1159](https://github.com/openai/openai-go/issues/1159)) ([898671b](https://github.com/openai/openai-go/commit/898671b24c57cffc4bdc27387a2050eccf8e67a8))
+* **api:** preserve existing response and decision input behavior ([#1158](https://github.com/openai/openai-go/issues/1158)) ([0bd7238](https://github.com/openai/openai-go/commit/0bd72386202637e532ab25bddd88c221d9e09447))
+
+
+### Chores
+
+* **api:** alphabetize the shared type index ([#1163](https://github.com/openai/openai-go/issues/1163)) ([d32fa05](https://github.com/openai/openai-go/commit/d32fa05522b0459b237392efdbef17de5b898a26))
+* enforce strict generated-file ownership ([#1165](https://github.com/openai/openai-go/issues/1165)) ([2bd28ff](https://github.com/openai/openai-go/commit/2bd28ffdb83b6a864be82340cebb5c42e4829da5))
+* set custom-code budget to zero ([#1164](https://github.com/openai/openai-go/issues/1164)) ([9d77839](https://github.com/openai/openai-go/commit/9d778394b406ae0da61efdc36d310060570d7e17))
+
+
+### Build System
+
+* **deps:** bump actions/create-github-app-token from 3.2.0 to 3.3.0 ([#1139](https://github.com/openai/openai-go/issues/1139)) ([67bcaaf](https://github.com/openai/openai-go/commit/67bcaafa45abcb3191036b28fdec3c069d6fae19))
+* **deps:** bump actions/download-artifact from 8.0.1 to 8.0.2 ([#1101](https://github.com/openai/openai-go/issues/1101)) ([b2b294f](https://github.com/openai/openai-go/commit/b2b294f60a18d2c0db487d63dd4436faead96d68))
+* **deps:** bump actions/setup-node from 7.0.0 to 7.1.0 ([#1102](https://github.com/openai/openai-go/issues/1102)) ([c3a3c9a](https://github.com/openai/openai-go/commit/c3a3c9af1d7c5b873d51b7566d30457d475a00cb))
+* **deps:** bump actions/upload-artifact from 7.0.1 to 7.0.2 ([#1100](https://github.com/openai/openai-go/issues/1100)) ([17caf9b](https://github.com/openai/openai-go/commit/17caf9b205a88ef776fb2bf665226a1bdf9c674a))
+* **deps:** bump github.com/aws/aws-sdk-go-v2/config in / ([#1098](https://github.com/openai/openai-go/issues/1098)) ([e8374d1](https://github.com/openai/openai-go/commit/e8374d15a84e0226d8b09bacb8aaf8f462f18dd8))
+* **deps:** bump the codeql group across 1 directory with 2 updates ([#1099](https://github.com/openai/openai-go/issues/1099)) ([a97ac6d](https://github.com/openai/openai-go/commit/a97ac6da31ee0ab4f0e34401acbc5c95dc94a1db))
+
+## [3.88.0](https://github.com/openai/openai-go/compare/v3.87.0...v3.88.0) (2026-10-26)
+
+
+### Features
+
+* **api:** add gpt-6.1-terra model identifier ([#1157](https://github.com/openai/openai-go/issues/1157)) ([b5e1cc9](https://github.com/openai/openai-go/commit/b5e1cc96c39635df1e227f78fc96bee6870a2f91))
+
+## [3.87.0](https://github.com/openai/openai-go/compare/v3.86.0...v3.87.0) (2026-10-23)
+
+
+### Features
+
+* **api:** add delegation controls and prompt cache lifetimes ([#1150](https://github.com/openai/openai-go/issues/1150)) ([cd6966a](https://github.com/openai/openai-go/commit/cd6966a97b40d526b221692cbb75e5a01bb9035d))
+
+## [3.86.0](https://github.com/openai/openai-go/compare/v3.85.1...v3.86.0) (2026-10-23)
+
+
+### Features
+
+* **api: Breaking change in a minor release.** Decisions and Live question `Instructions` fields now use typed unions to support a string or a list of text, image, or JSON parts. Existing Go code that assigns a string directly, such as `Instructions: "check"`, no longer compiles; wrap it in the field’s union type, for example `Instructions: openai.DecisionNewParamsQuestionPredicateInstructionsUnion{OfString: openai.String("check")}`. For Live responses, check `question.Instructions.JSON.OfString.Valid()` before reading `question.Instructions.OfString`, and handle `question.Instructions.OfArrayOfDecisionQuestionInputPartUnion` for the list case. Decisions request inputs also support additional message roles and tool-history items; update code that assumes it knows every input type. String instructions remain supported through the union, and the existing `DecisionInputMessageParam` user-message input form still works. ([#1147](https://github.com/openai/openai-go/issues/1147)) ([bc63762](https://github.com/openai/openai-go/commit/bc637624ce75c29e552db07442edb78fa566011e))
+
+
+### Chores
+
+* align generated SDK maintenance tooling ([#1146](https://github.com/openai/openai-go/issues/1146)) ([bcb69a7](https://github.com/openai/openai-go/commit/bcb69a7bf7fdd8f076c8742641fe7d9f02e9ab72))
+
+## [3.85.1](https://github.com/openai/openai-go/compare/v3.85.0...v3.85.1) (2026-10-22)
+
+
+### Bug Fixes
+
+* **api:** respect each WebSocket authentication attempt timeout ([#1142](https://github.com/openai/openai-go/issues/1142)) ([e7c9fe9](https://github.com/openai/openai-go/commit/e7c9fe9595780b45298225e3a85462edbbdaab22))
+
+
+### Chores
+
+* **api:** clarify service-account API key deletion ([#1144](https://github.com/openai/openai-go/issues/1144)) ([58b1902](https://github.com/openai/openai-go/commit/58b190261dec4832b73113b656229344255119bf))
+
+## [3.85.0](https://github.com/openai/openai-go/compare/v3.84.1...v3.85.0) (2026-10-21)
+
+
+### Features
+
+* add Vertex AI support for the Responses API ([#1138](https://github.com/openai/openai-go/issues/1138)) ([7f77340](https://github.com/openai/openai-go/commit/7f7734023a39856d71e11e0322a072ae85044078))
+
+## [3.84.1](https://github.com/openai/openai-go/compare/v3.84.0...v3.84.1) (2026-10-21)
+
+
+### Bug Fixes
+
+* **auth:** avoid a race in X.509 HTTP/2 transport revalidation ([#1128](https://github.com/openai/openai-go/issues/1128)) ([61e5e17](https://github.com/openai/openai-go/commit/61e5e171f8b9838bade695bbf262c41e28e808f5))
+* **responses:** release failed WebSocket restoration on unwind ([#1120](https://github.com/openai/openai-go/issues/1120)) ([bd4c06f](https://github.com/openai/openai-go/commit/bd4c06ffaefa6967e3dd9b1dac0deeef77131e21))
+
+
+### Chores
+
+* **api:** clarify cache-write token totals ([#1134](https://github.com/openai/openai-go/issues/1134)) ([75abc91](https://github.com/openai/openai-go/commit/75abc91b3bc466a5934f28f1969f5e9bf66c6845))
+* **api:** maintain voice consent compatibility ([#1136](https://github.com/openai/openai-go/issues/1136)) ([bffdaf6](https://github.com/openai/openai-go/commit/bffdaf67ccb8accbba244a07ab5de01e3ff4a03d))
+
+## [3.84.0](https://github.com/openai/openai-go/compare/v3.83.0...v3.84.0) (2026-10-21)
+
+
+### Features
+
+* **api:** add custom voice consent management ([#1133](https://github.com/openai/openai-go/issues/1133)) ([d012874](https://github.com/openai/openai-go/commit/d012874ef5cfbe3d6fcbeca58c3b97a9df814b48))
+
+
+### Bug Fixes
+
+* **api:** preserve decoded request body fields ([#1131](https://github.com/openai/openai-go/issues/1131)) ([80fc344](https://github.com/openai/openai-go/commit/80fc3440b34fba495ffc5a0778308689171bac30))
+* **auth:** honor shared issuer retry delay before takeover ([#1130](https://github.com/openai/openai-go/issues/1130)) ([194d75f](https://github.com/openai/openai-go/commit/194d75f497de01db61b6165bc4e77594fa9f9b8e))
+* **auth:** retry invalidated bearer followers immediately ([#1132](https://github.com/openai/openai-go/issues/1132)) ([dd6cda6](https://github.com/openai/openai-go/commit/dd6cda617fd51316a58b3967e9bb8f111d92547e))
+* **responses:** preserve network policy parameter alias ([#1126](https://github.com/openai/openai-go/issues/1126)) ([6eebb4d](https://github.com/openai/openai-go/commit/6eebb4dbfb916aec67361cfa77a3577ba044562d))
+
+## [3.83.0](https://github.com/openai/openai-go/compare/v3.82.0...v3.83.0) (2026-10-20)
+
+
+### Features
+
+* **api:** add 30-minute cache-write usage counts ([#1103](https://github.com/openai/openai-go/issues/1103)) ([132dcbe](https://github.com/openai/openai-go/commit/132dcbe34f72db141db294291313ba172fc33588))
+* **api:** add compaction trigger IDs ([#1115](https://github.com/openai/openai-go/issues/1115)) ([252236f](https://github.com/openai/openai-go/commit/252236fb06bc38778de9acdad79ef0a54e9f1de5))
+* **api:** add raw WebSocket helpers and clarify key updates ([#1119](https://github.com/openai/openai-go/issues/1119)) ([0427f24](https://github.com/openai/openai-go/commit/0427f24e5b03928754f6eaa6beab24119cd65c55))
+
+
+### Bug Fixes
+
+* decode base64 embedding vectors ([#1123](https://github.com/openai/openai-go/issues/1123)) ([55a8cc5](https://github.com/openai/openai-go/commit/55a8cc5c532f8477ab7dd06b4ea6cfd0253faae1))
+* preserve issuer retry and agent event contracts ([#1124](https://github.com/openai/openai-go/issues/1124)) ([e1539de](https://github.com/openai/openai-go/commit/e1539de10b87085fd0cf0b5cc770e6063a8ee134))
+* **realtime:** return terminal receive errors before transport cleanup ([#1113](https://github.com/openai/openai-go/issues/1113)) ([ab4977a](https://github.com/openai/openai-go/commit/ab4977a0c2a3ab8f1918dcd8f6cd50ad0a7e60bb))
+* recognize null collection sentinels passed through interfaces ([#1112](https://github.com/openai/openai-go/issues/1112)) ([9121982](https://github.com/openai/openai-go/commit/912198274e8f581e404156788c7b814f77dde920))
+* release Translation send admission if encoding panics ([#1116](https://github.com/openai/openai-go/issues/1116)) ([9f7592c](https://github.com/openai/openai-go/commit/9f7592c85099945585ca34650decb033357fa16a))
+
+
+### Chores
+
+* restore generated budget checker comment ([#1110](https://github.com/openai/openai-go/issues/1110)) ([29e58b9](https://github.com/openai/openai-go/commit/29e58b96ad6762f8ea5e798bdb485e543543b90c))
+
+
+### Documentation
+
+* plan zero mixed Castiron customizations ([#1106](https://github.com/openai/openai-go/issues/1106)) ([85be4f5](https://github.com/openai/openai-go/commit/85be4f59921fc04b44beb2c767ccfde5fad89bde))
+* track transition progress and shared-auth compatibility ([#1111](https://github.com/openai/openai-go/issues/1111)) ([997ec91](https://github.com/openai/openai-go/commit/997ec9134e48b89ac66d503f195eff28730e295f))
+
+
+### Refactors
+
+* keep vector store batch helpers handwritten ([#1107](https://github.com/openai/openai-go/issues/1107)) ([b5e9da2](https://github.com/openai/openai-go/commit/b5e9da2a994a8e2007863d906bf3d2642a4f4a37))
+* move handwritten response and video helpers out of generated files ([#1105](https://github.com/openai/openai-go/issues/1105)) ([d1a720d](https://github.com/openai/openai-go/commit/d1a720d84da12a6855a42e9e9ae9cf5f034a541f))
+* move vector store file wrappers into handwritten helpers ([#1104](https://github.com/openai/openai-go/issues/1104)) ([4520c2d](https://github.com/openai/openai-go/commit/4520c2dac8cbb2b0a6f94d559d34b10bb83019fa))
+
 ## [3.82.0](https://github.com/openai/openai-go/compare/v3.81.0...v3.82.0) (2026-10-18)
 
 

@@ -6,7 +6,7 @@ requests functions. The handlers stay local; define the tools in `Agent.Tools`.
 ```go
 stream := client.Beta.Agents.Sessions.NewStreaming(ctx, openai.BetaAgentSessionNewParams{
     Agent: openai.BetaAgentSessionNewParamsAgent{
-        Model: openai.String("gpt-6-astra"),
+        Model: openai.String("gpt-6.2-sol"),
         Tools: []openai.AgentToolParamUnion{
             openai.AgentToolParamOfParamFunction("Look up an item", "lookup", map[string]any{
                 "type": "object",

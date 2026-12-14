@@ -8,9 +8,9 @@ import (
 	"os"
 	"testing"
 
-	"github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/internal/testutil"
-	"github.com/openai/openai-go/v3/option"
+	"github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/internal/testutil"
+	"github.com/openai/openai-go/v4/option"
 )
 
 func TestBetaResponseInputTokenCountWithOptionalParams(t *testing.T) {
@@ -28,6 +28,9 @@ func TestBetaResponseInputTokenCountWithOptionalParams(t *testing.T) {
 		option.WithAdminAPIKey("My Admin API Key"),
 	)
 	_, err := client.Beta.Responses.InputTokens.Count(context.TODO(), openai.BetaResponseInputTokenCountParams{
+		AccessPrograms: openai.BetaResponseInputTokenCountParamsAccessPrograms{
+			Cyber: "standard",
+		},
 		Conversation: openai.BetaResponseInputTokenCountParamsConversationUnion{
 			OfString: openai.String("string"),
 		},
@@ -40,8 +43,13 @@ func TestBetaResponseInputTokenCountWithOptionalParams(t *testing.T) {
 		Personality:        openai.BetaResponseInputTokenCountParamsPersonalityFriendly,
 		PreviousResponseID: openai.String("resp_123"),
 		Reasoning: openai.BetaResponseInputTokenCountParamsReasoning{
-			Context:         "auto",
-			Effort:          "none",
+			Context: "auto",
+			Effort:  "none",
+			Experimental: openai.BetaResponseInputTokenCountParamsReasoningExperimental{
+				Persistent: openai.BetaResponseInputTokenCountParamsReasoningExperimentalPersistent{
+					Deadline: "24h",
+				},
+			},
 			GenerateSummary: "auto",
 			Mode:            "standard",
 			Summary:         "auto",

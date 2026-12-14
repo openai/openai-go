@@ -12,16 +12,16 @@ import (
 	"net/url"
 	"slices"
 
-	"github.com/openai/openai-go/v3/internal/apijson"
-	"github.com/openai/openai-go/v3/internal/apiquery"
-	"github.com/openai/openai-go/v3/internal/paramutil"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/packages/respjson"
-	"github.com/openai/openai-go/v3/packages/ssestream"
-	"github.com/openai/openai-go/v3/shared"
-	"github.com/openai/openai-go/v3/shared/constant"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/apiquery"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/packages/respjson"
+	"github.com/openai/openai-go/v4/packages/ssestream"
+	"github.com/openai/openai-go/v4/shared"
+	"github.com/openai/openai-go/v4/shared/constant"
+	"github.com/tidwall/gjson"
 )
 
 // Create and manage model responses.
@@ -223,6 +223,53 @@ func (r *ApplyPatchToolParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+type ClockTool struct {
+	// The tool type. Always `clock`.
+	Type constant.Clock `json:"type" default:"clock"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ClockTool) RawJSON() string { return r.JSON.raw }
+func (r *ClockTool) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this ClockTool to a ClockToolParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// ClockToolParam.Overrides()
+func (r ClockTool) ToParam() ClockToolParam {
+	return param.Override[ClockToolParam](json.RawMessage(r.RawJSON()))
+}
+
+func NewClockToolParam() ClockToolParam {
+	return ClockToolParam{
+		Type: "clock",
+	}
+}
+
+// This struct has a constant value, construct it with [NewClockToolParam].
+type ClockToolParam struct {
+	// The tool type. Always `clock`.
+	Type constant.Clock `json:"type" default:"clock"`
+	paramObj
+}
+
+func (r ClockToolParam) MarshalJSON() (data []byte, err error) {
+	type shadow ClockToolParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ClockToolParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 type CompactedResponse struct {
 	// The unique identifier for the compacted response.
 	ID string `json:"id" api:"required"`
@@ -230,27 +277,55 @@ type CompactedResponse struct {
 	CreatedAt int64 `json:"created_at" api:"required" format:"unixtime"`
 	// The object type. Always `response.compaction`.
 	Object constant.ResponseCompaction `json:"object" default:"response.compaction"`
-	// The compacted list of output items. This is a list of all user messages,
-	// followed by a single compaction item.
-	Output []ResponseOutputItemUnion `json:"output" api:"required"`
+	// The compacted history can include retained messages, tool calls, other output
+	// items, and compaction records. To continue the conversation, pass the entire
+	// array as input in its original order.
+	Output []ResponseItemUnion `json:"output" api:"required"`
 	// Token accounting for the compaction pass, including cached, reasoning, and total
 	// tokens.
-	Usage ResponseUsage `json:"usage" api:"required"`
+	Usage ResponseUsage          `json:"usage" api:"required"`
+	Image CompactedResponseImage `json:"image"`
+	// A stable identifier that was used for safety monitoring and abuse detection.
+	SafetyIdentifier string `json:"safety_identifier" api:"nullable"`
+	// The service tier used for compaction, when reported.
+	ServiceTier string `json:"service_tier"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		ID          respjson.Field
-		CreatedAt   respjson.Field
-		Object      respjson.Field
-		Output      respjson.Field
-		Usage       respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		ID               respjson.Field
+		CreatedAt        respjson.Field
+		Object           respjson.Field
+		Output           respjson.Field
+		Usage            respjson.Field
+		Image            respjson.Field
+		SafetyIdentifier respjson.Field
+		ServiceTier      respjson.Field
+		ExtraFields      map[string]respjson.Field
+		raw              string
 	} `json:"-"`
 }
 
 // Returns the unmodified JSON received from the API
 func (r CompactedResponse) RawJSON() string { return r.JSON.raw }
 func (r *CompactedResponse) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type CompactedResponseImage struct {
+	// Effective image context optimization policy.
+	//
+	// Any of "enabled", "disabled".
+	ContextCompression string `json:"context_compression" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ContextCompression respjson.Field
+		ExtraFields        map[string]respjson.Field
+		raw                string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r CompactedResponseImage) RawJSON() string { return r.JSON.raw }
+func (r *CompactedResponseImage) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -1280,7 +1355,10 @@ type ContainerAuto struct {
 	MemoryLimit ContainerAutoMemoryLimit `json:"memory_limit" api:"nullable"`
 	// Network access policy for the container.
 	NetworkPolicy ContainerAutoNetworkPolicyUnion `json:"network_policy"`
-	// An optional list of skills referenced by id or inline data.
+	// An optional list of skills referenced by id or inline data. Across all inline
+	// skills in this list, decoded ZIP data must total at most 50 MiB and Base64 text
+	// must total at most 70,254,592 characters, including line breaks. Skill
+	// references do not count toward these limits.
 	Skills []ContainerAutoSkillUnion `json:"skills"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -1470,7 +1548,10 @@ type ContainerAutoParam struct {
 	FileIDs []string `json:"file_ids,omitzero"`
 	// Network access policy for the container.
 	NetworkPolicy ContainerAutoNetworkPolicyUnionParam `json:"network_policy,omitzero"`
-	// An optional list of skills referenced by id or inline data.
+	// An optional list of skills referenced by id or inline data. Across all inline
+	// skills in this list, decoded ZIP data must total at most 50 MiB and Base64 text
+	// must total at most 70,254,592 characters, including line breaks. Skill
+	// references do not count toward these limits.
 	Skills []ContainerAutoSkillUnionParam `json:"skills,omitzero"`
 	// Automatically creates a container for this request
 	//
@@ -1905,7 +1986,7 @@ func (r *CustomToolParam) UnmarshalJSON(data []byte) error {
 // `assistant` role are presumed to have been generated by the model in previous
 // interactions.
 type EasyInputMessage struct {
-	// Text, image, or audio input to the model, used to generate a response. Can also
+	// Text, image, or file input to the model, used to generate a response. Can also
 	// contain previous assistant responses.
 	Content EasyInputMessageContentUnion `json:"content" api:"required"`
 	// The role of the message input. One of `user`, `assistant`, `system`, or
@@ -2024,7 +2105,7 @@ const (
 //
 // The properties Content, Role are required.
 type EasyInputMessageParam struct {
-	// Text, image, or audio input to the model, used to generate a response. Can also
+	// Text, image, or file input to the model, used to generate a response. Can also
 	// contain previous assistant responses.
 	Content EasyInputMessageContentUnionParam `json:"content,omitzero" api:"required"`
 	// The role of the message input. One of `user`, `assistant`, `system`, or
@@ -2764,7 +2845,7 @@ type InlineSkillParam struct {
 	// The name of the skill.
 	Name string `json:"name" api:"required"`
 	// Inline skill payload
-	Source InlineSkillSourceParam `json:"source,omitzero" api:"required"`
+	Source InlineSkillSourceParam `json:"source" api:"required"`
 	// Defines an inline skill for this request.
 	//
 	// This field can be elided, and will marshal its zero value as "inline".
@@ -3582,15 +3663,14 @@ type Response struct {
 	// swap out system (or developer) messages in new responses.
 	Instructions ResponseInstructionsUnion `json:"instructions" api:"required"`
 	// Set of 16 key-value pairs that can be attached to an object. This can be useful
-	// for storing additional information about the object in a structured format, and
-	// querying for objects via API or the dashboard.
+	// for storing additional information about the object in a structured format.
 	//
 	// Keys are strings with a maximum length of 64 characters. Values are strings with
 	// a maximum length of 512 characters.
 	Metadata shared.Metadata `json:"metadata" api:"required"`
-	// Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide
-	// range of models with different capabilities, performance characteristics, and
-	// price points. Refer to the
+	// Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
+	// wide range of models with different capabilities, performance characteristics,
+	// and price points. Refer to the
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
 	Model shared.ResponsesModel `json:"model" api:"required"`
@@ -3651,6 +3731,9 @@ type Response struct {
 	// The conversation that this response belonged to. Input items and output items
 	// from this response were automatically added to this conversation.
 	Conversation ResponseConversation `json:"conversation" api:"nullable"`
+	Image        ResponseImage        `json:"image"`
+	// Reasoning inputs withheld from the model, in input order.
+	InputTransformations []ResponseInputTransformation `json:"input_transformations"`
 	// An upper bound for the number of tokens that can be generated for a response,
 	// including visible output tokens and
 	// [reasoning tokens](https://developers.openai.com/api/docs/guides/reasoning).
@@ -3669,7 +3752,12 @@ type Response struct {
 	// Cannot be used in conjunction with `conversation`.
 	PreviousResponseID string `json:"previous_response_id" api:"nullable"`
 	// Reference to a prompt template and its variables.
-	// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+	//
+	// This field is deprecated in favor of
+	// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+	// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
+	//
+	// Deprecated: deprecated
 	Prompt ResponsePrompt `json:"prompt" api:"nullable"`
 	// Prompt cache diagnostics requested for this response.
 	PromptCacheDiagnostics ResponsePromptCacheDiagnosticsUnion `json:"prompt_cache_diagnostics"`
@@ -3753,6 +3841,19 @@ type Response struct {
 	//   - [Text inputs and outputs](https://developers.openai.com/api/docs/guides/text)
 	//   - [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs)
 	Text ResponseTextConfig `json:"text"`
+	// Usage reported by hosted tools, separate from base model `usage`. The field can
+	// be omitted when tool usage is unavailable. When present, tool families with no
+	// recorded usage have zero counts.
+	//
+	// `image_gen` sums available token counts across image generation calls. Calls
+	// with missing or incomplete usage records may be skipped. Output token details
+	// and cached input counts can be omitted. An omitted cache count means cache usage
+	// is unknown.
+	//
+	// `web_search.num_requests` counts billable searches. Discounted searches and
+	// actions such as opening a page are excluded. Use billing records to reconcile
+	// final charges.
+	ToolUsage ResponseToolUsage `json:"tool_usage"`
 	// An integer between 0 and 20 specifying the maximum number of most likely tokens
 	// to return at each token position, each with an associated log probability. In
 	// some cases, the number of returned tokens may be fewer than requested.
@@ -3761,7 +3862,9 @@ type Response struct {
 	//
 	//   - `auto`: If the input to this Response exceeds the model's context window size,
 	//     the model will truncate the response to fit the context window by dropping
-	//     items from the beginning of the conversation.
+	//     items from the beginning of the conversation. On some models, trimming can
+	//     begin earlier because the API subtracts the model's maximum output allowance
+	//     from its input limit, even if you set a lower `max_output_tokens`.
 	//   - `disabled` (default): If the input size will exceed the context window size
 	//     for a model, the request will fail with a 400 error.
 	//
@@ -3798,6 +3901,8 @@ type Response struct {
 		Background             respjson.Field
 		CompletedAt            respjson.Field
 		Conversation           respjson.Field
+		Image                  respjson.Field
+		InputTransformations   respjson.Field
 		MaxOutputTokens        respjson.Field
 		MaxToolCalls           respjson.Field
 		Moderation             respjson.Field
@@ -3812,6 +3917,7 @@ type Response struct {
 		ServiceTier            respjson.Field
 		Status                 respjson.Field
 		Text                   respjson.Field
+		ToolUsage              respjson.Field
 		TopLogprobs            respjson.Field
 		Truncation             respjson.Field
 		Usage                  respjson.Field
@@ -3819,10 +3925,6 @@ type Response struct {
 		ExtraFields            map[string]respjson.Field
 		raw                    string
 	} `json:"-"`
-}
-
-func (r Response) OutputText() string {
-	return responseOutputText(r)
 }
 
 // Returns the unmodified JSON received from the API
@@ -3856,7 +3958,8 @@ type ResponseIncompleteDetails struct {
 	// at a safe output boundary after a WebSocket `response.steer` event. The server
 	// can then create a successor response automatically with the queued input.
 	//
-	// Any of "max_output_tokens", "max_messages", "content_filter", "steered".
+	// Any of "max_output_tokens", "max_messages", "content_filter", "steered",
+	// "reasoning_deadline_exceeded".
 	Reason string `json:"reason"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -4027,6 +4130,50 @@ type ResponseConversation struct {
 // Returns the unmodified JSON received from the API
 func (r ResponseConversation) RawJSON() string { return r.JSON.raw }
 func (r *ResponseConversation) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ResponseImage struct {
+	// Effective image context optimization policy.
+	//
+	// Any of "enabled", "disabled".
+	ContextCompression string `json:"context_compression" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ContextCompression respjson.Field
+		ExtraFields        map[string]respjson.Field
+		raw                string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseImage) RawJSON() string { return r.JSON.raw }
+func (r *ResponseImage) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ResponseInputTransformation struct {
+	// The original reasoning item ID.
+	ID     string           `json:"id" api:"required"`
+	Action constant.Removed `json:"action" default:"removed"`
+	// Any of "organization_mismatch", "end_user_mismatch", "model_mismatch",
+	// "prefix_mismatch", "turn_boundary".
+	Reason string             `json:"reason" api:"required"`
+	Type   constant.Reasoning `json:"type" default:"reasoning"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID          respjson.Field
+		Action      respjson.Field
+		Reason      respjson.Field
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseInputTransformation) RawJSON() string { return r.JSON.raw }
+func (r *ResponseInputTransformation) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -4512,7 +4659,7 @@ type ResponsePromptCacheOptions struct {
 	Mode string `json:"mode" api:"required"`
 	// The minimum lifetime applied to each cache breakpoint.
 	//
-	// Any of "30m".
+	// Any of "30m", "12h".
 	Ttl string `json:"ttl" api:"required"`
 	// The response ID supplied as the prompt cache diagnostics comparison.
 	ComparisonResponseID string `json:"comparison_response_id" api:"nullable"`
@@ -4594,11 +4741,157 @@ const (
 	ResponseServiceTierUltrafast ResponseServiceTier = "ultrafast"
 )
 
+// Usage reported by hosted tools, separate from base model `usage`. The field can
+// be omitted when tool usage is unavailable. When present, tool families with no
+// recorded usage have zero counts.
+//
+// `image_gen` sums available token counts across image generation calls. Calls
+// with missing or incomplete usage records may be skipped. Output token details
+// and cached input counts can be omitted. An omitted cache count means cache usage
+// is unknown.
+//
+// `web_search.num_requests` counts billable searches. Discounted searches and
+// actions such as opening a page are excluded. Use billing records to reconcile
+// final charges.
+type ResponseToolUsage struct {
+	// Aggregated usage statistics for image generation tool calls.
+	ImageGen ResponseToolUsageImageGen `json:"image_gen" api:"required"`
+	// Aggregated billable usage statistics for web search tool calls.
+	WebSearch ResponseToolUsageWebSearch `json:"web_search" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ImageGen    respjson.Field
+		WebSearch   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseToolUsage) RawJSON() string { return r.JSON.raw }
+func (r *ResponseToolUsage) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Aggregated usage statistics for image generation tool calls.
+type ResponseToolUsageImageGen struct {
+	// The number of tokens (images and text) in the input prompt.
+	InputTokens int64 `json:"input_tokens" api:"required"`
+	// The input tokens detailed information for the image generation.
+	InputTokensDetails ResponseToolUsageImageGenInputTokensDetails `json:"input_tokens_details" api:"required"`
+	// The number of output tokens generated by the model.
+	OutputTokens int64 `json:"output_tokens" api:"required"`
+	// The total number of tokens (images and text) used for the image generation.
+	TotalTokens         int64                                        `json:"total_tokens" api:"required"`
+	CachedTokens        int64                                        `json:"cached_tokens"`
+	CachedTokensDetails ResponseToolUsageImageGenCachedTokensDetails `json:"cached_tokens_details"`
+	// The output token details for the image generation.
+	OutputTokensDetails ResponseToolUsageImageGenOutputTokensDetails `json:"output_tokens_details"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		InputTokens         respjson.Field
+		InputTokensDetails  respjson.Field
+		OutputTokens        respjson.Field
+		TotalTokens         respjson.Field
+		CachedTokens        respjson.Field
+		CachedTokensDetails respjson.Field
+		OutputTokensDetails respjson.Field
+		ExtraFields         map[string]respjson.Field
+		raw                 string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseToolUsageImageGen) RawJSON() string { return r.JSON.raw }
+func (r *ResponseToolUsageImageGen) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The input tokens detailed information for the image generation.
+type ResponseToolUsageImageGenInputTokensDetails struct {
+	// The number of image tokens in the input prompt.
+	ImageTokens int64 `json:"image_tokens" api:"required"`
+	// The number of text tokens in the input prompt.
+	TextTokens int64 `json:"text_tokens" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ImageTokens respjson.Field
+		TextTokens  respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseToolUsageImageGenInputTokensDetails) RawJSON() string { return r.JSON.raw }
+func (r *ResponseToolUsageImageGenInputTokensDetails) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ResponseToolUsageImageGenCachedTokensDetails struct {
+	CachedImageTokens int64 `json:"cached_image_tokens" api:"required"`
+	CachedTextTokens  int64 `json:"cached_text_tokens" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		CachedImageTokens respjson.Field
+		CachedTextTokens  respjson.Field
+		ExtraFields       map[string]respjson.Field
+		raw               string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseToolUsageImageGenCachedTokensDetails) RawJSON() string { return r.JSON.raw }
+func (r *ResponseToolUsageImageGenCachedTokensDetails) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The output token details for the image generation.
+type ResponseToolUsageImageGenOutputTokensDetails struct {
+	// The number of image output tokens generated by the model.
+	ImageTokens int64 `json:"image_tokens" api:"required"`
+	// The number of text output tokens generated by the model.
+	TextTokens int64 `json:"text_tokens" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ImageTokens respjson.Field
+		TextTokens  respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseToolUsageImageGenOutputTokensDetails) RawJSON() string { return r.JSON.raw }
+func (r *ResponseToolUsageImageGenOutputTokensDetails) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Aggregated billable usage statistics for web search tool calls.
+type ResponseToolUsageWebSearch struct {
+	// The number of billable web search requests issued.
+	NumRequests int64 `json:"num_requests" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		NumRequests respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseToolUsageWebSearch) RawJSON() string { return r.JSON.raw }
+func (r *ResponseToolUsageWebSearch) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // The truncation strategy to use for the model response.
 //
 //   - `auto`: If the input to this Response exceeds the model's context window size,
 //     the model will truncate the response to fit the context window by dropping
-//     items from the beginning of the conversation.
+//     items from the beginning of the conversation. On some models, trimming can
+//     begin earlier because the API subtracts the model's maximum output allowance
+//     from its input limit, even if you set a lower `max_output_tokens`.
 //   - `disabled` (default): If the input size will exceed the context window size
 //     for a model, the request will fail with a 400 error.
 type ResponseTruncation string
@@ -5141,6 +5434,141 @@ type ResponseAudioTranscriptDoneEvent struct {
 // Returns the unmodified JSON received from the API
 func (r ResponseAudioTranscriptDoneEvent) RawJSON() string { return r.JSON.raw }
 func (r *ResponseAudioTranscriptDoneEvent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A video the client reads locally.
+//
+// The properties Execution, Type, VideoID are required.
+type ResponseClientVideoReferenceParam struct {
+	// The client video ID, 1 to 64 UTF-8 bytes.
+	VideoID string `json:"video_id" api:"required"`
+	// Marks the end of the prompt prefix through this reference, before any reads.
+	PromptCacheBreakpoint ResponseClientVideoReferencePromptCacheBreakpointParam `json:"prompt_cache_breakpoint,omitzero"`
+	// This field can be elided, and will marshal its zero value as "client".
+	Execution constant.Client `json:"execution" default:"client"`
+	// This field can be elided, and will marshal its zero value as
+	// "input_video_reference".
+	Type constant.InputVideoReference `json:"type" default:"input_video_reference"`
+	paramObj
+}
+
+func (r ResponseClientVideoReferenceParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseClientVideoReferenceParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseClientVideoReferenceParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Marks the end of the prompt prefix through this reference, before any reads.
+//
+// The property Mode is required.
+type ResponseClientVideoReferencePromptCacheBreakpointParam struct {
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl,omitzero"`
+	// The breakpoint mode. Always `explicit`.
+	//
+	// This field can be elided, and will marshal its zero value as "explicit".
+	Mode constant.Explicit `json:"mode" default:"explicit"`
+	paramObj
+}
+
+func (r ResponseClientVideoReferencePromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseClientVideoReferencePromptCacheBreakpointParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseClientVideoReferencePromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[ResponseClientVideoReferencePromptCacheBreakpointParam](
+		"ttl", "30m", "12h",
+	)
+}
+
+// A call to the hosted clock. The server provides the result automatically.
+type ResponseClockCall struct {
+	ID     string             `json:"id" api:"required"`
+	CallID string             `json:"call_id" api:"required"`
+	Type   constant.ClockCall `json:"type" default:"clock_call"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID          respjson.Field
+		CallID      respjson.Field
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseClockCall) RawJSON() string { return r.JSON.raw }
+func (r *ResponseClockCall) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The UTC time returned by the hosted clock for the matching `call_id`.
+type ResponseClockCallOutput struct {
+	ID     string `json:"id" api:"required"`
+	CallID string `json:"call_id" api:"required"`
+	// RFC 3339 timestamp in UTC.
+	Output string                   `json:"output" api:"required"`
+	Type   constant.ClockCallOutput `json:"type" default:"clock_call_output"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID          respjson.Field
+		CallID      respjson.Field
+		Output      respjson.Field
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseClockCallOutput) RawJSON() string { return r.JSON.raw }
+func (r *ResponseClockCallOutput) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The properties ID, CallID, Output, Type are required.
+type ResponseClockCallOutputParam struct {
+	ID     string `json:"id" api:"required"`
+	CallID string `json:"call_id" api:"required"`
+	// RFC 3339 timestamp in UTC.
+	Output string `json:"output" api:"required"`
+	// This field can be elided, and will marshal its zero value as
+	// "clock_call_output".
+	Type constant.ClockCallOutput `json:"type" default:"clock_call_output"`
+	paramObj
+}
+
+func (r ResponseClockCallOutputParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseClockCallOutputParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseClockCallOutputParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The properties ID, CallID, Type are required.
+type ResponseClockCallParam struct {
+	ID     string `json:"id" api:"required"`
+	CallID string `json:"call_id" api:"required"`
+	// This field can be elided, and will marshal its zero value as "clock_call".
+	Type constant.ClockCall `json:"type" default:"clock_call"`
+	paramObj
+}
+
+func (r ResponseClockCallParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseClockCallParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseClockCallParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -6879,8 +7307,8 @@ func (r *ResponseComputerToolCallOutputScreenshotParam) UnmarshalJSON(data []byt
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// A configuration update that applies to subsequent responses until it is replaced
-// by another configuration update.
+// A configuration update for subsequent responses. Each setting stays in effect
+// until a later update replaces that setting.
 type ResponseConfigurationUpdateItem struct {
 	// The unique ID of the configuration update item.
 	ID string `json:"id" api:"required"`
@@ -6888,11 +7316,14 @@ type ResponseConfigurationUpdateItem struct {
 	Type constant.ConfigurationUpdate `json:"type" default:"configuration_update"`
 	// The reasoning configuration applied by this update.
 	Reasoning ResponseConfigurationUpdateItemReasoning `json:"reasoning"`
+	// The text output configuration for subsequent responses.
+	Text ResponseConfigurationUpdateItemText `json:"text"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID          respjson.Field
 		Type        respjson.Field
 		Reasoning   respjson.Field
+		Text        respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -6912,12 +7343,14 @@ type ResponseConfigurationUpdateItemReasoning struct {
 	// update replaces it.
 	//
 	// Any of "none", "minimal", "low", "medium", "high", "xhigh", "max".
-	Effort shared.ReasoningEffort `json:"effort" api:"nullable"`
+	Effort       shared.ReasoningEffort                               `json:"effort" api:"nullable"`
+	Experimental ResponseConfigurationUpdateItemReasoningExperimental `json:"experimental"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Effort      respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		Effort       respjson.Field
+		Experimental respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
 	} `json:"-"`
 }
 
@@ -6927,21 +7360,153 @@ func (r *ResponseConfigurationUpdateItemReasoning) UnmarshalJSON(data []byte) er
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// An update to the conversation's response configuration. The configuration
-// remains in effect for subsequent responses until it is replaced by another
-// configuration update.
+type ResponseConfigurationUpdateItemReasoningExperimental struct {
+	// The active deadline setting is `"24h"`. The latest `reasoning_deadline` item in
+	// the conversation gives the exact UTC cutoff.
+	Persistent ResponseConfigurationUpdateItemReasoningExperimentalPersistent `json:"persistent" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Persistent  respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseConfigurationUpdateItemReasoningExperimental) RawJSON() string { return r.JSON.raw }
+func (r *ResponseConfigurationUpdateItemReasoningExperimental) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The active deadline setting is `"24h"`. The latest `reasoning_deadline` item in
+// the conversation gives the exact UTC cutoff.
+type ResponseConfigurationUpdateItemReasoningExperimentalPersistent struct {
+	// Any of "24h".
+	Deadline string `json:"deadline" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Deadline    respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseConfigurationUpdateItemReasoningExperimentalPersistent) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ResponseConfigurationUpdateItemReasoningExperimentalPersistent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The text output configuration for subsequent responses.
+type ResponseConfigurationUpdateItemText struct {
+	// Use a JSON schema for structured output or text to return to plain text.
+	Format ResponseConfigurationUpdateItemTextFormatUnion `json:"format" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Format      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseConfigurationUpdateItemText) RawJSON() string { return r.JSON.raw }
+func (r *ResponseConfigurationUpdateItemText) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ResponseConfigurationUpdateItemTextFormatUnion contains all possible properties
+// and values from [shared.ResponseFormatText],
+// [ResponseFormatTextJSONSchemaConfig].
+//
+// Use the [ResponseConfigurationUpdateItemTextFormatUnion.AsAny] method to switch
+// on the variant.
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type ResponseConfigurationUpdateItemTextFormatUnion struct {
+	// Any of "text", "json_schema".
+	Type string `json:"type"`
+	// This field is from variant [ResponseFormatTextJSONSchemaConfig].
+	Name string `json:"name"`
+	// This field is from variant [ResponseFormatTextJSONSchemaConfig].
+	Schema map[string]any `json:"schema"`
+	// This field is from variant [ResponseFormatTextJSONSchemaConfig].
+	Description string `json:"description"`
+	// This field is from variant [ResponseFormatTextJSONSchemaConfig].
+	Strict bool `json:"strict"`
+	JSON   struct {
+		Type        respjson.Field
+		Name        respjson.Field
+		Schema      respjson.Field
+		Description respjson.Field
+		Strict      respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// anyResponseConfigurationUpdateItemTextFormat is implemented by each variant of
+// [ResponseConfigurationUpdateItemTextFormatUnion] to add type safety for the
+// return type of [ResponseConfigurationUpdateItemTextFormatUnion.AsAny]
+type anyResponseConfigurationUpdateItemTextFormat interface {
+	ImplResponseConfigurationUpdateItemTextFormatUnion()
+}
+
+func (ResponseFormatTextJSONSchemaConfig) ImplResponseConfigurationUpdateItemTextFormatUnion() {}
+
+// Use the following switch statement to find the correct variant
+//
+//	switch variant := ResponseConfigurationUpdateItemTextFormatUnion.AsAny().(type) {
+//	case shared.ResponseFormatText:
+//	case responses.ResponseFormatTextJSONSchemaConfig:
+//	default:
+//	  fmt.Errorf("no variant present")
+//	}
+func (u ResponseConfigurationUpdateItemTextFormatUnion) AsAny() anyResponseConfigurationUpdateItemTextFormat {
+	switch u.Type {
+	case "text":
+		return u.AsText()
+	case "json_schema":
+		return u.AsJSONSchema()
+	}
+	return nil
+}
+
+func (u ResponseConfigurationUpdateItemTextFormatUnion) AsText() (v shared.ResponseFormatText) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ResponseConfigurationUpdateItemTextFormatUnion) AsJSONSchema() (v ResponseFormatTextJSONSchemaConfig) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ResponseConfigurationUpdateItemTextFormatUnion) RawJSON() string { return u.JSON.raw }
+
+func (r *ResponseConfigurationUpdateItemTextFormatUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// An update to the conversation's response configuration. Supply reasoning, text,
+// or both. Each setting stays in effect until a later update replaces it.
 type ResponseConfigurationUpdateItemParamResp struct {
 	// The item type. Always `configuration_update`.
 	Type constant.ConfigurationUpdate `json:"type" default:"configuration_update"`
 	// The unique ID of the configuration update item.
 	ID string `json:"id" api:"nullable"`
-	// Updates to reasoning configuration. Only effort is supported.
+	// Update the reasoning settings.
 	Reasoning ResponseConfigurationUpdateItemParamReasoningResp `json:"reasoning"`
+	// The text output configuration for subsequent responses.
+	Text ResponseConfigurationUpdateItemParamTextResp `json:"text"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Type        respjson.Field
 		ID          respjson.Field
 		Reasoning   respjson.Field
+		Text        respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -6963,18 +7528,20 @@ func (r ResponseConfigurationUpdateItemParamResp) ToParam() ResponseConfiguratio
 	return param.Override[ResponseConfigurationUpdateItemParam](json.RawMessage(r.RawJSON()))
 }
 
-// Updates to reasoning configuration. Only effort is supported.
+// Update the reasoning settings.
 type ResponseConfigurationUpdateItemParamReasoningResp struct {
 	// The reasoning effort to use for subsequent responses until another configuration
 	// update replaces it.
 	//
 	// Any of "none", "minimal", "low", "medium", "high", "xhigh", "max".
-	Effort shared.ReasoningEffort `json:"effort" api:"nullable"`
+	Effort       shared.ReasoningEffort                                        `json:"effort" api:"nullable"`
+	Experimental ResponseConfigurationUpdateItemParamReasoningExperimentalResp `json:"experimental"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Effort      respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		Effort       respjson.Field
+		Experimental respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
 	} `json:"-"`
 }
 
@@ -6984,16 +7551,158 @@ func (r *ResponseConfigurationUpdateItemParamReasoningResp) UnmarshalJSON(data [
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// An update to the conversation's response configuration. The configuration
-// remains in effect for subsequent responses until it is replaced by another
-// configuration update.
+type ResponseConfigurationUpdateItemParamReasoningExperimentalResp struct {
+	// To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+	// tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+	// instructions keep the existing deadline. A new user turn after a final answer
+	// starts another 24 hours.
+	Persistent ResponseConfigurationUpdateItemParamReasoningExperimentalPersistentResp `json:"persistent"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Persistent  respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseConfigurationUpdateItemParamReasoningExperimentalResp) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ResponseConfigurationUpdateItemParamReasoningExperimentalResp) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+// tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+// instructions keep the existing deadline. A new user turn after a final answer
+// starts another 24 hours.
+type ResponseConfigurationUpdateItemParamReasoningExperimentalPersistentResp struct {
+	// Allow up to 24 hours for the turn, including time spent waiting for tools. The
+	// `reasoning_deadline` item records the exact UTC cutoff.
+	//
+	// Any of "24h".
+	Deadline string `json:"deadline" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Deadline    respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseConfigurationUpdateItemParamReasoningExperimentalPersistentResp) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ResponseConfigurationUpdateItemParamReasoningExperimentalPersistentResp) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The text output configuration for subsequent responses.
+type ResponseConfigurationUpdateItemParamTextResp struct {
+	// Use a JSON schema for structured output or text to return to plain text.
+	Format ResponseConfigurationUpdateItemParamTextFormatUnionResp `json:"format" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Format      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseConfigurationUpdateItemParamTextResp) RawJSON() string { return r.JSON.raw }
+func (r *ResponseConfigurationUpdateItemParamTextResp) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ResponseConfigurationUpdateItemParamTextFormatUnionResp contains all possible
+// properties and values from [shared.ResponseFormatText],
+// [ResponseFormatTextJSONSchemaConfig].
+//
+// Use the [ResponseConfigurationUpdateItemParamTextFormatUnionResp.AsAny] method
+// to switch on the variant.
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type ResponseConfigurationUpdateItemParamTextFormatUnionResp struct {
+	// Any of "text", "json_schema".
+	Type string `json:"type"`
+	// This field is from variant [ResponseFormatTextJSONSchemaConfig].
+	Name string `json:"name"`
+	// This field is from variant [ResponseFormatTextJSONSchemaConfig].
+	Schema map[string]any `json:"schema"`
+	// This field is from variant [ResponseFormatTextJSONSchemaConfig].
+	Description string `json:"description"`
+	// This field is from variant [ResponseFormatTextJSONSchemaConfig].
+	Strict bool `json:"strict"`
+	JSON   struct {
+		Type        respjson.Field
+		Name        respjson.Field
+		Schema      respjson.Field
+		Description respjson.Field
+		Strict      respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// anyResponseConfigurationUpdateItemParamTextFormatResp is implemented by each
+// variant of [ResponseConfigurationUpdateItemParamTextFormatUnionResp] to add type
+// safety for the return type of
+// [ResponseConfigurationUpdateItemParamTextFormatUnionResp.AsAny]
+type anyResponseConfigurationUpdateItemParamTextFormatResp interface {
+	ImplResponseConfigurationUpdateItemParamTextFormatUnionResp()
+}
+
+func (ResponseFormatTextJSONSchemaConfig) ImplResponseConfigurationUpdateItemParamTextFormatUnionResp() {
+}
+
+// Use the following switch statement to find the correct variant
+//
+//	switch variant := ResponseConfigurationUpdateItemParamTextFormatUnionResp.AsAny().(type) {
+//	case shared.ResponseFormatText:
+//	case responses.ResponseFormatTextJSONSchemaConfig:
+//	default:
+//	  fmt.Errorf("no variant present")
+//	}
+func (u ResponseConfigurationUpdateItemParamTextFormatUnionResp) AsAny() anyResponseConfigurationUpdateItemParamTextFormatResp {
+	switch u.Type {
+	case "text":
+		return u.AsText()
+	case "json_schema":
+		return u.AsJSONSchema()
+	}
+	return nil
+}
+
+func (u ResponseConfigurationUpdateItemParamTextFormatUnionResp) AsText() (v shared.ResponseFormatText) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ResponseConfigurationUpdateItemParamTextFormatUnionResp) AsJSONSchema() (v ResponseFormatTextJSONSchemaConfig) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ResponseConfigurationUpdateItemParamTextFormatUnionResp) RawJSON() string { return u.JSON.raw }
+
+func (r *ResponseConfigurationUpdateItemParamTextFormatUnionResp) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// An update to the conversation's response configuration. Supply reasoning, text,
+// or both. Each setting stays in effect until a later update replaces it.
 //
 // The property Type is required.
 type ResponseConfigurationUpdateItemParam struct {
 	// The unique ID of the configuration update item.
 	ID param.Opt[string] `json:"id,omitzero"`
-	// Updates to reasoning configuration. Only effort is supported.
+	// Update the reasoning settings.
 	Reasoning ResponseConfigurationUpdateItemParamReasoning `json:"reasoning,omitzero"`
+	// The text output configuration for subsequent responses.
+	Text ResponseConfigurationUpdateItemParamText `json:"text,omitzero"`
 	// The item type. Always `configuration_update`.
 	//
 	// This field can be elided, and will marshal its zero value as
@@ -7010,13 +7719,14 @@ func (r *ResponseConfigurationUpdateItemParam) UnmarshalJSON(data []byte) error 
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Updates to reasoning configuration. Only effort is supported.
+// Update the reasoning settings.
 type ResponseConfigurationUpdateItemParamReasoning struct {
 	// The reasoning effort to use for subsequent responses until another configuration
 	// update replaces it.
 	//
 	// Any of "none", "minimal", "low", "medium", "high", "xhigh", "max".
-	Effort shared.ReasoningEffort `json:"effort,omitzero"`
+	Effort       shared.ReasoningEffort                                    `json:"effort,omitzero"`
+	Experimental ResponseConfigurationUpdateItemParamReasoningExperimental `json:"experimental,omitzero"`
 	paramObj
 }
 
@@ -7026,6 +7736,135 @@ func (r ResponseConfigurationUpdateItemParamReasoning) MarshalJSON() (data []byt
 }
 func (r *ResponseConfigurationUpdateItemParamReasoning) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+type ResponseConfigurationUpdateItemParamReasoningExperimental struct {
+	// To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+	// tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+	// instructions keep the existing deadline. A new user turn after a final answer
+	// starts another 24 hours.
+	Persistent ResponseConfigurationUpdateItemParamReasoningExperimentalPersistent `json:"persistent,omitzero"`
+	paramObj
+}
+
+func (r ResponseConfigurationUpdateItemParamReasoningExperimental) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseConfigurationUpdateItemParamReasoningExperimental
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseConfigurationUpdateItemParamReasoningExperimental) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// To enable persistent reasoning, set `deadline` to `"24h"`, enable the `clock`
+// tool, and omit `reasoning.effort` or set it to null. Tool results and mid-turn
+// instructions keep the existing deadline. A new user turn after a final answer
+// starts another 24 hours.
+//
+// The property Deadline is required.
+type ResponseConfigurationUpdateItemParamReasoningExperimentalPersistent struct {
+	// Allow up to 24 hours for the turn, including time spent waiting for tools. The
+	// `reasoning_deadline` item records the exact UTC cutoff.
+	//
+	// Any of "24h".
+	Deadline string `json:"deadline,omitzero" api:"required"`
+	paramObj
+}
+
+func (r ResponseConfigurationUpdateItemParamReasoningExperimentalPersistent) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseConfigurationUpdateItemParamReasoningExperimentalPersistent
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseConfigurationUpdateItemParamReasoningExperimentalPersistent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[ResponseConfigurationUpdateItemParamReasoningExperimentalPersistent](
+		"deadline", "24h",
+	)
+}
+
+// The text output configuration for subsequent responses.
+//
+// The property Format is required.
+type ResponseConfigurationUpdateItemParamText struct {
+	// Use a JSON schema for structured output or text to return to plain text.
+	Format ResponseConfigurationUpdateItemParamTextFormatUnion `json:"format,omitzero" api:"required"`
+	paramObj
+}
+
+func (r ResponseConfigurationUpdateItemParamText) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseConfigurationUpdateItemParamText
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseConfigurationUpdateItemParamText) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type ResponseConfigurationUpdateItemParamTextFormatUnion struct {
+	OfText       *shared.ResponseFormatTextParam          `json:",omitzero,inline"`
+	OfJSONSchema *ResponseFormatTextJSONSchemaConfigParam `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u ResponseConfigurationUpdateItemParamTextFormatUnion) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfText, u.OfJSONSchema)
+}
+func (u *ResponseConfigurationUpdateItemParamTextFormatUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseConfigurationUpdateItemParamTextFormatUnion) GetName() *string {
+	if vt := u.OfJSONSchema; vt != nil {
+		return &vt.Name
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseConfigurationUpdateItemParamTextFormatUnion) GetSchema() map[string]any {
+	if vt := u.OfJSONSchema; vt != nil {
+		return vt.Schema
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseConfigurationUpdateItemParamTextFormatUnion) GetDescription() *string {
+	if vt := u.OfJSONSchema; vt != nil && vt.Description.Valid() {
+		return &vt.Description.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseConfigurationUpdateItemParamTextFormatUnion) GetStrict() *bool {
+	if vt := u.OfJSONSchema; vt != nil && vt.Strict.Valid() {
+		return &vt.Strict.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseConfigurationUpdateItemParamTextFormatUnion) GetType() *string {
+	if vt := u.OfText; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfJSONSchema; vt != nil {
+		return (*string)(&vt.Type)
+	}
+	return nil
+}
+
+func init() {
+	apijson.RegisterUnion[ResponseConfigurationUpdateItemParamTextFormatUnion](
+		"type",
+		apijson.Discriminator[shared.ResponseFormatTextParam]("text"),
+		apijson.Discriminator[ResponseFormatTextJSONSchemaConfigParam]("json_schema"),
+	)
 }
 
 // Represents a container created with /v1/containers.
@@ -7181,6 +8020,250 @@ type ResponseContentPartAddedEventPartReasoningText struct {
 // Returns the unmodified JSON received from the API
 func (r ResponseContentPartAddedEventPartReasoningText) RawJSON() string { return r.JSON.raw }
 func (r *ResponseContentPartAddedEventPartReasoningText) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Append successive chunks of one recording in order. Encode each chunk
+// independently as standard base64, without a data URL prefix, and wait for
+// `content_part_buffer.appended` before appending again or creating a response.
+// Each append is limited to 256 KiB of decoded audio and 512 KiB of control-event
+// JSON. The complete clip must be at most 20 minutes and fit within the 50 MiB
+// data URL limit after base64 encoding, including its prefix. Do not replay an
+// append after an error or connection loss when acceptance is uncertain.
+//
+// The properties BufferID, Data, Type are required.
+type ResponseContentPartBufferAppendEventParam struct {
+	// The buffer identifier, scoped to this WebSocket connection and lane.
+	BufferID string `json:"buffer_id" api:"required"`
+	// Independently encoded standard base64 audio bytes, without a data URL prefix.
+	Data string `json:"data" api:"required" format:"byte"`
+	// The WebSocket lane. Omit this field to use the default lane.
+	StreamID param.Opt[string] `json:"stream_id,omitzero"`
+	// This field can be elided, and will marshal its zero value as
+	// "content_part_buffer.append".
+	Type constant.ContentPartBufferAppend `json:"type" default:"content_part_buffer.append"`
+	paramObj
+}
+
+func (r ResponseContentPartBufferAppendEventParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseContentPartBufferAppendEventParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseContentPartBufferAppendEventParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Acknowledges an append and reports the refreshed expiration time.
+type ResponseContentPartBufferAppendedEvent struct {
+	// The buffer identifier, scoped to this WebSocket connection and lane.
+	BufferID string `json:"buffer_id" api:"required"`
+	// Unix timestamp in seconds when this unused buffer expires.
+	ExpiresAt int64                              `json:"expires_at" api:"required"`
+	Type      constant.ContentPartBufferAppended `json:"type" default:"content_part_buffer.appended"`
+	// The WebSocket lane. Omit this field to use the default lane.
+	StreamID string `json:"stream_id"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		BufferID    respjson.Field
+		ExpiresAt   respjson.Field
+		Type        respjson.Field
+		StreamID    respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseContentPartBufferAppendedEvent) RawJSON() string { return r.JSON.raw }
+func (r *ResponseContentPartBufferAppendedEvent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Declares the format of the audio that will be appended to a buffer. Encoded
+// chunks must concatenate into a single valid file; raw chunks must concatenate
+// into valid samples in the declared format.
+type ResponseContentPartBufferAudio struct {
+	// Audio format. For WAV, MP3, M4A, WebM, and Ogg, omit `sample_rate`. For raw PCM,
+	// use `audio/pcm` with an integer `sample_rate` from 8,000 to 48,000 Hz. Raw PCM
+	// must be mono, signed 16-bit little-endian.
+	Format ResponseInputAudioFormatUnion `json:"format" api:"required"`
+	Type   constant.InputAudio           `json:"type" default:"input_audio"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Format      respjson.Field
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseContentPartBufferAudio) RawJSON() string { return r.JSON.raw }
+func (r *ResponseContentPartBufferAudio) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this ResponseContentPartBufferAudio to a
+// ResponseContentPartBufferAudioParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// ResponseContentPartBufferAudioParam.Overrides()
+func (r ResponseContentPartBufferAudio) ToParam() ResponseContentPartBufferAudioParam {
+	return param.Override[ResponseContentPartBufferAudioParam](json.RawMessage(r.RawJSON()))
+}
+
+// Declares the format of the audio that will be appended to a buffer. Encoded
+// chunks must concatenate into a single valid file; raw chunks must concatenate
+// into valid samples in the declared format.
+//
+// The properties Format, Type are required.
+type ResponseContentPartBufferAudioParam struct {
+	// Audio format. For WAV, MP3, M4A, WebM, and Ogg, omit `sample_rate`. For raw PCM,
+	// use `audio/pcm` with an integer `sample_rate` from 8,000 to 48,000 Hz. Raw PCM
+	// must be mono, signed 16-bit little-endian.
+	Format ResponseInputAudioFormatUnionParam `json:"format,omitzero" api:"required"`
+	// This field can be elided, and will marshal its zero value as "input_audio".
+	Type constant.InputAudio `json:"type" default:"input_audio"`
+	paramObj
+}
+
+func (r ResponseContentPartBufferAudioParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseContentPartBufferAudioParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseContentPartBufferAudioParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Create a temporary audio buffer on this connection and lane. Declare the actual
+// source format and wait for `content_part_buffer.created` before appending. The
+// buffer expires five minutes after creation or the last successful append. At
+// most 16 buffers may be live on one connection. Live buffers and accepted
+// in-flight buffered responses share a 64 MiB audio budget. Closing the connection
+// discards its buffers. Each control event must fit within 512 KiB of JSON.
+//
+// The properties BufferID, Content, Type are required.
+type ResponseContentPartBufferCreateEventParam struct {
+	// The buffer identifier, scoped to this WebSocket connection and lane.
+	BufferID string `json:"buffer_id" api:"required"`
+	// Declares the format of the audio that will be appended to a buffer. Encoded
+	// chunks must concatenate into a single valid file; raw chunks must concatenate
+	// into valid samples in the declared format.
+	Content ResponseContentPartBufferAudioParam `json:"content" api:"required"`
+	// The WebSocket lane. Omit this field to use the default lane.
+	StreamID param.Opt[string] `json:"stream_id,omitzero"`
+	// This field can be elided, and will marshal its zero value as
+	// "content_part_buffer.create".
+	Type constant.ContentPartBufferCreate `json:"type" default:"content_part_buffer.create"`
+	paramObj
+}
+
+func (r ResponseContentPartBufferCreateEventParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseContentPartBufferCreateEventParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseContentPartBufferCreateEventParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Acknowledges buffer creation and reports its expiration time.
+type ResponseContentPartBufferCreatedEvent struct {
+	// The buffer identifier, scoped to this WebSocket connection and lane.
+	BufferID string `json:"buffer_id" api:"required"`
+	// Declares the format of the audio that will be appended to a buffer. Encoded
+	// chunks must concatenate into a single valid file; raw chunks must concatenate
+	// into valid samples in the declared format.
+	Content ResponseContentPartBufferAudio `json:"content" api:"required"`
+	// Unix timestamp in seconds when this unused buffer expires.
+	ExpiresAt int64                             `json:"expires_at" api:"required"`
+	Type      constant.ContentPartBufferCreated `json:"type" default:"content_part_buffer.created"`
+	// The WebSocket lane. Omit this field to use the default lane.
+	StreamID string `json:"stream_id"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		BufferID    respjson.Field
+		Content     respjson.Field
+		ExpiresAt   respjson.Field
+		Type        respjson.Field
+		StreamID    respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseContentPartBufferCreatedEvent) RawJSON() string { return r.JSON.raw }
+func (r *ResponseContentPartBufferCreatedEvent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Discard a live, unused audio buffer on this connection and lane.
+//
+// The properties BufferID, Type are required.
+type ResponseContentPartBufferDeleteEventParam struct {
+	// The buffer identifier, scoped to this WebSocket connection and lane.
+	BufferID string `json:"buffer_id" api:"required"`
+	// The WebSocket lane. Omit this field to use the default lane.
+	StreamID param.Opt[string] `json:"stream_id,omitzero"`
+	// This field can be elided, and will marshal its zero value as
+	// "content_part_buffer.delete".
+	Type constant.ContentPartBufferDelete `json:"type" default:"content_part_buffer.delete"`
+	paramObj
+}
+
+func (r ResponseContentPartBufferDeleteEventParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseContentPartBufferDeleteEventParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseContentPartBufferDeleteEventParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Acknowledges deletion of an unused audio buffer.
+type ResponseContentPartBufferDeletedEvent struct {
+	// The buffer identifier, scoped to this WebSocket connection and lane.
+	BufferID string                            `json:"buffer_id" api:"required"`
+	Type     constant.ContentPartBufferDeleted `json:"type" default:"content_part_buffer.deleted"`
+	// The WebSocket lane. Omit this field to use the default lane.
+	StreamID string `json:"stream_id"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		BufferID    respjson.Field
+		Type        respjson.Field
+		StreamID    respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseContentPartBufferDeletedEvent) RawJSON() string { return r.JSON.raw }
+func (r *ResponseContentPartBufferDeletedEvent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A reference to one temporary content buffer on this WebSocket connection and
+// lane. Only valid inside user-message content in `response.create`. Acceptance
+// consumes the buffer once. A connection accepts at most 16 in-flight buffered
+// responses. The reference contains exactly `type` and `buffer_id`; it is not a
+// stored item or output content.
+//
+// The properties BufferID, Type are required.
+type ResponseContentPartBufferReferenceParam struct {
+	// The identifier supplied when creating the buffer.
+	BufferID string `json:"buffer_id" api:"required"`
+	// This field can be elided, and will marshal its zero value as
+	// "content_part_buffer_reference".
+	Type constant.ContentPartBufferReference `json:"type" default:"content_part_buffer_reference"`
+	paramObj
+}
+
+func (r ResponseContentPartBufferReferenceParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseContentPartBufferReferenceParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseContentPartBufferReferenceParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -7358,6 +8441,47 @@ type ResponseCreatedEvent struct {
 // Returns the unmodified JSON received from the API
 func (r ResponseCreatedEvent) RawJSON() string { return r.JSON.raw }
 func (r *ResponseCreatedEvent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A reminder of the current UTC time that the server supplied to the model.
+type ResponseCurrentTimeReminder struct {
+	ID string `json:"id" api:"required"`
+	// RFC 3339 timestamp in UTC.
+	CurrentTime string                       `json:"current_time" api:"required"`
+	Type        constant.CurrentTimeReminder `json:"type" default:"current_time_reminder"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID          respjson.Field
+		CurrentTime respjson.Field
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseCurrentTimeReminder) RawJSON() string { return r.JSON.raw }
+func (r *ResponseCurrentTimeReminder) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The properties ID, CurrentTime, Type are required.
+type ResponseCurrentTimeReminderParam struct {
+	ID string `json:"id" api:"required"`
+	// RFC 3339 timestamp in UTC.
+	CurrentTime string `json:"current_time" api:"required"`
+	// This field can be elided, and will marshal its zero value as
+	// "current_time_reminder".
+	Type constant.CurrentTimeReminder `json:"type" default:"current_time_reminder"`
+	paramObj
+}
+
+func (r ResponseCurrentTimeReminderParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseCurrentTimeReminderParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseCurrentTimeReminderParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -7912,8 +9036,10 @@ func (r *ResponseCustomToolCallOutputOutputOutputContentListItemUnion) Unmarshal
 type ResponseCustomToolCallOutputOutputOutputContentListItemUnionPromptCacheBreakpoint struct {
 	// This field is from variant [ResponseInputTextPromptCacheBreakpoint].
 	Mode constant.Explicit `json:"mode"`
+	Ttl  string            `json:"ttl"`
 	JSON struct {
 		Mode respjson.Field
+		Ttl  respjson.Field
 		raw  string
 	} `json:"-"`
 }
@@ -8208,6 +9334,19 @@ func (u responseCustomToolCallOutputOutputOutputContentListItemUnionParamPromptC
 		return (*string)(&vt.Mode)
 	case *ResponseInputFilePromptCacheBreakpointParam:
 		return (*string)(&vt.Mode)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u responseCustomToolCallOutputOutputOutputContentListItemUnionParamPromptCacheBreakpoint) GetTtl() *string {
+	switch vt := u.any.(type) {
+	case *ResponseInputTextPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *ResponseInputImagePromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *ResponseInputFilePromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
 	}
 	return nil
 }
@@ -9212,8 +10351,10 @@ func (r *ResponseFunctionCallOutputItemUnion) UnmarshalJSON(data []byte) error {
 type ResponseFunctionCallOutputItemUnionPromptCacheBreakpoint struct {
 	// This field is from variant [ResponseInputTextContentPromptCacheBreakpoint].
 	Mode constant.Explicit `json:"mode"`
+	Ttl  string            `json:"ttl"`
 	JSON struct {
 		Mode respjson.Field
+		Ttl  respjson.Field
 		raw  string
 	} `json:"-"`
 }
@@ -9367,6 +10508,19 @@ func (u responseFunctionCallOutputItemUnionParamPromptCacheBreakpoint) GetMode()
 		return (*string)(&vt.Mode)
 	case *ResponseInputFileContentPromptCacheBreakpointParam:
 		return (*string)(&vt.Mode)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u responseFunctionCallOutputItemUnionParamPromptCacheBreakpoint) GetTtl() *string {
+	switch vt := u.any.(type) {
+	case *ResponseInputTextContentPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *ResponseInputImageContentPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *ResponseInputFileContentPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
 	}
 	return nil
 }
@@ -10695,8 +11849,10 @@ func (r *ResponseFunctionToolCallOutputItemOutputOutputContentListItemUnion) Unm
 type ResponseFunctionToolCallOutputItemOutputOutputContentListItemUnionPromptCacheBreakpoint struct {
 	// This field is from variant [ResponseInputTextPromptCacheBreakpoint].
 	Mode constant.Explicit `json:"mode"`
+	Ttl  string            `json:"ttl"`
 	JSON struct {
 		Mode respjson.Field
+		Ttl  respjson.Field
 		raw  string
 	} `json:"-"`
 }
@@ -11268,6 +12424,59 @@ func (r *ResponseFunctionWebSearchActionFindParam) UnmarshalJSON(data []byte) er
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// An uploaded video the server reads through the Files API.
+//
+// The properties Execution, FileID, Type are required.
+type ResponseHostedVideoReferenceParam struct {
+	// The ID of the uploaded video file, 1 to 64 UTF-8 bytes.
+	FileID string `json:"file_id" api:"required"`
+	// Marks the end of the prompt prefix through this reference, before any reads.
+	PromptCacheBreakpoint ResponseHostedVideoReferencePromptCacheBreakpointParam `json:"prompt_cache_breakpoint,omitzero"`
+	// This field can be elided, and will marshal its zero value as "server".
+	Execution constant.Server `json:"execution" default:"server"`
+	// This field can be elided, and will marshal its zero value as
+	// "input_video_reference".
+	Type constant.InputVideoReference `json:"type" default:"input_video_reference"`
+	paramObj
+}
+
+func (r ResponseHostedVideoReferenceParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseHostedVideoReferenceParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseHostedVideoReferenceParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Marks the end of the prompt prefix through this reference, before any reads.
+//
+// The property Mode is required.
+type ResponseHostedVideoReferencePromptCacheBreakpointParam struct {
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl,omitzero"`
+	// The breakpoint mode. Always `explicit`.
+	//
+	// This field can be elided, and will marshal its zero value as "explicit".
+	Mode constant.Explicit `json:"mode" default:"explicit"`
+	paramObj
+}
+
+func (r ResponseHostedVideoReferencePromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseHostedVideoReferencePromptCacheBreakpointParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseHostedVideoReferencePromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[ResponseHostedVideoReferencePromptCacheBreakpointParam](
+		"ttl", "30m", "12h",
+	)
+}
+
 // Emitted when an image generation tool call has completed and the final image is
 // available.
 type ResponseImageGenCallCompletedEvent struct {
@@ -11539,7 +12748,7 @@ func (r *ResponseInputAudioInputAudio) UnmarshalJSON(data []byte) error {
 //
 // The properties InputAudio, Type are required.
 type ResponseInputAudioParam struct {
-	InputAudio ResponseInputAudioInputAudioParam `json:"input_audio,omitzero" api:"required"`
+	InputAudio ResponseInputAudioInputAudioParam `json:"input_audio" api:"required"`
 	// The type of the input item. Always `input_audio`.
 	//
 	// This field can be elided, and will marshal its zero value as "input_audio".
@@ -11580,8 +12789,394 @@ func init() {
 	)
 }
 
+func ResponseInputAudioContentParamOfInputAudio(audioURL string) ResponseInputAudioContentUnionParam {
+	var inputAudio ResponseInputAudioURLParam
+	inputAudio.AudioURL = audioURL
+	return ResponseInputAudioContentUnionParam{OfInputAudio: &inputAudio}
+}
+
+func ResponseInputAudioContentParamOfInputAudio2(fileID string) ResponseInputAudioContentUnionParam {
+	var inputAudio ResponseInputAudioFileParam
+	inputAudio.FileID = fileID
+	return ResponseInputAudioContentUnionParam{OfInputAudio2: &inputAudio}
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type ResponseInputAudioContentUnionParam struct {
+	OfInputAudio  *ResponseInputAudioURLParam  `json:",omitzero,inline"`
+	OfInputAudio2 *ResponseInputAudioFileParam `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u ResponseInputAudioContentUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfInputAudio, u.OfInputAudio2)
+}
+func (u *ResponseInputAudioContentUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseInputAudioContentUnionParam) GetAudioURL() *string {
+	if vt := u.OfInputAudio; vt != nil {
+		return &vt.AudioURL
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseInputAudioContentUnionParam) GetFileID() *string {
+	if vt := u.OfInputAudio2; vt != nil {
+		return &vt.FileID
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseInputAudioContentUnionParam) GetType() *string {
+	if vt := u.OfInputAudio; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfInputAudio2; vt != nil {
+		return (*string)(&vt.Type)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's Format property, if present.
+func (u ResponseInputAudioContentUnionParam) GetFormat() *ResponseInputAudioFormatUnionParam {
+	if vt := u.OfInputAudio; vt != nil {
+		return &vt.Format
+	} else if vt := u.OfInputAudio2; vt != nil {
+		return &vt.Format
+	}
+	return nil
+}
+
+// Returns a subunion which exports methods to access subproperties
+//
+// Or use AsAny() to get the underlying value
+func (u ResponseInputAudioContentUnionParam) GetPromptCacheBreakpoint() (res responseInputAudioContentUnionParamPromptCacheBreakpoint) {
+	if vt := u.OfInputAudio; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	} else if vt := u.OfInputAudio2; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	}
+	return
+}
+
+// Can have the runtime types [*ResponseInputAudioURLPromptCacheBreakpointParam],
+// [*ResponseInputAudioFilePromptCacheBreakpointParam]
+type responseInputAudioContentUnionParamPromptCacheBreakpoint struct{ any }
+
+// Use the following switch statement to get the type of the union:
+//
+//	switch u.AsAny().(type) {
+//	case *responses.ResponseInputAudioURLPromptCacheBreakpointParam:
+//	case *responses.ResponseInputAudioFilePromptCacheBreakpointParam:
+//	default:
+//	    fmt.Errorf("not present")
+//	}
+func (u responseInputAudioContentUnionParamPromptCacheBreakpoint) AsAny() any { return u.any }
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u responseInputAudioContentUnionParamPromptCacheBreakpoint) GetMode() *string {
+	switch vt := u.any.(type) {
+	case *ResponseInputAudioURLPromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	case *ResponseInputAudioFilePromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u responseInputAudioContentUnionParamPromptCacheBreakpoint) GetTtl() *string {
+	switch vt := u.any.(type) {
+	case *ResponseInputAudioURLPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *ResponseInputAudioFilePromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	}
+	return nil
+}
+
+func init() {
+	apijson.RegisterUnion[ResponseInputAudioContentUnionParam](
+		"type",
+		apijson.Discriminator[ResponseInputAudioURLParam]("input_audio"),
+		apijson.Discriminator[ResponseInputAudioFileParam]("input_audio"),
+	)
+}
+
+// An audio input in a user message, supplied through the Files API. The uploaded
+// file must be at most 100 MiB and the complete clip at most 20 minutes. Use a
+// .wav, .mp3, .m4a, .webm, .ogg, or .pcm filename extension. Container formats may
+// omit `format`; raw PCM requires it.
+//
+// The properties FileID, Type are required.
+type ResponseInputAudioFileParam struct {
+	// The ID of an uploaded audio file.
+	FileID string `json:"file_id" api:"required"`
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
+	PromptCacheBreakpoint ResponseInputAudioFilePromptCacheBreakpointParam `json:"prompt_cache_breakpoint,omitzero"`
+	// Audio format. For WAV, MP3, M4A, WebM, and Ogg, omit `sample_rate`. For raw PCM,
+	// use `audio/pcm` with an integer `sample_rate` from 8,000 to 48,000 Hz. Raw PCM
+	// must be mono, signed 16-bit little-endian.
+	Format ResponseInputAudioFormatUnionParam `json:"format,omitzero"`
+	// The type of the input item. Always `input_audio`.
+	//
+	// This field can be elided, and will marshal its zero value as "input_audio".
+	Type constant.InputAudio `json:"type" default:"input_audio"`
+	paramObj
+}
+
+func (r ResponseInputAudioFileParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseInputAudioFileParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseInputAudioFileParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
+//
+// The property Mode is required.
+type ResponseInputAudioFilePromptCacheBreakpointParam struct {
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl,omitzero"`
+	// The breakpoint mode. Always `explicit`.
+	//
+	// This field can be elided, and will marshal its zero value as "explicit".
+	Mode constant.Explicit `json:"mode" default:"explicit"`
+	paramObj
+}
+
+func (r ResponseInputAudioFilePromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseInputAudioFilePromptCacheBreakpointParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseInputAudioFilePromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[ResponseInputAudioFilePromptCacheBreakpointParam](
+		"ttl", "30m", "12h",
+	)
+}
+
+// ResponseInputAudioFormatUnion contains all possible properties and values from
+// [ResponseInputAudioFormatEncodedAudioFormatParam],
+// [ResponseInputAudioFormatRawAudioFormatParam].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type ResponseInputAudioFormatUnion struct {
+	OfResponseInputAudioFormatEncodedAudioFormatParam ResponseInputAudioFormatEncodedAudioFormatParam `json:",inline"`
+	OfResponseInputAudioFormatRawAudioFormatParam     ResponseInputAudioFormatRawAudioFormatParam     `json:",inline"`
+	JSON                                              struct {
+		OfResponseInputAudioFormatEncodedAudioFormatParam respjson.Field
+		OfResponseInputAudioFormatRawAudioFormatParam     respjson.Field
+		raw                                               string
+	} `json:"-"`
+}
+
+func (u ResponseInputAudioFormatUnion) AsResponseInputAudioFormatEncodedAudioFormatParam() (v ResponseInputAudioFormatEncodedAudioFormatParam) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ResponseInputAudioFormatUnion) AsResponseInputAudioFormatRawAudioFormatParam() (v ResponseInputAudioFormatRawAudioFormatParam) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ResponseInputAudioFormatUnion) RawJSON() string { return u.JSON.raw }
+
+func (r *ResponseInputAudioFormatUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this ResponseInputAudioFormatUnion to a
+// ResponseInputAudioFormatUnionParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// ResponseInputAudioFormatUnionParam.Overrides()
+func (r ResponseInputAudioFormatUnion) ToParam() ResponseInputAudioFormatUnionParam {
+	return param.Override[ResponseInputAudioFormatUnionParam](json.RawMessage(r.RawJSON()))
+}
+
+func ResponseInputAudioFormatParamOfEncodedAudioFormat(type_ string) ResponseInputAudioFormatUnionParam {
+	var variant ResponseInputAudioFormatEncodedAudioFormatParam
+	variant.Type = type_
+	return ResponseInputAudioFormatUnionParam{OfEncodedAudioFormat: &variant}
+}
+
+func ResponseInputAudioFormatParamOfRawAudioFormat(sampleRate int64, type_ string) ResponseInputAudioFormatUnionParam {
+	var rawAudioFormat ResponseInputAudioFormatRawAudioFormatParam
+	rawAudioFormat.SampleRate = sampleRate
+	rawAudioFormat.Type = type_
+	return ResponseInputAudioFormatUnionParam{OfRawAudioFormat: &rawAudioFormat}
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type ResponseInputAudioFormatUnionParam struct {
+	OfEncodedAudioFormat *ResponseInputAudioFormatEncodedAudioFormatParam `json:",omitzero,inline"`
+	OfRawAudioFormat     *ResponseInputAudioFormatRawAudioFormatParam     `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u ResponseInputAudioFormatUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfEncodedAudioFormat, u.OfRawAudioFormat)
+}
+func (u *ResponseInputAudioFormatUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseInputAudioFormatUnionParam) GetSampleRate() *int64 {
+	if vt := u.OfRawAudioFormat; vt != nil {
+		return &vt.SampleRate
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseInputAudioFormatUnionParam) GetType() *string {
+	if vt := u.OfEncodedAudioFormat; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfRawAudioFormat; vt != nil {
+		return (*string)(&vt.Type)
+	}
+	return nil
+}
+
+// A WAV, MP3, M4A, WebM, or Ogg container. Omit `sample_rate`; the container
+// carries its audio metadata.
+//
+// The property Type is required.
+type ResponseInputAudioFormatEncodedAudioFormatParam struct {
+	// Any of "audio/wav", "audio/mpeg", "audio/mp4", "audio/webm", "audio/ogg".
+	Type string `json:"type,omitzero" api:"required"`
+	paramObj
+}
+
+func (r ResponseInputAudioFormatEncodedAudioFormatParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseInputAudioFormatEncodedAudioFormatParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseInputAudioFormatEncodedAudioFormatParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[ResponseInputAudioFormatEncodedAudioFormatParam](
+		"type", "audio/wav", "audio/mpeg", "audio/mp4", "audio/webm", "audio/ogg",
+	)
+}
+
+// Headerless mono, signed 16-bit little-endian PCM. Declare the actual source
+// sample rate.
+//
+// The properties SampleRate, Type are required.
+type ResponseInputAudioFormatRawAudioFormatParam struct {
+	// Source sample rate in Hz, as an integer from 8,000 through 48,000.
+	SampleRate int64 `json:"sample_rate" api:"required"`
+	// Any of "audio/pcm".
+	Type string `json:"type,omitzero" api:"required"`
+	paramObj
+}
+
+func (r ResponseInputAudioFormatRawAudioFormatParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseInputAudioFormatRawAudioFormatParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseInputAudioFormatRawAudioFormatParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[ResponseInputAudioFormatRawAudioFormatParam](
+		"type", "audio/pcm",
+	)
+}
+
+// An audio input in a user message, supplied as a base64 data URL. The complete
+// clip must be at most 20 minutes and its data URL at most 50 MiB, including the
+// prefix and base64 payload. Remote URLs are not supported. Container formats may
+// omit `format`; raw PCM requires it.
+//
+// The properties AudioURL, Type are required.
+type ResponseInputAudioURLParam struct {
+	// A base64-encoded audio file in a data URL. Remote URLs are not supported.
+	AudioURL string `json:"audio_url" api:"required" format:"uri"`
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
+	PromptCacheBreakpoint ResponseInputAudioURLPromptCacheBreakpointParam `json:"prompt_cache_breakpoint,omitzero"`
+	// Audio format. For WAV, MP3, M4A, WebM, and Ogg, omit `sample_rate`. For raw PCM,
+	// use `audio/pcm` with an integer `sample_rate` from 8,000 to 48,000 Hz. Raw PCM
+	// must be mono, signed 16-bit little-endian.
+	Format ResponseInputAudioFormatUnionParam `json:"format,omitzero"`
+	// The type of the input item. Always `input_audio`.
+	//
+	// This field can be elided, and will marshal its zero value as "input_audio".
+	Type constant.InputAudio `json:"type" default:"input_audio"`
+	paramObj
+}
+
+func (r ResponseInputAudioURLParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseInputAudioURLParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseInputAudioURLParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
+//
+// The property Mode is required.
+type ResponseInputAudioURLPromptCacheBreakpointParam struct {
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl,omitzero"`
+	// The breakpoint mode. Always `explicit`.
+	//
+	// This field can be elided, and will marshal its zero value as "explicit".
+	Mode constant.Explicit `json:"mode" default:"explicit"`
+	paramObj
+}
+
+func (r ResponseInputAudioURLPromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseInputAudioURLPromptCacheBreakpointParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseInputAudioURLPromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[ResponseInputAudioURLPromptCacheBreakpointParam](
+		"ttl", "30m", "12h",
+	)
+}
+
 // ResponseInputContentUnion contains all possible properties and values from
-// [ResponseInputText], [ResponseInputImage], [ResponseInputFile].
+// [ResponseInputText], [ResponseInputImage], [ResponseInputFile],
+// [ResponseReturnedInputAudio], [ResponseReturnedVideoReference].
 //
 // Use the [ResponseInputContentUnion.AsAny] method to switch on the variant.
 //
@@ -11589,11 +13184,14 @@ func init() {
 type ResponseInputContentUnion struct {
 	// This field is from variant [ResponseInputText].
 	Text string `json:"text"`
-	// Any of "input_text", "input_image", "input_file".
+	// Any of "input_text", "input_image", "input_file", "input_audio",
+	// "input_video_reference".
 	Type string `json:"type"`
 	// This field is a union of [ResponseInputTextPromptCacheBreakpoint],
 	// [ResponseInputImagePromptCacheBreakpoint],
-	// [ResponseInputFilePromptCacheBreakpoint]
+	// [ResponseInputFilePromptCacheBreakpoint],
+	// [ResponseReturnedInputAudioPromptCacheBreakpoint],
+	// [ResponseReturnedVideoReferencePromptCacheBreakpoint]
 	PromptCacheBreakpoint ResponseInputContentUnionPromptCacheBreakpoint `json:"prompt_cache_breakpoint"`
 	Detail                string                                         `json:"detail"`
 	FileID                string                                         `json:"file_id"`
@@ -11605,7 +13203,15 @@ type ResponseInputContentUnion struct {
 	FileURL string `json:"file_url"`
 	// This field is from variant [ResponseInputFile].
 	Filename string `json:"filename"`
-	JSON     struct {
+	// This field is from variant [ResponseReturnedInputAudio].
+	AudioURL string `json:"audio_url,omitzero"`
+	// This field is from variant [ResponseReturnedInputAudio].
+	Format *ResponseReturnedInputAudioFormat `json:"format,omitzero"`
+	// This field is from variant [ResponseReturnedVideoReference].
+	Execution ResponseReturnedVideoReferenceExecution `json:"execution,omitzero"`
+	// This field is from variant [ResponseReturnedVideoReference].
+	VideoID string `json:"video_id,omitzero"`
+	JSON    struct {
 		Text                  respjson.Field
 		Type                  respjson.Field
 		PromptCacheBreakpoint respjson.Field
@@ -11615,6 +13221,10 @@ type ResponseInputContentUnion struct {
 		FileData              respjson.Field
 		FileURL               respjson.Field
 		Filename              respjson.Field
+		AudioURL              respjson.Field
+		Format                respjson.Field
+		Execution             respjson.Field
+		VideoID               respjson.Field
 		raw                   string
 	} `json:"-"`
 }
@@ -11626,9 +13236,11 @@ type anyResponseInputContent interface {
 	implResponseInputContentUnion()
 }
 
-func (ResponseInputText) implResponseInputContentUnion()  {}
-func (ResponseInputImage) implResponseInputContentUnion() {}
-func (ResponseInputFile) implResponseInputContentUnion()  {}
+func (ResponseInputText) implResponseInputContentUnion()              {}
+func (ResponseInputImage) implResponseInputContentUnion()             {}
+func (ResponseInputFile) implResponseInputContentUnion()              {}
+func (ResponseReturnedInputAudio) implResponseInputContentUnion()     {}
+func (ResponseReturnedVideoReference) implResponseInputContentUnion() {}
 
 // Use the following switch statement to find the correct variant
 //
@@ -11636,6 +13248,8 @@ func (ResponseInputFile) implResponseInputContentUnion()  {}
 //	case responses.ResponseInputText:
 //	case responses.ResponseInputImage:
 //	case responses.ResponseInputFile:
+//	case responses.ResponseReturnedInputAudio:
+//	case responses.ResponseReturnedVideoReference:
 //	default:
 //	  fmt.Errorf("no variant present")
 //	}
@@ -11647,6 +13261,10 @@ func (u ResponseInputContentUnion) AsAny() anyResponseInputContent {
 		return u.AsInputImage()
 	case "input_file":
 		return u.AsInputFile()
+	case "input_audio":
+		return u.AsInputAudio()
+	case "input_video_reference":
+		return u.AsInputVideoReference()
 	}
 	return nil
 }
@@ -11662,6 +13280,16 @@ func (u ResponseInputContentUnion) AsInputImage() (v ResponseInputImage) {
 }
 
 func (u ResponseInputContentUnion) AsInputFile() (v ResponseInputFile) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ResponseInputContentUnion) AsInputAudio() (v ResponseReturnedInputAudio) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ResponseInputContentUnion) AsInputVideoReference() (v ResponseReturnedVideoReference) {
 	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -11682,8 +13310,10 @@ func (r *ResponseInputContentUnion) UnmarshalJSON(data []byte) error {
 type ResponseInputContentUnionPromptCacheBreakpoint struct {
 	// This field is from variant [ResponseInputTextPromptCacheBreakpoint].
 	Mode constant.Explicit `json:"mode"`
+	Ttl  string            `json:"ttl"`
 	JSON struct {
 		Mode respjson.Field
+		Ttl  respjson.Field
 		raw  string
 	} `json:"-"`
 }
@@ -11714,18 +13344,30 @@ func ResponseInputContentParamOfInputImage(detail ResponseInputImageDetail) Resp
 	return ResponseInputContentUnionParam{OfInputImage: &inputImage}
 }
 
+func ResponseInputContentParamOfInputVideoReference(execution ResponseReturnedVideoReferenceExecution) ResponseInputContentUnionParam {
+	var inputVideoReference ResponseReturnedVideoReferenceParam
+	inputVideoReference.Execution = execution
+	return ResponseInputContentUnionParam{OfInputVideoReference: &inputVideoReference}
+}
+
 // Only one field can be non-zero.
 //
 // Use [param.IsOmitted] to confirm if a field is set.
 type ResponseInputContentUnionParam struct {
-	OfInputText  *ResponseInputTextParam  `json:",omitzero,inline"`
-	OfInputImage *ResponseInputImageParam `json:",omitzero,inline"`
-	OfInputFile  *ResponseInputFileParam  `json:",omitzero,inline"`
+	OfInputText           *ResponseInputTextParam              `json:",omitzero,inline"`
+	OfInputImage          *ResponseInputImageParam             `json:",omitzero,inline"`
+	OfInputFile           *ResponseInputFileParam              `json:",omitzero,inline"`
+	OfInputAudio          *ResponseReturnedInputAudioParam     `json:",omitzero,inline"`
+	OfInputVideoReference *ResponseReturnedVideoReferenceParam `json:",omitzero,inline"`
 	paramUnion
 }
 
 func (u ResponseInputContentUnionParam) MarshalJSON() ([]byte, error) {
-	return param.MarshalUnion(u, u.OfInputText, u.OfInputImage, u.OfInputFile)
+	return param.MarshalUnion(u, u.OfInputText,
+		u.OfInputImage,
+		u.OfInputFile,
+		u.OfInputAudio,
+		u.OfInputVideoReference)
 }
 func (u *ResponseInputContentUnionParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
@@ -11772,12 +13414,48 @@ func (u ResponseInputContentUnionParam) GetFilename() *string {
 }
 
 // Returns a pointer to the underlying variant's property, if present.
+func (u ResponseInputContentUnionParam) GetAudioURL() *string {
+	if vt := u.OfInputAudio; vt != nil && vt.AudioURL.Valid() {
+		return &vt.AudioURL.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseInputContentUnionParam) GetFormat() *ResponseReturnedInputAudioFormatParam {
+	if vt := u.OfInputAudio; vt != nil {
+		return &vt.Format
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseInputContentUnionParam) GetExecution() *string {
+	if vt := u.OfInputVideoReference; vt != nil {
+		return (*string)(&vt.Execution)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseInputContentUnionParam) GetVideoID() *string {
+	if vt := u.OfInputVideoReference; vt != nil && vt.VideoID.Valid() {
+		return &vt.VideoID.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
 func (u ResponseInputContentUnionParam) GetType() *string {
 	if vt := u.OfInputText; vt != nil {
 		return (*string)(&vt.Type)
 	} else if vt := u.OfInputImage; vt != nil {
 		return (*string)(&vt.Type)
 	} else if vt := u.OfInputFile; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfInputAudio; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfInputVideoReference; vt != nil {
 		return (*string)(&vt.Type)
 	}
 	return nil
@@ -11799,6 +13477,10 @@ func (u ResponseInputContentUnionParam) GetFileID() *string {
 		return &vt.FileID.Value
 	} else if vt := u.OfInputFile; vt != nil && vt.FileID.Valid() {
 		return &vt.FileID.Value
+	} else if vt := u.OfInputAudio; vt != nil && vt.FileID.Valid() {
+		return &vt.FileID.Value
+	} else if vt := u.OfInputVideoReference; vt != nil && vt.FileID.Valid() {
+		return &vt.FileID.Value
 	}
 	return nil
 }
@@ -11813,13 +13495,19 @@ func (u ResponseInputContentUnionParam) GetPromptCacheBreakpoint() (res response
 		res.any = &vt.PromptCacheBreakpoint
 	} else if vt := u.OfInputFile; vt != nil {
 		res.any = &vt.PromptCacheBreakpoint
+	} else if vt := u.OfInputAudio; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	} else if vt := u.OfInputVideoReference; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
 	}
 	return
 }
 
 // Can have the runtime types [*ResponseInputTextPromptCacheBreakpointParam],
 // [*ResponseInputImagePromptCacheBreakpointParam],
-// [*ResponseInputFilePromptCacheBreakpointParam]
+// [*ResponseInputFilePromptCacheBreakpointParam],
+// [*ResponseReturnedInputAudioPromptCacheBreakpointParam],
+// [*ResponseReturnedVideoReferencePromptCacheBreakpointParam]
 type responseInputContentUnionParamPromptCacheBreakpoint struct{ any }
 
 // Use the following switch statement to get the type of the union:
@@ -11828,6 +13516,8 @@ type responseInputContentUnionParamPromptCacheBreakpoint struct{ any }
 //	case *responses.ResponseInputTextPromptCacheBreakpointParam:
 //	case *responses.ResponseInputImagePromptCacheBreakpointParam:
 //	case *responses.ResponseInputFilePromptCacheBreakpointParam:
+//	case *responses.ResponseReturnedInputAudioPromptCacheBreakpointParam:
+//	case *responses.ResponseReturnedVideoReferencePromptCacheBreakpointParam:
 //	default:
 //	    fmt.Errorf("not present")
 //	}
@@ -11842,6 +13532,27 @@ func (u responseInputContentUnionParamPromptCacheBreakpoint) GetMode() *string {
 		return (*string)(&vt.Mode)
 	case *ResponseInputFilePromptCacheBreakpointParam:
 		return (*string)(&vt.Mode)
+	case *ResponseReturnedInputAudioPromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	case *ResponseReturnedVideoReferencePromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u responseInputContentUnionParamPromptCacheBreakpoint) GetTtl() *string {
+	switch vt := u.any.(type) {
+	case *ResponseInputTextPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *ResponseInputImagePromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *ResponseInputFilePromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *ResponseReturnedInputAudioPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *ResponseReturnedVideoReferencePromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
 	}
 	return nil
 }
@@ -11852,6 +13563,8 @@ func init() {
 		apijson.Discriminator[ResponseInputTextParam]("input_text"),
 		apijson.Discriminator[ResponseInputImageParam]("input_image"),
 		apijson.Discriminator[ResponseInputFileParam]("input_file"),
+		apijson.Discriminator[ResponseReturnedInputAudioParam]("input_audio"),
+		apijson.Discriminator[ResponseReturnedVideoReferenceParam]("input_video_reference"),
 	)
 }
 
@@ -11875,9 +13588,9 @@ type ResponseInputFile struct {
 	FileURL string `json:"file_url" format:"uri"`
 	// The name of the file to be sent to the model.
 	Filename string `json:"filename"`
-	// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-	// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-	// token block.
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
 	PromptCacheBreakpoint ResponseInputFilePromptCacheBreakpoint `json:"prompt_cache_breakpoint"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -11923,15 +13636,20 @@ const (
 	ResponseInputFileDetailHigh ResponseInputFileDetail = "high"
 )
 
-// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-// token block.
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
 type ResponseInputFilePromptCacheBreakpoint struct {
 	// The breakpoint mode. Always `explicit`.
 	Mode constant.Explicit `json:"mode" default:"explicit"`
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Mode        respjson.Field
+		Ttl         respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -11963,9 +13681,9 @@ type ResponseInputFileParam struct {
 	//
 	// Any of "auto", "low", "high".
 	Detail ResponseInputFileDetail `json:"detail,omitzero"`
-	// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-	// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-	// token block.
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
 	PromptCacheBreakpoint ResponseInputFilePromptCacheBreakpointParam `json:"prompt_cache_breakpoint,omitzero"`
 	// The type of the input item. Always `input_file`.
 	//
@@ -11988,13 +13706,17 @@ func NewResponseInputFilePromptCacheBreakpointParam() ResponseInputFilePromptCac
 	}
 }
 
-// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-// token block.
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
 //
-// This struct has a constant value, construct it with
-// [NewResponseInputFilePromptCacheBreakpointParam].
+// Use [NewResponseInputFilePromptCacheBreakpointParam] to initialize the constant
+// fields.
 type ResponseInputFilePromptCacheBreakpointParam struct {
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl,omitzero"`
 	// The breakpoint mode. Always `explicit`.
 	Mode constant.Explicit `json:"mode" default:"explicit"`
 	paramObj
@@ -12006,6 +13728,12 @@ func (r ResponseInputFilePromptCacheBreakpointParam) MarshalJSON() (data []byte,
 }
 func (r *ResponseInputFilePromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[ResponseInputFilePromptCacheBreakpointParam](
+		"ttl", "30m", "12h",
+	)
 }
 
 // A file input to the model.
@@ -12028,9 +13756,9 @@ type ResponseInputFileContent struct {
 	FileURL string `json:"file_url" api:"nullable" format:"uri"`
 	// The name of the file to be sent to the model.
 	Filename string `json:"filename" api:"nullable"`
-	// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-	// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-	// token block.
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
 	PromptCacheBreakpoint ResponseInputFileContentPromptCacheBreakpoint `json:"prompt_cache_breakpoint" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -12075,15 +13803,20 @@ const (
 	ResponseInputFileContentDetailHigh ResponseInputFileContentDetail = "high"
 )
 
-// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-// token block.
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
 type ResponseInputFileContentPromptCacheBreakpoint struct {
 	// The breakpoint mode. Always `explicit`.
 	Mode constant.Explicit `json:"mode" default:"explicit"`
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Mode        respjson.Field
+		Ttl         respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -12107,9 +13840,9 @@ type ResponseInputFileContentParam struct {
 	FileURL param.Opt[string] `json:"file_url,omitzero" format:"uri"`
 	// The name of the file to be sent to the model.
 	Filename param.Opt[string] `json:"filename,omitzero"`
-	// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-	// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-	// token block.
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
 	PromptCacheBreakpoint ResponseInputFileContentPromptCacheBreakpointParam `json:"prompt_cache_breakpoint,omitzero"`
 	// The detail level of the file to be sent to the model. Use `auto` to let the
 	// system select the detail level; for GPT-5.6 and later models, `auto` uses
@@ -12140,13 +13873,17 @@ func NewResponseInputFileContentPromptCacheBreakpointParam() ResponseInputFileCo
 	}
 }
 
-// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-// token block.
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
 //
-// This struct has a constant value, construct it with
-// [NewResponseInputFileContentPromptCacheBreakpointParam].
+// Use [NewResponseInputFileContentPromptCacheBreakpointParam] to initialize the
+// constant fields.
 type ResponseInputFileContentPromptCacheBreakpointParam struct {
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl,omitzero"`
 	// The breakpoint mode. Always `explicit`.
 	Mode constant.Explicit `json:"mode" default:"explicit"`
 	paramObj
@@ -12158,6 +13895,12 @@ func (r ResponseInputFileContentPromptCacheBreakpointParam) MarshalJSON() (data 
 }
 func (r *ResponseInputFileContentPromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[ResponseInputFileContentPromptCacheBreakpointParam](
+		"ttl", "30m", "12h",
+	)
 }
 
 // An image input to the model. Learn about
@@ -12175,9 +13918,9 @@ type ResponseInputImage struct {
 	// The URL of the image to be sent to the model. A fully qualified URL or base64
 	// encoded image in a data URL.
 	ImageURL string `json:"image_url" api:"nullable" format:"uri"`
-	// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-	// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-	// token block.
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
 	PromptCacheBreakpoint ResponseInputImagePromptCacheBreakpoint `json:"prompt_cache_breakpoint"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -12219,15 +13962,20 @@ const (
 	ResponseInputImageDetailOriginal ResponseInputImageDetail = "original"
 )
 
-// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-// token block.
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
 type ResponseInputImagePromptCacheBreakpoint struct {
 	// The breakpoint mode. Always `explicit`.
 	Mode constant.Explicit `json:"mode" default:"explicit"`
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Mode        respjson.Field
+		Ttl         respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -12254,9 +14002,9 @@ type ResponseInputImageParam struct {
 	// The URL of the image to be sent to the model. A fully qualified URL or base64
 	// encoded image in a data URL.
 	ImageURL param.Opt[string] `json:"image_url,omitzero" format:"uri"`
-	// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-	// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-	// token block.
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
 	PromptCacheBreakpoint ResponseInputImagePromptCacheBreakpointParam `json:"prompt_cache_breakpoint,omitzero"`
 	// The type of the input item. Always `input_image`.
 	//
@@ -12279,13 +14027,17 @@ func NewResponseInputImagePromptCacheBreakpointParam() ResponseInputImagePromptC
 	}
 }
 
-// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-// token block.
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
 //
-// This struct has a constant value, construct it with
-// [NewResponseInputImagePromptCacheBreakpointParam].
+// Use [NewResponseInputImagePromptCacheBreakpointParam] to initialize the constant
+// fields.
 type ResponseInputImagePromptCacheBreakpointParam struct {
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl,omitzero"`
 	// The breakpoint mode. Always `explicit`.
 	Mode constant.Explicit `json:"mode" default:"explicit"`
 	paramObj
@@ -12297,6 +14049,12 @@ func (r ResponseInputImagePromptCacheBreakpointParam) MarshalJSON() (data []byte
 }
 func (r *ResponseInputImagePromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[ResponseInputImagePromptCacheBreakpointParam](
+		"ttl", "30m", "12h",
+	)
 }
 
 // An image input to the model. Learn about
@@ -12314,9 +14072,9 @@ type ResponseInputImageContent struct {
 	// The URL of the image to be sent to the model. A fully qualified URL or base64
 	// encoded image in a data URL.
 	ImageURL string `json:"image_url" api:"nullable" format:"uri"`
-	// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-	// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-	// token block.
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
 	PromptCacheBreakpoint ResponseInputImageContentPromptCacheBreakpoint `json:"prompt_cache_breakpoint" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -12357,15 +14115,20 @@ const (
 	ResponseInputImageContentDetailOriginal ResponseInputImageContentDetail = "original"
 )
 
-// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-// token block.
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
 type ResponseInputImageContentPromptCacheBreakpoint struct {
 	// The breakpoint mode. Always `explicit`.
 	Mode constant.Explicit `json:"mode" default:"explicit"`
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Mode        respjson.Field
+		Ttl         respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -12392,9 +14155,9 @@ type ResponseInputImageContentParam struct {
 	//
 	// Any of "low", "high", "auto", "original".
 	Detail ResponseInputImageContentDetail `json:"detail,omitzero"`
-	// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-	// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-	// token block.
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
 	PromptCacheBreakpoint ResponseInputImageContentPromptCacheBreakpointParam `json:"prompt_cache_breakpoint,omitzero"`
 	// The type of the input item. Always `input_image`.
 	//
@@ -12417,13 +14180,17 @@ func NewResponseInputImageContentPromptCacheBreakpointParam() ResponseInputImage
 	}
 }
 
-// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-// token block.
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
 //
-// This struct has a constant value, construct it with
-// [NewResponseInputImageContentPromptCacheBreakpointParam].
+// Use [NewResponseInputImageContentPromptCacheBreakpointParam] to initialize the
+// constant fields.
 type ResponseInputImageContentPromptCacheBreakpointParam struct {
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl,omitzero"`
 	// The breakpoint mode. Always `explicit`.
 	Mode constant.Explicit `json:"mode" default:"explicit"`
 	paramObj
@@ -12435,6 +14202,12 @@ func (r ResponseInputImageContentPromptCacheBreakpointParam) MarshalJSON() (data
 }
 func (r *ResponseInputImageContentPromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[ResponseInputImageContentPromptCacheBreakpointParam](
+		"ttl", "30m", "12h",
+	)
 }
 
 // ResponseInputItemUnion contains all possible properties and values from
@@ -12453,7 +14226,9 @@ func (r *ResponseInputImageContentPromptCacheBreakpointParam) UnmarshalJSON(data
 // [ResponseInputItemMcpApprovalResponse], [ResponseInputItemMcpCall],
 // [ResponseCustomToolCallOutput], [ResponseCustomToolCall],
 // [ResponseInputItemCompactionTrigger], [ResponseInputItemItemReference],
-// [ResponseInputItemProgram], [ResponseInputItemProgramOutput].
+// [ResponseInputItemProgram], [ResponseInputItemProgramOutput],
+// [ResponseReasoningDeadline], [ResponseCurrentTimeReminder], [ResponseClockCall],
+// [ResponseClockCallOutput].
 //
 // Use the [ResponseInputItemUnion.AsAny] method to switch on the variant.
 //
@@ -12474,7 +14249,8 @@ type ResponseInputItemUnion struct {
 	// "apply_patch_call", "apply_patch_call_output", "mcp_list_tools",
 	// "mcp_approval_request", "mcp_approval_response", "mcp_call",
 	// "custom_tool_call_output", "custom_tool_call", "compaction_trigger",
-	// "item_reference", "program", "program_output".
+	// "item_reference", "program", "program_output", "reasoning_deadline",
+	// "current_time_reminder", "clock_call", "clock_call_output".
 	Type   string `json:"type"`
 	Status string `json:"status"`
 	ID     string `json:"id"`
@@ -12517,6 +14293,8 @@ type ResponseInputItemUnion struct {
 	Tools ResponseInputItemUnionTools `json:"tools"`
 	// This field is from variant [ResponseConfigurationUpdateItemParamResp].
 	Reasoning ResponseConfigurationUpdateItemParamReasoningResp `json:"reasoning"`
+	// This field is from variant [ResponseConfigurationUpdateItemParamResp].
+	Text ResponseConfigurationUpdateItemParamTextResp `json:"text"`
 	// This field is from variant [ResponseReasoningItem].
 	Summary          []ResponseReasoningItemSummary `json:"summary"`
 	EncryptedContent string                         `json:"encrypted_content"`
@@ -12531,7 +14309,9 @@ type ResponseInputItemUnion struct {
 	RevisedPrompt string `json:"revised_prompt"`
 	// This field is from variant [ResponseInputItemImageGenerationCall].
 	Size string `json:"size"`
-	Code string `json:"code"`
+	// This field is from variant [ResponseInputItemImageGenerationCall].
+	SvgUsage ResponseInputItemImageGenerationCallSvgUsage `json:"svg_usage"`
+	Code     string                                       `json:"code"`
 	// This field is from variant [ResponseCodeInterpreterToolCall].
 	ContainerID string `json:"container_id"`
 	// This field is from variant [ResponseCodeInterpreterToolCall].
@@ -12577,6 +14357,7 @@ type ResponseInputItemUnion struct {
 		Execution                respjson.Field
 		Tools                    respjson.Field
 		Reasoning                respjson.Field
+		Text                     respjson.Field
 		Summary                  respjson.Field
 		EncryptedContent         respjson.Field
 		Result                   respjson.Field
@@ -12585,6 +14366,7 @@ type ResponseInputItemUnion struct {
 		Quality                  respjson.Field
 		RevisedPrompt            respjson.Field
 		Size                     respjson.Field
+		SvgUsage                 respjson.Field
 		Code                     respjson.Field
 		ContainerID              respjson.Field
 		Outputs                  respjson.Field
@@ -12641,6 +14423,10 @@ func (ResponseInputItemCompactionTrigger) implResponseInputItemUnion()       {}
 func (ResponseInputItemItemReference) implResponseInputItemUnion()           {}
 func (ResponseInputItemProgram) implResponseInputItemUnion()                 {}
 func (ResponseInputItemProgramOutput) implResponseInputItemUnion()           {}
+func (ResponseReasoningDeadline) implResponseInputItemUnion()                {}
+func (ResponseCurrentTimeReminder) implResponseInputItemUnion()              {}
+func (ResponseClockCall) implResponseInputItemUnion()                        {}
+func (ResponseClockCallOutput) implResponseInputItemUnion()                  {}
 
 // Use the following switch statement to find the correct variant
 //
@@ -12678,6 +14464,10 @@ func (ResponseInputItemProgramOutput) implResponseInputItemUnion()           {}
 //	case responses.ResponseInputItemItemReference:
 //	case responses.ResponseInputItemProgram:
 //	case responses.ResponseInputItemProgramOutput:
+//	case responses.ResponseReasoningDeadline:
+//	case responses.ResponseCurrentTimeReminder:
+//	case responses.ResponseClockCall:
+//	case responses.ResponseClockCallOutput:
 //	default:
 //	  fmt.Errorf("no variant present")
 //	}
@@ -12745,6 +14535,14 @@ func (u ResponseInputItemUnion) AsAny() anyResponseInputItem {
 		return u.AsProgram()
 	case "program_output":
 		return u.AsProgramOutput()
+	case "reasoning_deadline":
+		return u.AsReasoningDeadline()
+	case "current_time_reminder":
+		return u.AsCurrentTimeReminder()
+	case "clock_call":
+		return u.AsClockCall()
+	case "clock_call_output":
+		return u.AsClockCallOutput()
 	}
 	return nil
 }
@@ -12910,6 +14708,26 @@ func (u ResponseInputItemUnion) AsProgram() (v ResponseInputItemProgram) {
 }
 
 func (u ResponseInputItemUnion) AsProgramOutput() (v ResponseInputItemProgramOutput) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ResponseInputItemUnion) AsReasoningDeadline() (v ResponseReasoningDeadline) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ResponseInputItemUnion) AsCurrentTimeReminder() (v ResponseCurrentTimeReminder) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ResponseInputItemUnion) AsClockCall() (v ResponseClockCall) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ResponseInputItemUnion) AsClockCallOutput() (v ResponseClockCallOutput) {
 	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -13608,7 +15426,7 @@ type ResponseInputItemImageGenerationCall struct {
 	Error ResponseInputItemImageGenerationCallError `json:"error"`
 	// The output format used for generation.
 	//
-	// Any of "png", "webp", "jpeg".
+	// Any of "png", "webp", "jpeg", "gif", "svg".
 	OutputFormat string `json:"output_format" api:"nullable"`
 	// The quality of the image generated by the image generation tool call. One of
 	// `low`, `medium`, `high`, `xhigh`, `max`, or `auto`.
@@ -13618,7 +15436,8 @@ type ResponseInputItemImageGenerationCall struct {
 	// The prompt that was used after any model prompt rewriting.
 	RevisedPrompt string `json:"revised_prompt" api:"nullable"`
 	// The image dimensions as a `WIDTHxHEIGHT` string, for example `1536x864`.
-	Size string `json:"size" api:"nullable"`
+	Size     string                                       `json:"size" api:"nullable"`
+	SvgUsage ResponseInputItemImageGenerationCallSvgUsage `json:"svg_usage"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID            respjson.Field
@@ -13632,6 +15451,7 @@ type ResponseInputItemImageGenerationCall struct {
 		Quality       respjson.Field
 		RevisedPrompt respjson.Field
 		Size          respjson.Field
+		SvgUsage      respjson.Field
 		ExtraFields   map[string]respjson.Field
 		raw           string
 	} `json:"-"`
@@ -13695,6 +15515,30 @@ func (r ResponseInputItemImageGenerationCallErrorModerationDetails) RawJSON() st
 	return r.JSON.raw
 }
 func (r *ResponseInputItemImageGenerationCallErrorModerationDetails) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ResponseInputItemImageGenerationCallSvgUsage struct {
+	InputTokens     int64  `json:"input_tokens" api:"required"`
+	Model           string `json:"model" api:"required"`
+	OutputTokens    int64  `json:"output_tokens" api:"required"`
+	ReasoningTokens int64  `json:"reasoning_tokens" api:"required"`
+	TotalTokens     int64  `json:"total_tokens" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		InputTokens     respjson.Field
+		Model           respjson.Field
+		OutputTokens    respjson.Field
+		ReasoningTokens respjson.Field
+		TotalTokens     respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseInputItemImageGenerationCallSvgUsage) RawJSON() string { return r.JSON.raw }
+func (r *ResponseInputItemImageGenerationCallSvgUsage) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -14769,9 +16613,12 @@ func (r *ResponseInputItemMcpCall) UnmarshalJSON(data []byte) error {
 type ResponseInputItemCompactionTrigger struct {
 	// The type of the item. Always `compaction_trigger`.
 	Type constant.CompactionTrigger `json:"type" default:"compaction_trigger"`
+	// The unique ID of this compaction trigger.
+	ID string `json:"id" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Type        respjson.Field
+		ID          respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -15199,6 +17046,14 @@ func (u ResponseInputItemUnionParam) GetReasoning() *ResponseConfigurationUpdate
 }
 
 // Returns a pointer to the underlying variant's property, if present.
+func (u ResponseInputItemUnionParam) GetText() *ResponseConfigurationUpdateItemParamText {
+	if vt := u.OfConfigurationUpdate; vt != nil {
+		return &vt.Text
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
 func (u ResponseInputItemUnionParam) GetSummary() []ResponseReasoningItemSummaryParam {
 	if vt := u.OfReasoning; vt != nil {
 		return vt.Summary
@@ -15242,6 +17097,14 @@ func (u ResponseInputItemUnionParam) GetRevisedPrompt() *string {
 func (u ResponseInputItemUnionParam) GetSize() *string {
 	if vt := u.OfImageGenerationCall; vt != nil && vt.Size.Valid() {
 		return &vt.Size.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseInputItemUnionParam) GetSvgUsage() *ResponseInputItemImageGenerationCallSvgUsageParam {
+	if vt := u.OfImageGenerationCall; vt != nil {
+		return &vt.SvgUsage
 	}
 	return nil
 }
@@ -15517,6 +17380,8 @@ func (u ResponseInputItemUnionParam) GetID() *string {
 	} else if vt := u.OfCustomToolCallOutput; vt != nil && vt.ID.Valid() {
 		return &vt.ID.Value
 	} else if vt := u.OfCustomToolCall; vt != nil && vt.ID.Valid() {
+		return &vt.ID.Value
+	} else if vt := u.OfCompactionTrigger; vt != nil && vt.ID.Valid() {
 		return &vt.ID.Value
 	} else if vt := u.OfItemReference; vt != nil {
 		return (*string)(&vt.ID)
@@ -15812,7 +17677,9 @@ func (u responseInputItemUnionParamAction) GetQueries() []string {
 func (u responseInputItemUnionParamAction) GetQuery() *string {
 	switch vt := u.any.(type) {
 	case *ResponseFunctionWebSearchActionSearchParam:
-		return paramutil.AddrIfPresent(vt.Query)
+		if vt.Query.Valid() {
+			return &vt.Query.Value
+		}
 	}
 	return nil
 }
@@ -15857,7 +17724,9 @@ func (u responseInputItemUnionParamAction) GetEnv() map[string]string {
 func (u responseInputItemUnionParamAction) GetUser() *string {
 	switch vt := u.any.(type) {
 	case *ResponseInputItemLocalShellCallActionParam:
-		return paramutil.AddrIfPresent(vt.User)
+		if vt.User.Valid() {
+			return &vt.User.Value
+		}
 	}
 	return nil
 }
@@ -15866,7 +17735,9 @@ func (u responseInputItemUnionParamAction) GetUser() *string {
 func (u responseInputItemUnionParamAction) GetWorkingDirectory() *string {
 	switch vt := u.any.(type) {
 	case *ResponseInputItemLocalShellCallActionParam:
-		return paramutil.AddrIfPresent(vt.WorkingDirectory)
+		if vt.WorkingDirectory.Valid() {
+			return &vt.WorkingDirectory.Value
+		}
 	}
 	return nil
 }
@@ -15884,7 +17755,9 @@ func (u responseInputItemUnionParamAction) GetCommands() []string {
 func (u responseInputItemUnionParamAction) GetMaxOutputLength() *int64 {
 	switch vt := u.any.(type) {
 	case *ResponseInputItemShellCallActionParam:
-		return paramutil.AddrIfPresent(vt.MaxOutputLength)
+		if vt.MaxOutputLength.Valid() {
+			return &vt.MaxOutputLength.Value
+		}
 	}
 	return nil
 }
@@ -15956,7 +17829,9 @@ func (u responseInputItemUnionParamAction) GetY() *int64 {
 func (u responseInputItemUnionParamAction) GetURL() *string {
 	switch vt := u.any.(type) {
 	case *ResponseFunctionWebSearchActionOpenPageParam:
-		return paramutil.AddrIfPresent(vt.URL)
+		if vt.URL.Valid() {
+			return &vt.URL.Value
+		}
 	case *ResponseFunctionWebSearchActionFindParam:
 		return (*string)(&vt.URL)
 	}
@@ -15967,9 +17842,13 @@ func (u responseInputItemUnionParamAction) GetURL() *string {
 func (u responseInputItemUnionParamAction) GetTimeoutMs() *int64 {
 	switch vt := u.any.(type) {
 	case *ResponseInputItemLocalShellCallActionParam:
-		return paramutil.AddrIfPresent(vt.TimeoutMs)
+		if vt.TimeoutMs.Valid() {
+			return &vt.TimeoutMs.Value
+		}
 	case *ResponseInputItemShellCallActionParam:
-		return paramutil.AddrIfPresent(vt.TimeoutMs)
+		if vt.TimeoutMs.Valid() {
+			return &vt.TimeoutMs.Value
+		}
 	}
 	return nil
 }
@@ -16383,7 +18262,7 @@ type ResponseInputItemComputerCallOutputParam struct {
 	// The ID of the computer tool call that produced the output.
 	CallID string `json:"call_id" api:"required"`
 	// A computer screenshot image used with the computer use tool.
-	Output ResponseComputerToolCallOutputScreenshotParam `json:"output,omitzero" api:"required"`
+	Output ResponseComputerToolCallOutputScreenshotParam `json:"output" api:"required"`
 	// The ID of the computer tool call output.
 	ID param.Opt[string] `json:"id,omitzero"`
 	// The safety checks reported by the API that have been acknowledged by the
@@ -16657,7 +18536,21 @@ type ResponseInputItemAdditionalToolsParam struct {
 
 func (r ResponseInputItemAdditionalToolsParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputItemAdditionalToolsParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	// ToParam may preserve a raw JSON override instead of populating the
+	// typed fields. Check the tags on the actual request in either case.
+	data, err = param.MarshalObject(r, (*shadow)(&r))
+	if err != nil {
+		return nil, err
+	}
+	for _, kind := range gjson.GetBytes(data, "tools.#.type").Array() {
+		if kind.Str == "clock" {
+			return nil, fmt.Errorf("ResponseInputItemAdditionalToolsParam.Tools: clock is not supported here")
+		}
+		if kind.Str == "video_read" {
+			return nil, fmt.Errorf("ResponseInputItemAdditionalToolsParam.Tools: video_read is not supported here")
+		}
+	}
+	return data, nil
 }
 func (r *ResponseInputItemAdditionalToolsParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -16687,7 +18580,7 @@ type ResponseInputItemImageGenerationCallParam struct {
 	Background param.Opt[string] `json:"background,omitzero"`
 	// The output format used for generation.
 	//
-	// Any of "png", "webp", "jpeg".
+	// Any of "png", "webp", "jpeg", "gif", "svg".
 	OutputFormat param.Opt[string] `json:"output_format,omitzero"`
 	// The quality of the image generated by the image generation tool call. One of
 	// `low`, `medium`, `high`, `xhigh`, `max`, or `auto`.
@@ -16697,7 +18590,8 @@ type ResponseInputItemImageGenerationCallParam struct {
 	// The image dimensions as a `WIDTHxHEIGHT` string, for example `1536x864`.
 	Size param.Opt[string] `json:"size,omitzero"`
 	// Details of a moderation failure, when available.
-	Error ResponseInputItemImageGenerationCallErrorParam `json:"error,omitzero"`
+	Error    ResponseInputItemImageGenerationCallErrorParam    `json:"error,omitzero"`
+	SvgUsage ResponseInputItemImageGenerationCallSvgUsageParam `json:"svg_usage,omitzero"`
 	// The type of the image generation call. Always `image_generation_call`.
 	//
 	// This field can be elided, and will marshal its zero value as
@@ -16775,6 +18669,25 @@ func init() {
 	)
 }
 
+// The properties InputTokens, Model, OutputTokens, ReasoningTokens, TotalTokens
+// are required.
+type ResponseInputItemImageGenerationCallSvgUsageParam struct {
+	InputTokens     int64  `json:"input_tokens" api:"required"`
+	Model           string `json:"model" api:"required"`
+	OutputTokens    int64  `json:"output_tokens" api:"required"`
+	ReasoningTokens int64  `json:"reasoning_tokens" api:"required"`
+	TotalTokens     int64  `json:"total_tokens" api:"required"`
+	paramObj
+}
+
+func (r ResponseInputItemImageGenerationCallSvgUsageParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseInputItemImageGenerationCallSvgUsageParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseInputItemImageGenerationCallSvgUsageParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // A tool call to run a command on the local shell.
 //
 // The properties ID, Action, CallID, Status, Type are required.
@@ -16782,7 +18695,7 @@ type ResponseInputItemLocalShellCallParam struct {
 	// The unique ID of the local shell call.
 	ID string `json:"id" api:"required"`
 	// Execute a shell command on the server.
-	Action ResponseInputItemLocalShellCallActionParam `json:"action,omitzero" api:"required"`
+	Action ResponseInputItemLocalShellCallActionParam `json:"action" api:"required"`
 	// The unique ID of the local shell tool call generated by the model.
 	CallID string `json:"call_id" api:"required"`
 	// The status of the local shell call.
@@ -16878,7 +18791,7 @@ func init() {
 // The properties Action, CallID, Type are required.
 type ResponseInputItemShellCallParam struct {
 	// The shell commands and limits that describe how to run the tool call.
-	Action ResponseInputItemShellCallActionParam `json:"action,omitzero" api:"required"`
+	Action ResponseInputItemShellCallActionParam `json:"action" api:"required"`
 	// The unique ID of the shell tool call generated by the model.
 	CallID string `json:"call_id" api:"required"`
 	// The unique ID of the shell tool call. Populated when this item is returned via
@@ -17764,9 +19677,11 @@ func NewResponseInputItemCompactionTriggerParam() ResponseInputItemCompactionTri
 
 // Compacts the current context. Must be the final input item.
 //
-// This struct has a constant value, construct it with
-// [NewResponseInputItemCompactionTriggerParam].
+// Use [NewResponseInputItemCompactionTriggerParam] to initialize the constant
+// fields.
 type ResponseInputItemCompactionTriggerParam struct {
+	// The unique ID of this compaction trigger.
+	ID param.Opt[string] `json:"id,omitzero"`
 	// The type of the item. Always `compaction_trigger`.
 	Type constant.CompactionTrigger `json:"type" default:"compaction_trigger"`
 	paramObj
@@ -17869,6 +19784,9 @@ type ResponseInputMessageContentList []ResponseInputContentUnion
 
 type ResponseInputMessageContentListParam []ResponseInputContentUnionParam
 
+// A message input to the model with a role indicating instruction following
+// hierarchy. Instructions given with the `developer` or `system` role take
+// precedence over instructions given with the `user` role.
 type ResponseInputMessageItem struct {
 	// The unique ID of the message input.
 	ID string `json:"id" api:"required"`
@@ -17929,9 +19847,9 @@ type ResponseInputText struct {
 	Text string `json:"text" api:"required"`
 	// The type of the input item. Always `input_text`.
 	Type constant.InputText `json:"type" default:"input_text"`
-	// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-	// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-	// token block.
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
 	PromptCacheBreakpoint ResponseInputTextPromptCacheBreakpoint `json:"prompt_cache_breakpoint"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -17960,15 +19878,20 @@ func (r ResponseInputText) ToParam() ResponseInputTextParam {
 	return param.Override[ResponseInputTextParam](json.RawMessage(r.RawJSON()))
 }
 
-// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-// token block.
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
 type ResponseInputTextPromptCacheBreakpoint struct {
 	// The breakpoint mode. Always `explicit`.
 	Mode constant.Explicit `json:"mode" default:"explicit"`
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Mode        respjson.Field
+		Ttl         respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -17986,9 +19909,9 @@ func (r *ResponseInputTextPromptCacheBreakpoint) UnmarshalJSON(data []byte) erro
 type ResponseInputTextParam struct {
 	// The text input to the model.
 	Text string `json:"text" api:"required"`
-	// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-	// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-	// token block.
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
 	PromptCacheBreakpoint ResponseInputTextPromptCacheBreakpointParam `json:"prompt_cache_breakpoint,omitzero"`
 	// The type of the input item. Always `input_text`.
 	//
@@ -18011,13 +19934,17 @@ func NewResponseInputTextPromptCacheBreakpointParam() ResponseInputTextPromptCac
 	}
 }
 
-// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-// token block.
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
 //
-// This struct has a constant value, construct it with
-// [NewResponseInputTextPromptCacheBreakpointParam].
+// Use [NewResponseInputTextPromptCacheBreakpointParam] to initialize the constant
+// fields.
 type ResponseInputTextPromptCacheBreakpointParam struct {
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl,omitzero"`
 	// The breakpoint mode. Always `explicit`.
 	Mode constant.Explicit `json:"mode" default:"explicit"`
 	paramObj
@@ -18031,15 +19958,21 @@ func (r *ResponseInputTextPromptCacheBreakpointParam) UnmarshalJSON(data []byte)
 	return apijson.UnmarshalRoot(data, r)
 }
 
+func init() {
+	apijson.RegisterFieldValidator[ResponseInputTextPromptCacheBreakpointParam](
+		"ttl", "30m", "12h",
+	)
+}
+
 // A text input to the model.
 type ResponseInputTextContent struct {
 	// The text input to the model.
 	Text string `json:"text" api:"required"`
 	// The type of the input item. Always `input_text`.
 	Type constant.InputText `json:"type" default:"input_text"`
-	// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-	// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-	// token block.
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
 	PromptCacheBreakpoint ResponseInputTextContentPromptCacheBreakpoint `json:"prompt_cache_breakpoint" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -18067,15 +20000,20 @@ func (r ResponseInputTextContent) ToParam() ResponseInputTextContentParam {
 	return param.Override[ResponseInputTextContentParam](json.RawMessage(r.RawJSON()))
 }
 
-// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-// token block.
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
 type ResponseInputTextContentPromptCacheBreakpoint struct {
 	// The breakpoint mode. Always `explicit`.
 	Mode constant.Explicit `json:"mode" default:"explicit"`
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Mode        respjson.Field
+		Ttl         respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -18093,9 +20031,9 @@ func (r *ResponseInputTextContentPromptCacheBreakpoint) UnmarshalJSON(data []byt
 type ResponseInputTextContentParam struct {
 	// The text input to the model.
 	Text string `json:"text" api:"required"`
-	// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-	// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-	// token block.
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
 	PromptCacheBreakpoint ResponseInputTextContentPromptCacheBreakpointParam `json:"prompt_cache_breakpoint,omitzero"`
 	// The type of the input item. Always `input_text`.
 	//
@@ -18118,13 +20056,17 @@ func NewResponseInputTextContentPromptCacheBreakpointParam() ResponseInputTextCo
 	}
 }
 
-// Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL
-// from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a
-// token block.
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
 //
-// This struct has a constant value, construct it with
-// [NewResponseInputTextContentPromptCacheBreakpointParam].
+// Use [NewResponseInputTextContentPromptCacheBreakpointParam] to initialize the
+// constant fields.
 type ResponseInputTextContentPromptCacheBreakpointParam struct {
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl,omitzero"`
 	// The breakpoint mode. Always `explicit`.
 	Mode constant.Explicit `json:"mode" default:"explicit"`
 	paramObj
@@ -18138,6 +20080,133 @@ func (r *ResponseInputTextContentPromptCacheBreakpointParam) UnmarshalJSON(data 
 	return apijson.UnmarshalRoot(data, r)
 }
 
+func init() {
+	apijson.RegisterFieldValidator[ResponseInputTextContentPromptCacheBreakpointParam](
+		"ttl", "30m", "12h",
+	)
+}
+
+func ResponseInputVideoReferenceParamOfClient(videoID string) ResponseInputVideoReferenceUnionParam {
+	var client ResponseClientVideoReferenceParam
+	client.VideoID = videoID
+	return ResponseInputVideoReferenceUnionParam{OfClient: &client}
+}
+
+func ResponseInputVideoReferenceParamOfServer(fileID string) ResponseInputVideoReferenceUnionParam {
+	var server ResponseHostedVideoReferenceParam
+	server.FileID = fileID
+	return ResponseInputVideoReferenceUnionParam{OfServer: &server}
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type ResponseInputVideoReferenceUnionParam struct {
+	OfClient *ResponseClientVideoReferenceParam `json:",omitzero,inline"`
+	OfServer *ResponseHostedVideoReferenceParam `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u ResponseInputVideoReferenceUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfClient, u.OfServer)
+}
+func (u *ResponseInputVideoReferenceUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseInputVideoReferenceUnionParam) GetVideoID() *string {
+	if vt := u.OfClient; vt != nil {
+		return &vt.VideoID
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseInputVideoReferenceUnionParam) GetFileID() *string {
+	if vt := u.OfServer; vt != nil {
+		return &vt.FileID
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseInputVideoReferenceUnionParam) GetExecution() *string {
+	if vt := u.OfClient; vt != nil {
+		return (*string)(&vt.Execution)
+	} else if vt := u.OfServer; vt != nil {
+		return (*string)(&vt.Execution)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseInputVideoReferenceUnionParam) GetType() *string {
+	if vt := u.OfClient; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfServer; vt != nil {
+		return (*string)(&vt.Type)
+	}
+	return nil
+}
+
+// Returns a subunion which exports methods to access subproperties
+//
+// Or use AsAny() to get the underlying value
+func (u ResponseInputVideoReferenceUnionParam) GetPromptCacheBreakpoint() (res responseInputVideoReferenceUnionParamPromptCacheBreakpoint) {
+	if vt := u.OfClient; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	} else if vt := u.OfServer; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	}
+	return
+}
+
+// Can have the runtime types
+// [*ResponseClientVideoReferencePromptCacheBreakpointParam],
+// [*ResponseHostedVideoReferencePromptCacheBreakpointParam]
+type responseInputVideoReferenceUnionParamPromptCacheBreakpoint struct{ any }
+
+// Use the following switch statement to get the type of the union:
+//
+//	switch u.AsAny().(type) {
+//	case *responses.ResponseClientVideoReferencePromptCacheBreakpointParam:
+//	case *responses.ResponseHostedVideoReferencePromptCacheBreakpointParam:
+//	default:
+//	    fmt.Errorf("not present")
+//	}
+func (u responseInputVideoReferenceUnionParamPromptCacheBreakpoint) AsAny() any { return u.any }
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u responseInputVideoReferenceUnionParamPromptCacheBreakpoint) GetMode() *string {
+	switch vt := u.any.(type) {
+	case *ResponseClientVideoReferencePromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	case *ResponseHostedVideoReferencePromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u responseInputVideoReferenceUnionParamPromptCacheBreakpoint) GetTtl() *string {
+	switch vt := u.any.(type) {
+	case *ResponseClientVideoReferencePromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *ResponseHostedVideoReferencePromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	}
+	return nil
+}
+
+func init() {
+	apijson.RegisterUnion[ResponseInputVideoReferenceUnionParam](
+		"execution",
+		apijson.Discriminator[ResponseClientVideoReferenceParam]("client"),
+		apijson.Discriminator[ResponseHostedVideoReferenceParam]("server"),
+	)
+}
+
 // ResponseItemUnion contains all possible properties and values from
 // [ResponseInputMessageItem], [ResponseOutputMessage],
 // [ResponseFileSearchToolCall], [ResponseComputerToolCall],
@@ -18145,15 +20214,18 @@ func (r *ResponseInputTextContentPromptCacheBreakpointParam) UnmarshalJSON(data 
 // [ResponseFunctionToolCallItem], [ResponseFunctionToolCallOutputItem],
 // [ResponseToolSearchCall], [ResponseToolSearchOutputItem],
 // [ResponseItemAdditionalTools], [ResponseConfigurationUpdateItem],
-// [ResponseReasoningItem], [ResponseItemProgram], [ResponseItemProgramOutput],
-// [ResponseCompactionItem], [ResponseItemImageGenerationCall],
-// [ResponseCodeInterpreterToolCall], [ResponseItemLocalShellCall],
-// [ResponseItemLocalShellCallOutput], [ResponseFunctionShellToolCall],
-// [ResponseFunctionShellToolCallOutput], [ResponseApplyPatchToolCall],
-// [ResponseApplyPatchToolCallOutput], [ResponseItemMcpListTools],
-// [ResponseItemMcpApprovalRequest], [ResponseItemMcpApprovalResponse],
-// [ResponseItemMcpCall], [ResponseCustomToolCallItem],
-// [ResponseCustomToolCallOutputItem].
+// [ResponseReasoningItem], [ResponseReasoningDeadline],
+// [ResponseCurrentTimeReminder], [ResponseClockCall], [ResponseClockCallOutput],
+// [ResponseItemProgram], [ResponseItemProgramOutput], [ResponseCompactionItem],
+// [ResponseItemImageGenerationCall], [ResponseCodeInterpreterToolCall],
+// [ResponseItemLocalShellCall], [ResponseItemLocalShellCallOutput],
+// [ResponseFunctionShellToolCall], [ResponseFunctionShellToolCallOutput],
+// [ResponseApplyPatchToolCall], [ResponseApplyPatchToolCallOutput],
+// [ResponseItemMcpListTools], [ResponseItemMcpApprovalRequest],
+// [ResponseItemMcpApprovalResponse], [ResponseItemMcpCall],
+// [ResponseCustomToolCallItem], [ResponseCustomToolCallOutputItem],
+// [ResponseVideoMetadataCall], [ResponseVideoReadCall],
+// [ResponseVideoMetadataCallOutput], [ResponseVideoReadCallOutput].
 //
 // Use the [ResponseItemUnion.AsAny] method to switch on the variant.
 //
@@ -18167,13 +20239,15 @@ type ResponseItemUnion struct {
 	// Any of "message", "message", "file_search_call", "computer_call",
 	// "computer_call_output", "web_search_call", "function_call",
 	// "function_call_output", "tool_search_call", "tool_search_output",
-	// "additional_tools", "configuration_update", "reasoning", "program",
+	// "additional_tools", "configuration_update", "reasoning", "reasoning_deadline",
+	// "current_time_reminder", "clock_call", "clock_call_output", "program",
 	// "program_output", "compaction", "image_generation_call",
 	// "code_interpreter_call", "local_shell_call", "local_shell_call_output",
 	// "shell_call", "shell_call_output", "apply_patch_call",
 	// "apply_patch_call_output", "mcp_list_tools", "mcp_approval_request",
 	// "mcp_approval_response", "mcp_call", "custom_tool_call",
-	// "custom_tool_call_output".
+	// "custom_tool_call_output", "video_metadata_call", "video_read_call",
+	// "video_metadata_call_output", "video_read_call_output".
 	Type   string `json:"type"`
 	Status string `json:"status"`
 	// This field is from variant [ResponseOutputMessage].
@@ -18192,9 +20266,11 @@ type ResponseItemUnion struct {
 	// This field is from variant [ResponseComputerToolCall].
 	Actions ComputerActionList `json:"actions"`
 	// This field is a union of [ResponseComputerToolCallOutputScreenshot],
-	// [ResponseFunctionToolCallOutputItemOutputUnion], [string],
+	// [ResponseFunctionToolCallOutputItemOutputUnion], [string], [string],
 	// [[]ResponseFunctionShellToolCallOutputOutput], [string], [string],
-	// [ResponseCustomToolCallOutputOutputUnion]
+	// [ResponseCustomToolCallOutputOutputUnion],
+	// [ResponseVideoMetadataCallOutputOutputUnion],
+	// [ResponseVideoReadCallOutputOutputUnion]
 	Output ResponseItemUnionOutput `json:"output"`
 	// This field is from variant [ResponseComputerToolCallOutputItem].
 	AcknowledgedSafetyChecks []ResponseComputerToolCallOutputItemAcknowledgedSafetyCheck `json:"acknowledged_safety_checks"`
@@ -18218,10 +20294,17 @@ type ResponseItemUnion struct {
 	Tools ResponseItemUnionTools `json:"tools"`
 	// This field is from variant [ResponseConfigurationUpdateItem].
 	Reasoning ResponseConfigurationUpdateItemReasoning `json:"reasoning"`
+	// This field is from variant [ResponseConfigurationUpdateItem].
+	Text ResponseConfigurationUpdateItemText `json:"text"`
 	// This field is from variant [ResponseReasoningItem].
 	Summary          []ResponseReasoningItemSummary `json:"summary"`
 	EncryptedContent string                         `json:"encrypted_content"`
-	Code             string                         `json:"code"`
+	// This field is from variant [ResponseReasoningDeadline].
+	Deadline string `json:"deadline"`
+	Reason   string `json:"reason"`
+	// This field is from variant [ResponseCurrentTimeReminder].
+	CurrentTime string `json:"current_time"`
+	Code        string `json:"code"`
 	// This field is from variant [ResponseItemProgram].
 	Fingerprint string `json:"fingerprint"`
 	Result      string `json:"result"`
@@ -18235,6 +20318,8 @@ type ResponseItemUnion struct {
 	RevisedPrompt string `json:"revised_prompt"`
 	// This field is from variant [ResponseItemImageGenerationCall].
 	Size string `json:"size"`
+	// This field is from variant [ResponseItemImageGenerationCall].
+	SvgUsage ResponseItemImageGenerationCallSvgUsage `json:"svg_usage"`
 	// This field is from variant [ResponseCodeInterpreterToolCall].
 	ContainerID string `json:"container_id"`
 	// This field is from variant [ResponseCodeInterpreterToolCall].
@@ -18251,11 +20336,21 @@ type ResponseItemUnion struct {
 	ApprovalRequestID string                 `json:"approval_request_id"`
 	// This field is from variant [ResponseItemMcpApprovalResponse].
 	Approve bool `json:"approve"`
-	// This field is from variant [ResponseItemMcpApprovalResponse].
-	Reason string `json:"reason"`
 	// This field is from variant [ResponseCustomToolCallItem].
-	Input string `json:"input"`
-	JSON  struct {
+	Input   string `json:"input"`
+	FileID  string `json:"file_id"`
+	VideoID string `json:"video_id"`
+	// This field is from variant [ResponseVideoReadCall].
+	Compression float64 `json:"compression"`
+	// This field is from variant [ResponseVideoReadCall].
+	EndSeconds float64 `json:"end_seconds"`
+	// This field is from variant [ResponseVideoReadCall].
+	Frames ResponseVideoFrameOptions `json:"frames"`
+	// This field is from variant [ResponseVideoReadCall].
+	Modalities []string `json:"modalities"`
+	// This field is from variant [ResponseVideoReadCall].
+	StartSeconds float64 `json:"start_seconds"`
+	JSON         struct {
 		ID                       respjson.Field
 		Content                  respjson.Field
 		Role                     respjson.Field
@@ -18279,8 +20374,12 @@ type ResponseItemUnion struct {
 		Execution                respjson.Field
 		Tools                    respjson.Field
 		Reasoning                respjson.Field
+		Text                     respjson.Field
 		Summary                  respjson.Field
 		EncryptedContent         respjson.Field
+		Deadline                 respjson.Field
+		Reason                   respjson.Field
+		CurrentTime              respjson.Field
 		Code                     respjson.Field
 		Fingerprint              respjson.Field
 		Result                   respjson.Field
@@ -18289,6 +20388,7 @@ type ResponseItemUnion struct {
 		Quality                  respjson.Field
 		RevisedPrompt            respjson.Field
 		Size                     respjson.Field
+		SvgUsage                 respjson.Field
 		ContainerID              respjson.Field
 		Outputs                  respjson.Field
 		Environment              respjson.Field
@@ -18298,8 +20398,14 @@ type ResponseItemUnion struct {
 		Error                    respjson.Field
 		ApprovalRequestID        respjson.Field
 		Approve                  respjson.Field
-		Reason                   respjson.Field
 		Input                    respjson.Field
+		FileID                   respjson.Field
+		VideoID                  respjson.Field
+		Compression              respjson.Field
+		EndSeconds               respjson.Field
+		Frames                   respjson.Field
+		Modalities               respjson.Field
+		StartSeconds             respjson.Field
 		raw                      string
 	} `json:"-"`
 }
@@ -18323,6 +20429,10 @@ func (ResponseToolSearchOutputItem) implResponseItemUnion()        {}
 func (ResponseItemAdditionalTools) implResponseItemUnion()         {}
 func (ResponseConfigurationUpdateItem) implResponseItemUnion()     {}
 func (ResponseReasoningItem) implResponseItemUnion()               {}
+func (ResponseReasoningDeadline) implResponseItemUnion()           {}
+func (ResponseCurrentTimeReminder) implResponseItemUnion()         {}
+func (ResponseClockCall) implResponseItemUnion()                   {}
+func (ResponseClockCallOutput) implResponseItemUnion()             {}
 func (ResponseItemProgram) implResponseItemUnion()                 {}
 func (ResponseItemProgramOutput) implResponseItemUnion()           {}
 func (ResponseCompactionItem) implResponseItemUnion()              {}
@@ -18340,6 +20450,10 @@ func (ResponseItemMcpApprovalResponse) implResponseItemUnion()     {}
 func (ResponseItemMcpCall) implResponseItemUnion()                 {}
 func (ResponseCustomToolCallItem) implResponseItemUnion()          {}
 func (ResponseCustomToolCallOutputItem) implResponseItemUnion()    {}
+func (ResponseVideoMetadataCall) implResponseItemUnion()           {}
+func (ResponseVideoReadCall) implResponseItemUnion()               {}
+func (ResponseVideoMetadataCallOutput) implResponseItemUnion()     {}
+func (ResponseVideoReadCallOutput) implResponseItemUnion()         {}
 
 // Use the following switch statement to find the correct variant
 //
@@ -18357,6 +20471,10 @@ func (ResponseCustomToolCallOutputItem) implResponseItemUnion()    {}
 //	case responses.ResponseItemAdditionalTools:
 //	case responses.ResponseConfigurationUpdateItem:
 //	case responses.ResponseReasoningItem:
+//	case responses.ResponseReasoningDeadline:
+//	case responses.ResponseCurrentTimeReminder:
+//	case responses.ResponseClockCall:
+//	case responses.ResponseClockCallOutput:
 //	case responses.ResponseItemProgram:
 //	case responses.ResponseItemProgramOutput:
 //	case responses.ResponseCompactionItem:
@@ -18374,13 +20492,22 @@ func (ResponseCustomToolCallOutputItem) implResponseItemUnion()    {}
 //	case responses.ResponseItemMcpCall:
 //	case responses.ResponseCustomToolCallItem:
 //	case responses.ResponseCustomToolCallOutputItem:
+//	case responses.ResponseVideoMetadataCall:
+//	case responses.ResponseVideoReadCall:
+//	case responses.ResponseVideoMetadataCallOutput:
+//	case responses.ResponseVideoReadCallOutput:
 //	default:
 //	  fmt.Errorf("no variant present")
 //	}
 func (u ResponseItemUnion) AsAny() anyResponseItem {
 	switch u.Type {
 	case "message":
-		return u.AsOutputMessage()
+		switch u.Role {
+		case "developer", "system", "user":
+			return u.AsMessage()
+		case "assistant":
+			return u.AsOutputMessage()
+		}
 	case "file_search_call":
 		return u.AsFileSearchCall()
 	case "computer_call":
@@ -18403,6 +20530,14 @@ func (u ResponseItemUnion) AsAny() anyResponseItem {
 		return u.AsConfigurationUpdate()
 	case "reasoning":
 		return u.AsReasoning()
+	case "reasoning_deadline":
+		return u.AsReasoningDeadline()
+	case "current_time_reminder":
+		return u.AsCurrentTimeReminder()
+	case "clock_call":
+		return u.AsClockCall()
+	case "clock_call_output":
+		return u.AsClockCallOutput()
 	case "program":
 		return u.AsProgram()
 	case "program_output":
@@ -18437,6 +20572,14 @@ func (u ResponseItemUnion) AsAny() anyResponseItem {
 		return u.AsCustomToolCall()
 	case "custom_tool_call_output":
 		return u.AsCustomToolCallOutput()
+	case "video_metadata_call":
+		return u.AsVideoMetadataCall()
+	case "video_read_call":
+		return u.AsVideoReadCall()
+	case "video_metadata_call_output":
+		return u.AsVideoMetadataCallOutput()
+	case "video_read_call_output":
+		return u.AsVideoReadCallOutput()
 	}
 	return nil
 }
@@ -18502,6 +20645,26 @@ func (u ResponseItemUnion) AsConfigurationUpdate() (v ResponseConfigurationUpdat
 }
 
 func (u ResponseItemUnion) AsReasoning() (v ResponseReasoningItem) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ResponseItemUnion) AsReasoningDeadline() (v ResponseReasoningDeadline) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ResponseItemUnion) AsCurrentTimeReminder() (v ResponseCurrentTimeReminder) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ResponseItemUnion) AsClockCall() (v ResponseClockCall) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ResponseItemUnion) AsClockCallOutput() (v ResponseClockCallOutput) {
 	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -18587,6 +20750,26 @@ func (u ResponseItemUnion) AsCustomToolCall() (v ResponseCustomToolCallItem) {
 }
 
 func (u ResponseItemUnion) AsCustomToolCallOutput() (v ResponseCustomToolCallOutputItem) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ResponseItemUnion) AsVideoMetadataCall() (v ResponseVideoMetadataCall) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ResponseItemUnion) AsVideoReadCall() (v ResponseVideoReadCall) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ResponseItemUnion) AsVideoMetadataCallOutput() (v ResponseVideoMetadataCallOutput) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ResponseItemUnion) AsVideoReadCallOutput() (v ResponseVideoReadCallOutput) {
 	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -18731,7 +20914,8 @@ func (r *ResponseItemUnionAction) UnmarshalJSON(data []byte) error {
 //
 // If the underlying value is not a json object, one of the following properties
 // will be valid: OfString OfOutputContentList
-// OfResponseFunctionShellToolCallOutputOutputArray]
+// OfResponseFunctionShellToolCallOutputOutputArray
+// OfOutputContentListResponseCustomToolCallOutputOutputOutputContentListItemUnion]
 type ResponseItemUnionOutput struct {
 	// This field will be present if the value is a [string] instead of an object.
 	OfString string `json:",inline"`
@@ -18742,20 +20926,49 @@ type ResponseItemUnionOutput struct {
 	// This field will be present if the value is a
 	// [[]ResponseFunctionShellToolCallOutputOutput] instead of an object.
 	OfResponseFunctionShellToolCallOutputOutputArray []ResponseFunctionShellToolCallOutputOutput `json:",inline"`
+	// This field will be present if the value is a
+	// [[]ResponseCustomToolCallOutputOutputOutputContentListItemUnion] instead of an
+	// object.
+	OfOutputContentListResponseCustomToolCallOutputOutputOutputContentListItemUnion []ResponseCustomToolCallOutputOutputOutputContentListItemUnion `json:",inline"`
 	// This field is from variant [ResponseComputerToolCallOutputScreenshot].
 	Type constant.ComputerScreenshot `json:"type"`
 	// This field is from variant [ResponseComputerToolCallOutputScreenshot].
 	FileID string `json:"file_id"`
 	// This field is from variant [ResponseComputerToolCallOutputScreenshot].
 	ImageURL string `json:"image_url"`
-	JSON     struct {
-		OfString                                         respjson.Field
-		OfOutputContentList                              respjson.Field
-		OfResponseFunctionShellToolCallOutputOutputArray respjson.Field
-		Type                                             respjson.Field
-		FileID                                           respjson.Field
-		ImageURL                                         respjson.Field
-		raw                                              string
+	// This field is from variant [ResponseVideoMetadataCallOutputOutputUnion].
+	DurationSeconds float64 `json:"duration_seconds"`
+	// This field is from variant [ResponseVideoMetadataCallOutputOutputUnion].
+	HasAudio bool `json:"has_audio"`
+	// This field is from variant [ResponseVideoMetadataCallOutputOutputUnion].
+	Height int64 `json:"height"`
+	// This field is from variant [ResponseVideoMetadataCallOutputOutputUnion].
+	Width int64 `json:"width"`
+	// This field is from variant [ResponseVideoMetadataCallOutputOutputUnion].
+	SourceFps float64 `json:"source_fps"`
+	// This field is from variant [ResponseVideoReadCallOutputOutputUnion].
+	Audio ResponseVideoMediaAudio `json:"audio"`
+	// This field is from variant [ResponseVideoReadCallOutputOutputUnion].
+	Frames []ResponseVideoMediaFrame `json:"frames"`
+	// This field is from variant [ResponseVideoReadCallOutputOutputUnion].
+	PromptCacheBreakpoint ResponseVideoMediaPromptCacheBreakpoint `json:"prompt_cache_breakpoint"`
+	JSON                  struct {
+		OfString                                                                        respjson.Field
+		OfOutputContentList                                                             respjson.Field
+		OfResponseFunctionShellToolCallOutputOutputArray                                respjson.Field
+		OfOutputContentListResponseCustomToolCallOutputOutputOutputContentListItemUnion respjson.Field
+		Type                                                                            respjson.Field
+		FileID                                                                          respjson.Field
+		ImageURL                                                                        respjson.Field
+		DurationSeconds                                                                 respjson.Field
+		HasAudio                                                                        respjson.Field
+		Height                                                                          respjson.Field
+		Width                                                                           respjson.Field
+		SourceFps                                                                       respjson.Field
+		Audio                                                                           respjson.Field
+		Frames                                                                          respjson.Field
+		PromptCacheBreakpoint                                                           respjson.Field
+		raw                                                                             string
 	} `json:"-"`
 }
 
@@ -18768,7 +20981,8 @@ func (r *ResponseItemUnionOutput) UnmarshalJSON(data []byte) error {
 	if len(trimmed) > 0 && trimmed[0] != '{' && !bytes.Equal(trimmed, []byte("null")) {
 		if decoded.JSON.OfString.Valid() ||
 			decoded.JSON.OfOutputContentList.Valid() ||
-			decoded.JSON.OfResponseFunctionShellToolCallOutputOutputArray.Valid() {
+			decoded.JSON.OfResponseFunctionShellToolCallOutputOutputArray.Valid() ||
+			decoded.JSON.OfOutputContentListResponseCustomToolCallOutputOutputOutputContentListItemUnion.Valid() {
 			*r = decoded
 			return nil
 		}
@@ -19006,7 +21220,7 @@ type ResponseItemImageGenerationCall struct {
 	Error ResponseItemImageGenerationCallError `json:"error"`
 	// The output format used for generation.
 	//
-	// Any of "png", "webp", "jpeg".
+	// Any of "png", "webp", "jpeg", "gif", "svg".
 	OutputFormat string `json:"output_format" api:"nullable"`
 	// The quality of the image generated by the image generation tool call. One of
 	// `low`, `medium`, `high`, `xhigh`, `max`, or `auto`.
@@ -19016,7 +21230,8 @@ type ResponseItemImageGenerationCall struct {
 	// The prompt that was used after any model prompt rewriting.
 	RevisedPrompt string `json:"revised_prompt" api:"nullable"`
 	// The image dimensions as a `WIDTHxHEIGHT` string, for example `1536x864`.
-	Size string `json:"size" api:"nullable"`
+	Size     string                                  `json:"size" api:"nullable"`
+	SvgUsage ResponseItemImageGenerationCallSvgUsage `json:"svg_usage"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID            respjson.Field
@@ -19030,6 +21245,7 @@ type ResponseItemImageGenerationCall struct {
 		Quality       respjson.Field
 		RevisedPrompt respjson.Field
 		Size          respjson.Field
+		SvgUsage      respjson.Field
 		ExtraFields   map[string]respjson.Field
 		raw           string
 	} `json:"-"`
@@ -19091,6 +21307,30 @@ type ResponseItemImageGenerationCallErrorModerationDetails struct {
 // Returns the unmodified JSON received from the API
 func (r ResponseItemImageGenerationCallErrorModerationDetails) RawJSON() string { return r.JSON.raw }
 func (r *ResponseItemImageGenerationCallErrorModerationDetails) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ResponseItemImageGenerationCallSvgUsage struct {
+	InputTokens     int64  `json:"input_tokens" api:"required"`
+	Model           string `json:"model" api:"required"`
+	OutputTokens    int64  `json:"output_tokens" api:"required"`
+	ReasoningTokens int64  `json:"reasoning_tokens" api:"required"`
+	TotalTokens     int64  `json:"total_tokens" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		InputTokens     respjson.Field
+		Model           respjson.Field
+		OutputTokens    respjson.Field
+		ReasoningTokens respjson.Field
+		TotalTokens     respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseItemImageGenerationCallSvgUsage) RawJSON() string { return r.JSON.raw }
+func (r *ResponseItemImageGenerationCallSvgUsage) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -19595,38 +21835,194 @@ func (r *ResponseMcpListToolsInProgressEvent) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+func ResponseMediaInputItemParamOfUser(content []ResponseUserInputContentUnionParam, role ResponseMediaUserMessageRole) ResponseMediaInputItemUnionParam {
+	var user ResponseMediaUserMessageParam
+	user.Content = content
+	user.Role = role
+	return ResponseMediaInputItemUnionParam{OfUser: &user}
+}
+
+func ResponseMediaInputItemParamOfVideoMetadataCall(callID string, execution ResponseVideoMetadataCallInputExecution, id string) ResponseMediaInputItemUnionParam {
+	var videoMetadataCall ResponseVideoMetadataCallInputParam
+	videoMetadataCall.CallID = callID
+	videoMetadataCall.Execution = execution
+	videoMetadataCall.ID = id
+	return ResponseMediaInputItemUnionParam{OfVideoMetadataCall: &videoMetadataCall}
+}
+
+func ResponseMediaInputItemParamOfVideoMetadataCallOutput[
+	T ResponseVideoMetadataInputParam | string,
+](callID string, output T) ResponseMediaInputItemUnionParam {
+	var videoMetadataCallOutput ResponseVideoMetadataCallOutputInputParam
+	videoMetadataCallOutput.CallID = callID
+	switch v := any(output).(type) {
+	case ResponseVideoMetadataInputParam:
+		videoMetadataCallOutput.Output.OfVideoMetadataInput = &v
+	case string:
+		videoMetadataCallOutput.Output.OfString = param.NewOpt(v)
+	}
+	return ResponseMediaInputItemUnionParam{OfVideoMetadataCallOutput: &videoMetadataCallOutput}
+}
+
+func ResponseMediaInputItemParamOfVideoReadCallOutput[
+	T ResponseVideoMediaInputParam | string,
+](callID string, execution ResponseVideoReadCallOutputInputExecution, output T) ResponseMediaInputItemUnionParam {
+	var videoReadCallOutput ResponseVideoReadCallOutputInputParam
+	videoReadCallOutput.CallID = callID
+	videoReadCallOutput.Execution = execution
+	switch v := any(output).(type) {
+	case ResponseVideoMediaInputParam:
+		videoReadCallOutput.Output.OfResponseVideoMediaInput = &v
+	case string:
+		videoReadCallOutput.Output.OfString = param.NewOpt(v)
+	}
+	return ResponseMediaInputItemUnionParam{OfVideoReadCallOutput: &videoReadCallOutput}
+}
+
+func ResponseMediaInputItemParamOfReasoningDeadline(deadline string, id string, reason ResponseReasoningDeadlineParamReason) ResponseMediaInputItemUnionParam {
+	var reasoningDeadline ResponseReasoningDeadlineParam
+	reasoningDeadline.Deadline = deadline
+	reasoningDeadline.ID = id
+	reasoningDeadline.Reason = reason
+	return ResponseMediaInputItemUnionParam{OfReasoningDeadline: &reasoningDeadline}
+}
+
+func ResponseMediaInputItemParamOfCurrentTimeReminder(currentTime string, id string) ResponseMediaInputItemUnionParam {
+	var currentTimeReminder ResponseCurrentTimeReminderParam
+	currentTimeReminder.CurrentTime = currentTime
+	currentTimeReminder.ID = id
+	return ResponseMediaInputItemUnionParam{OfCurrentTimeReminder: &currentTimeReminder}
+}
+
+func ResponseMediaInputItemParamOfClockCall(callID string, id string) ResponseMediaInputItemUnionParam {
+	var clockCall ResponseClockCallParam
+	clockCall.CallID = callID
+	clockCall.ID = id
+	return ResponseMediaInputItemUnionParam{OfClockCall: &clockCall}
+}
+
+func ResponseMediaInputItemParamOfClockCallOutput(callID string, id string, output string) ResponseMediaInputItemUnionParam {
+	var clockCallOutput ResponseClockCallOutputParam
+	clockCallOutput.CallID = callID
+	clockCallOutput.ID = id
+	clockCallOutput.Output = output
+	return ResponseMediaInputItemUnionParam{OfClockCallOutput: &clockCallOutput}
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type ResponseMediaInputItemUnionParam struct {
+	OfUser                    *ResponseMediaUserMessageParam             `json:",omitzero,inline"`
+	OfResponseInputItemUnion  *ResponseInputItemUnionParam               `json:",omitzero,inline"`
+	OfVideoMetadataCall       *ResponseVideoMetadataCallInputParam       `json:",omitzero,inline"`
+	OfVideoReadCall           *ResponseVideoReadCallInputParam           `json:",omitzero,inline"`
+	OfVideoMetadataCallOutput *ResponseVideoMetadataCallOutputInputParam `json:",omitzero,inline"`
+	OfVideoReadCallOutput     *ResponseVideoReadCallOutputInputParam     `json:",omitzero,inline"`
+	OfReasoningDeadline       *ResponseReasoningDeadlineParam            `json:",omitzero,inline"`
+	OfCurrentTimeReminder     *ResponseCurrentTimeReminderParam          `json:",omitzero,inline"`
+	OfClockCall               *ResponseClockCallParam                    `json:",omitzero,inline"`
+	OfClockCallOutput         *ResponseClockCallOutputParam              `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u ResponseMediaInputItemUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfUser,
+		u.OfResponseInputItemUnion,
+		u.OfVideoMetadataCall,
+		u.OfVideoReadCall,
+		u.OfVideoMetadataCallOutput,
+		u.OfVideoReadCallOutput,
+		u.OfReasoningDeadline,
+		u.OfCurrentTimeReminder,
+		u.OfClockCall,
+		u.OfClockCallOutput)
+}
+func (u *ResponseMediaInputItemUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// A user message containing text, images, files, audio, or video references. Each
+// `input_audio` part requires exactly one source, either a base64 data URL in
+// `audio_url` or an uploaded file ID in `file_id`.
+//
+// The properties Content, Role are required.
+type ResponseMediaUserMessageParam struct {
+	Content []ResponseUserInputContentUnionParam `json:"content,omitzero" api:"required"`
+	// Any of "user".
+	Role ResponseMediaUserMessageRole `json:"role,omitzero" api:"required"`
+	// Any of "message".
+	Type ResponseMediaUserMessageType `json:"type,omitzero"`
+	paramObj
+}
+
+func (r ResponseMediaUserMessageParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseMediaUserMessageParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseMediaUserMessageParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[ResponseMediaUserMessageParam](
+		"role", "user",
+	)
+}
+
+type ResponseMediaUserMessageRole string
+
+const (
+	ResponseMediaUserMessageRoleUser ResponseMediaUserMessageRole = "user"
+)
+
+type ResponseMediaUserMessageType string
+
+const (
+	ResponseMediaUserMessageTypeMessage ResponseMediaUserMessageType = "message"
+)
+
 // ResponseOutputItemUnion contains all possible properties and values from
 // [ResponseOutputMessage], [ResponseFileSearchToolCall],
 // [ResponseFunctionToolCall], [ResponseFunctionToolCallOutputItem],
 // [ResponseFunctionWebSearch], [ResponseComputerToolCall],
 // [ResponseComputerToolCallOutputItem], [ResponseReasoningItem],
-// [ResponseOutputItemProgram], [ResponseOutputItemProgramOutput],
-// [ResponseToolSearchCall], [ResponseToolSearchOutputItem],
-// [ResponseOutputItemAdditionalTools], [ResponseCompactionItem],
-// [ResponseOutputItemImageGenerationCall], [ResponseCodeInterpreterToolCall],
-// [ResponseOutputItemLocalShellCall], [ResponseOutputItemLocalShellCallOutput],
-// [ResponseFunctionShellToolCall], [ResponseFunctionShellToolCallOutput],
-// [ResponseApplyPatchToolCall], [ResponseApplyPatchToolCallOutput],
-// [ResponseOutputItemMcpCall], [ResponseOutputItemMcpListTools],
-// [ResponseOutputItemMcpApprovalRequest], [ResponseOutputItemMcpApprovalResponse],
-// [ResponseCustomToolCall], [ResponseCustomToolCallOutputItem].
+// [ResponseReasoningDeadline], [ResponseCurrentTimeReminder], [ResponseClockCall],
+// [ResponseClockCallOutput], [ResponseOutputItemProgram],
+// [ResponseOutputItemProgramOutput], [ResponseToolSearchCall],
+// [ResponseToolSearchOutputItem], [ResponseOutputItemAdditionalTools],
+// [ResponseCompactionItem], [ResponseOutputItemImageGenerationCall],
+// [ResponseCodeInterpreterToolCall], [ResponseOutputItemLocalShellCall],
+// [ResponseOutputItemLocalShellCallOutput], [ResponseFunctionShellToolCall],
+// [ResponseFunctionShellToolCallOutput], [ResponseApplyPatchToolCall],
+// [ResponseApplyPatchToolCallOutput], [ResponseOutputItemMcpCall],
+// [ResponseOutputItemMcpListTools], [ResponseOutputItemMcpApprovalRequest],
+// [ResponseOutputItemMcpApprovalResponse], [ResponseCustomToolCall],
+// [ResponseCustomToolCallOutputItem], [ResponseVideoMetadataCall],
+// [ResponseVideoMetadataCallOutput], [ResponseVideoReadCall],
+// [ResponseVideoReadCallOutput].
 //
 // Use the [ResponseOutputItemUnion.AsAny] method to switch on the variant.
 //
 // Use the methods beginning with 'As' to cast the union to one of its variants.
 type ResponseOutputItemUnion struct {
-	ID      string                              `json:"id"`
+	ID string `json:"id"`
+	// This field uses the type from [ResponseOutputMessage]. For the variant-specific
+	// Content, use [ResponseOutputItemUnion.AsReasoning].
 	Content []ResponseOutputMessageContentUnion `json:"content"`
 	Role    string                              `json:"role"`
 	Status  string                              `json:"status"`
 	// Any of "message", "file_search_call", "function_call", "function_call_output",
 	// "web_search_call", "computer_call", "computer_call_output", "reasoning",
-	// "program", "program_output", "tool_search_call", "tool_search_output",
-	// "additional_tools", "compaction", "image_generation_call",
+	// "reasoning_deadline", "current_time_reminder", "clock_call",
+	// "clock_call_output", "program", "program_output", "tool_search_call",
+	// "tool_search_output", "additional_tools", "compaction", "image_generation_call",
 	// "code_interpreter_call", "local_shell_call", "local_shell_call_output",
 	// "shell_call", "shell_call_output", "apply_patch_call",
 	// "apply_patch_call_output", "mcp_call", "mcp_list_tools", "mcp_approval_request",
-	// "mcp_approval_response", "custom_tool_call", "custom_tool_call_output".
+	// "mcp_approval_response", "custom_tool_call", "custom_tool_call_output",
+	// "video_metadata_call", "video_metadata_call_output", "video_read_call",
+	// "video_read_call_output".
 	Type string `json:"type"`
 	// This field is from variant [ResponseOutputMessage].
 	Phase ResponseOutputMessagePhase `json:"phase"`
@@ -19649,9 +22045,11 @@ type ResponseOutputItemUnion struct {
 	Caller    ResponseOutputItemUnionCaller `json:"caller"`
 	Namespace string                        `json:"namespace"`
 	// This field is a union of [ResponseFunctionToolCallOutputItemOutputUnion],
-	// [ResponseComputerToolCallOutputScreenshot], [string],
+	// [ResponseComputerToolCallOutputScreenshot], [string], [string],
 	// [[]ResponseFunctionShellToolCallOutputOutput], [string], [string],
-	// [ResponseCustomToolCallOutputOutputUnion]
+	// [ResponseCustomToolCallOutputOutputUnion],
+	// [ResponseVideoMetadataCallOutputOutputUnion],
+	// [ResponseVideoReadCallOutputOutputUnion]
 	Output    ResponseOutputItemUnionOutput `json:"output"`
 	CreatedBy string                        `json:"created_by"`
 	// This field is a union of [ResponseFunctionWebSearchActionUnion],
@@ -19667,7 +22065,12 @@ type ResponseOutputItemUnion struct {
 	// This field is from variant [ResponseReasoningItem].
 	Summary          []ResponseReasoningItemSummary `json:"summary"`
 	EncryptedContent string                         `json:"encrypted_content"`
-	Code             string                         `json:"code"`
+	// This field is from variant [ResponseReasoningDeadline].
+	Deadline string `json:"deadline"`
+	Reason   string `json:"reason"`
+	// This field is from variant [ResponseCurrentTimeReminder].
+	CurrentTime string `json:"current_time"`
+	Code        string `json:"code"`
 	// This field is from variant [ResponseOutputItemProgram].
 	Fingerprint string `json:"fingerprint"`
 	Result      string `json:"result"`
@@ -19685,6 +22088,8 @@ type ResponseOutputItemUnion struct {
 	RevisedPrompt string `json:"revised_prompt"`
 	// This field is from variant [ResponseOutputItemImageGenerationCall].
 	Size string `json:"size"`
+	// This field is from variant [ResponseOutputItemImageGenerationCall].
+	SvgUsage ResponseOutputItemImageGenerationCallSvgUsage `json:"svg_usage"`
 	// This field is from variant [ResponseCodeInterpreterToolCall].
 	ContainerID string `json:"container_id"`
 	// This field is from variant [ResponseCodeInterpreterToolCall].
@@ -19701,11 +22106,21 @@ type ResponseOutputItemUnion struct {
 	Error ResponseOutputItemUnionError `json:"error"`
 	// This field is from variant [ResponseOutputItemMcpApprovalResponse].
 	Approve bool `json:"approve"`
-	// This field is from variant [ResponseOutputItemMcpApprovalResponse].
-	Reason string `json:"reason"`
 	// This field is from variant [ResponseCustomToolCall].
-	Input string `json:"input"`
-	JSON  struct {
+	Input   string `json:"input"`
+	FileID  string `json:"file_id"`
+	VideoID string `json:"video_id"`
+	// This field is from variant [ResponseVideoReadCall].
+	Compression float64 `json:"compression"`
+	// This field is from variant [ResponseVideoReadCall].
+	EndSeconds float64 `json:"end_seconds"`
+	// This field is from variant [ResponseVideoReadCall].
+	Frames ResponseVideoFrameOptions `json:"frames"`
+	// This field is from variant [ResponseVideoReadCall].
+	Modalities []string `json:"modalities"`
+	// This field is from variant [ResponseVideoReadCall].
+	StartSeconds float64 `json:"start_seconds"`
+	JSON         struct {
 		ID                       respjson.Field
 		Content                  respjson.Field
 		Role                     respjson.Field
@@ -19728,6 +22143,9 @@ type ResponseOutputItemUnion struct {
 		AcknowledgedSafetyChecks respjson.Field
 		Summary                  respjson.Field
 		EncryptedContent         respjson.Field
+		Deadline                 respjson.Field
+		Reason                   respjson.Field
+		CurrentTime              respjson.Field
 		Code                     respjson.Field
 		Fingerprint              respjson.Field
 		Result                   respjson.Field
@@ -19738,6 +22156,7 @@ type ResponseOutputItemUnion struct {
 		Quality                  respjson.Field
 		RevisedPrompt            respjson.Field
 		Size                     respjson.Field
+		SvgUsage                 respjson.Field
 		ContainerID              respjson.Field
 		Outputs                  respjson.Field
 		Environment              respjson.Field
@@ -19747,8 +22166,14 @@ type ResponseOutputItemUnion struct {
 		ApprovalRequestID        respjson.Field
 		Error                    respjson.Field
 		Approve                  respjson.Field
-		Reason                   respjson.Field
 		Input                    respjson.Field
+		FileID                   respjson.Field
+		VideoID                  respjson.Field
+		Compression              respjson.Field
+		EndSeconds               respjson.Field
+		Frames                   respjson.Field
+		Modalities               respjson.Field
+		StartSeconds             respjson.Field
 		raw                      string
 	} `json:"-"`
 }
@@ -19768,6 +22193,10 @@ func (ResponseFunctionWebSearch) implResponseOutputItemUnion()              {}
 func (ResponseComputerToolCall) implResponseOutputItemUnion()               {}
 func (ResponseComputerToolCallOutputItem) implResponseOutputItemUnion()     {}
 func (ResponseReasoningItem) implResponseOutputItemUnion()                  {}
+func (ResponseReasoningDeadline) implResponseOutputItemUnion()              {}
+func (ResponseCurrentTimeReminder) implResponseOutputItemUnion()            {}
+func (ResponseClockCall) implResponseOutputItemUnion()                      {}
+func (ResponseClockCallOutput) implResponseOutputItemUnion()                {}
 func (ResponseOutputItemProgram) implResponseOutputItemUnion()              {}
 func (ResponseOutputItemProgramOutput) implResponseOutputItemUnion()        {}
 func (ResponseToolSearchCall) implResponseOutputItemUnion()                 {}
@@ -19788,6 +22217,10 @@ func (ResponseOutputItemMcpApprovalRequest) implResponseOutputItemUnion()   {}
 func (ResponseOutputItemMcpApprovalResponse) implResponseOutputItemUnion()  {}
 func (ResponseCustomToolCall) implResponseOutputItemUnion()                 {}
 func (ResponseCustomToolCallOutputItem) implResponseOutputItemUnion()       {}
+func (ResponseVideoMetadataCall) implResponseOutputItemUnion()              {}
+func (ResponseVideoMetadataCallOutput) implResponseOutputItemUnion()        {}
+func (ResponseVideoReadCall) implResponseOutputItemUnion()                  {}
+func (ResponseVideoReadCallOutput) implResponseOutputItemUnion()            {}
 
 // Use the following switch statement to find the correct variant
 //
@@ -19800,6 +22233,10 @@ func (ResponseCustomToolCallOutputItem) implResponseOutputItemUnion()       {}
 //	case responses.ResponseComputerToolCall:
 //	case responses.ResponseComputerToolCallOutputItem:
 //	case responses.ResponseReasoningItem:
+//	case responses.ResponseReasoningDeadline:
+//	case responses.ResponseCurrentTimeReminder:
+//	case responses.ResponseClockCall:
+//	case responses.ResponseClockCallOutput:
 //	case responses.ResponseOutputItemProgram:
 //	case responses.ResponseOutputItemProgramOutput:
 //	case responses.ResponseToolSearchCall:
@@ -19820,6 +22257,10 @@ func (ResponseCustomToolCallOutputItem) implResponseOutputItemUnion()       {}
 //	case responses.ResponseOutputItemMcpApprovalResponse:
 //	case responses.ResponseCustomToolCall:
 //	case responses.ResponseCustomToolCallOutputItem:
+//	case responses.ResponseVideoMetadataCall:
+//	case responses.ResponseVideoMetadataCallOutput:
+//	case responses.ResponseVideoReadCall:
+//	case responses.ResponseVideoReadCallOutput:
 //	default:
 //	  fmt.Errorf("no variant present")
 //	}
@@ -19841,6 +22282,14 @@ func (u ResponseOutputItemUnion) AsAny() anyResponseOutputItem {
 		return u.AsComputerCallOutput()
 	case "reasoning":
 		return u.AsReasoning()
+	case "reasoning_deadline":
+		return u.AsReasoningDeadline()
+	case "current_time_reminder":
+		return u.AsCurrentTimeReminder()
+	case "clock_call":
+		return u.AsClockCall()
+	case "clock_call_output":
+		return u.AsClockCallOutput()
 	case "program":
 		return u.AsProgram()
 	case "program_output":
@@ -19881,6 +22330,14 @@ func (u ResponseOutputItemUnion) AsAny() anyResponseOutputItem {
 		return u.AsCustomToolCall()
 	case "custom_tool_call_output":
 		return u.AsCustomToolCallOutput()
+	case "video_metadata_call":
+		return u.AsVideoMetadataCall()
+	case "video_metadata_call_output":
+		return u.AsVideoMetadataCallOutput()
+	case "video_read_call":
+		return u.AsVideoReadCall()
+	case "video_read_call_output":
+		return u.AsVideoReadCallOutput()
 	}
 	return nil
 }
@@ -19921,6 +22378,26 @@ func (u ResponseOutputItemUnion) AsComputerCallOutput() (v ResponseComputerToolC
 }
 
 func (u ResponseOutputItemUnion) AsReasoning() (v ResponseReasoningItem) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ResponseOutputItemUnion) AsReasoningDeadline() (v ResponseReasoningDeadline) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ResponseOutputItemUnion) AsCurrentTimeReminder() (v ResponseCurrentTimeReminder) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ResponseOutputItemUnion) AsClockCall() (v ResponseClockCall) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ResponseOutputItemUnion) AsClockCallOutput() (v ResponseClockCallOutput) {
 	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -20025,6 +22502,26 @@ func (u ResponseOutputItemUnion) AsCustomToolCallOutput() (v ResponseCustomToolC
 	return
 }
 
+func (u ResponseOutputItemUnion) AsVideoMetadataCall() (v ResponseVideoMetadataCall) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ResponseOutputItemUnion) AsVideoMetadataCallOutput() (v ResponseVideoMetadataCallOutput) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ResponseOutputItemUnion) AsVideoReadCall() (v ResponseVideoReadCall) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ResponseOutputItemUnion) AsVideoReadCallOutput() (v ResponseVideoReadCallOutput) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
 // Returns the unmodified JSON received from the API
 func (u ResponseOutputItemUnion) RawJSON() string { return u.JSON.raw }
 
@@ -20086,7 +22583,8 @@ func (r *ResponseOutputItemUnionCaller) UnmarshalJSON(data []byte) error {
 //
 // If the underlying value is not a json object, one of the following properties
 // will be valid: OfString OfOutputContentList
-// OfResponseFunctionShellToolCallOutputOutputArray]
+// OfResponseFunctionShellToolCallOutputOutputArray
+// OfOutputContentListResponseCustomToolCallOutputOutputOutputContentListItemUnion]
 type ResponseOutputItemUnionOutput struct {
 	// This field will be present if the value is a [string] instead of an object.
 	OfString string `json:",inline"`
@@ -20097,20 +22595,49 @@ type ResponseOutputItemUnionOutput struct {
 	// This field will be present if the value is a
 	// [[]ResponseFunctionShellToolCallOutputOutput] instead of an object.
 	OfResponseFunctionShellToolCallOutputOutputArray []ResponseFunctionShellToolCallOutputOutput `json:",inline"`
+	// This field will be present if the value is a
+	// [[]ResponseCustomToolCallOutputOutputOutputContentListItemUnion] instead of an
+	// object.
+	OfOutputContentListResponseCustomToolCallOutputOutputOutputContentListItemUnion []ResponseCustomToolCallOutputOutputOutputContentListItemUnion `json:",inline"`
 	// This field is from variant [ResponseComputerToolCallOutputScreenshot].
 	Type constant.ComputerScreenshot `json:"type"`
 	// This field is from variant [ResponseComputerToolCallOutputScreenshot].
 	FileID string `json:"file_id"`
 	// This field is from variant [ResponseComputerToolCallOutputScreenshot].
 	ImageURL string `json:"image_url"`
-	JSON     struct {
-		OfString                                         respjson.Field
-		OfOutputContentList                              respjson.Field
-		OfResponseFunctionShellToolCallOutputOutputArray respjson.Field
-		Type                                             respjson.Field
-		FileID                                           respjson.Field
-		ImageURL                                         respjson.Field
-		raw                                              string
+	// This field is from variant [ResponseVideoMetadataCallOutputOutputUnion].
+	DurationSeconds float64 `json:"duration_seconds"`
+	// This field is from variant [ResponseVideoMetadataCallOutputOutputUnion].
+	HasAudio bool `json:"has_audio"`
+	// This field is from variant [ResponseVideoMetadataCallOutputOutputUnion].
+	Height int64 `json:"height"`
+	// This field is from variant [ResponseVideoMetadataCallOutputOutputUnion].
+	Width int64 `json:"width"`
+	// This field is from variant [ResponseVideoMetadataCallOutputOutputUnion].
+	SourceFps float64 `json:"source_fps"`
+	// This field is from variant [ResponseVideoReadCallOutputOutputUnion].
+	Audio ResponseVideoMediaAudio `json:"audio"`
+	// This field is from variant [ResponseVideoReadCallOutputOutputUnion].
+	Frames []ResponseVideoMediaFrame `json:"frames"`
+	// This field is from variant [ResponseVideoReadCallOutputOutputUnion].
+	PromptCacheBreakpoint ResponseVideoMediaPromptCacheBreakpoint `json:"prompt_cache_breakpoint"`
+	JSON                  struct {
+		OfString                                                                        respjson.Field
+		OfOutputContentList                                                             respjson.Field
+		OfResponseFunctionShellToolCallOutputOutputArray                                respjson.Field
+		OfOutputContentListResponseCustomToolCallOutputOutputOutputContentListItemUnion respjson.Field
+		Type                                                                            respjson.Field
+		FileID                                                                          respjson.Field
+		ImageURL                                                                        respjson.Field
+		DurationSeconds                                                                 respjson.Field
+		HasAudio                                                                        respjson.Field
+		Height                                                                          respjson.Field
+		Width                                                                           respjson.Field
+		SourceFps                                                                       respjson.Field
+		Audio                                                                           respjson.Field
+		Frames                                                                          respjson.Field
+		PromptCacheBreakpoint                                                           respjson.Field
+		raw                                                                             string
 	} `json:"-"`
 }
 
@@ -20123,7 +22650,8 @@ func (r *ResponseOutputItemUnionOutput) UnmarshalJSON(data []byte) error {
 	if len(trimmed) > 0 && trimmed[0] != '{' && !bytes.Equal(trimmed, []byte("null")) {
 		if decoded.JSON.OfString.Valid() ||
 			decoded.JSON.OfOutputContentList.Valid() ||
-			decoded.JSON.OfResponseFunctionShellToolCallOutputOutputArray.Valid() {
+			decoded.JSON.OfResponseFunctionShellToolCallOutputOutputArray.Valid() ||
+			decoded.JSON.OfOutputContentListResponseCustomToolCallOutputOutputOutputContentListItemUnion.Valid() {
 			*r = decoded
 			return nil
 		}
@@ -20408,7 +22936,7 @@ type ResponseOutputItemImageGenerationCall struct {
 	Error ResponseOutputItemImageGenerationCallError `json:"error"`
 	// The output format used for generation.
 	//
-	// Any of "png", "webp", "jpeg".
+	// Any of "png", "webp", "jpeg", "gif", "svg".
 	OutputFormat string `json:"output_format" api:"nullable"`
 	// The quality of the image generated by the image generation tool call. One of
 	// `low`, `medium`, `high`, `xhigh`, `max`, or `auto`.
@@ -20418,7 +22946,8 @@ type ResponseOutputItemImageGenerationCall struct {
 	// The prompt that was used after any model prompt rewriting.
 	RevisedPrompt string `json:"revised_prompt" api:"nullable"`
 	// The image dimensions as a `WIDTHxHEIGHT` string, for example `1536x864`.
-	Size string `json:"size" api:"nullable"`
+	Size     string                                        `json:"size" api:"nullable"`
+	SvgUsage ResponseOutputItemImageGenerationCallSvgUsage `json:"svg_usage"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID            respjson.Field
@@ -20432,6 +22961,7 @@ type ResponseOutputItemImageGenerationCall struct {
 		Quality       respjson.Field
 		RevisedPrompt respjson.Field
 		Size          respjson.Field
+		SvgUsage      respjson.Field
 		ExtraFields   map[string]respjson.Field
 		raw           string
 	} `json:"-"`
@@ -20495,6 +23025,30 @@ func (r ResponseOutputItemImageGenerationCallErrorModerationDetails) RawJSON() s
 	return r.JSON.raw
 }
 func (r *ResponseOutputItemImageGenerationCallErrorModerationDetails) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ResponseOutputItemImageGenerationCallSvgUsage struct {
+	InputTokens     int64  `json:"input_tokens" api:"required"`
+	Model           string `json:"model" api:"required"`
+	OutputTokens    int64  `json:"output_tokens" api:"required"`
+	ReasoningTokens int64  `json:"reasoning_tokens" api:"required"`
+	TotalTokens     int64  `json:"total_tokens" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		InputTokens     respjson.Field
+		Model           respjson.Field
+		OutputTokens    respjson.Field
+		ReasoningTokens respjson.Field
+		TotalTokens     respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseOutputItemImageGenerationCallSvgUsage) RawJSON() string { return r.JSON.raw }
+func (r *ResponseOutputItemImageGenerationCallSvgUsage) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -21963,7 +24517,10 @@ func (r *ResponseOutputTextAnnotationAddedEventAnnotationFilePath) UnmarshalJSON
 }
 
 // Reference to a prompt template and its variables.
-// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+//
+// This field is deprecated in favor of
+// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
 type ResponsePrompt struct {
 	// The unique identifier of the prompt template to use.
 	ID string `json:"id" api:"required"`
@@ -22076,8 +24633,10 @@ func (r *ResponsePromptVariableUnion) UnmarshalJSON(data []byte) error {
 type ResponsePromptVariableUnionPromptCacheBreakpoint struct {
 	// This field is from variant [ResponseInputTextPromptCacheBreakpoint].
 	Mode constant.Explicit `json:"mode"`
+	Ttl  string            `json:"ttl"`
 	JSON struct {
 		Mode respjson.Field
+		Ttl  respjson.Field
 		raw  string
 	} `json:"-"`
 }
@@ -22087,7 +24646,10 @@ func (r *ResponsePromptVariableUnionPromptCacheBreakpoint) UnmarshalJSON(data []
 }
 
 // Reference to a prompt template and its variables.
-// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+//
+// This field is deprecated in favor of
+// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
 //
 // The property ID is required.
 type ResponsePromptParam struct {
@@ -22243,6 +24805,19 @@ func (u responsePromptVariableUnionParamPromptCacheBreakpoint) GetMode() *string
 	return nil
 }
 
+// Returns a pointer to the underlying variant's property, if present.
+func (u responsePromptVariableUnionParamPromptCacheBreakpoint) GetTtl() *string {
+	switch vt := u.any.(type) {
+	case *ResponseInputTextPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *ResponseInputImagePromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *ResponseInputFilePromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	}
+	return nil
+}
+
 // Emitted when a response is queued and waiting to be processed.
 type ResponseQueuedEvent struct {
 	// The full response object that is queued.
@@ -22266,6 +24841,73 @@ func (r ResponseQueuedEvent) RawJSON() string { return r.JSON.raw }
 func (r *ResponseQueuedEvent) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
+
+// The UTC deadline for the current turn of persistent reasoning.
+type ResponseReasoningDeadline struct {
+	ID string `json:"id" api:"required"`
+	// RFC 3339 timestamp in UTC.
+	Deadline string `json:"deadline" api:"required"`
+	// `activated` starts persistent reasoning, `turn_start` renews it for a new user
+	// turn after a final answer, and `updated` records an explicit renewal.
+	//
+	// Any of "activated", "turn_start", "updated".
+	Reason ResponseReasoningDeadlineReason `json:"reason" api:"required"`
+	Type   constant.ReasoningDeadline      `json:"type" default:"reasoning_deadline"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID          respjson.Field
+		Deadline    respjson.Field
+		Reason      respjson.Field
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseReasoningDeadline) RawJSON() string { return r.JSON.raw }
+func (r *ResponseReasoningDeadline) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// `activated` starts persistent reasoning, `turn_start` renews it for a new user
+// turn after a final answer, and `updated` records an explicit renewal.
+type ResponseReasoningDeadlineReason string
+
+const (
+	ResponseReasoningDeadlineReasonActivated ResponseReasoningDeadlineReason = "activated"
+	ResponseReasoningDeadlineReasonTurnStart ResponseReasoningDeadlineReason = "turn_start"
+	ResponseReasoningDeadlineReasonUpdated   ResponseReasoningDeadlineReason = "updated"
+)
+
+// The properties ID, Deadline, Reason, Type are required.
+type ResponseReasoningDeadlineParam struct {
+	ID string `json:"id" api:"required"`
+	// RFC 3339 timestamp in UTC.
+	Deadline string `json:"deadline" api:"required"`
+	// Any of "activated", "turn_start", "updated".
+	Reason ResponseReasoningDeadlineParamReason `json:"reason,omitzero" api:"required"`
+	// This field can be elided, and will marshal its zero value as
+	// "reasoning_deadline".
+	Type constant.ReasoningDeadline `json:"type" default:"reasoning_deadline"`
+	paramObj
+}
+
+func (r ResponseReasoningDeadlineParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseReasoningDeadlineParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseReasoningDeadlineParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ResponseReasoningDeadlineParamReason string
+
+const (
+	ResponseReasoningDeadlineParamReasonActivated ResponseReasoningDeadlineParamReason = "activated"
+	ResponseReasoningDeadlineParamReasonTurnStart ResponseReasoningDeadlineParamReason = "turn_start"
+	ResponseReasoningDeadlineParamReasonUpdated   ResponseReasoningDeadlineParamReason = "updated"
+)
 
 // A description of the chain of thought used by a reasoning model while generating
 // a response. Be sure to include these items in your `input` to the Responses API
@@ -22778,6 +25420,363 @@ type ResponseRefusalDoneEvent struct {
 func (r ResponseRefusalDoneEvent) RawJSON() string { return r.JSON.raw }
 func (r *ResponseRefusalDoneEvent) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+func ResponseReplayInputItemParamOfReasoningDeadline(deadline string, id string, reason ResponseReasoningDeadlineParamReason) ResponseReplayInputItemUnionParam {
+	var reasoningDeadline ResponseReasoningDeadlineParam
+	reasoningDeadline.Deadline = deadline
+	reasoningDeadline.ID = id
+	reasoningDeadline.Reason = reason
+	return ResponseReplayInputItemUnionParam{OfReasoningDeadline: &reasoningDeadline}
+}
+
+func ResponseReplayInputItemParamOfCurrentTimeReminder(currentTime string, id string) ResponseReplayInputItemUnionParam {
+	var currentTimeReminder ResponseCurrentTimeReminderParam
+	currentTimeReminder.CurrentTime = currentTime
+	currentTimeReminder.ID = id
+	return ResponseReplayInputItemUnionParam{OfCurrentTimeReminder: &currentTimeReminder}
+}
+
+func ResponseReplayInputItemParamOfClockCall(callID string, id string) ResponseReplayInputItemUnionParam {
+	var clockCall ResponseClockCallParam
+	clockCall.CallID = callID
+	clockCall.ID = id
+	return ResponseReplayInputItemUnionParam{OfClockCall: &clockCall}
+}
+
+func ResponseReplayInputItemParamOfClockCallOutput(callID string, id string, output string) ResponseReplayInputItemUnionParam {
+	var clockCallOutput ResponseClockCallOutputParam
+	clockCallOutput.CallID = callID
+	clockCallOutput.ID = id
+	clockCallOutput.Output = output
+	return ResponseReplayInputItemUnionParam{OfClockCallOutput: &clockCallOutput}
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type ResponseReplayInputItemUnionParam struct {
+	OfResponseInputItemUnion *ResponseInputItemUnionParam      `json:",omitzero,inline"`
+	OfReasoningDeadline      *ResponseReasoningDeadlineParam   `json:",omitzero,inline"`
+	OfCurrentTimeReminder    *ResponseCurrentTimeReminderParam `json:",omitzero,inline"`
+	OfClockCall              *ResponseClockCallParam           `json:",omitzero,inline"`
+	OfClockCallOutput        *ResponseClockCallOutputParam     `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u ResponseReplayInputItemUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfResponseInputItemUnion,
+		u.OfReasoningDeadline,
+		u.OfCurrentTimeReminder,
+		u.OfClockCall,
+		u.OfClockCallOutput)
+}
+func (u *ResponseReplayInputItemUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// An audio input to the model.
+type ResponseReturnedInputAudio struct {
+	// The type of the input item. Always `input_audio`.
+	Type constant.InputAudio `json:"type" default:"input_audio"`
+	// The base64-encoded audio data URL.
+	AudioURL string `json:"audio_url" format:"uri"`
+	// The ID of the uploaded audio file.
+	FileID string                           `json:"file_id"`
+	Format ResponseReturnedInputAudioFormat `json:"format"`
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
+	PromptCacheBreakpoint ResponseReturnedInputAudioPromptCacheBreakpoint `json:"prompt_cache_breakpoint"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Type                  respjson.Field
+		AudioURL              respjson.Field
+		FileID                respjson.Field
+		Format                respjson.Field
+		PromptCacheBreakpoint respjson.Field
+		ExtraFields           map[string]respjson.Field
+		raw                   string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseReturnedInputAudio) RawJSON() string { return r.JSON.raw }
+func (r *ResponseReturnedInputAudio) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this ResponseReturnedInputAudio to a
+// ResponseReturnedInputAudioParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// ResponseReturnedInputAudioParam.Overrides()
+func (r ResponseReturnedInputAudio) ToParam() ResponseReturnedInputAudioParam {
+	return param.Override[ResponseReturnedInputAudioParam](json.RawMessage(r.RawJSON()))
+}
+
+type ResponseReturnedInputAudioFormat struct {
+	// The source encoding, such as audio/pcm or audio/wav.
+	Type string `json:"type" api:"required"`
+	// The source sample rate in Hz for raw audio.
+	SampleRate int64 `json:"sample_rate"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Type        respjson.Field
+		SampleRate  respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseReturnedInputAudioFormat) RawJSON() string { return r.JSON.raw }
+func (r *ResponseReturnedInputAudioFormat) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
+type ResponseReturnedInputAudioPromptCacheBreakpoint struct {
+	// The breakpoint mode. Always `explicit`.
+	Mode constant.Explicit `json:"mode" default:"explicit"`
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Mode        respjson.Field
+		Ttl         respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseReturnedInputAudioPromptCacheBreakpoint) RawJSON() string { return r.JSON.raw }
+func (r *ResponseReturnedInputAudioPromptCacheBreakpoint) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// An audio input to the model.
+//
+// The property Type is required.
+type ResponseReturnedInputAudioParam struct {
+	// The base64-encoded audio data URL.
+	AudioURL param.Opt[string] `json:"audio_url,omitzero" format:"uri"`
+	// The ID of the uploaded audio file.
+	FileID param.Opt[string]                     `json:"file_id,omitzero"`
+	Format ResponseReturnedInputAudioFormatParam `json:"format,omitzero"`
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
+	PromptCacheBreakpoint ResponseReturnedInputAudioPromptCacheBreakpointParam `json:"prompt_cache_breakpoint,omitzero"`
+	// The type of the input item. Always `input_audio`.
+	//
+	// This field can be elided, and will marshal its zero value as "input_audio".
+	Type constant.InputAudio `json:"type" default:"input_audio"`
+	paramObj
+}
+
+func (r ResponseReturnedInputAudioParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseReturnedInputAudioParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseReturnedInputAudioParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The property Type is required.
+type ResponseReturnedInputAudioFormatParam struct {
+	// The source encoding, such as audio/pcm or audio/wav.
+	Type string `json:"type" api:"required"`
+	// The source sample rate in Hz for raw audio.
+	SampleRate param.Opt[int64] `json:"sample_rate,omitzero"`
+	paramObj
+}
+
+func (r ResponseReturnedInputAudioFormatParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseReturnedInputAudioFormatParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseReturnedInputAudioFormatParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func NewResponseReturnedInputAudioPromptCacheBreakpointParam() ResponseReturnedInputAudioPromptCacheBreakpointParam {
+	return ResponseReturnedInputAudioPromptCacheBreakpointParam{
+		Mode: "explicit",
+	}
+}
+
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
+//
+// Use [NewResponseReturnedInputAudioPromptCacheBreakpointParam] to initialize the
+// constant fields.
+type ResponseReturnedInputAudioPromptCacheBreakpointParam struct {
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl,omitzero"`
+	// The breakpoint mode. Always `explicit`.
+	Mode constant.Explicit `json:"mode" default:"explicit"`
+	paramObj
+}
+
+func (r ResponseReturnedInputAudioPromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseReturnedInputAudioPromptCacheBreakpointParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseReturnedInputAudioPromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[ResponseReturnedInputAudioPromptCacheBreakpointParam](
+		"ttl", "30m", "12h",
+	)
+}
+
+// A stored video reference with its resolved execution mode and source ID.
+type ResponseReturnedVideoReference struct {
+	// Any of "client", "server".
+	Execution ResponseReturnedVideoReferenceExecution `json:"execution" api:"required"`
+	Type      constant.InputVideoReference            `json:"type" default:"input_video_reference"`
+	// The uploaded file ID returned for server execution.
+	FileID string `json:"file_id"`
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
+	PromptCacheBreakpoint ResponseReturnedVideoReferencePromptCacheBreakpoint `json:"prompt_cache_breakpoint"`
+	// The local identifier returned for client execution.
+	VideoID string `json:"video_id"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Execution             respjson.Field
+		Type                  respjson.Field
+		FileID                respjson.Field
+		PromptCacheBreakpoint respjson.Field
+		VideoID               respjson.Field
+		ExtraFields           map[string]respjson.Field
+		raw                   string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseReturnedVideoReference) RawJSON() string { return r.JSON.raw }
+func (r *ResponseReturnedVideoReference) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this ResponseReturnedVideoReference to a
+// ResponseReturnedVideoReferenceParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// ResponseReturnedVideoReferenceParam.Overrides()
+func (r ResponseReturnedVideoReference) ToParam() ResponseReturnedVideoReferenceParam {
+	return param.Override[ResponseReturnedVideoReferenceParam](json.RawMessage(r.RawJSON()))
+}
+
+type ResponseReturnedVideoReferenceExecution string
+
+const (
+	ResponseReturnedVideoReferenceExecutionClient ResponseReturnedVideoReferenceExecution = "client"
+	ResponseReturnedVideoReferenceExecutionServer ResponseReturnedVideoReferenceExecution = "server"
+)
+
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
+type ResponseReturnedVideoReferencePromptCacheBreakpoint struct {
+	// The breakpoint mode. Always `explicit`.
+	Mode constant.Explicit `json:"mode" default:"explicit"`
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Mode        respjson.Field
+		Ttl         respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseReturnedVideoReferencePromptCacheBreakpoint) RawJSON() string { return r.JSON.raw }
+func (r *ResponseReturnedVideoReferencePromptCacheBreakpoint) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A stored video reference with its resolved execution mode and source ID.
+//
+// The properties Execution, Type are required.
+type ResponseReturnedVideoReferenceParam struct {
+	// Any of "client", "server".
+	Execution ResponseReturnedVideoReferenceExecution `json:"execution,omitzero" api:"required"`
+	// The uploaded file ID returned for server execution.
+	FileID param.Opt[string] `json:"file_id,omitzero"`
+	// The local identifier returned for client execution.
+	VideoID param.Opt[string] `json:"video_id,omitzero"`
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
+	PromptCacheBreakpoint ResponseReturnedVideoReferencePromptCacheBreakpointParam `json:"prompt_cache_breakpoint,omitzero"`
+	// This field can be elided, and will marshal its zero value as
+	// "input_video_reference".
+	Type constant.InputVideoReference `json:"type" default:"input_video_reference"`
+	paramObj
+}
+
+func (r ResponseReturnedVideoReferenceParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseReturnedVideoReferenceParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseReturnedVideoReferenceParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func NewResponseReturnedVideoReferencePromptCacheBreakpointParam() ResponseReturnedVideoReferencePromptCacheBreakpointParam {
+	return ResponseReturnedVideoReferencePromptCacheBreakpointParam{
+		Mode: "explicit",
+	}
+}
+
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
+//
+// Use [NewResponseReturnedVideoReferencePromptCacheBreakpointParam] to initialize
+// the constant fields.
+type ResponseReturnedVideoReferencePromptCacheBreakpointParam struct {
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl,omitzero"`
+	// The breakpoint mode. Always `explicit`.
+	Mode constant.Explicit `json:"mode" default:"explicit"`
+	paramObj
+}
+
+func (r ResponseReturnedVideoReferencePromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseReturnedVideoReferencePromptCacheBreakpointParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseReturnedVideoReferencePromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[ResponseReturnedVideoReferencePromptCacheBreakpointParam](
+		"ttl", "30m", "12h",
+	)
 }
 
 // A streaming event that indicated a shell command was added to a tool call.
@@ -23639,13 +26638,18 @@ func (r *ResponseSteerInputResponseSteerInputItemListItemFunctionCallOutputOutpu
 //
 // Use the methods beginning with 'As' to cast the union to one of its variants.
 type ResponseSteerInputResponseSteerInputItemListItemFunctionCallOutputCallerUnion struct {
-	OfResponseSteerInputResponseSteerInputItemListFunctionCallOutputCallerDirect  ResponseSteerInputResponseSteerInputItemListFunctionCallOutputCallerDirect  `json:",inline"`
-	OfResponseSteerInputResponseSteerInputItemListFunctionCallOutputCallerProgram ResponseSteerInputResponseSteerInputItemListFunctionCallOutputCallerProgram `json:",inline"`
+	OfResponseSteerInputResponseSteerInputItemListFunctionCallOutputCallerDirect ResponseSteerInputResponseSteerInputItemListFunctionCallOutputCallerDirect `json:",inline"`
+	// Any of "direct", "program".
 	Type                                                                          string                                                                      `json:"type"`
-	JSON                                                                          struct {
+	OfResponseSteerInputResponseSteerInputItemListFunctionCallOutputCallerProgram ResponseSteerInputResponseSteerInputItemListFunctionCallOutputCallerProgram `json:",inline"`
+	// This field is from variant
+	// [ResponseSteerInputResponseSteerInputItemListFunctionCallOutputCallerProgram].
+	CallerID string `json:"caller_id"`
+	JSON     struct {
 		OfResponseSteerInputResponseSteerInputItemListFunctionCallOutputCallerDirect  respjson.Field
-		OfResponseSteerInputResponseSteerInputItemListFunctionCallOutputCallerProgram respjson.Field
 		Type                                                                          respjson.Field
+		OfResponseSteerInputResponseSteerInputItemListFunctionCallOutputCallerProgram respjson.Field
+		CallerID                                                                      respjson.Field
 		raw                                                                           string
 	} `json:"-"`
 }
@@ -24170,8 +27174,10 @@ func (r *ResponseSteerInputContentUnion) UnmarshalJSON(data []byte) error {
 type ResponseSteerInputContentUnionPromptCacheBreakpoint struct {
 	// This field is from variant [ResponseInputTextContentPromptCacheBreakpoint].
 	Mode constant.Explicit `json:"mode"`
+	Ttl  string            `json:"ttl"`
 	JSON struct {
 		Mode respjson.Field
+		Ttl  respjson.Field
 		raw  string
 	} `json:"-"`
 }
@@ -24325,6 +27331,19 @@ func (u responseSteerInputContentUnionParamPromptCacheBreakpoint) GetMode() *str
 		return (*string)(&vt.Mode)
 	case *ResponseInputFileContentPromptCacheBreakpointParam:
 		return (*string)(&vt.Mode)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u responseSteerInputContentUnionParamPromptCacheBreakpoint) GetTtl() *string {
+	switch vt := u.any.(type) {
+	case *ResponseInputTextContentPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *ResponseInputImageContentPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *ResponseInputFileContentPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
 	}
 	return nil
 }
@@ -24751,6 +27770,7 @@ type ResponseStreamEventUnion struct {
 	// "response.file_search_call.searching", "response.function_call_arguments.delta",
 	// "response.function_call_arguments.done", "response.shell_call_command.added",
 	// "response.shell_call_command.delta", "response.shell_call_command.done",
+	// "response.shell_call_output_content.delta",
 	// "response.shell_call_output_content.done", "response.in_progress",
 	// "response.failed", "response.incomplete", "response.output_item.added",
 	// "response.output_item.done", "response.reasoning_summary_part.added",
@@ -25980,6 +29000,15 @@ type ResponseToolSearchOutputItemParamToolUnionResp struct {
 	Background string `json:"background"`
 	// This field is from variant
 	// [ResponseToolSearchOutputItemParamToolImageGeneration].
+	Complexity string `json:"complexity"`
+	// This field is from variant
+	// [ResponseToolSearchOutputItemParamToolImageGeneration].
+	FrameCount int64 `json:"frame_count"`
+	// This field is from variant
+	// [ResponseToolSearchOutputItemParamToolImageGeneration].
+	FrameDurationMs int64 `json:"frame_duration_ms"`
+	// This field is from variant
+	// [ResponseToolSearchOutputItemParamToolImageGeneration].
 	InputFidelity string `json:"input_fidelity"`
 	// This field is from variant
 	// [ResponseToolSearchOutputItemParamToolImageGeneration].
@@ -26005,6 +29034,9 @@ type ResponseToolSearchOutputItemParamToolUnionResp struct {
 	// This field is from variant
 	// [ResponseToolSearchOutputItemParamToolImageGeneration].
 	Size string `json:"size"`
+	// This field is from variant
+	// [ResponseToolSearchOutputItemParamToolImageGeneration].
+	Svg ResponseToolSearchOutputItemParamToolImageGenerationSvgResp `json:"svg"`
 	// This field is from variant [CustomTool].
 	Format shared.CustomToolInputFormatUnion `json:"format"`
 	// This field is from variant [ToolSearchOutputNamespaceTool].
@@ -26045,6 +29077,9 @@ type ResponseToolSearchOutputItemParamToolUnionResp struct {
 		Container          respjson.Field
 		Action             respjson.Field
 		Background         respjson.Field
+		Complexity         respjson.Field
+		FrameCount         respjson.Field
+		FrameDurationMs    respjson.Field
 		InputFidelity      respjson.Field
 		InputImageMask     respjson.Field
 		Model              respjson.Field
@@ -26054,6 +29089,7 @@ type ResponseToolSearchOutputItemParamToolUnionResp struct {
 		PartialImages      respjson.Field
 		Quality            respjson.Field
 		Size               respjson.Field
+		Svg                respjson.Field
 		Format             respjson.Field
 		Tools              respjson.Field
 		Execution          respjson.Field
@@ -26785,21 +29821,38 @@ type ResponseToolSearchOutputItemParamToolImageGeneration struct {
 	//
 	// Any of "transparent", "opaque", "auto".
 	Background string `json:"background"`
+	// Computation spent planning the image, independently of rendering quality.
+	// Overrides the outer response's `reasoning.effort` for image generation. When
+	// omitted, inherits a supported outer reasoning effort or uses the image model's
+	// configured default. For SVG output, controls the reference image, not the SVG
+	// author's reasoning.
+	//
+	// Any of "low", "medium", "high".
+	Complexity string `json:"complexity"`
+	// Number of GIF frames. Requires `output_format` to be `gif`. Default: 9.
+	FrameCount int64 `json:"frame_count"`
+	// Duration of each GIF frame in milliseconds, rounded to 10 ms. Requires
+	// `output_format` to be `gif`. Default: 200.
+	FrameDurationMs int64 `json:"frame_duration_ms"`
 	// Control how much effort the model will exert to match the style and features,
 	// especially facial features, of input images. Supports `high` and `low` on
-	// `gpt-image-1` and `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For
-	// `gpt-image-2`, omit this parameter. Defaults to `low` on supported models.
+	// `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For `gpt-image-2`, omit
+	// this parameter. Defaults to `low` on supported models.
 	//
 	// Any of "high", "low".
 	InputFidelity string `json:"input_fidelity" api:"nullable"`
 	// Optional mask for inpainting. Contains `image_url` (string, optional) and
 	// `file_id` (string, optional).
 	InputImageMask ResponseToolSearchOutputItemParamToolImageGenerationInputImageMaskResp `json:"input_image_mask"`
-	// The image generation model to use. One of `gpt-image-1`, `gpt-image-1-mini`,
-	// `gpt-image-1.5`, `gpt-image-2`, `gpt-image-2-2026-04-21`,
-	// `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-	// `gpt-image-2.5-flare`, `gpt-image-2.5-flare-2026-09-08`, or
-	// `chatgpt-image-latest`. Default: `gpt-image-1`.
+	// The image generation model to use. One of `gpt-image-1-mini`, `gpt-image-1.5`,
+	// `gpt-image-2`, `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
+	// `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`,
+	// `gpt-image-2.5-flare-2026-09-08`, `gpt-image-2.6-sunburst`,
+	// `gpt-image-2.6-flare`, or `chatgpt-image-latest`. Default:
+	// `gpt-image-2.6-sunburst`.
+	//
+	// `gpt-image-1` was shut down on October 23, 2026. Use `gpt-image-2.5-sunburst` or
+	// `gpt-image-2.5-flare` instead.
 	Model string `json:"model"`
 	// Moderation level for the generated image. Default: `auto`.
 	//
@@ -26807,10 +29860,14 @@ type ResponseToolSearchOutputItemParamToolImageGeneration struct {
 	Moderation string `json:"moderation"`
 	// Compression level for the output image. Default: 100.
 	OutputCompression int64 `json:"output_compression"`
-	// The output format of the generated image. One of `png`, `webp`, or `jpeg`.
-	// Default: `png`.
+	// The output format of the generated image. One of `png`, `webp`, `jpeg`, `gif`,
+	// or `svg`. Default: `png`. GIF and SVG output require a model that supports the
+	// selected format. GIF output does not support partial image streaming
+	// (`partial_images` greater than `0`), `input_image_mask`, or custom
+	// `output_compression`. Responses lifecycle events can still be streamed for GIF
+	// output.
 	//
-	// Any of "png", "webp", "jpeg".
+	// Any of "png", "webp", "jpeg", "gif", "svg".
 	OutputFormat string `json:"output_format"`
 	// Number of partial images to generate in streaming mode, from 0 (default value)
 	// to 3.
@@ -26833,11 +29890,19 @@ type ResponseToolSearchOutputItemParamToolImageGeneration struct {
 	// `1024x1024`, `1536x1024`, and `1024x1536` are supported by the GPT image models;
 	// `auto` is supported for models that allow automatic sizing.
 	Size string `json:"size"`
+	// SVG author model settings. Requires `output_format` to be `svg`. When SVG model
+	// selection is enabled, omitting this object uses the outer response model.
+	// Otherwise, the default SVG author is used and explicit model overrides are
+	// unavailable.
+	Svg ResponseToolSearchOutputItemParamToolImageGenerationSvgResp `json:"svg"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Type              respjson.Field
 		Action            respjson.Field
 		Background        respjson.Field
+		Complexity        respjson.Field
+		FrameCount        respjson.Field
+		FrameDurationMs   respjson.Field
 		InputFidelity     respjson.Field
 		InputImageMask    respjson.Field
 		Model             respjson.Field
@@ -26847,6 +29912,7 @@ type ResponseToolSearchOutputItemParamToolImageGeneration struct {
 		PartialImages     respjson.Field
 		Quality           respjson.Field
 		Size              respjson.Field
+		Svg               respjson.Field
 		ExtraFields       map[string]respjson.Field
 		raw               string
 	} `json:"-"`
@@ -26879,6 +29945,55 @@ func (r ResponseToolSearchOutputItemParamToolImageGenerationInputImageMaskResp) 
 	return r.JSON.raw
 }
 func (r *ResponseToolSearchOutputItemParamToolImageGenerationInputImageMaskResp) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// SVG author model settings. Requires `output_format` to be `svg`. When SVG model
+// selection is enabled, omitting this object uses the outer response model.
+// Otherwise, the default SVG author is used and explicit model overrides are
+// unavailable.
+type ResponseToolSearchOutputItemParamToolImageGenerationSvgResp struct {
+	Model string `json:"model"`
+	// Reasoning effort for SVG authoring. When omitted, uses the author model's
+	// default in both Images and Responses.
+	Reasoning ResponseToolSearchOutputItemParamToolImageGenerationSvgReasoningResp `json:"reasoning" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Model       respjson.Field
+		Reasoning   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseToolSearchOutputItemParamToolImageGenerationSvgResp) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ResponseToolSearchOutputItemParamToolImageGenerationSvgResp) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Reasoning effort for SVG authoring. When omitted, uses the author model's
+// default in both Images and Responses.
+type ResponseToolSearchOutputItemParamToolImageGenerationSvgReasoningResp struct {
+	// Controls how much effort the model should spend on reasoning for this request.
+	//
+	// Any of "none", "minimal", "low", "medium", "high", "xhigh", "max".
+	Effort string `json:"effort"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Effort      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseToolSearchOutputItemParamToolImageGenerationSvgReasoningResp) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ResponseToolSearchOutputItemParamToolImageGenerationSvgReasoningResp) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -27155,6 +30270,30 @@ func (u ResponseToolSearchOutputItemParamToolUnion) GetBackground() *string {
 }
 
 // Returns a pointer to the underlying variant's property, if present.
+func (u ResponseToolSearchOutputItemParamToolUnion) GetComplexity() *string {
+	if vt := u.OfImageGeneration; vt != nil {
+		return &vt.Complexity
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseToolSearchOutputItemParamToolUnion) GetFrameCount() *int64 {
+	if vt := u.OfImageGeneration; vt != nil && vt.FrameCount.Valid() {
+		return &vt.FrameCount.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseToolSearchOutputItemParamToolUnion) GetFrameDurationMs() *int64 {
+	if vt := u.OfImageGeneration; vt != nil && vt.FrameDurationMs.Valid() {
+		return &vt.FrameDurationMs.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
 func (u ResponseToolSearchOutputItemParamToolUnion) GetInputFidelity() *string {
 	if vt := u.OfImageGeneration; vt != nil {
 		return &vt.InputFidelity
@@ -27222,6 +30361,14 @@ func (u ResponseToolSearchOutputItemParamToolUnion) GetQuality() *string {
 func (u ResponseToolSearchOutputItemParamToolUnion) GetSize() *string {
 	if vt := u.OfImageGeneration; vt != nil {
 		return &vt.Size
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseToolSearchOutputItemParamToolUnion) GetSvg() *ResponseToolSearchOutputItemParamToolImageGenerationSvg {
+	if vt := u.OfImageGeneration; vt != nil {
+		return &vt.Svg
 	}
 	return nil
 }
@@ -27606,9 +30753,13 @@ func (u responseToolSearchOutputItemParamToolUnionUserLocation) AsAny() any { re
 func (u responseToolSearchOutputItemParamToolUnionUserLocation) GetCity() *string {
 	switch vt := u.any.(type) {
 	case *WebSearchToolUserLocationParam:
-		return paramutil.AddrIfPresent(vt.City)
+		if vt.City.Valid() {
+			return &vt.City.Value
+		}
 	case *WebSearchPreviewToolUserLocationParam:
-		return paramutil.AddrIfPresent(vt.City)
+		if vt.City.Valid() {
+			return &vt.City.Value
+		}
 	}
 	return nil
 }
@@ -27617,9 +30768,13 @@ func (u responseToolSearchOutputItemParamToolUnionUserLocation) GetCity() *strin
 func (u responseToolSearchOutputItemParamToolUnionUserLocation) GetCountry() *string {
 	switch vt := u.any.(type) {
 	case *WebSearchToolUserLocationParam:
-		return paramutil.AddrIfPresent(vt.Country)
+		if vt.Country.Valid() {
+			return &vt.Country.Value
+		}
 	case *WebSearchPreviewToolUserLocationParam:
-		return paramutil.AddrIfPresent(vt.Country)
+		if vt.Country.Valid() {
+			return &vt.Country.Value
+		}
 	}
 	return nil
 }
@@ -27628,9 +30783,13 @@ func (u responseToolSearchOutputItemParamToolUnionUserLocation) GetCountry() *st
 func (u responseToolSearchOutputItemParamToolUnionUserLocation) GetRegion() *string {
 	switch vt := u.any.(type) {
 	case *WebSearchToolUserLocationParam:
-		return paramutil.AddrIfPresent(vt.Region)
+		if vt.Region.Valid() {
+			return &vt.Region.Value
+		}
 	case *WebSearchPreviewToolUserLocationParam:
-		return paramutil.AddrIfPresent(vt.Region)
+		if vt.Region.Valid() {
+			return &vt.Region.Value
+		}
 	}
 	return nil
 }
@@ -27639,9 +30798,13 @@ func (u responseToolSearchOutputItemParamToolUnionUserLocation) GetRegion() *str
 func (u responseToolSearchOutputItemParamToolUnionUserLocation) GetTimezone() *string {
 	switch vt := u.any.(type) {
 	case *WebSearchToolUserLocationParam:
-		return paramutil.AddrIfPresent(vt.Timezone)
+		if vt.Timezone.Valid() {
+			return &vt.Timezone.Value
+		}
 	case *WebSearchPreviewToolUserLocationParam:
-		return paramutil.AddrIfPresent(vt.Timezone)
+		if vt.Timezone.Valid() {
+			return &vt.Timezone.Value
+		}
 	}
 	return nil
 }
@@ -28026,6 +31189,11 @@ func (r *ResponseToolSearchOutputItemParamToolProgrammaticToolCallingParam) Unma
 //
 // The property Type is required.
 type ResponseToolSearchOutputItemParamToolImageGenerationParam struct {
+	// Number of GIF frames. Requires `output_format` to be `gif`. Default: 9.
+	FrameCount param.Opt[int64] `json:"frame_count,omitzero"`
+	// Duration of each GIF frame in milliseconds, rounded to 10 ms. Requires
+	// `output_format` to be `gif`. Default: 200.
+	FrameDurationMs param.Opt[int64] `json:"frame_duration_ms,omitzero"`
 	// Compression level for the output image. Default: 100.
 	OutputCompression param.Opt[int64] `json:"output_compression,omitzero"`
 	// Number of partial images to generate in streaming mode, from 0 (default value)
@@ -28033,8 +31201,8 @@ type ResponseToolSearchOutputItemParamToolImageGenerationParam struct {
 	PartialImages param.Opt[int64] `json:"partial_images,omitzero"`
 	// Control how much effort the model will exert to match the style and features,
 	// especially facial features, of input images. Supports `high` and `low` on
-	// `gpt-image-1` and `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For
-	// `gpt-image-2`, omit this parameter. Defaults to `low` on supported models.
+	// `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For `gpt-image-2`, omit
+	// this parameter. Defaults to `low` on supported models.
 	//
 	// Any of "high", "low".
 	InputFidelity string `json:"input_fidelity,omitzero"`
@@ -28054,23 +31222,39 @@ type ResponseToolSearchOutputItemParamToolImageGenerationParam struct {
 	//
 	// Any of "transparent", "opaque", "auto".
 	Background string `json:"background,omitzero"`
+	// Computation spent planning the image, independently of rendering quality.
+	// Overrides the outer response's `reasoning.effort` for image generation. When
+	// omitted, inherits a supported outer reasoning effort or uses the image model's
+	// configured default. For SVG output, controls the reference image, not the SVG
+	// author's reasoning.
+	//
+	// Any of "low", "medium", "high".
+	Complexity string `json:"complexity,omitzero"`
 	// Optional mask for inpainting. Contains `image_url` (string, optional) and
 	// `file_id` (string, optional).
 	InputImageMask ResponseToolSearchOutputItemParamToolImageGenerationInputImageMask `json:"input_image_mask,omitzero"`
-	// The image generation model to use. One of `gpt-image-1`, `gpt-image-1-mini`,
-	// `gpt-image-1.5`, `gpt-image-2`, `gpt-image-2-2026-04-21`,
-	// `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-	// `gpt-image-2.5-flare`, `gpt-image-2.5-flare-2026-09-08`, or
-	// `chatgpt-image-latest`. Default: `gpt-image-1`.
+	// The image generation model to use. One of `gpt-image-1-mini`, `gpt-image-1.5`,
+	// `gpt-image-2`, `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
+	// `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`,
+	// `gpt-image-2.5-flare-2026-09-08`, `gpt-image-2.6-sunburst`,
+	// `gpt-image-2.6-flare`, or `chatgpt-image-latest`. Default:
+	// `gpt-image-2.6-sunburst`.
+	//
+	// `gpt-image-1` was shut down on October 23, 2026. Use `gpt-image-2.5-sunburst` or
+	// `gpt-image-2.5-flare` instead.
 	Model string `json:"model,omitzero"`
 	// Moderation level for the generated image. Default: `auto`.
 	//
 	// Any of "auto", "low".
 	Moderation string `json:"moderation,omitzero"`
-	// The output format of the generated image. One of `png`, `webp`, or `jpeg`.
-	// Default: `png`.
+	// The output format of the generated image. One of `png`, `webp`, `jpeg`, `gif`,
+	// or `svg`. Default: `png`. GIF and SVG output require a model that supports the
+	// selected format. GIF output does not support partial image streaming
+	// (`partial_images` greater than `0`), `input_image_mask`, or custom
+	// `output_compression`. Responses lifecycle events can still be streamed for GIF
+	// output.
 	//
-	// Any of "png", "webp", "jpeg".
+	// Any of "png", "webp", "jpeg", "gif", "svg".
 	OutputFormat string `json:"output_format,omitzero"`
 	// The quality of the generated image. The GPT image models support `low`,
 	// `medium`, and `high`. `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`,
@@ -28090,6 +31274,11 @@ type ResponseToolSearchOutputItemParamToolImageGenerationParam struct {
 	// `1024x1024`, `1536x1024`, and `1024x1536` are supported by the GPT image models;
 	// `auto` is supported for models that allow automatic sizing.
 	Size string `json:"size,omitzero"`
+	// SVG author model settings. Requires `output_format` to be `svg`. When SVG model
+	// selection is enabled, omitting this object uses the outer response model.
+	// Otherwise, the default SVG author is used and explicit model overrides are
+	// unavailable.
+	Svg ResponseToolSearchOutputItemParamToolImageGenerationSvg `json:"svg,omitzero"`
 	// The type of the image generation tool. Always `image_generation`.
 	//
 	// This field can be elided, and will marshal its zero value as "image_generation".
@@ -28113,13 +31302,16 @@ func init() {
 		"background", "transparent", "opaque", "auto",
 	)
 	apijson.RegisterFieldValidator[ResponseToolSearchOutputItemParamToolImageGenerationParam](
+		"complexity", "low", "medium", "high",
+	)
+	apijson.RegisterFieldValidator[ResponseToolSearchOutputItemParamToolImageGenerationParam](
 		"input_fidelity", "high", "low",
 	)
 	apijson.RegisterFieldValidator[ResponseToolSearchOutputItemParamToolImageGenerationParam](
 		"moderation", "auto", "low",
 	)
 	apijson.RegisterFieldValidator[ResponseToolSearchOutputItemParamToolImageGenerationParam](
-		"output_format", "png", "webp", "jpeg",
+		"output_format", "png", "webp", "jpeg", "gif", "svg",
 	)
 	apijson.RegisterFieldValidator[ResponseToolSearchOutputItemParamToolImageGenerationParam](
 		"quality", "low", "medium", "high", "xhigh", "max", "auto",
@@ -28142,6 +31334,50 @@ func (r ResponseToolSearchOutputItemParamToolImageGenerationInputImageMask) Mars
 }
 func (r *ResponseToolSearchOutputItemParamToolImageGenerationInputImageMask) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+// SVG author model settings. Requires `output_format` to be `svg`. When SVG model
+// selection is enabled, omitting this object uses the outer response model.
+// Otherwise, the default SVG author is used and explicit model overrides are
+// unavailable.
+type ResponseToolSearchOutputItemParamToolImageGenerationSvg struct {
+	Model param.Opt[string] `json:"model,omitzero"`
+	// Reasoning effort for SVG authoring. When omitted, uses the author model's
+	// default in both Images and Responses.
+	Reasoning ResponseToolSearchOutputItemParamToolImageGenerationSvgReasoning `json:"reasoning,omitzero"`
+	paramObj
+}
+
+func (r ResponseToolSearchOutputItemParamToolImageGenerationSvg) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseToolSearchOutputItemParamToolImageGenerationSvg
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseToolSearchOutputItemParamToolImageGenerationSvg) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Reasoning effort for SVG authoring. When omitted, uses the author model's
+// default in both Images and Responses.
+type ResponseToolSearchOutputItemParamToolImageGenerationSvgReasoning struct {
+	// Controls how much effort the model should spend on reasoning for this request.
+	//
+	// Any of "none", "minimal", "low", "medium", "high", "xhigh", "max".
+	Effort string `json:"effort,omitzero"`
+	paramObj
+}
+
+func (r ResponseToolSearchOutputItemParamToolImageGenerationSvgReasoning) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseToolSearchOutputItemParamToolImageGenerationSvgReasoning
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseToolSearchOutputItemParamToolImageGenerationSvgReasoning) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[ResponseToolSearchOutputItemParamToolImageGenerationSvgReasoning](
+		"effort", "none", "minimal", "low", "medium", "high", "xhigh", "max",
+	)
 }
 
 func NewResponseToolSearchOutputItemParamToolLocalShellParam() ResponseToolSearchOutputItemParamToolLocalShellParam {
@@ -28205,19 +31441,41 @@ type ResponseUsageInputTokensDetails struct {
 	CacheWriteTokens int64 `json:"cache_write_tokens" api:"required"`
 	// The number of tokens that were retrieved from the cache.
 	// [More on prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching).
-	CachedTokens int64 `json:"cached_tokens" api:"required"`
+	CachedTokens            int64                                                  `json:"cached_tokens" api:"required"`
+	CacheWriteTokensDetails ResponseUsageInputTokensDetailsCacheWriteTokensDetails `json:"cache_write_tokens_details"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		CacheWriteTokens respjson.Field
-		CachedTokens     respjson.Field
-		ExtraFields      map[string]respjson.Field
-		raw              string
+		CacheWriteTokens        respjson.Field
+		CachedTokens            respjson.Field
+		CacheWriteTokensDetails respjson.Field
+		ExtraFields             map[string]respjson.Field
+		raw                     string
 	} `json:"-"`
 }
 
 // Returns the unmodified JSON received from the API
 func (r ResponseUsageInputTokensDetails) RawJSON() string { return r.JSON.raw }
 func (r *ResponseUsageInputTokensDetails) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ResponseUsageInputTokensDetailsCacheWriteTokensDetails struct {
+	// The number of input tokens written with 12-hour retention.
+	Ttl12hTokens int64 `json:"ttl_12h_tokens" api:"required"`
+	// The number of input tokens written with 30-minute retention.
+	Ttl30mTokens int64 `json:"ttl_30m_tokens" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Ttl12hTokens respjson.Field
+		Ttl30mTokens respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseUsageInputTokensDetailsCacheWriteTokensDetails) RawJSON() string { return r.JSON.raw }
+func (r *ResponseUsageInputTokensDetailsCacheWriteTokensDetails) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -28236,6 +31494,1179 @@ type ResponseUsageOutputTokensDetails struct {
 // Returns the unmodified JSON received from the API
 func (r ResponseUsageOutputTokensDetails) RawJSON() string { return r.JSON.raw }
 func (r *ResponseUsageOutputTokensDetails) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func ResponseUserInputContentParamOfInputText(text string) ResponseUserInputContentUnionParam {
+	var inputText ResponseInputTextContentParam
+	inputText.Text = text
+	return ResponseUserInputContentUnionParam{OfInputText: &inputText}
+}
+
+func ResponseUserInputContentParamOfAudioURL(audioURL string) ResponseUserInputContentUnionParam {
+	var variant ResponseInputAudioURLParam
+	variant.AudioURL = audioURL
+	return ResponseUserInputContentUnionParam{OfAudioURL: &variant}
+}
+
+func ResponseUserInputContentParamOfAudioFile(fileID string) ResponseUserInputContentUnionParam {
+	var audioFile ResponseInputAudioFileParam
+	audioFile.FileID = fileID
+	return ResponseUserInputContentUnionParam{OfAudioFile: &audioFile}
+}
+
+func ResponseUserInputContentParamOfClientVideoReference(videoID string) ResponseUserInputContentUnionParam {
+	var clientVideoReference ResponseClientVideoReferenceParam
+	clientVideoReference.VideoID = videoID
+	return ResponseUserInputContentUnionParam{OfClientVideoReference: &clientVideoReference}
+}
+
+func ResponseUserInputContentParamOfHostedVideoReference(fileID string) ResponseUserInputContentUnionParam {
+	var hostedVideoReference ResponseHostedVideoReferenceParam
+	hostedVideoReference.FileID = fileID
+	return ResponseUserInputContentUnionParam{OfHostedVideoReference: &hostedVideoReference}
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type ResponseUserInputContentUnionParam struct {
+	OfInputText            *ResponseInputTextContentParam     `json:",omitzero,inline"`
+	OfInputImage           *ResponseInputImageContentParam    `json:",omitzero,inline"`
+	OfInputFile            *ResponseInputFileContentParam     `json:",omitzero,inline"`
+	OfAudioURL             *ResponseInputAudioURLParam        `json:",omitzero,inline"`
+	OfAudioFile            *ResponseInputAudioFileParam       `json:",omitzero,inline"`
+	OfClientVideoReference *ResponseClientVideoReferenceParam `json:",omitzero,inline"`
+	OfHostedVideoReference *ResponseHostedVideoReferenceParam `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u ResponseUserInputContentUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfInputText,
+		u.OfInputImage,
+		u.OfInputFile,
+		u.OfAudioURL,
+		u.OfAudioFile,
+		u.OfClientVideoReference,
+		u.OfHostedVideoReference)
+}
+func (u *ResponseUserInputContentUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseUserInputContentUnionParam) GetText() *string {
+	if vt := u.OfInputText; vt != nil {
+		return &vt.Text
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseUserInputContentUnionParam) GetImageURL() *string {
+	if vt := u.OfInputImage; vt != nil && vt.ImageURL.Valid() {
+		return &vt.ImageURL.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseUserInputContentUnionParam) GetFileData() *string {
+	if vt := u.OfInputFile; vt != nil && vt.FileData.Valid() {
+		return &vt.FileData.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseUserInputContentUnionParam) GetFileURL() *string {
+	if vt := u.OfInputFile; vt != nil && vt.FileURL.Valid() {
+		return &vt.FileURL.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseUserInputContentUnionParam) GetFilename() *string {
+	if vt := u.OfInputFile; vt != nil && vt.Filename.Valid() {
+		return &vt.Filename.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseUserInputContentUnionParam) GetAudioURL() *string {
+	if vt := u.OfAudioURL; vt != nil {
+		return &vt.AudioURL
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseUserInputContentUnionParam) GetVideoID() *string {
+	if vt := u.OfClientVideoReference; vt != nil {
+		return &vt.VideoID
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseUserInputContentUnionParam) GetType() *string {
+	if vt := u.OfInputText; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfInputImage; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfInputFile; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfAudioURL; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfAudioFile; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfClientVideoReference; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfHostedVideoReference; vt != nil {
+		return (*string)(&vt.Type)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseUserInputContentUnionParam) GetDetail() *string {
+	if vt := u.OfInputImage; vt != nil {
+		return (*string)(&vt.Detail)
+	} else if vt := u.OfInputFile; vt != nil {
+		return (*string)(&vt.Detail)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseUserInputContentUnionParam) GetFileID() *string {
+	if vt := u.OfInputImage; vt != nil && vt.FileID.Valid() {
+		return &vt.FileID.Value
+	} else if vt := u.OfInputFile; vt != nil && vt.FileID.Valid() {
+		return &vt.FileID.Value
+	} else if vt := u.OfAudioFile; vt != nil {
+		return (*string)(&vt.FileID)
+	} else if vt := u.OfHostedVideoReference; vt != nil {
+		return (*string)(&vt.FileID)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseUserInputContentUnionParam) GetExecution() *string {
+	if vt := u.OfClientVideoReference; vt != nil {
+		return (*string)(&vt.Execution)
+	} else if vt := u.OfHostedVideoReference; vt != nil {
+		return (*string)(&vt.Execution)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's Format property, if present.
+func (u ResponseUserInputContentUnionParam) GetFormat() *ResponseInputAudioFormatUnionParam {
+	if vt := u.OfAudioURL; vt != nil {
+		return &vt.Format
+	} else if vt := u.OfAudioFile; vt != nil {
+		return &vt.Format
+	}
+	return nil
+}
+
+// Returns a subunion which exports methods to access subproperties
+//
+// Or use AsAny() to get the underlying value
+func (u ResponseUserInputContentUnionParam) GetPromptCacheBreakpoint() (res responseUserInputContentUnionParamPromptCacheBreakpoint) {
+	if vt := u.OfInputText; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	} else if vt := u.OfInputImage; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	} else if vt := u.OfInputFile; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	} else if vt := u.OfAudioURL; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	} else if vt := u.OfAudioFile; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	} else if vt := u.OfClientVideoReference; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	} else if vt := u.OfHostedVideoReference; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	}
+	return
+}
+
+// Can have the runtime types
+// [*ResponseInputTextContentPromptCacheBreakpointParam],
+// [*ResponseInputImageContentPromptCacheBreakpointParam],
+// [*ResponseInputFileContentPromptCacheBreakpointParam],
+// [*ResponseInputAudioURLPromptCacheBreakpointParam],
+// [*ResponseInputAudioFilePromptCacheBreakpointParam],
+// [*ResponseClientVideoReferencePromptCacheBreakpointParam],
+// [*ResponseHostedVideoReferencePromptCacheBreakpointParam]
+type responseUserInputContentUnionParamPromptCacheBreakpoint struct{ any }
+
+// Use the following switch statement to get the type of the union:
+//
+//	switch u.AsAny().(type) {
+//	case *responses.ResponseInputTextContentPromptCacheBreakpointParam:
+//	case *responses.ResponseInputImageContentPromptCacheBreakpointParam:
+//	case *responses.ResponseInputFileContentPromptCacheBreakpointParam:
+//	case *responses.ResponseInputAudioURLPromptCacheBreakpointParam:
+//	case *responses.ResponseInputAudioFilePromptCacheBreakpointParam:
+//	case *responses.ResponseClientVideoReferencePromptCacheBreakpointParam:
+//	case *responses.ResponseHostedVideoReferencePromptCacheBreakpointParam:
+//	default:
+//	    fmt.Errorf("not present")
+//	}
+func (u responseUserInputContentUnionParamPromptCacheBreakpoint) AsAny() any { return u.any }
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u responseUserInputContentUnionParamPromptCacheBreakpoint) GetMode() *string {
+	switch vt := u.any.(type) {
+	case *ResponseInputTextContentPromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	case *ResponseInputImageContentPromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	case *ResponseInputFileContentPromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	case *ResponseInputAudioURLPromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	case *ResponseInputAudioFilePromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	case *ResponseClientVideoReferencePromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	case *ResponseHostedVideoReferencePromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u responseUserInputContentUnionParamPromptCacheBreakpoint) GetTtl() *string {
+	switch vt := u.any.(type) {
+	case *ResponseInputTextContentPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *ResponseInputImageContentPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *ResponseInputFileContentPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *ResponseInputAudioURLPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *ResponseInputAudioFilePromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *ResponseClientVideoReferencePromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *ResponseHostedVideoReferencePromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	}
+	return nil
+}
+
+func init() {
+	apijson.RegisterUnion[ResponseUserInputContentUnionParam](
+		"type",
+		apijson.Discriminator[ResponseInputTextContentParam]("input_text"),
+		apijson.Discriminator[ResponseInputImageContentParam]("input_image"),
+		apijson.Discriminator[ResponseInputFileContentParam]("input_file"),
+		apijson.Discriminator[ResponseInputAudioURLParam]("input_audio"),
+		apijson.Discriminator[ResponseInputAudioFileParam]("input_audio"),
+		apijson.Discriminator[ResponseClientVideoReferenceParam]("input_video_reference"),
+		apijson.Discriminator[ResponseHostedVideoReferenceParam]("input_video_reference"),
+	)
+}
+
+// Frame sampling, resizing, and crop options for a video read.
+type ResponseVideoFrameOptions struct {
+	// The requested frame sampling rate in frames per second.
+	Fps float64 `json:"fps" api:"required"`
+	// A rectangle in full-resolution display pixels measured from the top-left corner
+	// of the source. Apply the crop before resizing.
+	Crop ResponseVideoFrameOptionsCrop `json:"crop" api:"nullable"`
+	// The output frame dimensions in pixels after cropping.
+	Size ResponseVideoFrameOptionsSize `json:"size" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Fps         respjson.Field
+		Crop        respjson.Field
+		Size        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseVideoFrameOptions) RawJSON() string { return r.JSON.raw }
+func (r *ResponseVideoFrameOptions) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this ResponseVideoFrameOptions to a
+// ResponseVideoFrameOptionsParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// ResponseVideoFrameOptionsParam.Overrides()
+func (r ResponseVideoFrameOptions) ToParam() ResponseVideoFrameOptionsParam {
+	return param.Override[ResponseVideoFrameOptionsParam](json.RawMessage(r.RawJSON()))
+}
+
+// A rectangle in full-resolution display pixels measured from the top-left corner
+// of the source. Apply the crop before resizing.
+type ResponseVideoFrameOptionsCrop struct {
+	Height int64 `json:"height" api:"required"`
+	Width  int64 `json:"width" api:"required"`
+	X      int64 `json:"x" api:"required"`
+	Y      int64 `json:"y" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Height      respjson.Field
+		Width       respjson.Field
+		X           respjson.Field
+		Y           respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseVideoFrameOptionsCrop) RawJSON() string { return r.JSON.raw }
+func (r *ResponseVideoFrameOptionsCrop) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The output frame dimensions in pixels after cropping.
+type ResponseVideoFrameOptionsSize struct {
+	Height int64 `json:"height" api:"required"`
+	Width  int64 `json:"width" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Height      respjson.Field
+		Width       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseVideoFrameOptionsSize) RawJSON() string { return r.JSON.raw }
+func (r *ResponseVideoFrameOptionsSize) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Frame sampling, resizing, and crop options for a video read.
+//
+// The property Fps is required.
+type ResponseVideoFrameOptionsParam struct {
+	// The requested frame sampling rate in frames per second.
+	Fps float64 `json:"fps" api:"required"`
+	// A rectangle in full-resolution display pixels measured from the top-left corner
+	// of the source. Apply the crop before resizing.
+	Crop ResponseVideoFrameOptionsCropParam `json:"crop,omitzero"`
+	// The output frame dimensions in pixels after cropping.
+	Size ResponseVideoFrameOptionsSizeParam `json:"size,omitzero"`
+	paramObj
+}
+
+func (r ResponseVideoFrameOptionsParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseVideoFrameOptionsParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseVideoFrameOptionsParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A rectangle in full-resolution display pixels measured from the top-left corner
+// of the source. Apply the crop before resizing.
+//
+// The properties Height, Width, X, Y are required.
+type ResponseVideoFrameOptionsCropParam struct {
+	Height int64 `json:"height" api:"required"`
+	Width  int64 `json:"width" api:"required"`
+	X      int64 `json:"x" api:"required"`
+	Y      int64 `json:"y" api:"required"`
+	paramObj
+}
+
+func (r ResponseVideoFrameOptionsCropParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseVideoFrameOptionsCropParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseVideoFrameOptionsCropParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The output frame dimensions in pixels after cropping.
+//
+// The properties Height, Width are required.
+type ResponseVideoFrameOptionsSizeParam struct {
+	Height int64 `json:"height" api:"required"`
+	Width  int64 `json:"width" api:"required"`
+	paramObj
+}
+
+func (r ResponseVideoFrameOptionsSizeParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseVideoFrameOptionsSizeParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseVideoFrameOptionsSizeParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Timestamped frames and audio for a requested video interval.
+type ResponseVideoMedia struct {
+	Audio  ResponseVideoMediaAudio   `json:"audio"`
+	Frames []ResponseVideoMediaFrame `json:"frames"`
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
+	PromptCacheBreakpoint ResponseVideoMediaPromptCacheBreakpoint `json:"prompt_cache_breakpoint"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Audio                 respjson.Field
+		Frames                respjson.Field
+		PromptCacheBreakpoint respjson.Field
+		ExtraFields           map[string]respjson.Field
+		raw                   string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseVideoMedia) RawJSON() string { return r.JSON.raw }
+func (r *ResponseVideoMedia) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ResponseVideoMediaAudio struct {
+	StartSeconds float64 `json:"start_seconds" api:"required"`
+	AudioURL     string  `json:"audio_url"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		StartSeconds respjson.Field
+		AudioURL     respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseVideoMediaAudio) RawJSON() string { return r.JSON.raw }
+func (r *ResponseVideoMediaAudio) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ResponseVideoMediaFrame struct {
+	TimestampSeconds float64 `json:"timestamp_seconds" api:"required"`
+	ImageURL         string  `json:"image_url"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		TimestampSeconds respjson.Field
+		ImageURL         respjson.Field
+		ExtraFields      map[string]respjson.Field
+		raw              string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseVideoMediaFrame) RawJSON() string { return r.JSON.raw }
+func (r *ResponseVideoMediaFrame) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
+type ResponseVideoMediaPromptCacheBreakpoint struct {
+	// The breakpoint mode. Always `explicit`.
+	Mode constant.Explicit `json:"mode" default:"explicit"`
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Mode        respjson.Field
+		Ttl         respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseVideoMediaPromptCacheBreakpoint) RawJSON() string { return r.JSON.raw }
+func (r *ResponseVideoMediaPromptCacheBreakpoint) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Timestamped frames and audio for a requested video interval.
+type ResponseVideoMediaInputParam struct {
+	Audio ResponseVideoMediaInputAudioParam `json:"audio,omitzero"`
+	// Frames in strictly increasing timestamp order. For a client read, supply at
+	// least one frame if frames were requested. For a server read, replay the returned
+	// media unchanged. The requested interval may contain only audio or only frames,
+	// even when both were requested.
+	Frames []ResponseVideoMediaInputFrameParam `json:"frames,omitzero"`
+	// Marks the end of the prompt prefix through all frames and audio in this read.
+	PromptCacheBreakpoint ResponseVideoMediaInputPromptCacheBreakpointParam `json:"prompt_cache_breakpoint,omitzero"`
+	paramObj
+}
+
+func (r ResponseVideoMediaInputParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseVideoMediaInputParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseVideoMediaInputParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The properties AudioURL, StartSeconds are required.
+type ResponseVideoMediaInputAudioParam struct {
+	// For a client read, supply one WAV or M4A recording at least 12.5 milliseconds
+	// long as an inline base64 data URL. When replaying a server read, pass back the
+	// original `audio/pcm` data URL unchanged. It contains mono 24 kHz PCM16 audio.
+	AudioURL string `json:"audio_url" api:"required"`
+	// The recording's start time in source seconds. For a client-executed read, match
+	// the requested start. A server read may start at the first available sample.
+	StartSeconds float64 `json:"start_seconds" api:"required"`
+	paramObj
+}
+
+func (r ResponseVideoMediaInputAudioParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseVideoMediaInputAudioParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseVideoMediaInputAudioParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The properties ImageURL, TimestampSeconds are required.
+type ResponseVideoMediaInputFrameParam struct {
+	// A PNG or JPEG frame as an inline base64 data URL. Each image may be up to 50 MiB
+	// before base64 encoding.
+	ImageURL string `json:"image_url" api:"required"`
+	// The decoded frame's timestamp in source seconds. It must fall in the requested
+	// interval, inclusive of the start and exclusive of the end, with the end capped
+	// at the source duration.
+	TimestampSeconds float64 `json:"timestamp_seconds" api:"required"`
+	paramObj
+}
+
+func (r ResponseVideoMediaInputFrameParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseVideoMediaInputFrameParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseVideoMediaInputFrameParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Marks the end of the prompt prefix through all frames and audio in this read.
+//
+// The property Mode is required.
+type ResponseVideoMediaInputPromptCacheBreakpointParam struct {
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl,omitzero"`
+	// The breakpoint mode. Always `explicit`.
+	//
+	// This field can be elided, and will marshal its zero value as "explicit".
+	Mode constant.Explicit `json:"mode" default:"explicit"`
+	paramObj
+}
+
+func (r ResponseVideoMediaInputPromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseVideoMediaInputPromptCacheBreakpointParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseVideoMediaInputPromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[ResponseVideoMediaInputPromptCacheBreakpointParam](
+		"ttl", "30m", "12h",
+	)
+}
+
+// Properties of the source video.
+type ResponseVideoMetadata struct {
+	DurationSeconds float64 `json:"duration_seconds" api:"required"`
+	HasAudio        bool    `json:"has_audio" api:"required"`
+	Height          int64   `json:"height" api:"required"`
+	Width           int64   `json:"width" api:"required"`
+	SourceFps       float64 `json:"source_fps"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		DurationSeconds respjson.Field
+		HasAudio        respjson.Field
+		Height          respjson.Field
+		Width           respjson.Field
+		SourceFps       respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseVideoMetadata) RawJSON() string { return r.JSON.raw }
+func (r *ResponseVideoMetadata) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A request to return the source video's metadata.
+type ResponseVideoMetadataCall struct {
+	ID     string `json:"id" api:"required"`
+	CallID string `json:"call_id" api:"required"`
+	// Any of "client", "server".
+	Execution ResponseVideoMetadataCallExecution `json:"execution" api:"required"`
+	Type      constant.VideoMetadataCall         `json:"type" default:"video_metadata_call"`
+	// The uploaded video file ID for a server read.
+	FileID  string `json:"file_id"`
+	VideoID string `json:"video_id"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID          respjson.Field
+		CallID      respjson.Field
+		Execution   respjson.Field
+		Type        respjson.Field
+		FileID      respjson.Field
+		VideoID     respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseVideoMetadataCall) RawJSON() string { return r.JSON.raw }
+func (r *ResponseVideoMetadataCall) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ResponseVideoMetadataCallExecution string
+
+const (
+	ResponseVideoMetadataCallExecutionClient ResponseVideoMetadataCallExecution = "client"
+	ResponseVideoMetadataCallExecutionServer ResponseVideoMetadataCallExecution = "server"
+)
+
+// A request to return the source video's metadata.
+//
+// The properties ID, CallID, Execution, Type are required.
+type ResponseVideoMetadataCallInputParam struct {
+	ID     string `json:"id" api:"required"`
+	CallID string `json:"call_id" api:"required"`
+	// Any of "client", "server".
+	Execution ResponseVideoMetadataCallInputExecution `json:"execution,omitzero" api:"required"`
+	// The uploaded video file ID for server execution, 1 to 64 UTF-8 bytes.
+	FileID param.Opt[string] `json:"file_id,omitzero"`
+	// The client video ID, 1 to 64 UTF-8 bytes.
+	VideoID param.Opt[string] `json:"video_id,omitzero"`
+	// This field can be elided, and will marshal its zero value as
+	// "video_metadata_call".
+	Type constant.VideoMetadataCall `json:"type" default:"video_metadata_call"`
+	paramObj
+}
+
+func (r ResponseVideoMetadataCallInputParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseVideoMetadataCallInputParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseVideoMetadataCallInputParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ResponseVideoMetadataCallInputExecution string
+
+const (
+	ResponseVideoMetadataCallInputExecutionClient ResponseVideoMetadataCallInputExecution = "client"
+	ResponseVideoMetadataCallInputExecutionServer ResponseVideoMetadataCallInputExecution = "server"
+)
+
+// Metadata returned in response to a video call.
+type ResponseVideoMetadataCallOutput struct {
+	ID     string `json:"id" api:"required"`
+	CallID string `json:"call_id" api:"required"`
+	// Any of "client", "server".
+	Execution ResponseVideoMetadataCallOutputExecution `json:"execution" api:"required"`
+	// Properties of the source video.
+	Output ResponseVideoMetadataCallOutputOutputUnion `json:"output" api:"required"`
+	Type   constant.VideoMetadataCallOutput           `json:"type" default:"video_metadata_call_output"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID          respjson.Field
+		CallID      respjson.Field
+		Execution   respjson.Field
+		Output      respjson.Field
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseVideoMetadataCallOutput) RawJSON() string { return r.JSON.raw }
+func (r *ResponseVideoMetadataCallOutput) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ResponseVideoMetadataCallOutputExecution string
+
+const (
+	ResponseVideoMetadataCallOutputExecutionClient ResponseVideoMetadataCallOutputExecution = "client"
+	ResponseVideoMetadataCallOutputExecutionServer ResponseVideoMetadataCallOutputExecution = "server"
+)
+
+// ResponseVideoMetadataCallOutputOutputUnion contains all possible properties and
+// values from [ResponseVideoMetadata], [string].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString]
+type ResponseVideoMetadataCallOutputOutputUnion struct {
+	// This field is from variant [ResponseVideoMetadata].
+	DurationSeconds float64 `json:"duration_seconds"`
+	// This field is from variant [ResponseVideoMetadata].
+	HasAudio bool `json:"has_audio"`
+	// This field is from variant [ResponseVideoMetadata].
+	Height int64 `json:"height"`
+	// This field is from variant [ResponseVideoMetadata].
+	Width int64 `json:"width"`
+	// This field is from variant [ResponseVideoMetadata].
+	SourceFps float64 `json:"source_fps"`
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	JSON     struct {
+		DurationSeconds respjson.Field
+		HasAudio        respjson.Field
+		Height          respjson.Field
+		Width           respjson.Field
+		SourceFps       respjson.Field
+		OfString        respjson.Field
+		raw             string
+	} `json:"-"`
+}
+
+func (u ResponseVideoMetadataCallOutputOutputUnion) AsResponseVideoMetadata() (v ResponseVideoMetadata) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ResponseVideoMetadataCallOutputOutputUnion) AsString() (v string) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ResponseVideoMetadataCallOutputOutputUnion) RawJSON() string { return u.JSON.raw }
+
+func (r *ResponseVideoMetadataCallOutputOutputUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Source video metadata or a diagnostic from a server metadata call.
+//
+// The properties CallID, Output, Type are required.
+type ResponseVideoMetadataCallOutputInputParam struct {
+	CallID string `json:"call_id" api:"required"`
+	// Properties of the source video.
+	Output ResponseVideoMetadataCallOutputInputOutputUnionParam `json:"output,omitzero" api:"required"`
+	ID     param.Opt[string]                                    `json:"id,omitzero"`
+	// Any of "client", "server".
+	Execution ResponseVideoMetadataCallOutputInputExecution `json:"execution,omitzero"`
+	// This field can be elided, and will marshal its zero value as
+	// "video_metadata_call_output".
+	Type constant.VideoMetadataCallOutput `json:"type" default:"video_metadata_call_output"`
+	paramObj
+}
+
+func (r ResponseVideoMetadataCallOutputInputParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseVideoMetadataCallOutputInputParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseVideoMetadataCallOutputInputParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type ResponseVideoMetadataCallOutputInputOutputUnionParam struct {
+	OfVideoMetadataInput *ResponseVideoMetadataInputParam `json:",omitzero,inline"`
+	OfString             param.Opt[string]                `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u ResponseVideoMetadataCallOutputInputOutputUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfVideoMetadataInput, u.OfString)
+}
+func (u *ResponseVideoMetadataCallOutputInputOutputUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+type ResponseVideoMetadataCallOutputInputExecution string
+
+const (
+	ResponseVideoMetadataCallOutputInputExecutionClient ResponseVideoMetadataCallOutputInputExecution = "client"
+	ResponseVideoMetadataCallOutputInputExecutionServer ResponseVideoMetadataCallOutputInputExecution = "server"
+)
+
+// Properties of the source video.
+//
+// The properties DurationSeconds, HasAudio, Height, Width are required.
+type ResponseVideoMetadataInputParam struct {
+	DurationSeconds float64 `json:"duration_seconds" api:"required"`
+	HasAudio        bool    `json:"has_audio" api:"required"`
+	Height          int64   `json:"height" api:"required"`
+	Width           int64   `json:"width" api:"required"`
+	// The source frame rate. Required for client-executed metadata calls.
+	SourceFps param.Opt[float64] `json:"source_fps,omitzero"`
+	paramObj
+}
+
+func (r ResponseVideoMetadataInputParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseVideoMetadataInputParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseVideoMetadataInputParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A request to read an interval of video.
+type ResponseVideoReadCall struct {
+	ID     string `json:"id" api:"required"`
+	CallID string `json:"call_id" api:"required"`
+	// Any of "in_progress", "completed", "incomplete".
+	Status      ResponseVideoReadCallStatus `json:"status" api:"required"`
+	Type        constant.VideoReadCall      `json:"type" default:"video_read_call"`
+	Compression float64                     `json:"compression"`
+	EndSeconds  float64                     `json:"end_seconds"`
+	// Any of "client", "server".
+	Execution ResponseVideoReadCallExecution `json:"execution"`
+	// The uploaded video file ID for a server read.
+	FileID string `json:"file_id"`
+	// Frame sampling, resizing, and crop options for a video read.
+	Frames ResponseVideoFrameOptions `json:"frames"`
+	// Any of "frames", "audio".
+	Modalities   []string `json:"modalities"`
+	StartSeconds float64  `json:"start_seconds"`
+	VideoID      string   `json:"video_id"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID           respjson.Field
+		CallID       respjson.Field
+		Status       respjson.Field
+		Type         respjson.Field
+		Compression  respjson.Field
+		EndSeconds   respjson.Field
+		Execution    respjson.Field
+		FileID       respjson.Field
+		Frames       respjson.Field
+		Modalities   respjson.Field
+		StartSeconds respjson.Field
+		VideoID      respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseVideoReadCall) RawJSON() string { return r.JSON.raw }
+func (r *ResponseVideoReadCall) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ResponseVideoReadCallStatus string
+
+const (
+	ResponseVideoReadCallStatusInProgress ResponseVideoReadCallStatus = "in_progress"
+	ResponseVideoReadCallStatusCompleted  ResponseVideoReadCallStatus = "completed"
+	ResponseVideoReadCallStatusIncomplete ResponseVideoReadCallStatus = "incomplete"
+)
+
+type ResponseVideoReadCallExecution string
+
+const (
+	ResponseVideoReadCallExecutionClient ResponseVideoReadCallExecution = "client"
+	ResponseVideoReadCallExecutionServer ResponseVideoReadCallExecution = "server"
+)
+
+// A request to read an interval of video. Only completed calls can be replayed.
+//
+// The properties ID, CallID, EndSeconds, Execution, Modalities, StartSeconds,
+// Status, Type are required.
+type ResponseVideoReadCallInputParam struct {
+	ID         string  `json:"id" api:"required"`
+	CallID     string  `json:"call_id" api:"required"`
+	EndSeconds float64 `json:"end_seconds" api:"required"`
+	// Any of "client", "server".
+	Execution ResponseVideoReadCallInputExecution `json:"execution,omitzero" api:"required"`
+	// Any of "frames", "audio".
+	Modalities   []string           `json:"modalities,omitzero" api:"required"`
+	StartSeconds float64            `json:"start_seconds" api:"required"`
+	Compression  param.Opt[float64] `json:"compression,omitzero"`
+	// The uploaded video file ID for server execution, 1 to 64 UTF-8 bytes.
+	FileID param.Opt[string] `json:"file_id,omitzero"`
+	// The client video ID, 1 to 64 UTF-8 bytes.
+	VideoID param.Opt[string] `json:"video_id,omitzero"`
+	// Frame sampling, resizing, and crop options for a video read.
+	Frames ResponseVideoFrameOptionsParam `json:"frames,omitzero"`
+	// This field can be elided, and will marshal its zero value as "completed".
+	Status constant.Completed `json:"status" default:"completed"`
+	// This field can be elided, and will marshal its zero value as "video_read_call".
+	Type constant.VideoReadCall `json:"type" default:"video_read_call"`
+	paramObj
+}
+
+func (r ResponseVideoReadCallInputParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseVideoReadCallInputParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseVideoReadCallInputParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ResponseVideoReadCallInputExecution string
+
+const (
+	ResponseVideoReadCallInputExecutionClient ResponseVideoReadCallInputExecution = "client"
+	ResponseVideoReadCallInputExecutionServer ResponseVideoReadCallInputExecution = "server"
+)
+
+// Frames, audio, or a diagnostic returned in response to a video read call.
+type ResponseVideoReadCallOutput struct {
+	ID     string `json:"id" api:"required"`
+	CallID string `json:"call_id" api:"required"`
+	// Any of "client", "server".
+	Execution ResponseVideoReadCallOutputExecution `json:"execution" api:"required"`
+	// Any of "in_progress", "completed", "incomplete".
+	Status ResponseVideoReadCallOutputStatus `json:"status" api:"required"`
+	Type   constant.VideoReadCallOutput      `json:"type" default:"video_read_call_output"`
+	// Timestamped frames and audio for a requested video interval.
+	Output ResponseVideoReadCallOutputOutputUnion `json:"output"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID          respjson.Field
+		CallID      respjson.Field
+		Execution   respjson.Field
+		Status      respjson.Field
+		Type        respjson.Field
+		Output      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseVideoReadCallOutput) RawJSON() string { return r.JSON.raw }
+func (r *ResponseVideoReadCallOutput) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ResponseVideoReadCallOutputExecution string
+
+const (
+	ResponseVideoReadCallOutputExecutionClient ResponseVideoReadCallOutputExecution = "client"
+	ResponseVideoReadCallOutputExecutionServer ResponseVideoReadCallOutputExecution = "server"
+)
+
+type ResponseVideoReadCallOutputStatus string
+
+const (
+	ResponseVideoReadCallOutputStatusInProgress ResponseVideoReadCallOutputStatus = "in_progress"
+	ResponseVideoReadCallOutputStatusCompleted  ResponseVideoReadCallOutputStatus = "completed"
+	ResponseVideoReadCallOutputStatusIncomplete ResponseVideoReadCallOutputStatus = "incomplete"
+)
+
+// ResponseVideoReadCallOutputOutputUnion contains all possible properties and
+// values from [ResponseVideoMedia], [string].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString]
+type ResponseVideoReadCallOutputOutputUnion struct {
+	// This field is from variant [ResponseVideoMedia].
+	Audio ResponseVideoMediaAudio `json:"audio"`
+	// This field is from variant [ResponseVideoMedia].
+	Frames []ResponseVideoMediaFrame `json:"frames"`
+	// This field is from variant [ResponseVideoMedia].
+	PromptCacheBreakpoint ResponseVideoMediaPromptCacheBreakpoint `json:"prompt_cache_breakpoint"`
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	JSON     struct {
+		Audio                 respjson.Field
+		Frames                respjson.Field
+		PromptCacheBreakpoint respjson.Field
+		OfString              respjson.Field
+		raw                   string
+	} `json:"-"`
+}
+
+func (u ResponseVideoReadCallOutputOutputUnion) AsResponseVideoMedia() (v ResponseVideoMedia) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ResponseVideoReadCallOutputOutputUnion) AsString() (v string) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ResponseVideoReadCallOutputOutputUnion) RawJSON() string { return u.JSON.raw }
+
+func (r *ResponseVideoReadCallOutputOutputUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Media or a diagnostic supplied in response to a video read call.
+//
+// The properties CallID, Execution, Output, Status, Type are required.
+type ResponseVideoReadCallOutputInputParam struct {
+	CallID string `json:"call_id" api:"required"`
+	// Any of "client", "server".
+	Execution ResponseVideoReadCallOutputInputExecution `json:"execution,omitzero" api:"required"`
+	// Return a diagnostic string if the requested media could not be read.
+	Output ResponseVideoReadCallOutputInputOutputUnionParam `json:"output,omitzero" api:"required"`
+	ID     param.Opt[string]                                `json:"id,omitzero"`
+	// The tool finished processing the call and returned media or a diagnostic.
+	//
+	// This field can be elided, and will marshal its zero value as "completed".
+	Status constant.Completed `json:"status" default:"completed"`
+	// This field can be elided, and will marshal its zero value as
+	// "video_read_call_output".
+	Type constant.VideoReadCallOutput `json:"type" default:"video_read_call_output"`
+	paramObj
+}
+
+func (r ResponseVideoReadCallOutputInputParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseVideoReadCallOutputInputParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseVideoReadCallOutputInputParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ResponseVideoReadCallOutputInputExecution string
+
+const (
+	ResponseVideoReadCallOutputInputExecutionClient ResponseVideoReadCallOutputInputExecution = "client"
+	ResponseVideoReadCallOutputInputExecutionServer ResponseVideoReadCallOutputInputExecution = "server"
+)
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type ResponseVideoReadCallOutputInputOutputUnionParam struct {
+	OfResponseVideoMediaInput *ResponseVideoMediaInputParam `json:",omitzero,inline"`
+	OfString                  param.Opt[string]             `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u ResponseVideoReadCallOutputInputOutputUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfResponseVideoMediaInput, u.OfString)
+}
+func (u *ResponseVideoReadCallOutputInputOutputUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// Reads metadata, frames, and audio from video references in user messages. Supply
+// this tool once. Set `execution` on the tool and each new reference to the same
+// value. With `server`, supply a Files API `file_id` on the reference. The service
+// performs reads and includes calls and their outputs in the response. With
+// `client`, supply a local `video_id` and fulfill the returned calls. Hosted reads
+// require unrestricted processing and cannot be combined with tools that require a
+// client handoff. In the beta Responses API, hosted reads also cannot be combined
+// with `multi_agent.enabled: true`. Both modes support response creation and
+// compaction. Neither mode supports Conversations, signed assistant history, or
+// input token counting. Background requests require `store: false` and inline
+// history without `previous_response_id`. For client reads with `store: true`,
+// send the matching tool outputs with `previous_response_id` set to the response
+// that requested them. With stateless HTTP, replay prior input and response items
+// in order before appending the tool outputs. For hosted replay, include the
+// original video reference and completed calls with their matching results in
+// order. On a WebSocket connection, use `previous_response_id` on that same
+// connection to continue an unstored response. The combined inline image and audio
+// data in `input`, including data URL prefixes and encoded bytes, must be less
+// than 512 MiB per request.
+type ResponseVideoReadTool struct {
+	// Where to read the video source.
+	//
+	// Any of "client", "server".
+	Execution ResponseVideoReadToolExecution `json:"execution" api:"required"`
+	// The tool type. Always `video_read`.
+	Type constant.VideoRead `json:"type" default:"video_read"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Execution   respjson.Field
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponseVideoReadTool) RawJSON() string { return r.JSON.raw }
+func (r *ResponseVideoReadTool) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this ResponseVideoReadTool to a ResponseVideoReadToolParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// ResponseVideoReadToolParam.Overrides()
+func (r ResponseVideoReadTool) ToParam() ResponseVideoReadToolParam {
+	return param.Override[ResponseVideoReadToolParam](json.RawMessage(r.RawJSON()))
+}
+
+// Where to read the video source.
+type ResponseVideoReadToolExecution string
+
+const (
+	ResponseVideoReadToolExecutionClient ResponseVideoReadToolExecution = "client"
+	ResponseVideoReadToolExecutionServer ResponseVideoReadToolExecution = "server"
+)
+
+// Reads metadata, frames, and audio from video references in user messages. Supply
+// this tool once. Set `execution` on the tool and each new reference to the same
+// value. With `server`, supply a Files API `file_id` on the reference. The service
+// performs reads and includes calls and their outputs in the response. With
+// `client`, supply a local `video_id` and fulfill the returned calls. Hosted reads
+// require unrestricted processing and cannot be combined with tools that require a
+// client handoff. In the beta Responses API, hosted reads also cannot be combined
+// with `multi_agent.enabled: true`. Both modes support response creation and
+// compaction. Neither mode supports Conversations, signed assistant history, or
+// input token counting. Background requests require `store: false` and inline
+// history without `previous_response_id`. For client reads with `store: true`,
+// send the matching tool outputs with `previous_response_id` set to the response
+// that requested them. With stateless HTTP, replay prior input and response items
+// in order before appending the tool outputs. For hosted replay, include the
+// original video reference and completed calls with their matching results in
+// order. On a WebSocket connection, use `previous_response_id` on that same
+// connection to continue an unstored response. The combined inline image and audio
+// data in `input`, including data URL prefixes and encoded bytes, must be less
+// than 512 MiB per request.
+//
+// The properties Execution, Type are required.
+type ResponseVideoReadToolParam struct {
+	// Where to read the video source.
+	//
+	// Any of "client", "server".
+	Execution ResponseVideoReadToolExecution `json:"execution,omitzero" api:"required"`
+	// The tool type. Always `video_read`.
+	//
+	// This field can be elided, and will marshal its zero value as "video_read".
+	Type constant.VideoRead `json:"type" default:"video_read"`
+	paramObj
+}
+
+func (r ResponseVideoReadToolParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseVideoReadToolParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseVideoReadToolParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -28320,6 +32751,489 @@ func (r *ResponseWebSearchCallSearchingEvent) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+func ResponseWebsocketInputItemParamOfUser[
+	T string | []ResponseWebsocketUserMessageContentContentPartUnionParam,
+](content T, role ResponseWebsocketUserMessageRole) ResponseWebsocketInputItemUnionParam {
+	var user ResponseWebsocketUserMessageParam
+	switch v := any(content).(type) {
+	case string:
+		user.Content.OfString = param.NewOpt(v)
+	case []ResponseWebsocketUserMessageContentContentPartUnionParam:
+		user.Content.OfContentParts = v
+	}
+	user.Role = role
+	return ResponseWebsocketInputItemUnionParam{OfUser: &user}
+}
+
+func ResponseWebsocketInputItemParamOfVideoMetadataCall(callID string, execution ResponseVideoMetadataCallInputExecution, id string) ResponseWebsocketInputItemUnionParam {
+	var videoMetadataCall ResponseVideoMetadataCallInputParam
+	videoMetadataCall.CallID = callID
+	videoMetadataCall.Execution = execution
+	videoMetadataCall.ID = id
+	return ResponseWebsocketInputItemUnionParam{OfVideoMetadataCall: &videoMetadataCall}
+}
+
+func ResponseWebsocketInputItemParamOfVideoMetadataCallOutput[
+	T ResponseVideoMetadataInputParam | string,
+](callID string, output T) ResponseWebsocketInputItemUnionParam {
+	var videoMetadataCallOutput ResponseVideoMetadataCallOutputInputParam
+	videoMetadataCallOutput.CallID = callID
+	switch v := any(output).(type) {
+	case ResponseVideoMetadataInputParam:
+		videoMetadataCallOutput.Output.OfVideoMetadataInput = &v
+	case string:
+		videoMetadataCallOutput.Output.OfString = param.NewOpt(v)
+	}
+	return ResponseWebsocketInputItemUnionParam{OfVideoMetadataCallOutput: &videoMetadataCallOutput}
+}
+
+func ResponseWebsocketInputItemParamOfVideoReadCallOutput[
+	T ResponseVideoMediaInputParam | string,
+](callID string, execution ResponseVideoReadCallOutputInputExecution, output T) ResponseWebsocketInputItemUnionParam {
+	var videoReadCallOutput ResponseVideoReadCallOutputInputParam
+	videoReadCallOutput.CallID = callID
+	videoReadCallOutput.Execution = execution
+	switch v := any(output).(type) {
+	case ResponseVideoMediaInputParam:
+		videoReadCallOutput.Output.OfResponseVideoMediaInput = &v
+	case string:
+		videoReadCallOutput.Output.OfString = param.NewOpt(v)
+	}
+	return ResponseWebsocketInputItemUnionParam{OfVideoReadCallOutput: &videoReadCallOutput}
+}
+
+func ResponseWebsocketInputItemParamOfReasoningDeadline(deadline string, id string, reason ResponseReasoningDeadlineParamReason) ResponseWebsocketInputItemUnionParam {
+	var reasoningDeadline ResponseReasoningDeadlineParam
+	reasoningDeadline.Deadline = deadline
+	reasoningDeadline.ID = id
+	reasoningDeadline.Reason = reason
+	return ResponseWebsocketInputItemUnionParam{OfReasoningDeadline: &reasoningDeadline}
+}
+
+func ResponseWebsocketInputItemParamOfCurrentTimeReminder(currentTime string, id string) ResponseWebsocketInputItemUnionParam {
+	var currentTimeReminder ResponseCurrentTimeReminderParam
+	currentTimeReminder.CurrentTime = currentTime
+	currentTimeReminder.ID = id
+	return ResponseWebsocketInputItemUnionParam{OfCurrentTimeReminder: &currentTimeReminder}
+}
+
+func ResponseWebsocketInputItemParamOfClockCall(callID string, id string) ResponseWebsocketInputItemUnionParam {
+	var clockCall ResponseClockCallParam
+	clockCall.CallID = callID
+	clockCall.ID = id
+	return ResponseWebsocketInputItemUnionParam{OfClockCall: &clockCall}
+}
+
+func ResponseWebsocketInputItemParamOfClockCallOutput(callID string, id string, output string) ResponseWebsocketInputItemUnionParam {
+	var clockCallOutput ResponseClockCallOutputParam
+	clockCallOutput.CallID = callID
+	clockCallOutput.ID = id
+	clockCallOutput.Output = output
+	return ResponseWebsocketInputItemUnionParam{OfClockCallOutput: &clockCallOutput}
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type ResponseWebsocketInputItemUnionParam struct {
+	OfResponseInputItemUnion  *ResponseInputItemUnionParam               `json:",omitzero,inline"`
+	OfUser                    *ResponseWebsocketUserMessageParam         `json:",omitzero,inline"`
+	OfVideoMetadataCall       *ResponseVideoMetadataCallInputParam       `json:",omitzero,inline"`
+	OfVideoReadCall           *ResponseVideoReadCallInputParam           `json:",omitzero,inline"`
+	OfVideoMetadataCallOutput *ResponseVideoMetadataCallOutputInputParam `json:",omitzero,inline"`
+	OfVideoReadCallOutput     *ResponseVideoReadCallOutputInputParam     `json:",omitzero,inline"`
+	OfReasoningDeadline       *ResponseReasoningDeadlineParam            `json:",omitzero,inline"`
+	OfCurrentTimeReminder     *ResponseCurrentTimeReminderParam          `json:",omitzero,inline"`
+	OfClockCall               *ResponseClockCallParam                    `json:",omitzero,inline"`
+	OfClockCallOutput         *ResponseClockCallOutputParam              `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u ResponseWebsocketInputItemUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfResponseInputItemUnion,
+		u.OfUser,
+		u.OfVideoMetadataCall,
+		u.OfVideoReadCall,
+		u.OfVideoMetadataCallOutput,
+		u.OfVideoReadCallOutput,
+		u.OfReasoningDeadline,
+		u.OfCurrentTimeReminder,
+		u.OfClockCall,
+		u.OfClockCallOutput)
+}
+func (u *ResponseWebsocketInputItemUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// A user message with text, images, files, audio, video references, or temporary
+// content buffers. Buffer references are only accepted over WebSocket, in the
+// content of a user message.
+//
+// The properties Content, Role are required.
+type ResponseWebsocketUserMessageParam struct {
+	Content ResponseWebsocketUserMessageContentUnionParam `json:"content,omitzero" api:"required"`
+	// Any of "user".
+	Role ResponseWebsocketUserMessageRole `json:"role,omitzero" api:"required"`
+	// The status of the item, populated when items are returned via API.
+	//
+	// Any of "in_progress", "completed", "incomplete".
+	Status ResponseWebsocketUserMessageStatus `json:"status,omitzero"`
+	// Any of "message".
+	Type ResponseWebsocketUserMessageType `json:"type,omitzero"`
+	paramObj
+}
+
+func (r ResponseWebsocketUserMessageParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseWebsocketUserMessageParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseWebsocketUserMessageParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[ResponseWebsocketUserMessageParam](
+		"role", "user",
+	)
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type ResponseWebsocketUserMessageContentUnionParam struct {
+	OfString       param.Opt[string]                                          `json:",omitzero,inline"`
+	OfContentParts []ResponseWebsocketUserMessageContentContentPartUnionParam `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u ResponseWebsocketUserMessageContentUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfString, u.OfContentParts)
+}
+func (u *ResponseWebsocketUserMessageContentUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+func ResponseWebsocketUserMessageContentContentPartParamOfInputText(text string) ResponseWebsocketUserMessageContentContentPartUnionParam {
+	var inputText ResponseInputTextContentParam
+	inputText.Text = text
+	return ResponseWebsocketUserMessageContentContentPartUnionParam{OfInputText: &inputText}
+}
+
+func ResponseWebsocketUserMessageContentContentPartParamOfInputAudio(audioURL string) ResponseWebsocketUserMessageContentContentPartUnionParam {
+	var inputAudio ResponseInputAudioURLParam
+	inputAudio.AudioURL = audioURL
+	return ResponseWebsocketUserMessageContentContentPartUnionParam{OfInputAudio: &inputAudio}
+}
+
+func ResponseWebsocketUserMessageContentContentPartParamOfInputAudio2(fileID string) ResponseWebsocketUserMessageContentContentPartUnionParam {
+	var inputAudio ResponseInputAudioFileParam
+	inputAudio.FileID = fileID
+	return ResponseWebsocketUserMessageContentContentPartUnionParam{OfInputAudio2: &inputAudio}
+}
+
+func ResponseWebsocketUserMessageContentContentPartParamOfClient(videoID string) ResponseWebsocketUserMessageContentContentPartUnionParam {
+	var client ResponseClientVideoReferenceParam
+	client.VideoID = videoID
+	return ResponseWebsocketUserMessageContentContentPartUnionParam{OfClient: &client}
+}
+
+func ResponseWebsocketUserMessageContentContentPartParamOfServer(fileID string) ResponseWebsocketUserMessageContentContentPartUnionParam {
+	var server ResponseHostedVideoReferenceParam
+	server.FileID = fileID
+	return ResponseWebsocketUserMessageContentContentPartUnionParam{OfServer: &server}
+}
+
+func ResponseWebsocketUserMessageContentContentPartParamOfContentPartBufferReference(bufferID string) ResponseWebsocketUserMessageContentContentPartUnionParam {
+	var contentPartBufferReference ResponseContentPartBufferReferenceParam
+	contentPartBufferReference.BufferID = bufferID
+	return ResponseWebsocketUserMessageContentContentPartUnionParam{OfContentPartBufferReference: &contentPartBufferReference}
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type ResponseWebsocketUserMessageContentContentPartUnionParam struct {
+	OfInputText                  *ResponseInputTextContentParam           `json:",omitzero,inline"`
+	OfInputImage                 *ResponseInputImageContentParam          `json:",omitzero,inline"`
+	OfInputFile                  *ResponseInputFileContentParam           `json:",omitzero,inline"`
+	OfInputAudio                 *ResponseInputAudioURLParam              `json:",omitzero,inline"`
+	OfInputAudio2                *ResponseInputAudioFileParam             `json:",omitzero,inline"`
+	OfClient                     *ResponseClientVideoReferenceParam       `json:",omitzero,inline"`
+	OfServer                     *ResponseHostedVideoReferenceParam       `json:",omitzero,inline"`
+	OfContentPartBufferReference *ResponseContentPartBufferReferenceParam `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u ResponseWebsocketUserMessageContentContentPartUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfInputText,
+		u.OfInputImage,
+		u.OfInputFile,
+		u.OfInputAudio,
+		u.OfInputAudio2,
+		u.OfClient,
+		u.OfServer,
+		u.OfContentPartBufferReference)
+}
+func (u *ResponseWebsocketUserMessageContentContentPartUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseWebsocketUserMessageContentContentPartUnionParam) GetText() *string {
+	if vt := u.OfInputText; vt != nil {
+		return &vt.Text
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseWebsocketUserMessageContentContentPartUnionParam) GetImageURL() *string {
+	if vt := u.OfInputImage; vt != nil && vt.ImageURL.Valid() {
+		return &vt.ImageURL.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseWebsocketUserMessageContentContentPartUnionParam) GetFileData() *string {
+	if vt := u.OfInputFile; vt != nil && vt.FileData.Valid() {
+		return &vt.FileData.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseWebsocketUserMessageContentContentPartUnionParam) GetFileURL() *string {
+	if vt := u.OfInputFile; vt != nil && vt.FileURL.Valid() {
+		return &vt.FileURL.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseWebsocketUserMessageContentContentPartUnionParam) GetFilename() *string {
+	if vt := u.OfInputFile; vt != nil && vt.Filename.Valid() {
+		return &vt.Filename.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseWebsocketUserMessageContentContentPartUnionParam) GetAudioURL() *string {
+	if vt := u.OfInputAudio; vt != nil {
+		return &vt.AudioURL
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseWebsocketUserMessageContentContentPartUnionParam) GetVideoID() *string {
+	if vt := u.OfClient; vt != nil {
+		return &vt.VideoID
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseWebsocketUserMessageContentContentPartUnionParam) GetBufferID() *string {
+	if vt := u.OfContentPartBufferReference; vt != nil {
+		return &vt.BufferID
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseWebsocketUserMessageContentContentPartUnionParam) GetType() *string {
+	if vt := u.OfInputText; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfInputImage; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfInputFile; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfInputAudio; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfInputAudio2; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfClient; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfServer; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfContentPartBufferReference; vt != nil {
+		return (*string)(&vt.Type)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseWebsocketUserMessageContentContentPartUnionParam) GetDetail() *string {
+	if vt := u.OfInputImage; vt != nil {
+		return (*string)(&vt.Detail)
+	} else if vt := u.OfInputFile; vt != nil {
+		return (*string)(&vt.Detail)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseWebsocketUserMessageContentContentPartUnionParam) GetFileID() *string {
+	if vt := u.OfInputImage; vt != nil && vt.FileID.Valid() {
+		return &vt.FileID.Value
+	} else if vt := u.OfInputFile; vt != nil && vt.FileID.Valid() {
+		return &vt.FileID.Value
+	} else if vt := u.OfInputAudio2; vt != nil {
+		return (*string)(&vt.FileID)
+	} else if vt := u.OfServer; vt != nil {
+		return (*string)(&vt.FileID)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponseWebsocketUserMessageContentContentPartUnionParam) GetExecution() *string {
+	if vt := u.OfClient; vt != nil {
+		return (*string)(&vt.Execution)
+	} else if vt := u.OfServer; vt != nil {
+		return (*string)(&vt.Execution)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's Format property, if present.
+func (u ResponseWebsocketUserMessageContentContentPartUnionParam) GetFormat() *ResponseInputAudioFormatUnionParam {
+	if vt := u.OfInputAudio; vt != nil {
+		return &vt.Format
+	} else if vt := u.OfInputAudio2; vt != nil {
+		return &vt.Format
+	}
+	return nil
+}
+
+// Returns a subunion which exports methods to access subproperties
+//
+// Or use AsAny() to get the underlying value
+func (u ResponseWebsocketUserMessageContentContentPartUnionParam) GetPromptCacheBreakpoint() (res responseWebsocketUserMessageContentContentPartUnionParamPromptCacheBreakpoint) {
+	if vt := u.OfInputText; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	} else if vt := u.OfInputImage; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	} else if vt := u.OfInputFile; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	} else if vt := u.OfInputAudio; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	} else if vt := u.OfInputAudio2; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	} else if vt := u.OfClient; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	} else if vt := u.OfServer; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
+	}
+	return
+}
+
+// Can have the runtime types
+// [*ResponseInputTextContentPromptCacheBreakpointParam],
+// [*ResponseInputImageContentPromptCacheBreakpointParam],
+// [*ResponseInputFileContentPromptCacheBreakpointParam],
+// [*ResponseInputAudioURLPromptCacheBreakpointParam],
+// [*ResponseInputAudioFilePromptCacheBreakpointParam],
+// [*ResponseClientVideoReferencePromptCacheBreakpointParam],
+// [*ResponseHostedVideoReferencePromptCacheBreakpointParam]
+type responseWebsocketUserMessageContentContentPartUnionParamPromptCacheBreakpoint struct{ any }
+
+// Use the following switch statement to get the type of the union:
+//
+//	switch u.AsAny().(type) {
+//	case *responses.ResponseInputTextContentPromptCacheBreakpointParam:
+//	case *responses.ResponseInputImageContentPromptCacheBreakpointParam:
+//	case *responses.ResponseInputFileContentPromptCacheBreakpointParam:
+//	case *responses.ResponseInputAudioURLPromptCacheBreakpointParam:
+//	case *responses.ResponseInputAudioFilePromptCacheBreakpointParam:
+//	case *responses.ResponseClientVideoReferencePromptCacheBreakpointParam:
+//	case *responses.ResponseHostedVideoReferencePromptCacheBreakpointParam:
+//	default:
+//	    fmt.Errorf("not present")
+//	}
+func (u responseWebsocketUserMessageContentContentPartUnionParamPromptCacheBreakpoint) AsAny() any {
+	return u.any
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u responseWebsocketUserMessageContentContentPartUnionParamPromptCacheBreakpoint) GetMode() *string {
+	switch vt := u.any.(type) {
+	case *ResponseInputTextContentPromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	case *ResponseInputImageContentPromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	case *ResponseInputFileContentPromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	case *ResponseInputAudioURLPromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	case *ResponseInputAudioFilePromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	case *ResponseClientVideoReferencePromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	case *ResponseHostedVideoReferencePromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u responseWebsocketUserMessageContentContentPartUnionParamPromptCacheBreakpoint) GetTtl() *string {
+	switch vt := u.any.(type) {
+	case *ResponseInputTextContentPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *ResponseInputImageContentPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *ResponseInputFileContentPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *ResponseInputAudioURLPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *ResponseInputAudioFilePromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *ResponseClientVideoReferencePromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	case *ResponseHostedVideoReferencePromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
+	}
+	return nil
+}
+
+func init() {
+	apijson.RegisterUnion[ResponseWebsocketUserMessageContentContentPartUnionParam](
+		"type",
+		apijson.Discriminator[ResponseInputTextContentParam]("input_text"),
+		apijson.Discriminator[ResponseInputImageContentParam]("input_image"),
+		apijson.Discriminator[ResponseInputFileContentParam]("input_file"),
+		apijson.Discriminator[ResponseInputAudioURLParam]("input_audio"),
+		apijson.Discriminator[ResponseInputAudioFileParam]("input_audio"),
+		apijson.Discriminator[ResponseClientVideoReferenceParam]("input_video_reference"),
+		apijson.Discriminator[ResponseHostedVideoReferenceParam]("input_video_reference"),
+		apijson.Discriminator[ResponseContentPartBufferReferenceParam]("content_part_buffer_reference"),
+	)
+}
+
+type ResponseWebsocketUserMessageRole string
+
+const (
+	ResponseWebsocketUserMessageRoleUser ResponseWebsocketUserMessageRole = "user"
+)
+
+// The status of the item, populated when items are returned via API.
+type ResponseWebsocketUserMessageStatus string
+
+const (
+	ResponseWebsocketUserMessageStatusInProgress ResponseWebsocketUserMessageStatus = "in_progress"
+	ResponseWebsocketUserMessageStatusCompleted  ResponseWebsocketUserMessageStatus = "completed"
+	ResponseWebsocketUserMessageStatusIncomplete ResponseWebsocketUserMessageStatus = "incomplete"
+)
+
+type ResponseWebsocketUserMessageType string
+
+const (
+	ResponseWebsocketUserMessageTypeMessage ResponseWebsocketUserMessageType = "message"
+)
+
 func ResponsesClientEventParamOfResponseSteer[
 	T string | []ResponseSteerInputResponseSteerInputItemListItemUnionParam,
 ](input T, previousResponseID string) ResponsesClientEventUnionParam {
@@ -28334,17 +33248,44 @@ func ResponsesClientEventParamOfResponseSteer[
 	return ResponsesClientEventUnionParam{OfResponseSteer: &responseSteer}
 }
 
+func ResponsesClientEventParamOfContentPartBufferCreate(bufferID string, content ResponseContentPartBufferAudioParam) ResponsesClientEventUnionParam {
+	var contentPartBufferCreate ResponseContentPartBufferCreateEventParam
+	contentPartBufferCreate.BufferID = bufferID
+	contentPartBufferCreate.Content = content
+	return ResponsesClientEventUnionParam{OfContentPartBufferCreate: &contentPartBufferCreate}
+}
+
+func ResponsesClientEventParamOfContentPartBufferAppend(bufferID string, data string) ResponsesClientEventUnionParam {
+	var contentPartBufferAppend ResponseContentPartBufferAppendEventParam
+	contentPartBufferAppend.BufferID = bufferID
+	contentPartBufferAppend.Data = data
+	return ResponsesClientEventUnionParam{OfContentPartBufferAppend: &contentPartBufferAppend}
+}
+
+func ResponsesClientEventParamOfContentPartBufferDelete(bufferID string) ResponsesClientEventUnionParam {
+	var contentPartBufferDelete ResponseContentPartBufferDeleteEventParam
+	contentPartBufferDelete.BufferID = bufferID
+	return ResponsesClientEventUnionParam{OfContentPartBufferDelete: &contentPartBufferDelete}
+}
+
 // Only one field can be non-zero.
 //
 // Use [param.IsOmitted] to confirm if a field is set.
 type ResponsesClientEventUnionParam struct {
-	OfResponseCreate *ResponsesClientEventResponseCreateParam `json:",omitzero,inline"`
-	OfResponseSteer  *ResponseSteerEventParam                 `json:",omitzero,inline"`
+	OfResponseCreate          *ResponsesClientEventResponseCreateParam   `json:",omitzero,inline"`
+	OfResponseSteer           *ResponseSteerEventParam                   `json:",omitzero,inline"`
+	OfContentPartBufferCreate *ResponseContentPartBufferCreateEventParam `json:",omitzero,inline"`
+	OfContentPartBufferAppend *ResponseContentPartBufferAppendEventParam `json:",omitzero,inline"`
+	OfContentPartBufferDelete *ResponseContentPartBufferDeleteEventParam `json:",omitzero,inline"`
 	paramUnion
 }
 
 func (u ResponsesClientEventUnionParam) MarshalJSON() ([]byte, error) {
-	return param.MarshalUnion(u, u.OfResponseCreate, u.OfResponseSteer)
+	return param.MarshalUnion(u, u.OfResponseCreate,
+		u.OfResponseSteer,
+		u.OfContentPartBufferCreate,
+		u.OfContentPartBufferAppend,
+		u.OfContentPartBufferDelete)
 }
 func (u *ResponsesClientEventUnionParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
@@ -28367,6 +33308,14 @@ func (u ResponsesClientEventUnionParam) GetBackground() *bool {
 }
 
 // Returns a pointer to the underlying variant's property, if present.
+func (u ResponsesClientEventUnionParam) GetBackgroundOptions() *ResponsesClientEventResponseCreateBackgroundOptionsParam {
+	if vt := u.OfResponseCreate; vt != nil {
+		return &vt.BackgroundOptions
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
 func (u ResponsesClientEventUnionParam) GetContextManagement() []ResponsesClientEventResponseCreateContextManagementParam {
 	if vt := u.OfResponseCreate; vt != nil {
 		return vt.ContextManagement
@@ -28378,6 +33327,22 @@ func (u ResponsesClientEventUnionParam) GetContextManagement() []ResponsesClient
 func (u ResponsesClientEventUnionParam) GetConversation() *ResponsesClientEventResponseCreateConversationUnionParam {
 	if vt := u.OfResponseCreate; vt != nil {
 		return &vt.Conversation
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponsesClientEventUnionParam) GetGenerate() *bool {
+	if vt := u.OfResponseCreate; vt != nil && vt.Generate.Valid() {
+		return &vt.Generate.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponsesClientEventUnionParam) GetImage() *ResponsesClientEventResponseCreateImageParam {
+	if vt := u.OfResponseCreate; vt != nil {
+		return &vt.Image
 	}
 	return nil
 }
@@ -28503,6 +33468,14 @@ func (u ResponsesClientEventUnionParam) GetServiceTier() *string {
 }
 
 // Returns a pointer to the underlying variant's property, if present.
+func (u ResponsesClientEventUnionParam) GetStorageRouting() *ResponsesClientEventResponseCreateStorageRoutingParam {
+	if vt := u.OfResponseCreate; vt != nil {
+		return &vt.StorageRouting
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
 func (u ResponsesClientEventUnionParam) GetStore() *bool {
 	if vt := u.OfResponseCreate; vt != nil && vt.Store.Valid() {
 		return &vt.Store.Value
@@ -28514,14 +33487,6 @@ func (u ResponsesClientEventUnionParam) GetStore() *bool {
 func (u ResponsesClientEventUnionParam) GetStream() *bool {
 	if vt := u.OfResponseCreate; vt != nil && vt.Stream.Valid() {
 		return &vt.Stream.Value
-	}
-	return nil
-}
-
-// Returns a pointer to the underlying variant's property, if present.
-func (u ResponsesClientEventUnionParam) GetStreamID() *string {
-	if vt := u.OfResponseCreate; vt != nil && vt.StreamID.Valid() {
-		return &vt.StreamID.Value
 	}
 	return nil
 }
@@ -28599,10 +33564,32 @@ func (u ResponsesClientEventUnionParam) GetUser() *string {
 }
 
 // Returns a pointer to the underlying variant's property, if present.
+func (u ResponsesClientEventUnionParam) GetContent() *ResponseContentPartBufferAudioParam {
+	if vt := u.OfContentPartBufferCreate; vt != nil {
+		return &vt.Content
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponsesClientEventUnionParam) GetData() *string {
+	if vt := u.OfContentPartBufferAppend; vt != nil {
+		return &vt.Data
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
 func (u ResponsesClientEventUnionParam) GetType() *string {
 	if vt := u.OfResponseCreate; vt != nil {
 		return (*string)(&vt.Type)
 	} else if vt := u.OfResponseSteer; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfContentPartBufferCreate; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfContentPartBufferAppend; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfContentPartBufferDelete; vt != nil {
 		return (*string)(&vt.Type)
 	}
 	return nil
@@ -28614,6 +33601,32 @@ func (u ResponsesClientEventUnionParam) GetPreviousResponseID() *string {
 		return &vt.PreviousResponseID.Value
 	} else if vt := u.OfResponseSteer; vt != nil {
 		return (*string)(&vt.PreviousResponseID)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponsesClientEventUnionParam) GetStreamID() *string {
+	if vt := u.OfResponseCreate; vt != nil && vt.StreamID.Valid() {
+		return &vt.StreamID.Value
+	} else if vt := u.OfContentPartBufferCreate; vt != nil && vt.StreamID.Valid() {
+		return &vt.StreamID.Value
+	} else if vt := u.OfContentPartBufferAppend; vt != nil && vt.StreamID.Valid() {
+		return &vt.StreamID.Value
+	} else if vt := u.OfContentPartBufferDelete; vt != nil && vt.StreamID.Valid() {
+		return &vt.StreamID.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ResponsesClientEventUnionParam) GetBufferID() *string {
+	if vt := u.OfContentPartBufferCreate; vt != nil {
+		return (*string)(&vt.BufferID)
+	} else if vt := u.OfContentPartBufferAppend; vt != nil {
+		return (*string)(&vt.BufferID)
+	} else if vt := u.OfContentPartBufferDelete; vt != nil {
+		return (*string)(&vt.BufferID)
 	}
 	return nil
 }
@@ -28631,6 +33644,7 @@ func (u ResponsesClientEventUnionParam) GetInput() (res responsesClientEventUnio
 }
 
 // Can have the runtime types [*string], [*ResponseInputParam],
+// [*WebSocketInputItemListParam],
 // [\*[]ResponseSteerInputResponseSteerInputItemListItemUnionParam]
 type responsesClientEventUnionParamInput struct{ any }
 
@@ -28639,6 +33653,7 @@ type responsesClientEventUnionParamInput struct{ any }
 //	switch u.AsAny().(type) {
 //	case *string:
 //	case *responses.ResponseInputParam:
+//	case *responses.WebSocketInputItemListParam:
 //	case *[]responses.ResponseSteerInputResponseSteerInputItemListItemUnionParam:
 //	default:
 //	    fmt.Errorf("not present")
@@ -28650,12 +33665,19 @@ func init() {
 		"type",
 		apijson.Discriminator[ResponsesClientEventResponseCreateParam]("response.create"),
 		apijson.Discriminator[ResponseSteerEventParam]("response.steer"),
+		apijson.Discriminator[ResponseContentPartBufferCreateEventParam]("content_part_buffer.create"),
+		apijson.Discriminator[ResponseContentPartBufferAppendEventParam]("content_part_buffer.append"),
+		apijson.Discriminator[ResponseContentPartBufferDeleteEventParam]("content_part_buffer.delete"),
 	)
 }
 
 // Client event for creating a response over a persistent WebSocket connection.
 // This payload uses the same top-level fields as `POST /v1/responses`, plus
-// WebSocket-only envelope metadata.
+// WebSocket-only envelope metadata and content buffer references in user messages.
+// A referenced buffer must belong to this connection and lane. The server consumes
+// it once when accepting the request; no separate commit event is needed. Do not
+// automatically resend a request after an error or connection loss when acceptance
+// is uncertain.
 //
 // Notes:
 //
@@ -28728,6 +33750,10 @@ type ResponsesClientEventResponseCreateParam struct {
 	// [Streaming section below](https://developers.openai.com/api/reference/resources/responses/streaming-events)
 	// for more information.
 	Stream param.Opt[bool] `json:"stream,omitzero"`
+	// Whether to generate output for this response. Defaults to true when omitted. Set
+	// to false to prepare request state without model output; the response ID can be
+	// used as previous_response_id on a later turn.
+	Generate param.Opt[bool] `json:"generate,omitzero"`
 	// Specify additional output data to include in the model response. Currently
 	// supported values are:
 	//
@@ -28769,8 +33795,7 @@ type ResponsesClientEventResponseCreateParam struct {
 	// response completes.
 	Conversation ResponsesClientEventResponseCreateConversationUnionParam `json:"conversation,omitzero"`
 	// Set of 16 key-value pairs that can be attached to an object. This can be useful
-	// for storing additional information about the object in a structured format, and
-	// querying for objects via API or the dashboard.
+	// for storing additional information about the object in a structured format.
 	//
 	// Keys are strings with a maximum length of 64 characters. Values are strings with
 	// a maximum length of 512 characters.
@@ -28778,7 +33803,12 @@ type ResponsesClientEventResponseCreateParam struct {
 	// Configuration for running moderation on the input and output of this response.
 	Moderation ResponsesClientEventResponseCreateModerationParam `json:"moderation,omitzero"`
 	// Reference to a prompt template and its variables.
-	// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+	//
+	// This field is deprecated in favor of
+	// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+	// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
+	//
+	// Deprecated: deprecated
 	Prompt ResponsePromptParam `json:"prompt,omitzero"`
 	// Deprecated. Use `prompt_cache_options.ttl` instead.
 	//
@@ -28831,13 +33861,17 @@ type ResponsesClientEventResponseCreateParam struct {
 	//
 	// Any of "auto", "default", "flex", "scale", "priority", "fast", "ultrafast".
 	ServiceTier string `json:"service_tier,omitzero"`
+	// Routing for customer-hosted PSP storage.
+	StorageRouting ResponsesClientEventResponseCreateStorageRoutingParam `json:"storage_routing,omitzero"`
 	// Options for streaming responses. Only set this when you set `stream: true`.
 	StreamOptions ResponsesClientEventResponseCreateStreamOptionsParam `json:"stream_options,omitzero"`
 	// The truncation strategy to use for the model response.
 	//
 	//   - `auto`: If the input to this Response exceeds the model's context window size,
 	//     the model will truncate the response to fit the context window by dropping
-	//     items from the beginning of the conversation.
+	//     items from the beginning of the conversation. On some models, trimming can
+	//     begin earlier because the API subtracts the model's maximum output allowance
+	//     from its input limit, even if you set a lower `max_output_tokens`.
 	//   - `disabled` (default): If the input size will exceed the context window size
 	//     for a model, the request will fail with a 400 error.
 	//
@@ -28847,19 +33881,18 @@ type ResponsesClientEventResponseCreateParam struct {
 	Truncation string `json:"truncation,omitzero"`
 	// Domain-specific access programs to use for this request.
 	AccessPrograms ResponsesClientEventResponseCreateAccessProgramsParam `json:"access_programs,omitzero"`
-	// Text, image, or file inputs to the model, used to generate a response.
-	//
-	// Learn more:
-	//
-	//   - [Text inputs and outputs](https://developers.openai.com/api/docs/guides/text)
-	//   - [Image inputs](https://developers.openai.com/api/docs/guides/images-vision)
-	//   - [File inputs](https://developers.openai.com/api/docs/guides/file-inputs)
-	//   - [Conversation state](https://developers.openai.com/api/docs/guides/conversation-state)
-	//   - [Function calling](https://developers.openai.com/api/docs/guides/function-calling)
+	// Options for background execution on HTTP requests. The `2h` and `8h` completion
+	// windows require `background: true`, Standard processing, and `stream: false` or
+	// omitted.
+	BackgroundOptions ResponsesClientEventResponseCreateBackgroundOptionsParam `json:"background_options,omitzero"`
+	// Request level image options.
+	Image ResponsesClientEventResponseCreateImageParam `json:"image,omitzero"`
+	// Input for a response over WebSocket. User messages may reference temporary
+	// content buffers on this connection and lane.
 	Input ResponsesClientEventResponseCreateInputUnionParam `json:"input,omitzero"`
-	// Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide
-	// range of models with different capabilities, performance characteristics, and
-	// price points. Refer to the
+	// Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
+	// wide range of models with different capabilities, performance characteristics,
+	// and price points. Refer to the
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
 	Model shared.ResponsesModel `json:"model,omitzero"`
@@ -28869,7 +33902,7 @@ type ResponsesClientEventResponseCreateParam struct {
 	// request can write up to four breakpoints. For cache matching, OpenAI considers
 	// up to the latest 80 breakpoints in the conversation, without a content-block
 	// lookback limit. Set `mode` to `explicit` to disable the implicit breakpoint. The
-	// `ttl` defaults to `30m`, which is currently the only supported value. See the
+	// `ttl` defaults to `30m`. Supported lifetimes depend on the API. See the
 	// [prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching)
 	// for current details.
 	PromptCacheOptions ResponsesClientEventResponseCreatePromptCacheOptionsParam `json:"prompt_cache_options,omitzero"`
@@ -28966,6 +33999,35 @@ func init() {
 	)
 }
 
+// Options for background execution on HTTP requests. The `2h` and `8h` completion
+// windows require `background: true`, Standard processing, and `stream: false` or
+// omitted.
+type ResponsesClientEventResponseCreateBackgroundOptionsParam struct {
+	// A customer-provided opaque identifier used to prioritize related background
+	// requests. It does not add prior history to the input.
+	ContinuationID param.Opt[string] `json:"continuation_id,omitzero"`
+	// The completion window for background execution. Defaults to `soonest`; `2h` and
+	// `8h` select discounted background execution.
+	//
+	// Any of "soonest", "2h", "8h".
+	CompletionWindow string `json:"completion_window,omitzero"`
+	paramObj
+}
+
+func (r ResponsesClientEventResponseCreateBackgroundOptionsParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponsesClientEventResponseCreateBackgroundOptionsParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponsesClientEventResponseCreateBackgroundOptionsParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[ResponsesClientEventResponseCreateBackgroundOptionsParam](
+		"completion_window", "soonest", "2h", "8h",
+	)
+}
+
 // The property Type is required.
 type ResponsesClientEventResponseCreateContextManagementParam struct {
 	// The context management entry type. Currently only 'compaction' is supported.
@@ -28999,17 +34061,46 @@ func (u *ResponsesClientEventResponseCreateConversationUnionParam) UnmarshalJSON
 	return apijson.UnmarshalRoot(data, u)
 }
 
+// Request level image options.
+type ResponsesClientEventResponseCreateImageParam struct {
+	// Controls image context compression. The default, `auto`, depends on the model,
+	// transport, and input. WebSocket and HTTP requests can represent the same tool
+	// images differently, reducing prompt cache reuse. When replaying history with the
+	// same model, pass the `enabled` or `disabled` value from the earlier response's
+	// `image.context_compression` field, if present. Models that don't support
+	// compression reject `enabled`.
+	//
+	// Any of "auto", "enabled", "disabled".
+	ContextCompression string `json:"context_compression,omitzero"`
+	paramObj
+}
+
+func (r ResponsesClientEventResponseCreateImageParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponsesClientEventResponseCreateImageParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponsesClientEventResponseCreateImageParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[ResponsesClientEventResponseCreateImageParam](
+		"context_compression", "auto", "enabled", "disabled",
+	)
+}
+
 // Only one field can be non-zero.
 //
 // Use [param.IsOmitted] to confirm if a field is set.
 type ResponsesClientEventResponseCreateInputUnionParam struct {
-	OfString   param.Opt[string]   `json:",omitzero,inline"`
-	OfResponse *ResponseInputParam `json:",omitzero,inline"`
+	OfString                 param.Opt[string]            `json:",omitzero,inline"`
+	OfResponse               *ResponseInputParam          `json:",omitzero,inline"`
+	OfWebSocketInputItemList *WebSocketInputItemListParam `json:",omitzero,inline"`
 	paramUnion
 }
 
 func (u ResponsesClientEventResponseCreateInputUnionParam) MarshalJSON() ([]byte, error) {
-	return param.MarshalUnion(u, u.OfString, u.OfResponse)
+	return param.MarshalUnion(u, u.OfString, u.OfResponse, u.OfWebSocketInputItemList)
 }
 func (u *ResponsesClientEventResponseCreateInputUnionParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
@@ -29020,6 +34111,8 @@ func (u *ResponsesClientEventResponseCreateInputUnionParam) asAny() any {
 		return &u.OfString.Value
 	} else if !param.IsOmitted(u.OfResponse) {
 		return u.OfResponse
+	} else if !param.IsOmitted(u.OfWebSocketInputItemList) {
+		return u.OfWebSocketInputItemList
 	}
 	return nil
 }
@@ -29113,7 +34206,7 @@ func init() {
 // request can write up to four breakpoints. For cache matching, OpenAI considers
 // up to the latest 80 breakpoints in the conversation, without a content-block
 // lookback limit. Set `mode` to `explicit` to disable the implicit breakpoint. The
-// `ttl` defaults to `30m`, which is currently the only supported value. See the
+// `ttl` defaults to `30m`. Supported lifetimes depend on the API. See the
 // [prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching)
 // for current details.
 type ResponsesClientEventResponseCreatePromptCacheOptionsParam struct {
@@ -29133,10 +34226,10 @@ type ResponsesClientEventResponseCreatePromptCacheOptionsParam struct {
 	// Any of "implicit", "explicit".
 	Mode string `json:"mode,omitzero"`
 	// The minimum lifetime applied to every implicit and explicit cache breakpoint
-	// written by the request. Defaults to `30m`, which is currently the only supported
-	// value. The backend may retain cache entries for longer.
+	// written by the request. Supported values are `30m` (the default) and `12h`. The
+	// backend may retain cache entries for longer.
 	//
-	// Any of "30m".
+	// Any of "30m", "12h".
 	Ttl string `json:"ttl,omitzero"`
 	paramObj
 }
@@ -29154,8 +34247,23 @@ func init() {
 		"mode", "implicit", "explicit",
 	)
 	apijson.RegisterFieldValidator[ResponsesClientEventResponseCreatePromptCacheOptionsParam](
-		"ttl", "30m",
+		"ttl", "30m", "12h",
 	)
+}
+
+// Routing for customer-hosted PSP storage.
+type ResponsesClientEventResponseCreateStorageRoutingParam struct {
+	// Customer-provided routing key for PSP storage.
+	RoutingKey param.Opt[string] `json:"routing_key,omitzero"`
+	paramObj
+}
+
+func (r ResponsesClientEventResponseCreateStorageRoutingParam) MarshalJSON() (data []byte, err error) {
+	type shadow ResponsesClientEventResponseCreateStorageRoutingParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponsesClientEventResponseCreateStorageRoutingParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
 }
 
 // Options for streaming responses. Only set this when you set `stream: true`.
@@ -29350,7 +34458,10 @@ func (r *ResponsesClientEventResponseCreateToolChoiceSpecificProgrammaticToolCal
 // [ResponsesServerEventResponseCustomToolCallInputWsDelta],
 // [ResponsesServerEventResponseCustomToolCallInputWsDone],
 // [ResponsesServerEventResponseWsError], [ResponseSteerAcceptedEvent],
-// [ResponseSteerPendingEvent], [ResponseSteerFailedEvent].
+// [ResponseSteerPendingEvent], [ResponseSteerFailedEvent],
+// [ResponseContentPartBufferCreatedEvent],
+// [ResponseContentPartBufferAppendedEvent],
+// [ResponseContentPartBufferDeletedEvent].
 //
 // Use the [ResponsesServerEventUnion.AsAny] method to switch on the variant.
 //
@@ -29418,6 +34529,9 @@ type ResponsesServerEventUnion struct {
 	OfResponseSteerAcceptedEvent                                    ResponseSteerAcceptedEvent                                    `json:",inline"`
 	OfResponseSteerPendingEvent                                     ResponseSteerPendingEvent                                     `json:",inline"`
 	OfResponseSteerFailedEvent                                      ResponseSteerFailedEvent                                      `json:",inline"`
+	OfResponseContentPartBufferCreatedEvent                         ResponseContentPartBufferCreatedEvent                         `json:",inline"`
+	OfResponseContentPartBufferAppendedEvent                        ResponseContentPartBufferAppendedEvent                        `json:",inline"`
+	OfResponseContentPartBufferDeletedEvent                         ResponseContentPartBufferDeletedEvent                         `json:",inline"`
 	Type                                                            string                                                        `json:"type"`
 	JSON                                                            struct {
 		OfResponsesServerEventResponseAudioWsDelta                      respjson.Field
@@ -29482,6 +34596,9 @@ type ResponsesServerEventUnion struct {
 		OfResponseSteerAcceptedEvent                                    respjson.Field
 		OfResponseSteerPendingEvent                                     respjson.Field
 		OfResponseSteerFailedEvent                                      respjson.Field
+		OfResponseContentPartBufferCreatedEvent                         respjson.Field
+		OfResponseContentPartBufferAppendedEvent                        respjson.Field
+		OfResponseContentPartBufferDeletedEvent                         respjson.Field
 		Type                                                            respjson.Field
 		raw                                                             string
 	} `json:"-"`
@@ -29557,6 +34674,9 @@ func (ResponsesServerEventResponseWsError) implResponsesServerEventUnion()      
 func (ResponseSteerAcceptedEvent) implResponsesServerEventUnion()                                {}
 func (ResponseSteerPendingEvent) implResponsesServerEventUnion()                                 {}
 func (ResponseSteerFailedEvent) implResponsesServerEventUnion()                                  {}
+func (ResponseContentPartBufferCreatedEvent) implResponsesServerEventUnion()                     {}
+func (ResponseContentPartBufferAppendedEvent) implResponsesServerEventUnion()                    {}
+func (ResponseContentPartBufferDeletedEvent) implResponsesServerEventUnion()                     {}
 
 // Use the following switch statement to find the correct variant
 //
@@ -29623,6 +34743,9 @@ func (ResponseSteerFailedEvent) implResponsesServerEventUnion()                 
 //	case responses.ResponseSteerAcceptedEvent:
 //	case responses.ResponseSteerPendingEvent:
 //	case responses.ResponseSteerFailedEvent:
+//	case responses.ResponseContentPartBufferCreatedEvent:
+//	case responses.ResponseContentPartBufferAppendedEvent:
+//	case responses.ResponseContentPartBufferDeletedEvent:
 //	default:
 //	  fmt.Errorf("no variant present")
 //	}
@@ -29752,6 +34875,12 @@ func (u ResponsesServerEventUnion) AsAny() anyResponsesServerEvent {
 		return u.AsResponseSteerPendingEvent()
 	case "response.steer.failed":
 		return u.AsResponseSteerFailedEvent()
+	case "content_part_buffer.created":
+		return u.AsResponseContentPartBufferCreatedEvent()
+	case "content_part_buffer.appended":
+		return u.AsResponseContentPartBufferAppendedEvent()
+	case "content_part_buffer.deleted":
+		return u.AsResponseContentPartBufferDeletedEvent()
 	}
 	return nil
 }
@@ -30066,6 +35195,21 @@ func (u ResponsesServerEventUnion) AsResponseSteerFailedEvent() (v ResponseSteer
 	return
 }
 
+func (u ResponsesServerEventUnion) AsResponseContentPartBufferCreatedEvent() (v ResponseContentPartBufferCreatedEvent) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ResponsesServerEventUnion) AsResponseContentPartBufferAppendedEvent() (v ResponseContentPartBufferAppendedEvent) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ResponsesServerEventUnion) AsResponseContentPartBufferDeletedEvent() (v ResponseContentPartBufferDeletedEvent) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
 // Returns the unmodified JSON received from the API
 func (u ResponsesServerEventUnion) RawJSON() string { return u.JSON.raw }
 
@@ -30073,9 +35217,9 @@ func (r *ResponsesServerEventUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// unmarshalWebsocketEvent decodes only the event selected by its type. Public
+// unmarshalWebsocketEventWithRawType decodes only the event selected by its type. Public
 // UnmarshalJSON keeps the existing general-purpose union decoding behavior.
-func (r *ResponsesServerEventUnion) unmarshalWebsocketEvent(data []byte) error {
+func (r *ResponsesServerEventUnion) unmarshalWebsocketEventWithRawType(data []byte) error {
 	var envelope struct {
 		Type json.RawMessage `json:"type"`
 	}
@@ -30400,6 +35544,21 @@ func (r *ResponsesServerEventUnion) unmarshalWebsocketEvent(data []byte) error {
 			return err
 		}
 		r.JSON.OfResponseSteerFailedEvent = respjson.NewField(r.JSON.raw)
+	case "content_part_buffer.created":
+		if err := apijson.UnmarshalRoot(data, &r.OfResponseContentPartBufferCreatedEvent); err != nil {
+			return err
+		}
+		r.JSON.OfResponseContentPartBufferCreatedEvent = respjson.NewField(r.JSON.raw)
+	case "content_part_buffer.appended":
+		if err := apijson.UnmarshalRoot(data, &r.OfResponseContentPartBufferAppendedEvent); err != nil {
+			return err
+		}
+		r.JSON.OfResponseContentPartBufferAppendedEvent = respjson.NewField(r.JSON.raw)
+	case "content_part_buffer.deleted":
+		if err := apijson.UnmarshalRoot(data, &r.OfResponseContentPartBufferDeletedEvent); err != nil {
+			return err
+		}
+		r.JSON.OfResponseContentPartBufferDeletedEvent = respjson.NewField(r.JSON.raw)
 	}
 	return nil
 }
@@ -32363,7 +37522,7 @@ type ResponsesServerEventResponseWsError struct {
 	// The HTTP status code associated with a WebSocket protocol error.
 	Status int64 `json:"status"`
 	// The WebSocket lane that emitted this event. This field is present when the
-	// originating `response.create` event supplied a `stream_id`.
+	// originating client event supplied a `stream_id`.
 	StreamID string `json:"stream_id"`
 	// The type of the event. Always `error`.
 	Type constant.Error `json:"type" default:"error"`
@@ -32395,6 +37554,8 @@ type ResponsesServerEventResponseWsErrorError struct {
 	Param string `json:"param" api:"required"`
 	// The error type that was emitted.
 	Type string `json:"type" api:"required"`
+	// Optional context for a content buffer error.
+	Details ResponsesServerEventResponseWsErrorErrorDetails `json:"details"`
 	// The response headers that were emitted with the error, if any.
 	Headers      map[string]string                                    `json:"headers"`
 	Misalignment ResponsesServerEventResponseWsErrorErrorMisalignment `json:"misalignment"`
@@ -32404,6 +37565,7 @@ type ResponsesServerEventResponseWsErrorError struct {
 		Message      respjson.Field
 		Param        respjson.Field
 		Type         respjson.Field
+		Details      respjson.Field
 		Headers      respjson.Field
 		Misalignment respjson.Field
 		ExtraFields  map[string]respjson.Field
@@ -32414,6 +37576,27 @@ type ResponsesServerEventResponseWsErrorError struct {
 // Returns the unmodified JSON received from the API
 func (r ResponsesServerEventResponseWsErrorError) RawJSON() string { return r.JSON.raw }
 func (r *ResponsesServerEventResponseWsErrorError) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Optional context for a content buffer error.
+type ResponsesServerEventResponseWsErrorErrorDetails struct {
+	// The affected buffer, when known.
+	BufferID string `json:"buffer_id"`
+	// Unix expiration timestamp, present only if the buffer remains live.
+	ExpiresAt int64 `json:"expires_at"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		BufferID    respjson.Field
+		ExpiresAt   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ResponsesServerEventResponseWsErrorErrorDetails) RawJSON() string { return r.JSON.raw }
+func (r *ResponsesServerEventResponseWsErrorErrorDetails) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -32519,9 +37702,10 @@ func (r *SkillReferenceParam) UnmarshalJSON(data []byte) error {
 
 // ToolUnion contains all possible properties and values from [FunctionTool],
 // [FileSearchTool], [ComputerTool], [ComputerUsePreviewTool], [WebSearchTool],
-// [ToolMcp], [ToolCodeInterpreter], [ToolProgrammaticToolCalling],
+// [ToolMcp], [ToolCodeInterpreter], [ClockTool], [ToolProgrammaticToolCalling],
 // [ToolImageGeneration], [ToolLocalShell], [FunctionShellTool], [CustomTool],
-// [NamespaceTool], [ToolSearchTool], [WebSearchPreviewTool], [ApplyPatchTool].
+// [NamespaceTool], [ToolSearchTool], [WebSearchPreviewTool], [ApplyPatchTool],
+// [ResponseVideoReadTool].
 //
 // Use the methods beginning with 'As' to cast the union to one of its variants.
 type ToolUnion struct {
@@ -32530,9 +37714,9 @@ type ToolUnion struct {
 	// This field is from variant [FunctionTool].
 	Strict bool `json:"strict"`
 	// Any of "function", "file_search", "computer", "computer_use_preview", nil,
-	// "mcp", "code_interpreter", "programmatic_tool_calling", "image_generation",
-	// "local_shell", "shell", "custom", "namespace", "tool_search", nil,
-	// "apply_patch".
+	// "mcp", "code_interpreter", "clock", "programmatic_tool_calling",
+	// "image_generation", "local_shell", "shell", "custom", "namespace",
+	// "tool_search", nil, "apply_patch", "video_read".
 	Type           string   `json:"type"`
 	AllowedCallers []string `json:"allowed_callers"`
 	Async          bool     `json:"async"`
@@ -32586,6 +37770,12 @@ type ToolUnion struct {
 	// This field is from variant [ToolImageGeneration].
 	Background string `json:"background"`
 	// This field is from variant [ToolImageGeneration].
+	Complexity string `json:"complexity"`
+	// This field is from variant [ToolImageGeneration].
+	FrameCount int64 `json:"frame_count"`
+	// This field is from variant [ToolImageGeneration].
+	FrameDurationMs int64 `json:"frame_duration_ms"`
+	// This field is from variant [ToolImageGeneration].
 	InputFidelity string `json:"input_fidelity"`
 	// This field is from variant [ToolImageGeneration].
 	InputImageMask ToolImageGenerationInputImageMask `json:"input_image_mask"`
@@ -32603,6 +37793,8 @@ type ToolUnion struct {
 	Quality string `json:"quality"`
 	// This field is from variant [ToolImageGeneration].
 	Size string `json:"size"`
+	// This field is from variant [ToolImageGeneration].
+	Svg ToolImageGenerationSvg `json:"svg"`
 	// This field is from variant [CustomTool].
 	Format shared.CustomToolInputFormatUnion `json:"format"`
 	// This field is from variant [NamespaceTool].
@@ -32643,6 +37835,9 @@ type ToolUnion struct {
 		Container          respjson.Field
 		Action             respjson.Field
 		Background         respjson.Field
+		Complexity         respjson.Field
+		FrameCount         respjson.Field
+		FrameDurationMs    respjson.Field
 		InputFidelity      respjson.Field
 		InputImageMask     respjson.Field
 		Model              respjson.Field
@@ -32652,6 +37847,7 @@ type ToolUnion struct {
 		PartialImages      respjson.Field
 		Quality            respjson.Field
 		Size               respjson.Field
+		Svg                respjson.Field
 		Format             respjson.Field
 		Tools              respjson.Field
 		Execution          respjson.Field
@@ -32691,6 +37887,11 @@ func (u ToolUnion) AsMcp() (v ToolMcp) {
 }
 
 func (u ToolUnion) AsCodeInterpreter() (v ToolCodeInterpreter) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ToolUnion) AsClock() (v ClockTool) {
 	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -32736,6 +37937,11 @@ func (u ToolUnion) AsWebSearchPreview() (v WebSearchPreviewTool) {
 }
 
 func (u ToolUnion) AsApplyPatch() (v ApplyPatchTool) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ToolUnion) AsVideoRead() (v ResponseVideoReadTool) {
 	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -33254,21 +38460,38 @@ type ToolImageGeneration struct {
 	//
 	// Any of "transparent", "opaque", "auto".
 	Background string `json:"background"`
+	// Computation spent planning the image, independently of rendering quality.
+	// Overrides the outer response's `reasoning.effort` for image generation. When
+	// omitted, inherits a supported outer reasoning effort or uses the image model's
+	// configured default. For SVG output, controls the reference image, not the SVG
+	// author's reasoning.
+	//
+	// Any of "low", "medium", "high".
+	Complexity string `json:"complexity"`
+	// Number of GIF frames. Requires `output_format` to be `gif`. Default: 9.
+	FrameCount int64 `json:"frame_count"`
+	// Duration of each GIF frame in milliseconds, rounded to 10 ms. Requires
+	// `output_format` to be `gif`. Default: 200.
+	FrameDurationMs int64 `json:"frame_duration_ms"`
 	// Control how much effort the model will exert to match the style and features,
 	// especially facial features, of input images. Supports `high` and `low` on
-	// `gpt-image-1` and `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For
-	// `gpt-image-2`, omit this parameter. Defaults to `low` on supported models.
+	// `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For `gpt-image-2`, omit
+	// this parameter. Defaults to `low` on supported models.
 	//
 	// Any of "high", "low".
 	InputFidelity string `json:"input_fidelity" api:"nullable"`
 	// Optional mask for inpainting. Contains `image_url` (string, optional) and
 	// `file_id` (string, optional).
 	InputImageMask ToolImageGenerationInputImageMask `json:"input_image_mask"`
-	// The image generation model to use. One of `gpt-image-1`, `gpt-image-1-mini`,
-	// `gpt-image-1.5`, `gpt-image-2`, `gpt-image-2-2026-04-21`,
-	// `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-	// `gpt-image-2.5-flare`, `gpt-image-2.5-flare-2026-09-08`, or
-	// `chatgpt-image-latest`. Default: `gpt-image-1`.
+	// The image generation model to use. One of `gpt-image-1-mini`, `gpt-image-1.5`,
+	// `gpt-image-2`, `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
+	// `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`,
+	// `gpt-image-2.5-flare-2026-09-08`, `gpt-image-2.6-sunburst`,
+	// `gpt-image-2.6-flare`, or `chatgpt-image-latest`. Default:
+	// `gpt-image-2.6-sunburst`.
+	//
+	// `gpt-image-1` was shut down on October 23, 2026. Use `gpt-image-2.5-sunburst` or
+	// `gpt-image-2.5-flare` instead.
 	Model string `json:"model"`
 	// Moderation level for the generated image. Default: `auto`.
 	//
@@ -33276,10 +38499,14 @@ type ToolImageGeneration struct {
 	Moderation string `json:"moderation"`
 	// Compression level for the output image. Default: 100.
 	OutputCompression int64 `json:"output_compression"`
-	// The output format of the generated image. One of `png`, `webp`, or `jpeg`.
-	// Default: `png`.
+	// The output format of the generated image. One of `png`, `webp`, `jpeg`, `gif`,
+	// or `svg`. Default: `png`. GIF and SVG output require a model that supports the
+	// selected format. GIF output does not support partial image streaming
+	// (`partial_images` greater than `0`), `input_image_mask`, or custom
+	// `output_compression`. Responses lifecycle events can still be streamed for GIF
+	// output.
 	//
-	// Any of "png", "webp", "jpeg".
+	// Any of "png", "webp", "jpeg", "gif", "svg".
 	OutputFormat string `json:"output_format"`
 	// Number of partial images to generate in streaming mode, from 0 (default value)
 	// to 3.
@@ -33302,11 +38529,19 @@ type ToolImageGeneration struct {
 	// `1024x1024`, `1536x1024`, and `1024x1536` are supported by the GPT image models;
 	// `auto` is supported for models that allow automatic sizing.
 	Size string `json:"size"`
+	// SVG author model settings. Requires `output_format` to be `svg`. When SVG model
+	// selection is enabled, omitting this object uses the outer response model.
+	// Otherwise, the default SVG author is used and explicit model overrides are
+	// unavailable.
+	Svg ToolImageGenerationSvg `json:"svg"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Type              respjson.Field
 		Action            respjson.Field
 		Background        respjson.Field
+		Complexity        respjson.Field
+		FrameCount        respjson.Field
+		FrameDurationMs   respjson.Field
 		InputFidelity     respjson.Field
 		InputImageMask    respjson.Field
 		Model             respjson.Field
@@ -33316,6 +38551,7 @@ type ToolImageGeneration struct {
 		PartialImages     respjson.Field
 		Quality           respjson.Field
 		Size              respjson.Field
+		Svg               respjson.Field
 		ExtraFields       map[string]respjson.Field
 		raw               string
 	} `json:"-"`
@@ -33346,6 +38582,51 @@ type ToolImageGenerationInputImageMask struct {
 // Returns the unmodified JSON received from the API
 func (r ToolImageGenerationInputImageMask) RawJSON() string { return r.JSON.raw }
 func (r *ToolImageGenerationInputImageMask) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// SVG author model settings. Requires `output_format` to be `svg`. When SVG model
+// selection is enabled, omitting this object uses the outer response model.
+// Otherwise, the default SVG author is used and explicit model overrides are
+// unavailable.
+type ToolImageGenerationSvg struct {
+	Model string `json:"model"`
+	// Reasoning effort for SVG authoring. When omitted, uses the author model's
+	// default in both Images and Responses.
+	Reasoning ToolImageGenerationSvgReasoning `json:"reasoning" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Model       respjson.Field
+		Reasoning   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ToolImageGenerationSvg) RawJSON() string { return r.JSON.raw }
+func (r *ToolImageGenerationSvg) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Reasoning effort for SVG authoring. When omitted, uses the author model's
+// default in both Images and Responses.
+type ToolImageGenerationSvgReasoning struct {
+	// Controls how much effort the model should spend on reasoning for this request.
+	//
+	// Any of "none", "minimal", "low", "medium", "high", "xhigh", "max".
+	Effort string `json:"effort"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Effort      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ToolImageGenerationSvgReasoning) RawJSON() string { return r.JSON.raw }
+func (r *ToolImageGenerationSvgReasoning) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -33434,6 +38715,12 @@ func ToolParamOfWebSearchPreview(type_ WebSearchPreviewToolType) ToolUnionParam 
 	return ToolUnionParam{OfWebSearchPreview: &variant}
 }
 
+func ToolParamOfVideoRead(execution ResponseVideoReadToolExecution) ToolUnionParam {
+	var videoRead ResponseVideoReadToolParam
+	videoRead.Execution = execution
+	return ToolUnionParam{OfVideoRead: &videoRead}
+}
+
 // Only one field can be non-zero.
 //
 // Use [param.IsOmitted] to confirm if a field is set.
@@ -33445,6 +38732,7 @@ type ToolUnionParam struct {
 	OfWebSearch               *WebSearchToolParam               `json:",omitzero,inline"`
 	OfMcp                     *ToolMcpParam                     `json:",omitzero,inline"`
 	OfCodeInterpreter         *ToolCodeInterpreterParam         `json:",omitzero,inline"`
+	OfClock                   *ClockToolParam                   `json:",omitzero,inline"`
 	OfProgrammaticToolCalling *ToolProgrammaticToolCallingParam `json:",omitzero,inline"`
 	OfImageGeneration         *ToolImageGenerationParam         `json:",omitzero,inline"`
 	OfLocalShell              *ToolLocalShellParam              `json:",omitzero,inline"`
@@ -33454,6 +38742,7 @@ type ToolUnionParam struct {
 	OfToolSearch              *ToolSearchToolParam              `json:",omitzero,inline"`
 	OfWebSearchPreview        *WebSearchPreviewToolParam        `json:",omitzero,inline"`
 	OfApplyPatch              *ApplyPatchToolParam              `json:",omitzero,inline"`
+	OfVideoRead               *ResponseVideoReadToolParam       `json:",omitzero,inline"`
 	paramUnion
 }
 
@@ -33465,6 +38754,7 @@ func (u ToolUnionParam) MarshalJSON() ([]byte, error) {
 		u.OfWebSearch,
 		u.OfMcp,
 		u.OfCodeInterpreter,
+		u.OfClock,
 		u.OfProgrammaticToolCalling,
 		u.OfImageGeneration,
 		u.OfLocalShell,
@@ -33473,7 +38763,8 @@ func (u ToolUnionParam) MarshalJSON() ([]byte, error) {
 		u.OfNamespace,
 		u.OfToolSearch,
 		u.OfWebSearchPreview,
-		u.OfApplyPatch)
+		u.OfApplyPatch,
+		u.OfVideoRead)
 }
 func (u *ToolUnionParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
@@ -33640,6 +38931,30 @@ func (u ToolUnionParam) GetBackground() *string {
 }
 
 // Returns a pointer to the underlying variant's property, if present.
+func (u ToolUnionParam) GetComplexity() *string {
+	if vt := u.OfImageGeneration; vt != nil {
+		return &vt.Complexity
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolUnionParam) GetFrameCount() *int64 {
+	if vt := u.OfImageGeneration; vt != nil && vt.FrameCount.Valid() {
+		return &vt.FrameCount.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolUnionParam) GetFrameDurationMs() *int64 {
+	if vt := u.OfImageGeneration; vt != nil && vt.FrameDurationMs.Valid() {
+		return &vt.FrameDurationMs.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
 func (u ToolUnionParam) GetInputFidelity() *string {
 	if vt := u.OfImageGeneration; vt != nil {
 		return &vt.InputFidelity
@@ -33712,6 +39027,14 @@ func (u ToolUnionParam) GetSize() *string {
 }
 
 // Returns a pointer to the underlying variant's property, if present.
+func (u ToolUnionParam) GetSvg() *ToolImageGenerationSvgParam {
+	if vt := u.OfImageGeneration; vt != nil {
+		return &vt.Svg
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
 func (u ToolUnionParam) GetFormat() *shared.CustomToolInputFormatUnionParam {
 	if vt := u.OfCustom; vt != nil {
 		return &vt.Format
@@ -33723,14 +39046,6 @@ func (u ToolUnionParam) GetFormat() *shared.CustomToolInputFormatUnionParam {
 func (u ToolUnionParam) GetTools() []NamespaceToolToolUnionParam {
 	if vt := u.OfNamespace; vt != nil {
 		return vt.Tools
-	}
-	return nil
-}
-
-// Returns a pointer to the underlying variant's property, if present.
-func (u ToolUnionParam) GetExecution() *string {
-	if vt := u.OfToolSearch; vt != nil {
-		return (*string)(&vt.Execution)
 	}
 	return nil
 }
@@ -33771,6 +39086,8 @@ func (u ToolUnionParam) GetType() *string {
 		return (*string)(&vt.Type)
 	} else if vt := u.OfCodeInterpreter; vt != nil {
 		return (*string)(&vt.Type)
+	} else if vt := u.OfClock; vt != nil {
+		return (*string)(&vt.Type)
 	} else if vt := u.OfProgrammaticToolCalling; vt != nil {
 		return (*string)(&vt.Type)
 	} else if vt := u.OfImageGeneration; vt != nil {
@@ -33788,6 +39105,8 @@ func (u ToolUnionParam) GetType() *string {
 	} else if vt := u.OfWebSearchPreview; vt != nil {
 		return (*string)(&vt.Type)
 	} else if vt := u.OfApplyPatch; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfVideoRead; vt != nil {
 		return (*string)(&vt.Type)
 	}
 	return nil
@@ -33835,6 +39154,16 @@ func (u ToolUnionParam) GetSearchContextSize() *string {
 		return (*string)(&vt.SearchContextSize)
 	} else if vt := u.OfWebSearchPreview; vt != nil {
 		return (*string)(&vt.SearchContextSize)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolUnionParam) GetExecution() *string {
+	if vt := u.OfToolSearch; vt != nil {
+		return (*string)(&vt.Execution)
+	} else if vt := u.OfVideoRead; vt != nil {
+		return (*string)(&vt.Execution)
 	}
 	return nil
 }
@@ -34091,9 +39420,13 @@ func (u toolUnionParamUserLocation) AsAny() any { return u.any }
 func (u toolUnionParamUserLocation) GetCity() *string {
 	switch vt := u.any.(type) {
 	case *WebSearchToolUserLocationParam:
-		return paramutil.AddrIfPresent(vt.City)
+		if vt.City.Valid() {
+			return &vt.City.Value
+		}
 	case *WebSearchPreviewToolUserLocationParam:
-		return paramutil.AddrIfPresent(vt.City)
+		if vt.City.Valid() {
+			return &vt.City.Value
+		}
 	}
 	return nil
 }
@@ -34102,9 +39435,13 @@ func (u toolUnionParamUserLocation) GetCity() *string {
 func (u toolUnionParamUserLocation) GetCountry() *string {
 	switch vt := u.any.(type) {
 	case *WebSearchToolUserLocationParam:
-		return paramutil.AddrIfPresent(vt.Country)
+		if vt.Country.Valid() {
+			return &vt.Country.Value
+		}
 	case *WebSearchPreviewToolUserLocationParam:
-		return paramutil.AddrIfPresent(vt.Country)
+		if vt.Country.Valid() {
+			return &vt.Country.Value
+		}
 	}
 	return nil
 }
@@ -34113,9 +39450,13 @@ func (u toolUnionParamUserLocation) GetCountry() *string {
 func (u toolUnionParamUserLocation) GetRegion() *string {
 	switch vt := u.any.(type) {
 	case *WebSearchToolUserLocationParam:
-		return paramutil.AddrIfPresent(vt.Region)
+		if vt.Region.Valid() {
+			return &vt.Region.Value
+		}
 	case *WebSearchPreviewToolUserLocationParam:
-		return paramutil.AddrIfPresent(vt.Region)
+		if vt.Region.Valid() {
+			return &vt.Region.Value
+		}
 	}
 	return nil
 }
@@ -34124,9 +39465,13 @@ func (u toolUnionParamUserLocation) GetRegion() *string {
 func (u toolUnionParamUserLocation) GetTimezone() *string {
 	switch vt := u.any.(type) {
 	case *WebSearchToolUserLocationParam:
-		return paramutil.AddrIfPresent(vt.Timezone)
+		if vt.Timezone.Valid() {
+			return &vt.Timezone.Value
+		}
 	case *WebSearchPreviewToolUserLocationParam:
-		return paramutil.AddrIfPresent(vt.Timezone)
+		if vt.Timezone.Valid() {
+			return &vt.Timezone.Value
+		}
 	}
 	return nil
 }
@@ -34153,6 +39498,7 @@ func init() {
 		apijson.Discriminator[WebSearchToolParam]("web_search_2025_08_26"),
 		apijson.Discriminator[ToolMcpParam]("mcp"),
 		apijson.Discriminator[ToolCodeInterpreterParam]("code_interpreter"),
+		apijson.Discriminator[ClockToolParam]("clock"),
 		apijson.Discriminator[ToolProgrammaticToolCallingParam]("programmatic_tool_calling"),
 		apijson.Discriminator[ToolImageGenerationParam]("image_generation"),
 		apijson.Discriminator[ToolLocalShellParam]("local_shell"),
@@ -34163,6 +39509,7 @@ func init() {
 		apijson.Discriminator[WebSearchPreviewToolParam]("web_search_preview"),
 		apijson.Discriminator[WebSearchPreviewToolParam]("web_search_preview_2025_03_11"),
 		apijson.Discriminator[ApplyPatchToolParam]("apply_patch"),
+		apijson.Discriminator[ResponseVideoReadToolParam]("video_read"),
 	)
 }
 
@@ -34427,6 +39774,11 @@ func (r *ToolProgrammaticToolCallingParam) UnmarshalJSON(data []byte) error {
 //
 // The property Type is required.
 type ToolImageGenerationParam struct {
+	// Number of GIF frames. Requires `output_format` to be `gif`. Default: 9.
+	FrameCount param.Opt[int64] `json:"frame_count,omitzero"`
+	// Duration of each GIF frame in milliseconds, rounded to 10 ms. Requires
+	// `output_format` to be `gif`. Default: 200.
+	FrameDurationMs param.Opt[int64] `json:"frame_duration_ms,omitzero"`
 	// Compression level for the output image. Default: 100.
 	OutputCompression param.Opt[int64] `json:"output_compression,omitzero"`
 	// Number of partial images to generate in streaming mode, from 0 (default value)
@@ -34434,8 +39786,8 @@ type ToolImageGenerationParam struct {
 	PartialImages param.Opt[int64] `json:"partial_images,omitzero"`
 	// Control how much effort the model will exert to match the style and features,
 	// especially facial features, of input images. Supports `high` and `low` on
-	// `gpt-image-1` and `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For
-	// `gpt-image-2`, omit this parameter. Defaults to `low` on supported models.
+	// `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For `gpt-image-2`, omit
+	// this parameter. Defaults to `low` on supported models.
 	//
 	// Any of "high", "low".
 	InputFidelity string `json:"input_fidelity,omitzero"`
@@ -34455,23 +39807,39 @@ type ToolImageGenerationParam struct {
 	//
 	// Any of "transparent", "opaque", "auto".
 	Background string `json:"background,omitzero"`
+	// Computation spent planning the image, independently of rendering quality.
+	// Overrides the outer response's `reasoning.effort` for image generation. When
+	// omitted, inherits a supported outer reasoning effort or uses the image model's
+	// configured default. For SVG output, controls the reference image, not the SVG
+	// author's reasoning.
+	//
+	// Any of "low", "medium", "high".
+	Complexity string `json:"complexity,omitzero"`
 	// Optional mask for inpainting. Contains `image_url` (string, optional) and
 	// `file_id` (string, optional).
 	InputImageMask ToolImageGenerationInputImageMaskParam `json:"input_image_mask,omitzero"`
-	// The image generation model to use. One of `gpt-image-1`, `gpt-image-1-mini`,
-	// `gpt-image-1.5`, `gpt-image-2`, `gpt-image-2-2026-04-21`,
-	// `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-	// `gpt-image-2.5-flare`, `gpt-image-2.5-flare-2026-09-08`, or
-	// `chatgpt-image-latest`. Default: `gpt-image-1`.
+	// The image generation model to use. One of `gpt-image-1-mini`, `gpt-image-1.5`,
+	// `gpt-image-2`, `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
+	// `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`,
+	// `gpt-image-2.5-flare-2026-09-08`, `gpt-image-2.6-sunburst`,
+	// `gpt-image-2.6-flare`, or `chatgpt-image-latest`. Default:
+	// `gpt-image-2.6-sunburst`.
+	//
+	// `gpt-image-1` was shut down on October 23, 2026. Use `gpt-image-2.5-sunburst` or
+	// `gpt-image-2.5-flare` instead.
 	Model string `json:"model,omitzero"`
 	// Moderation level for the generated image. Default: `auto`.
 	//
 	// Any of "auto", "low".
 	Moderation string `json:"moderation,omitzero"`
-	// The output format of the generated image. One of `png`, `webp`, or `jpeg`.
-	// Default: `png`.
+	// The output format of the generated image. One of `png`, `webp`, `jpeg`, `gif`,
+	// or `svg`. Default: `png`. GIF and SVG output require a model that supports the
+	// selected format. GIF output does not support partial image streaming
+	// (`partial_images` greater than `0`), `input_image_mask`, or custom
+	// `output_compression`. Responses lifecycle events can still be streamed for GIF
+	// output.
 	//
-	// Any of "png", "webp", "jpeg".
+	// Any of "png", "webp", "jpeg", "gif", "svg".
 	OutputFormat string `json:"output_format,omitzero"`
 	// The quality of the generated image. The GPT image models support `low`,
 	// `medium`, and `high`. `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`,
@@ -34491,6 +39859,11 @@ type ToolImageGenerationParam struct {
 	// `1024x1024`, `1536x1024`, and `1024x1536` are supported by the GPT image models;
 	// `auto` is supported for models that allow automatic sizing.
 	Size string `json:"size,omitzero"`
+	// SVG author model settings. Requires `output_format` to be `svg`. When SVG model
+	// selection is enabled, omitting this object uses the outer response model.
+	// Otherwise, the default SVG author is used and explicit model overrides are
+	// unavailable.
+	Svg ToolImageGenerationSvgParam `json:"svg,omitzero"`
 	// The type of the image generation tool. Always `image_generation`.
 	//
 	// This field can be elided, and will marshal its zero value as "image_generation".
@@ -34514,13 +39887,16 @@ func init() {
 		"background", "transparent", "opaque", "auto",
 	)
 	apijson.RegisterFieldValidator[ToolImageGenerationParam](
+		"complexity", "low", "medium", "high",
+	)
+	apijson.RegisterFieldValidator[ToolImageGenerationParam](
 		"input_fidelity", "high", "low",
 	)
 	apijson.RegisterFieldValidator[ToolImageGenerationParam](
 		"moderation", "auto", "low",
 	)
 	apijson.RegisterFieldValidator[ToolImageGenerationParam](
-		"output_format", "png", "webp", "jpeg",
+		"output_format", "png", "webp", "jpeg", "gif", "svg",
 	)
 	apijson.RegisterFieldValidator[ToolImageGenerationParam](
 		"quality", "low", "medium", "high", "xhigh", "max", "auto",
@@ -34543,6 +39919,50 @@ func (r ToolImageGenerationInputImageMaskParam) MarshalJSON() (data []byte, err 
 }
 func (r *ToolImageGenerationInputImageMaskParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+// SVG author model settings. Requires `output_format` to be `svg`. When SVG model
+// selection is enabled, omitting this object uses the outer response model.
+// Otherwise, the default SVG author is used and explicit model overrides are
+// unavailable.
+type ToolImageGenerationSvgParam struct {
+	Model param.Opt[string] `json:"model,omitzero"`
+	// Reasoning effort for SVG authoring. When omitted, uses the author model's
+	// default in both Images and Responses.
+	Reasoning ToolImageGenerationSvgReasoningParam `json:"reasoning,omitzero"`
+	paramObj
+}
+
+func (r ToolImageGenerationSvgParam) MarshalJSON() (data []byte, err error) {
+	type shadow ToolImageGenerationSvgParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ToolImageGenerationSvgParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Reasoning effort for SVG authoring. When omitted, uses the author model's
+// default in both Images and Responses.
+type ToolImageGenerationSvgReasoningParam struct {
+	// Controls how much effort the model should spend on reasoning for this request.
+	//
+	// Any of "none", "minimal", "low", "medium", "high", "xhigh", "max".
+	Effort string `json:"effort,omitzero"`
+	paramObj
+}
+
+func (r ToolImageGenerationSvgReasoningParam) MarshalJSON() (data []byte, err error) {
+	type shadow ToolImageGenerationSvgReasoningParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ToolImageGenerationSvgReasoningParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[ToolImageGenerationSvgReasoningParam](
+		"effort", "none", "minimal", "low", "medium", "high", "xhigh", "max",
+	)
 }
 
 func NewToolLocalShellParam() ToolLocalShellParam {
@@ -35476,6 +40896,10 @@ type WebSearchPreviewTool struct {
 	//
 	// Any of "web_search_preview", "web_search_preview_2025_03_11".
 	Type WebSearchPreviewToolType `json:"type" api:"required"`
+	// Response only. Omit this field when using `web_search_preview` or
+	// `web_search_preview_2025_03_11`. To choose which content types to search, use
+	// `web_search`.
+	//
 	// Any of "text", "image".
 	SearchContentTypes []string `json:"search_content_types"`
 	// High level guidance for the amount of context window space to use for the
@@ -35581,6 +41005,10 @@ type WebSearchPreviewToolParam struct {
 	// States. To avoid this fallback, pass `{"type": "approximate"}` without location
 	// fields. To localize results, provide the relevant location fields.
 	UserLocation WebSearchPreviewToolUserLocationParam `json:"user_location,omitzero"`
+	// Response only. Omit this field when using `web_search_preview` or
+	// `web_search_preview_2025_03_11`. To choose which content types to search, use
+	// `web_search`.
+	//
 	// Any of "text", "image".
 	SearchContentTypes []string `json:"search_content_types,omitzero"`
 	// High level guidance for the amount of context window space to use for the
@@ -35842,6 +41270,8 @@ func init() {
 	)
 }
 
+type WebSocketInputItemListParam []ResponseWebsocketInputItemUnionParam
+
 type ResponseNewParams struct {
 	// Whether to run the model response in the background.
 	// [Learn more](https://developers.openai.com/api/docs/guides/background).
@@ -35932,8 +41362,7 @@ type ResponseNewParams struct {
 	//     in the zero data retention program).
 	Include []ResponseIncludable `json:"include,omitzero"`
 	// Set of 16 key-value pairs that can be attached to an object. This can be useful
-	// for storing additional information about the object in a structured format, and
-	// querying for objects via API or the dashboard.
+	// for storing additional information about the object in a structured format.
 	//
 	// Keys are strings with a maximum length of 64 characters. Values are strings with
 	// a maximum length of 512 characters.
@@ -35941,7 +41370,10 @@ type ResponseNewParams struct {
 	// Configuration for running moderation on the input and output of this response.
 	Moderation ResponseNewParamsModeration `json:"moderation,omitzero"`
 	// Reference to a prompt template and its variables.
-	// [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+	//
+	// This field is deprecated in favor of
+	// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+	// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
 	Prompt ResponsePromptParam `json:"prompt,omitzero"`
 	// Deprecated. Use `prompt_cache_options.ttl` instead.
 	//
@@ -35992,13 +41424,17 @@ type ResponseNewParams struct {
 	//
 	// Any of "auto", "default", "flex", "scale", "priority", "fast", "ultrafast".
 	ServiceTier ResponseNewParamsServiceTier `json:"service_tier,omitzero"`
+	// Routing for customer-hosted PSP storage.
+	StorageRouting ResponseNewParamsStorageRouting `json:"storage_routing,omitzero"`
 	// Options for streaming responses. Only set this when you set `stream: true`.
 	StreamOptions ResponseNewParamsStreamOptions `json:"stream_options,omitzero"`
 	// The truncation strategy to use for the model response.
 	//
 	//   - `auto`: If the input to this Response exceeds the model's context window size,
 	//     the model will truncate the response to fit the context window by dropping
-	//     items from the beginning of the conversation.
+	//     items from the beginning of the conversation. On some models, trimming can
+	//     begin earlier because the API subtracts the model's maximum output allowance
+	//     from its input limit, even if you set a lower `max_output_tokens`.
 	//   - `disabled` (default): If the input size will exceed the context window size
 	//     for a model, the request will fail with a 400 error.
 	//
@@ -36006,19 +41442,23 @@ type ResponseNewParams struct {
 	Truncation ResponseNewParamsTruncation `json:"truncation,omitzero"`
 	// Domain-specific access programs to use for this request.
 	AccessPrograms ResponseNewParamsAccessPrograms `json:"access_programs,omitzero"`
-	// Text, image, or file inputs to the model, used to generate a response.
-	//
-	// Learn more:
-	//
-	//   - [Text inputs and outputs](https://developers.openai.com/api/docs/guides/text)
-	//   - [Image inputs](https://developers.openai.com/api/docs/guides/images-vision)
-	//   - [File inputs](https://developers.openai.com/api/docs/guides/file-inputs)
-	//   - [Conversation state](https://developers.openai.com/api/docs/guides/conversation-state)
-	//   - [Function calling](https://developers.openai.com/api/docs/guides/function-calling)
+	// Options for background execution on HTTP requests. The `2h` and `8h` completion
+	// windows require `background: true`, Standard processing, and `stream: false` or
+	// omitted.
+	BackgroundOptions ResponseNewParamsBackgroundOptions `json:"background_options,omitzero"`
+	// Request level image options.
+	Image ResponseNewParamsImage `json:"image,omitzero"`
+	// Text, image, file, audio, or video inputs used to generate a response. Audio
+	// parts are accepted only in a user message's content array. For each
+	// `input_audio` part, supply exactly one of `audio_url` (a base64 data URL) or
+	// `file_id` (an uploaded audio file). Remote audio URLs are not supported. For
+	// video, set the same `execution` on `video_read` and each new
+	// `input_video_reference`. Use `file_id` for server execution or `video_id` for
+	// client execution.
 	Input ResponseNewParamsInputUnion `json:"input,omitzero"`
-	// Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide
-	// range of models with different capabilities, performance characteristics, and
-	// price points. Refer to the
+	// Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
+	// wide range of models with different capabilities, performance characteristics,
+	// and price points. Refer to the
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
 	Model shared.ResponsesModel `json:"model,omitzero"`
@@ -36028,7 +41468,7 @@ type ResponseNewParams struct {
 	// request can write up to four breakpoints. For cache matching, OpenAI considers
 	// up to the latest 80 breakpoints in the conversation, without a content-block
 	// lookback limit. Set `mode` to `explicit` to disable the implicit breakpoint. The
-	// `ttl` defaults to `30m`, which is currently the only supported value. See the
+	// `ttl` defaults to `30m`. Supported lifetimes depend on the API. See the
 	// [prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching)
 	// for current details.
 	PromptCacheOptions ResponseNewParamsPromptCacheOptions `json:"prompt_cache_options,omitzero"`
@@ -36109,6 +41549,35 @@ func init() {
 	)
 }
 
+// Options for background execution on HTTP requests. The `2h` and `8h` completion
+// windows require `background: true`, Standard processing, and `stream: false` or
+// omitted.
+type ResponseNewParamsBackgroundOptions struct {
+	// A customer-provided opaque identifier used to prioritize related background
+	// requests. It does not add prior history to the input.
+	ContinuationID param.Opt[string] `json:"continuation_id,omitzero"`
+	// The completion window for background execution. Defaults to `soonest`; `2h` and
+	// `8h` select discounted background execution.
+	//
+	// Any of "soonest", "2h", "8h".
+	CompletionWindow string `json:"completion_window,omitzero"`
+	paramObj
+}
+
+func (r ResponseNewParamsBackgroundOptions) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseNewParamsBackgroundOptions
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseNewParamsBackgroundOptions) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[ResponseNewParamsBackgroundOptions](
+		"completion_window", "soonest", "2h", "8h",
+	)
+}
+
 // The property Type is required.
 type ResponseNewParamsContextManagement struct {
 	// The context management entry type. Currently only 'compaction' is supported.
@@ -36142,17 +41611,46 @@ func (u *ResponseNewParamsConversationUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
 }
 
+// Request level image options.
+type ResponseNewParamsImage struct {
+	// Controls image context compression. The default, `auto`, depends on the model,
+	// transport, and input. WebSocket and HTTP requests can represent the same tool
+	// images differently, reducing prompt cache reuse. When replaying history with the
+	// same model, pass the `enabled` or `disabled` value from the earlier response's
+	// `image.context_compression` field, if present. Models that don't support
+	// compression reject `enabled`.
+	//
+	// Any of "auto", "enabled", "disabled".
+	ContextCompression string `json:"context_compression,omitzero"`
+	paramObj
+}
+
+func (r ResponseNewParamsImage) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseNewParamsImage
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseNewParamsImage) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[ResponseNewParamsImage](
+		"context_compression", "auto", "enabled", "disabled",
+	)
+}
+
 // Only one field can be non-zero.
 //
 // Use [param.IsOmitted] to confirm if a field is set.
 type ResponseNewParamsInputUnion struct {
-	OfString        param.Opt[string]  `json:",omitzero,inline"`
-	OfInputItemList ResponseInputParam `json:",omitzero,inline"`
+	OfString             param.Opt[string]                  `json:",omitzero,inline"`
+	OfInputItemList      ResponseInputParam                 `json:",omitzero,inline"`
+	OfMediaInputItemList []ResponseMediaInputItemUnionParam `json:",omitzero,inline"`
 	paramUnion
 }
 
 func (u ResponseNewParamsInputUnion) MarshalJSON() ([]byte, error) {
-	return param.MarshalUnion(u, u.OfString, u.OfInputItemList)
+	return param.MarshalUnion(u, u.OfString, u.OfInputItemList, u.OfMediaInputItemList)
 }
 func (u *ResponseNewParamsInputUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
@@ -36247,7 +41745,7 @@ func init() {
 // request can write up to four breakpoints. For cache matching, OpenAI considers
 // up to the latest 80 breakpoints in the conversation, without a content-block
 // lookback limit. Set `mode` to `explicit` to disable the implicit breakpoint. The
-// `ttl` defaults to `30m`, which is currently the only supported value. See the
+// `ttl` defaults to `30m`. Supported lifetimes depend on the API. See the
 // [prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching)
 // for current details.
 type ResponseNewParamsPromptCacheOptions struct {
@@ -36267,10 +41765,10 @@ type ResponseNewParamsPromptCacheOptions struct {
 	// Any of "implicit", "explicit".
 	Mode string `json:"mode,omitzero"`
 	// The minimum lifetime applied to every implicit and explicit cache breakpoint
-	// written by the request. Defaults to `30m`, which is currently the only supported
-	// value. The backend may retain cache entries for longer.
+	// written by the request. Supported values are `30m` (the default) and `12h`. The
+	// backend may retain cache entries for longer.
 	//
-	// Any of "30m".
+	// Any of "30m", "12h".
 	Ttl string `json:"ttl,omitzero"`
 	paramObj
 }
@@ -36288,7 +41786,7 @@ func init() {
 		"mode", "implicit", "explicit",
 	)
 	apijson.RegisterFieldValidator[ResponseNewParamsPromptCacheOptions](
-		"ttl", "30m",
+		"ttl", "30m", "12h",
 	)
 }
 
@@ -36353,6 +41851,21 @@ const (
 	ResponseNewParamsServiceTierFast      ResponseNewParamsServiceTier = "fast"
 	ResponseNewParamsServiceTierUltrafast ResponseNewParamsServiceTier = "ultrafast"
 )
+
+// Routing for customer-hosted PSP storage.
+type ResponseNewParamsStorageRouting struct {
+	// Customer-provided routing key for PSP storage.
+	RoutingKey param.Opt[string] `json:"routing_key,omitzero"`
+	paramObj
+}
+
+func (r ResponseNewParamsStorageRouting) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseNewParamsStorageRouting
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseNewParamsStorageRouting) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
 
 // Options for streaming responses. Only set this when you set `stream: true`.
 type ResponseNewParamsStreamOptions struct {
@@ -36490,7 +42003,9 @@ func (r *ResponseNewParamsToolChoiceSpecificProgrammaticToolCallingParam) Unmars
 //
 //   - `auto`: If the input to this Response exceeds the model's context window size,
 //     the model will truncate the response to fit the context window by dropping
-//     items from the beginning of the conversation.
+//     items from the beginning of the conversation. On some models, trimming can
+//     begin earlier because the API subtracts the model's maximum output allowance
+//     from its input limit, even if you set a lower `max_output_tokens`.
 //   - `disabled` (default): If the input size will exceed the context window size
 //     for a model, the request will fail with a 400 error.
 type ResponseNewParamsTruncation string
@@ -36525,9 +42040,9 @@ func (r ResponseGetParams) URLQuery() (v url.Values, err error) {
 }
 
 type ResponseCompactParams struct {
-	// Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide
-	// range of models with different capabilities, performance characteristics, and
-	// price points. Refer to the
+	// Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
+	// wide range of models with different capabilities, performance characteristics,
+	// and price points. Refer to the
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
 	Model ResponseCompactParamsModel `json:"model,omitzero" api:"required"`
@@ -36543,7 +42058,15 @@ type ResponseCompactParams struct {
 	PreviousResponseID param.Opt[string] `json:"previous_response_id,omitzero"`
 	// A key to use when reading from or writing to the prompt cache.
 	PromptCacheKey param.Opt[string] `json:"prompt_cache_key,omitzero"`
-	// Text, image, or file inputs to the model, used to generate a response
+	// A stable identifier used for safety monitoring and abuse detection.
+	SafetyIdentifier param.Opt[string] `json:"safety_identifier,omitzero"`
+	// Text, image, file, audio, or video inputs used to generate a response. Audio
+	// parts are accepted only in a user message's content array. For each
+	// `input_audio` part, supply exactly one of `audio_url` (a base64 data URL) or
+	// `file_id` (an uploaded audio file). Remote audio URLs are not supported. For
+	// video, set the same `execution` on `video_read` and each new
+	// `input_video_reference`. Use `file_id` for server execution or `video_id` for
+	// client execution.
 	Input ResponseCompactParamsInputUnion `json:"input,omitzero"`
 	// Options for prompt caching. Supported for `gpt-5.6` and later models. By
 	// default, OpenAI automatically chooses one implicit cache breakpoint. You can add
@@ -36551,7 +42074,7 @@ type ResponseCompactParams struct {
 	// request can write up to four breakpoints. For cache matching, OpenAI considers
 	// up to the latest 80 breakpoints in the conversation, without a content-block
 	// lookback limit. Set `mode` to `explicit` to disable the implicit breakpoint. The
-	// `ttl` defaults to `30m`, which is currently the only supported value. See the
+	// `ttl` defaults to `30m`. Supported lifetimes depend on the API. See the
 	// [prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching)
 	// for current details.
 	PromptCacheOptions ResponseCompactParamsPromptCacheOptions `json:"prompt_cache_options,omitzero"`
@@ -36578,6 +42101,12 @@ type ResponseCompactParams struct {
 	//
 	// Any of "auto", "default", "fast", "flex", "priority".
 	ServiceTier ResponseCompactParamsServiceTier `json:"service_tier,omitzero"`
+	// A list of tools that the model may call while generating the response.
+	Tools []ToolUnionParam `json:"tools,omitzero"`
+	// Request level image options.
+	Image ResponseCompactParamsImage `json:"image,omitzero"`
+	// Configuration options for reasoning behavior.
+	Reasoning shared.ReasoningParam `json:"reasoning,omitzero"`
 	paramObj
 }
 
@@ -36589,16 +42118,20 @@ func (r *ResponseCompactParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Model ID used to generate the response, like `gpt-6-astra`. OpenAI offers a wide
-// range of models with different capabilities, performance characteristics, and
-// price points. Refer to the
+// Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a
+// wide range of models with different capabilities, performance characteristics,
+// and price points. Refer to the
 // [model guide](https://developers.openai.com/api/docs/models) to browse and
 // compare available models.
 type ResponseCompactParamsModel string
 
 const (
 	ResponseCompactParamsModelGPT6Astra         ResponseCompactParamsModel = "gpt-6-astra"
+	ResponseCompactParamsModelGPT6_2Astra       ResponseCompactParamsModel = "gpt-6.2-astra"
+	ResponseCompactParamsModelGPT6_3Astra       ResponseCompactParamsModel = "gpt-6.3-astra"
 	ResponseCompactParamsModelGPT6_1Sol         ResponseCompactParamsModel = "gpt-6.1-sol"
+	ResponseCompactParamsModelGPT6_2Sol         ResponseCompactParamsModel = "gpt-6.2-sol"
+	ResponseCompactParamsModelGPT6_1Terra       ResponseCompactParamsModel = "gpt-6.1-terra"
 	ResponseCompactParamsModelGPT6Sol           ResponseCompactParamsModel = "gpt-6-sol"
 	ResponseCompactParamsModelGPT6Luna          ResponseCompactParamsModel = "gpt-6-luna"
 	ResponseCompactParamsModelGPT5_6Sol         ResponseCompactParamsModel = "gpt-5.6-sol"
@@ -36613,6 +42146,9 @@ const (
 	// replacements.
 	ResponseCompactParamsModelGPT5_4Nano           ResponseCompactParamsModel = "gpt-5.4-nano"
 	ResponseCompactParamsModelGPT5_4Mini2026_03_17 ResponseCompactParamsModel = "gpt-5.4-mini-2026-03-17"
+	// Deprecated: Announced shutdown date: 2027-04-01. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
 	ResponseCompactParamsModelGPT5_4Nano2026_03_17 ResponseCompactParamsModel = "gpt-5.4-nano-2026-03-17"
 	// Deprecated: Announced shutdown date: 2026-08-10. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
@@ -36629,7 +42165,10 @@ const (
 	// Deprecated: Announced shutdown date: 2027-04-01. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
 	// replacements.
-	ResponseCompactParamsModelGPT5_1            ResponseCompactParamsModel = "gpt-5.1"
+	ResponseCompactParamsModelGPT5_1 ResponseCompactParamsModel = "gpt-5.1"
+	// Deprecated: Announced shutdown date: 2027-04-01. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
 	ResponseCompactParamsModelGPT5_1_2025_11_13 ResponseCompactParamsModel = "gpt-5.1-2025-11-13"
 	// Deprecated: Announced shutdown date: 2026-07-23. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
@@ -36958,20 +42497,59 @@ const (
 	ResponseCompactParamsModelGPTDaybreakBlueLatest ResponseCompactParamsModel = "gpt-daybreak-blue-latest"
 	ResponseCompactParamsModelGPTDaybreakRedLatest  ResponseCompactParamsModel = "gpt-daybreak-red-latest"
 	ResponseCompactParamsModelGPT5_6Cyber           ResponseCompactParamsModel = "gpt-5.6-cyber"
+	ResponseCompactParamsModelGPT6Cyber             ResponseCompactParamsModel = "gpt-6-cyber"
 	ResponseCompactParamsModelGPTRosalindResearch   ResponseCompactParamsModel = "gpt-rosalind-research"
+	ResponseCompactParamsModelGPT6Rosalind          ResponseCompactParamsModel = "gpt-6-rosalind"
+	ResponseCompactParamsModelGPT6_2AstraLaw        ResponseCompactParamsModel = "gpt-6.2-astra-law"
+	ResponseCompactParamsModelGPT6AstraHealthcare   ResponseCompactParamsModel = "gpt-6-astra-healthcare"
+	ResponseCompactParamsModelGPT6_1SolHealthcare   ResponseCompactParamsModel = "gpt-6.1-sol-healthcare"
+	ResponseCompactParamsModelGPT6_2AstraHealthcare ResponseCompactParamsModel = "gpt-6.2-astra-healthcare"
+	ResponseCompactParamsModelGPT6_2SolHealthcare   ResponseCompactParamsModel = "gpt-6.2-sol-healthcare"
+	ResponseCompactParamsModelGPT6_3AstraHealthcare ResponseCompactParamsModel = "gpt-6.3-astra-healthcare"
+	ResponseCompactParamsModelGPT6_1TerraHealthcare ResponseCompactParamsModel = "gpt-6.1-terra-healthcare"
+	ResponseCompactParamsModelGPT6LunaHealthcare    ResponseCompactParamsModel = "gpt-6-luna-healthcare"
 )
+
+// Request level image options.
+type ResponseCompactParamsImage struct {
+	// Controls image context compression. The default, `auto`, depends on the model,
+	// transport, and input. WebSocket and HTTP requests can represent the same tool
+	// images differently, reducing prompt cache reuse. When replaying history with the
+	// same model, pass the `enabled` or `disabled` value from the earlier response's
+	// `image.context_compression` field, if present. Models that don't support
+	// compression reject `enabled`.
+	//
+	// Any of "auto", "enabled", "disabled".
+	ContextCompression string `json:"context_compression,omitzero"`
+	paramObj
+}
+
+func (r ResponseCompactParamsImage) MarshalJSON() (data []byte, err error) {
+	type shadow ResponseCompactParamsImage
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ResponseCompactParamsImage) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[ResponseCompactParamsImage](
+		"context_compression", "auto", "enabled", "disabled",
+	)
+}
 
 // Only one field can be non-zero.
 //
 // Use [param.IsOmitted] to confirm if a field is set.
 type ResponseCompactParamsInputUnion struct {
-	OfString                 param.Opt[string]             `json:",omitzero,inline"`
-	OfResponseInputItemArray []ResponseInputItemUnionParam `json:",omitzero,inline"`
+	OfString                 param.Opt[string]                  `json:",omitzero,inline"`
+	OfResponseInputItemArray []ResponseInputItemUnionParam      `json:",omitzero,inline"`
+	OfMediaInputItemList     []ResponseMediaInputItemUnionParam `json:",omitzero,inline"`
 	paramUnion
 }
 
 func (u ResponseCompactParamsInputUnion) MarshalJSON() ([]byte, error) {
-	return param.MarshalUnion(u, u.OfString, u.OfResponseInputItemArray)
+	return param.MarshalUnion(u, u.OfString, u.OfResponseInputItemArray, u.OfMediaInputItemList)
 }
 func (u *ResponseCompactParamsInputUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
@@ -36983,7 +42561,7 @@ func (u *ResponseCompactParamsInputUnion) UnmarshalJSON(data []byte) error {
 // request can write up to four breakpoints. For cache matching, OpenAI considers
 // up to the latest 80 breakpoints in the conversation, without a content-block
 // lookback limit. Set `mode` to `explicit` to disable the implicit breakpoint. The
-// `ttl` defaults to `30m`, which is currently the only supported value. See the
+// `ttl` defaults to `30m`. Supported lifetimes depend on the API. See the
 // [prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching)
 // for current details.
 type ResponseCompactParamsPromptCacheOptions struct {

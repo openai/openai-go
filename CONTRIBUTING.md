@@ -41,26 +41,13 @@ repository's minimum version.
 
 ## Modifying/Adding code
 
-Most of the SDK is generated code. Modifications to code will be persisted between generations, but may
-result in merge conflicts between manual patches and changes from the generator. The generator will never
-modify the contents of the `lib/` and `examples/` directories.
+Look up the repository-relative path in the [Castiron generated-file inventory](scripts/castiron/generated-files.json). To [report a bug](#contribution-policy), include the SDK version, affected call, and a small, sanitized reproduction.
 
-## Custom-code budget
+- **Incorrect API field.** If the API schema gives a field the wrong type or marks it required incorrectly, fix the schema and regenerate the SDK.
+- **Incorrect generated code.** If the schema is correct but the SDK exposes the wrong type or sends the wrong value, fix the generation configuration or compiler and regenerate. Verify the fix with a regression test that calls the public SDK.
+- **Handwritten helper or example.** Keep SDK-specific extensions in handwritten files and test them directly. For instance, [chatcompletion_helpers.go](chatcompletion_helpers.go) is handwritten. The generator also preserves [lib/](lib/) and [examples/](examples/).
 
-The custom-code budget counts additions plus deletions in the remaining patch
-against verified generated output. `.castiron-ratchet.json` defines this repository's
-ceiling. CI uses the checker and budget on main, not the PR's proposed versions.
-
-Budget changes must be in a separate PR modifying **only `.castiron-ratchet.json`**.
-Justify the current usage, proposed ceiling, and why fixing generation is not
-appropriate in the PR description. Increases require a **human approving review**
-and must merge before an SDK change relies on them. Agents may draft proposals,
-but must not approve increases or bypass the gate. Keep default CODEOWNERS.
-Lower the ceiling after cleanup while retaining headroom; decreases must still
-fit the measured usage.
-
-See [custom-code technical details](scripts/castiron/CUSTOM_CODE.md) for accounting,
-local checks, trusted CI, and activation instructions.
+Regeneration replaces owned files, including generated tests, docs, and workflows, and removes retired paths. Review the output and inventory together. Resolve ownership collisions before regenerating. Never hand-edit generated output or its inventory. Maintainers enforce this policy in code review.
 
 ## Security requirements
 
@@ -157,6 +144,36 @@ $ ./scripts/mock
 ```sh
 $ ./scripts/test
 ```
+
+### High-memory tests
+
+Tests that require multiple GiB of memory are opt-in. Keep them in
+`*_highmemory_test.go` files with `//go:build highmemory` above the package
+statement, separated by a blank line. Normal `go test ./...` and CI runs exclude
+these files. Preserve the full payloads and assertions when moving a test.
+
+Include high-memory tests explicitly on a machine with enough available RAM:
+
+```sh
+./scripts/test -tags=highmemory
+```
+
+The script sets up the mock server and forwards the flag to `go test ./...`.
+To run just the large reconstruction test, which uses local fixtures:
+
+```sh
+go test -tags=highmemory -count=1 ./internal/websockettest \
+  -run '^TestResponsesAccumulatorReconstructedLargeResponse$'
+```
+
+The large reconstruction test has measured peak memory usage above 6 GiB, so
+leave additional room for the operating system and other processes. Keep smaller
+reconstruction tests and the separate large WebSocket transport test in the
+default suite. Run memory-heavy cases sequentially; use `-p=1` to serialize
+packages when enabling high-memory tests across multiple packages.
+
+Tagged files are not compiled in default runs. When changing a high-memory test
+or the code it exercises, validate both the default and tagged test modes.
 
 ## Formatting
 

@@ -4,7 +4,7 @@ package responses
 
 import (
 	"bytes"
-	"github.com/openai/openai-go/v3/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/apijson"
 )
 
 func (r *ComputerActionListParam) UnmarshalJSON(data []byte) error {
@@ -32,6 +32,14 @@ func (r *ResponseInputParam) UnmarshalJSON(data []byte) error {
 }
 
 func (r *ResponseInputMessageContentListParam) UnmarshalJSON(data []byte) error {
+	if bytes.Equal(bytes.TrimSpace(data), []byte("null")) {
+		*r = nil
+		return nil
+	}
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r *WebSocketInputItemListParam) UnmarshalJSON(data []byte) error {
 	if bytes.Equal(bytes.TrimSpace(data), []byte("null")) {
 		*r = nil
 		return nil

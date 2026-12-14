@@ -12,7 +12,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	shimjson "github.com/openai/openai-go/v3/internal/encoding/json"
+	shimjson "github.com/openai/openai-go/v4/internal/encoding/json"
 	"github.com/tidwall/gjson"
 )
 
@@ -29,16 +29,8 @@ func NewDecoder(res *http.Response) Decoder {
 	}
 
 	contentType, mediaType := decoderContentTypes(res.Header.Get("content-type"))
-	if t, ok := decoderTypes[contentType]; ok {
-		return t(res.Body)
-	}
-
-	// Preserve parameter-specific registrations while allowing a bare media
-	// type registration to match standard Content-Type parameters.
-	if mediaType != "" {
-		if t, ok := decoderTypes[mediaType]; ok {
-			return t(res.Body)
-		}
+	if factory, ok := lookupDecoder(contentType, mediaType); ok {
+		return factory(res.Body)
 	}
 
 	scn := bufio.NewScanner(res.Body)
@@ -46,10 +38,28 @@ func NewDecoder(res *http.Response) Decoder {
 	return &eventStreamDecoder{rc: res.Body, scn: scn}
 }
 
-var decoderTypes = map[string](func(io.ReadCloser) Decoder){}
+var (
+	decoderTypesMu sync.RWMutex
+	decoderTypes   = make(map[string]func(io.ReadCloser) Decoder)
+)
+
+func lookupDecoder(contentType, mediaType string) (func(io.ReadCloser) Decoder, bool) {
+	decoderTypesMu.RLock()
+	defer decoderTypesMu.RUnlock()
+
+	// Prefer parameter-specific registrations over the bare media type.
+	factory, ok := decoderTypes[contentType]
+	if !ok && mediaType != "" {
+		factory, ok = decoderTypes[mediaType]
+	}
+	return factory, ok
+}
 
 func RegisterDecoder(contentType string, decoder func(io.ReadCloser) Decoder) {
-	decoderTypes[strings.ToLower(contentType)] = decoder
+	key := strings.ToLower(contentType)
+	decoderTypesMu.Lock()
+	defer decoderTypesMu.Unlock()
+	decoderTypes[key] = decoder
 }
 
 func decoderContentTypes(contentType string) (string, string) {
@@ -81,6 +91,8 @@ func (e *StreamError) Error() string {
 
 // A base implementation of a Decoder for text/event-stream.
 type eventStreamDecoder struct {
+	seenFirstLine bool
+
 	evt Event
 	rc  io.ReadCloser
 	scn *bufio.Scanner
@@ -97,6 +109,11 @@ func (s *eventStreamDecoder) Next() bool {
 
 	for s.scn.Scan() {
 		txt := s.scn.Bytes()
+		if !s.seenFirstLine {
+			s.seenFirstLine = true
+			// WHATWG SSE parsing ignores one leading UTF-8 BOM.
+			txt = bytes.TrimPrefix(txt, []byte("\uFEFF"))
+		}
 
 		// Dispatch event on an empty line
 		if len(txt) == 0 {
@@ -182,6 +199,7 @@ type Stream[T any] struct {
 	closeOnce           sync.Once
 	done                atomic.Bool
 	synthesizeEventData bool
+	eventsMode          bool
 }
 
 func NewStream[T any](decoder Decoder, err error) *Stream[T] {
@@ -189,6 +207,15 @@ func NewStream[T any](decoder Decoder, err error) *Stream[T] {
 		decoder: decoder,
 		err:     err,
 	}
+}
+
+// WithEventsMode delivers in-band error objects as typed events instead of
+// stopping the stream. Transport and JSON decoding errors still stop iteration.
+// Call this before reading the stream. Typed beta iterators retain their own
+// event and error handling.
+func (s *Stream[T]) WithEventsMode() *Stream[T] {
+	s.eventsMode = true
+	return s
 }
 
 // NewStreamWithBetaAccumulator creates a stream whose accumulator observes all events,
@@ -254,16 +281,18 @@ func (s *Stream[T]) Next() bool {
 		return s.finish(nil)
 	}
 
-	ep := gjson.GetBytes(event.Data, "error")
-	if ep.Exists() {
-		return s.finish(&StreamError{
-			Message: fmt.Sprintf("received error while streaming: %s", ep.String()),
-			Event:   event,
-		})
+	if !s.eventsMode {
+		ep := gjson.GetBytes(event.Data, "error")
+		if ep.Exists() {
+			return s.finish(&StreamError{
+				Message: fmt.Sprintf("received error while streaming: %s", ep.String()),
+				Event:   event,
+			})
+		}
 	}
 	var nxt T
 	data := event.Data
-	if s.synthesizeEventData || strings.HasPrefix(event.Type, "thread.") {
+	if s.synthesizeEventData || (!s.eventsMode && strings.HasPrefix(event.Type, "thread.")) {
 		synthesized := map[string]any{
 			"event": event.Type,
 			"data":  json.RawMessage(data),

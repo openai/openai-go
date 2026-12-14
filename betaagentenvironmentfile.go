@@ -9,15 +9,14 @@ import (
 	"net/url"
 	"slices"
 
-	"github.com/openai/openai-go/v3/internal/apijson"
-	"github.com/openai/openai-go/v3/internal/apiquery"
-	shimjson "github.com/openai/openai-go/v3/internal/encoding/json"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/pagination"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/packages/respjson"
-	"github.com/openai/openai-go/v3/shared/constant"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/apiquery"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/pagination"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/packages/respjson"
+	"github.com/openai/openai-go/v4/shared/constant"
 )
 
 // BetaAgentEnvironmentFileService contains methods and other services that help
@@ -39,9 +38,13 @@ func NewBetaAgentEnvironmentFileService(opts ...option.RequestOption) (r BetaAge
 	return
 }
 
-// Copies inline bytes or a Files API file into a connected execution environment,
-// replacing an existing regular file at the same path. Upload between turns and
-// wait for success before starting the next turn. See
+// Writes inline bytes or a Files API file, replacing an existing regular file at
+// the same path. Uploading wakes a suspended session-owned sandbox that supports
+// restore. Early in that restore, uploads can return success once their files are
+// durably saved. Later uploads wait for the sandbox to connect. Upload between
+// turns and wait for all uploads to succeed before sending input. The next turn
+// waits for all accepted files to be installed. If installation fails after a
+// successful upload, the session fails and its error identifies the file. See
 // [environment files](https://developers.openai.com/api/docs/guides/agents-api/environments/files).
 func (r *BetaAgentEnvironmentFileService) New(ctx context.Context, environmentID string, body BetaAgentEnvironmentFileNewParams, opts ...option.RequestOption) (res *EnvironmentFile, err error) {
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
@@ -88,7 +91,7 @@ func (r *BetaAgentEnvironmentFileService) ListAutoPaging(ctx context.Context, en
 	return pagination.NewTokenPageAutoPager(r.List(ctx, environmentID, query, opts...))
 }
 
-// A live file in an execution environment.
+// A file accepted for or present in an execution environment.
 type EnvironmentFile struct {
 	// The ID of the environment containing this file.
 	EnvironmentID string `json:"environment_id" api:"required"`
@@ -122,10 +125,13 @@ type BetaAgentEnvironmentFileNewParams struct {
 }
 
 func (r BetaAgentEnvironmentFileNewParams) MarshalJSON() (data []byte, err error) {
-	return shimjson.Marshal(r.HostedEnvironmentFileParam)
+	return param.MarshalObject(r, r.HostedEnvironmentFileParam)
 }
 func (r *BetaAgentEnvironmentFileNewParams) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
+	if r == nil {
+		return apijson.UnmarshalRoot(data, r)
+	}
+	return apijson.UnmarshalWrappedObject(data, r, &r.HostedEnvironmentFileParam)
 }
 
 type BetaAgentEnvironmentFileListParams struct {

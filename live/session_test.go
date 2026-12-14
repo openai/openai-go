@@ -12,11 +12,11 @@ import (
 	"os"
 	"testing"
 
-	"github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/internal/testutil"
-	"github.com/openai/openai-go/v3/live"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/shared/constant"
+	"github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/internal/testutil"
+	"github.com/openai/openai-go/v4/live"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/shared/constant"
 )
 
 func TestSessionAcceptWithOptionalParams(t *testing.T) {
@@ -38,7 +38,7 @@ func TestSessionAcceptWithOptionalParams(t *testing.T) {
 		"session_id",
 		live.SessionAcceptParams{
 			Session: live.SessionAcceptParamsSession{
-				Model: "gpt-live-1",
+				Model: "gpt-live-1.1",
 				Audio: live.SessionAcceptParamsSessionAudio{
 					Output: live.SessionAcceptParamsSessionAudioOutput{
 						Voice: live.SessionAcceptParamsSessionAudioOutputVoiceUnion{
@@ -47,7 +47,9 @@ func TestSessionAcceptWithOptionalParams(t *testing.T) {
 					},
 				},
 				Delegation: live.SessionAcceptParamsSessionDelegationUnion{
-					OfClient: &live.ClientDelegationParam{},
+					OfClient: &live.ClientDelegationParam{
+						AcknowledgementDelayMs: openai.Int(0),
+					},
 				},
 				Input: []live.InitialItemUnionParam{{
 					OfDeveloper: &live.InitialItemDeveloperParam{
@@ -60,14 +62,28 @@ func TestSessionAcceptWithOptionalParams(t *testing.T) {
 						Type:   "message",
 					},
 				}},
-				Instructions: openai.String("instructions"),
-				Store:        openai.Bool(true),
+				Instructions:     openai.String("instructions"),
+				SafetyIdentifier: openai.String("safety_identifier"),
+				Store:            openai.Bool(true),
 				Triggers: []live.DecisionTriggerParam{{
 					Decisions: live.DecisionTriggerDecisionsParam{
-						Questions: []live.DecisionTriggerDecisionsQuestionUnionParam{{
-							OfPredicate: &live.DecisionTriggerDecisionsQuestionPredicateParam{
-								Instructions: "instructions",
-								Name:         openai.String("name"),
+						Questions: []live.DecisionQuestionUnionParam{{
+							OfChoice: &live.DecisionQuestionChoiceParam{
+								Choices: []live.DecisionChoiceOptionParam{{
+									Value: live.DecisionChoiceOptionValueUnionParam{
+										OfBool: openai.Bool(false),
+									},
+									Description: openai.String("description"),
+								}, {
+									Value: live.DecisionChoiceOptionValueUnionParam{
+										OfBool: openai.Bool(true),
+									},
+									Description: openai.String("description"),
+								}},
+								Instructions: live.DecisionQuestionInstructionsUnionParam{
+									OfString: openai.String("string"),
+								},
+								Name: openai.String("name"),
 							},
 						}},
 					},
@@ -160,6 +176,7 @@ func TestSessionForkWithOptionalParams(t *testing.T) {
 					},
 				},
 				Delegation: live.MediaSessionForkConfigDelegationParam{
+					AcknowledgementDelayMs: openai.Int(0),
 					Responses: live.ResponsesDelegationUpdateConfigParam{
 						Instructions:      openai.String("instructions"),
 						MaxOutputTokens:   openai.Int(16),

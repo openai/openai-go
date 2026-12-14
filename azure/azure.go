@@ -37,8 +37,9 @@ import (
 	"github.com/Azure/azure-sdk-for-go/sdk/azcore"
 	"github.com/Azure/azure-sdk-for-go/sdk/azcore/policy"
 	"github.com/Azure/azure-sdk-for-go/sdk/azcore/runtime"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/tidwall/sjson"
 )
 
 const (
@@ -189,8 +190,21 @@ func WithTokenCredential(tokenCredential azcore.TokenCredential, options ...Toke
 			}
 		}
 
-		bearerTokenPolicy := runtime.NewBearerTokenPolicy(tokenCredential, tc.Scopes, nil)
+		// Observe the outcome of authorization, after Azure has had a chance
+		// to reuse a valid cached token if an eager refresh failed.
+		handler := policy.AuthorizationHandler{
+			OnRequest: func(req *policy.Request, authorize func(policy.TokenRequestOptions) error) error {
+				if err := authorize(policy.TokenRequestOptions{Scopes: tc.Scopes}); err != nil {
+					return requestconfig.MarkAuthenticationFailure(req.Raw().Context(), err)
+				}
+				return nil
+			},
+		}
+		bearerTokenPolicy := runtime.NewBearerTokenPolicy(tokenCredential, tc.Scopes, &policy.BearerTokenOptions{
+			AuthorizationHandler: handler,
+		})
 		unsafeBearerTokenPolicy := runtime.NewBearerTokenPolicy(tokenCredential, tc.Scopes, &policy.BearerTokenOptions{
+			AuthorizationHandler:            handler,
 			InsecureAllowCredentialWithHTTP: true,
 		})
 
@@ -666,6 +680,19 @@ func getJSONRoute(req *http.Request, escapedPath string) (string, error) {
 	}
 	if v.Model == "" {
 		return "", errors.New("azure: deployment routing requires a non-empty model field")
+	}
+
+	// Azure's deployment-scoped image API takes the model only in the URL.
+	if escapedPath == "/images/generations" && !strings.HasSuffix(req.URL.Path, "/openai/v1/images/generations") {
+		body, err := sjson.DeleteBytes(jsonBytes, "model")
+		if err != nil {
+			return "", fmt.Errorf("azure: could not remove model from image request: %w", err)
+		}
+		req.Body = io.NopCloser(bytes.NewReader(body))
+		req.ContentLength = int64(len(body))
+		req.GetBody = func() (io.ReadCloser, error) {
+			return io.NopCloser(bytes.NewReader(body)), nil
+		}
 	}
 
 	// Convert path from /chat/completions to /openai/deployments/{deployment-id}/chat/completions

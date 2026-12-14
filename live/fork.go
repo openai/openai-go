@@ -5,14 +5,13 @@ package live
 import (
 	"encoding/json"
 
-	"github.com/openai/openai-go/v3/internal/apijson"
-	"github.com/openai/openai-go/v3/internal/paramutil"
-	"github.com/openai/openai-go/v3/internal/requestconfig"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/param"
-	"github.com/openai/openai-go/v3/packages/respjson"
-	"github.com/openai/openai-go/v3/responses"
-	"github.com/openai/openai-go/v3/shared/constant"
+	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/requestconfig"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/param"
+	"github.com/openai/openai-go/v4/packages/respjson"
+	"github.com/openai/openai-go/v4/responses"
+	"github.com/openai/openai-go/v4/shared/constant"
 )
 
 // ForkService contains methods and other services that help with interacting with
@@ -85,9 +84,28 @@ func ForkClientEventParamOfDecisionCreate(eventID string) ForkClientEventUnionPa
 	return ForkClientEventUnionParam{OfDecisionCreate: &decisionCreate}
 }
 
-func ForkClientEventParamOfDecisionItemCreate(item DecisionItemCreateEventItemParam) ForkClientEventUnionParam {
+func ForkClientEventParamOfDecisionItemCreate[
+	T DecisionUserMessageParam | DecisionDeveloperMessageParam | DecisionSystemMessageParam | DecisionAssistantMessageParam | DecisionItemCreateEventItemFunctionCallParam | DecisionItemCreateEventItemFunctionCallOutputParam | DecisionItemCreateEventItemCustomToolCallParam | DecisionItemCreateEventItemCustomToolCallOutputParam,
+](item T) ForkClientEventUnionParam {
 	var decisionItemCreate DecisionItemCreateEventParam
-	decisionItemCreate.Item = item
+	switch v := any(item).(type) {
+	case DecisionUserMessageParam:
+		decisionItemCreate.Item.OfUserMessage = &v
+	case DecisionDeveloperMessageParam:
+		decisionItemCreate.Item.OfDeveloperMessage = &v
+	case DecisionSystemMessageParam:
+		decisionItemCreate.Item.OfSystemMessage = &v
+	case DecisionAssistantMessageParam:
+		decisionItemCreate.Item.OfAssistantMessage = &v
+	case DecisionItemCreateEventItemFunctionCallParam:
+		decisionItemCreate.Item.OfFunctionCall = &v
+	case DecisionItemCreateEventItemFunctionCallOutputParam:
+		decisionItemCreate.Item.OfFunctionCallOutput = &v
+	case DecisionItemCreateEventItemCustomToolCallParam:
+		decisionItemCreate.Item.OfCustomToolCall = &v
+	case DecisionItemCreateEventItemCustomToolCallOutputParam:
+		decisionItemCreate.Item.OfCustomToolCallOutput = &v
+	}
 	return ForkClientEventUnionParam{OfDecisionItemCreate: &decisionItemCreate}
 }
 
@@ -385,7 +403,9 @@ func (u forkClientEventUnionParamSession) GetClient() *ClientConfigParam {
 func (u forkClientEventUnionParamSession) GetStore() *bool {
 	switch vt := u.any.(type) {
 	case *ForkSessionConfigParam:
-		return paramutil.AddrIfPresent(vt.Store)
+		if vt.Store.Valid() {
+			return &vt.Store.Value
+		}
 	}
 	return nil
 }
@@ -453,6 +473,29 @@ func (u forkClientEventUnionParamSessionDelegation) GetType() *string {
 	return nil
 }
 
+// Returns a pointer to the underlying variant's property, if present.
+func (u forkClientEventUnionParamSessionDelegation) GetAcknowledgementDelayMs() *int64 {
+	switch vt := u.any.(type) {
+	case *ForkSessionConfigDelegationParam:
+		if vt.AcknowledgementDelayMs.Valid() {
+			return &vt.AcknowledgementDelayMs.Value
+		}
+	case *ClientDelegationParam:
+		if vt.AcknowledgementDelayMs.Valid() {
+			return &vt.AcknowledgementDelayMs.Value
+		}
+	case *SessionUpdateConfigDelegationResponsesParam:
+		if vt.AcknowledgementDelayMs.Valid() {
+			return &vt.AcknowledgementDelayMs.Value
+		}
+	case *SessionUpdateConfigDelegationDecisionsParam:
+		if vt.AcknowledgementDelayMs.Valid() {
+			return &vt.AcknowledgementDelayMs.Value
+		}
+	}
+	return nil
+}
+
 // Returns a pointer to the underlying variant's Responses property, if present.
 func (u forkClientEventUnionParamSessionDelegation) GetResponses() *ResponsesDelegationUpdateConfigParam {
 	switch vt := u.any.(type) {
@@ -496,8 +539,8 @@ func init() {
 // [DecisionItemDeletedEvent], [ResponseEvent], [SessionUsageUpdatedEvent],
 // [SessionClosedEvent], [ErrorEvent], [InfoEvent],
 // [ForkServerEventTransportDtmfReceived], [ForkServerEventTransportDtmfSend],
-// [ForkServerEventTransportRinging], [ForkServerEventTransportAnswered],
-// [ForkServerEventTransportFailed].
+// [ForkServerEventTransportDtmfSent], [ForkServerEventTransportRinging],
+// [ForkServerEventTransportAnswered], [ForkServerEventTransportFailed].
 //
 // Use the [ForkServerEventUnion.AsAny] method to switch on the variant.
 //
@@ -527,6 +570,7 @@ type ForkServerEventUnion struct {
 	OfInfoEvent                              InfoEvent                              `json:",inline"`
 	OfForkServerEventTransportDtmfReceived   ForkServerEventTransportDtmfReceived   `json:",inline"`
 	OfForkServerEventTransportDtmfSend       ForkServerEventTransportDtmfSend       `json:",inline"`
+	OfForkServerEventTransportDtmfSent       ForkServerEventTransportDtmfSent       `json:",inline"`
 	OfForkServerEventTransportRinging        ForkServerEventTransportRinging        `json:",inline"`
 	OfForkServerEventTransportAnswered       ForkServerEventTransportAnswered       `json:",inline"`
 	OfForkServerEventTransportFailed         ForkServerEventTransportFailed         `json:",inline"`
@@ -556,6 +600,7 @@ type ForkServerEventUnion struct {
 		OfInfoEvent                              respjson.Field
 		OfForkServerEventTransportDtmfReceived   respjson.Field
 		OfForkServerEventTransportDtmfSend       respjson.Field
+		OfForkServerEventTransportDtmfSent       respjson.Field
 		OfForkServerEventTransportRinging        respjson.Field
 		OfForkServerEventTransportAnswered       respjson.Field
 		OfForkServerEventTransportFailed         respjson.Field
@@ -594,6 +639,7 @@ func (ErrorEvent) implForkServerEventUnion()                             {}
 func (InfoEvent) implForkServerEventUnion()                              {}
 func (ForkServerEventTransportDtmfReceived) implForkServerEventUnion()   {}
 func (ForkServerEventTransportDtmfSend) implForkServerEventUnion()       {}
+func (ForkServerEventTransportDtmfSent) implForkServerEventUnion()       {}
 func (ForkServerEventTransportRinging) implForkServerEventUnion()        {}
 func (ForkServerEventTransportAnswered) implForkServerEventUnion()       {}
 func (ForkServerEventTransportFailed) implForkServerEventUnion()         {}
@@ -625,6 +671,7 @@ func (ForkServerEventTransportFailed) implForkServerEventUnion()         {}
 //	case live.InfoEvent:
 //	case live.ForkServerEventTransportDtmfReceived:
 //	case live.ForkServerEventTransportDtmfSend:
+//	case live.ForkServerEventTransportDtmfSent:
 //	case live.ForkServerEventTransportRinging:
 //	case live.ForkServerEventTransportAnswered:
 //	case live.ForkServerEventTransportFailed:
@@ -681,6 +728,8 @@ func (u ForkServerEventUnion) AsAny() anyForkServerEvent {
 		return u.AsTransportDtmfReceived()
 	case "transport.dtmf.send":
 		return u.AsTransportDtmfSend()
+	case "transport.dtmf.sent":
+		return u.AsTransportDtmfSent()
 	case "transport.ringing":
 		return u.AsTransportRinging()
 	case "transport.answered":
@@ -811,6 +860,11 @@ func (u ForkServerEventUnion) AsTransportDtmfSend() (v ForkServerEventTransportD
 	return
 }
 
+func (u ForkServerEventUnion) AsTransportDtmfSent() (v ForkServerEventTransportDtmfSent) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
 func (u ForkServerEventUnion) AsTransportRinging() (v ForkServerEventTransportRinging) {
 	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
@@ -833,9 +887,9 @@ func (r *ForkServerEventUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// unmarshalWebsocketEvent decodes only the event selected by its type. Public
+// unmarshalWebsocketEventWithRawType decodes only the event selected by its type. Public
 // UnmarshalJSON keeps the existing general-purpose union decoding behavior.
-func (r *ForkServerEventUnion) unmarshalWebsocketEvent(data []byte) error {
+func (r *ForkServerEventUnion) unmarshalWebsocketEventWithRawType(data []byte) error {
 	var envelope struct {
 		Type json.RawMessage `json:"type"`
 	}
@@ -970,6 +1024,11 @@ func (r *ForkServerEventUnion) unmarshalWebsocketEvent(data []byte) error {
 			return err
 		}
 		r.JSON.OfForkServerEventTransportDtmfSend = respjson.NewField(r.JSON.raw)
+	case "transport.dtmf.sent":
+		if err := apijson.UnmarshalRoot(data, &r.OfForkServerEventTransportDtmfSent); err != nil {
+			return err
+		}
+		r.JSON.OfForkServerEventTransportDtmfSent = respjson.NewField(r.JSON.raw)
 	case "transport.ringing":
 		if err := apijson.UnmarshalRoot(data, &r.OfForkServerEventTransportRinging); err != nil {
 			return err
@@ -1035,8 +1094,9 @@ func (r *ForkServerEventTransportDtmfReceived) UnmarshalJSON(data []byte) error 
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// A SIP DTMF keypress successfully sent to the SIP trunk. Delivered only to
-// sideband observers; this is not a client command.
+// Legacy SIP DTMF delivery notification retained for SDK compatibility and saved
+// events. Current servers confirm delivery with transport.dtmf.sent;
+// transport.dtmf.send is now the client command.
 type ForkServerEventTransportDtmfSend struct {
 	// The event_id of the client command, when supplied.
 	ClientEventID string                     `json:"client_event_id"`
@@ -1057,6 +1117,31 @@ type ForkServerEventTransportDtmfSend struct {
 // Returns the unmodified JSON received from the API
 func (r ForkServerEventTransportDtmfSend) RawJSON() string { return r.JSON.raw }
 func (r *ForkServerEventTransportDtmfSend) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A SIP DTMF keypress successfully sent to the SIP trunk. Delivered only to
+// sideband observers; this is not a client command.
+type ForkServerEventTransportDtmfSent struct {
+	// The event_id of the client command, when supplied.
+	ClientEventID string                     `json:"client_event_id"`
+	Event         string                     `json:"event" api:"required"`
+	EventID       string                     `json:"event_id" api:"required"`
+	Type          constant.TransportDtmfSent `json:"type" default:"transport.dtmf.sent"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ClientEventID respjson.Field
+		Event         respjson.Field
+		EventID       respjson.Field
+		Type          respjson.Field
+		ExtraFields   map[string]respjson.Field
+		raw           string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ForkServerEventTransportDtmfSent) RawJSON() string { return r.JSON.raw }
+func (r *ForkServerEventTransportDtmfSent) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
