@@ -3673,6 +3673,13 @@ type Response struct {
 	// and price points. Refer to the
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
+	//
+	// The Daybreak Blue and Daybreak Red latest aliases are deprecated. For
+	// organizations with an approved exception, retirement is scheduled for
+	// 2026-12-14. Use a supported explicit model ID available to your project. For
+	// response creation requests, choose an access_programs.cyber value compatible
+	// with the model and your approved access. See
+	// https://developers.openai.com/api/docs/guides/daybreak.
 	Model shared.ResponsesModel `json:"model" api:"required"`
 	// The object type of this resource - always set to `response`.
 	Object constant.Response `json:"object" default:"response"`
@@ -33895,6 +33902,13 @@ type ResponsesClientEventResponseCreateParam struct {
 	// and price points. Refer to the
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
+	//
+	// The Daybreak Blue and Daybreak Red latest aliases are deprecated. For
+	// organizations with an approved exception, retirement is scheduled for
+	// 2026-12-14. Use a supported explicit model ID available to your project. For
+	// response creation requests, choose an access_programs.cyber value compatible
+	// with the model and your approved access. See
+	// https://developers.openai.com/api/docs/guides/daybreak.
 	Model shared.ResponsesModel `json:"model,omitzero"`
 	// Options for prompt caching. Supported for `gpt-5.6` and later models. By
 	// default, OpenAI automatically chooses one implicit cache breakpoint. You can add
@@ -41461,6 +41475,13 @@ type ResponseNewParams struct {
 	// and price points. Refer to the
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
+	//
+	// The Daybreak Blue and Daybreak Red latest aliases are deprecated. For
+	// organizations with an approved exception, retirement is scheduled for
+	// 2026-12-14. Use a supported explicit model ID available to your project. For
+	// response creation requests, choose an access_programs.cyber value compatible
+	// with the model and your approved access. See
+	// https://developers.openai.com/api/docs/guides/daybreak.
 	Model shared.ResponsesModel `json:"model,omitzero"`
 	// Options for prompt caching. Supported for `gpt-5.6` and later models. By
 	// default, OpenAI automatically chooses one implicit cache breakpoint. You can add
@@ -42045,6 +42066,13 @@ type ResponseCompactParams struct {
 	// and price points. Refer to the
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
+	//
+	// The Daybreak Blue and Daybreak Red latest aliases are deprecated. For
+	// organizations with an approved exception, retirement is scheduled for
+	// 2026-12-14. Use a supported explicit model ID available to your project. For
+	// response creation requests, choose an access_programs.cyber value compatible
+	// with the model and your approved access. See
+	// https://developers.openai.com/api/docs/guides/daybreak.
 	Model ResponseCompactParamsModel `json:"model,omitzero" api:"required"`
 	// A system (or developer) message inserted into the model's context. When used
 	// along with `previous_response_id`, the instructions from a previous response
@@ -42123,6 +42151,13 @@ func (r *ResponseCompactParams) UnmarshalJSON(data []byte) error {
 // and price points. Refer to the
 // [model guide](https://developers.openai.com/api/docs/models) to browse and
 // compare available models.
+//
+// The Daybreak Blue and Daybreak Red latest aliases are deprecated. For
+// organizations with an approved exception, retirement is scheduled for
+// 2026-12-14. Use a supported explicit model ID available to your project. For
+// response creation requests, choose an access_programs.cyber value compatible
+// with the model and your approved access. See
+// https://developers.openai.com/api/docs/guides/daybreak.
 type ResponseCompactParamsModel string
 
 const (
@@ -42493,8 +42528,20 @@ const (
 	// Deprecated: Announced shutdown date: 2026-07-23. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
 	// replacements.
-	ResponseCompactParamsModelGPT5_1CodexMax        ResponseCompactParamsModel = "gpt-5.1-codex-max"
+	ResponseCompactParamsModelGPT5_1CodexMax ResponseCompactParamsModel = "gpt-5.1-codex-max"
+	// Deprecated: The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are
+	// deprecated. For organizations with an approved exception, retirement is
+	// scheduled for 2026-12-14. Use a supported explicit model ID available to your
+	// project. For response creation requests, choose an access_programs.cyber value
+	// compatible with the model and your approved access. See
+	// https://developers.openai.com/api/docs/guides/daybreak.
 	ResponseCompactParamsModelGPTDaybreakBlueLatest ResponseCompactParamsModel = "gpt-daybreak-blue-latest"
+	// Deprecated: The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are
+	// deprecated. For organizations with an approved exception, retirement is
+	// scheduled for 2026-12-14. Use a supported explicit model ID available to your
+	// project. For response creation requests, choose an access_programs.cyber value
+	// compatible with the model and your approved access. See
+	// https://developers.openai.com/api/docs/guides/daybreak.
 	ResponseCompactParamsModelGPTDaybreakRedLatest  ResponseCompactParamsModel = "gpt-daybreak-red-latest"
 	ResponseCompactParamsModelGPT5_6Cyber           ResponseCompactParamsModel = "gpt-5.6-cyber"
 	ResponseCompactParamsModelGPT6Cyber             ResponseCompactParamsModel = "gpt-6-cyber"
