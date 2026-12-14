@@ -1,5 +1,17 @@
 # Changelog
 
+## [4.8.0](https://github.com/openai/openai-go/compare/v4.7.0...v4.8.0) (2026-12-14)
+
+
+### Features
+
+* **api:** add agent session items and video cache breakpoints ([#1393](https://github.com/openai/openai-go/issues/1393)) ([3db08ec](https://github.com/openai/openai-go/commit/3db08ec61d0fc51152073be7bc2a66eaca3cc818))
+
+
+### Bug Fixes
+
+* **api:** document two deprecated Responses model aliases ([#1402](https://github.com/openai/openai-go/issues/1402)) ([be7b8bd](https://github.com/openai/openai-go/commit/be7b8bd917e613ef6d61d1caea08d7e1d64fd78f))
+
 ## [4.7.0](https://github.com/openai/openai-go/compare/v4.6.0...v4.7.0) (2026-12-12)
 
 
