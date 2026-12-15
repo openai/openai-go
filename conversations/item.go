@@ -1395,7 +1395,7 @@ func (r ItemNewParams) MarshalJSON() (data []byte, err error) {
 	type shadow ItemNewParams
 	// ToParam may preserve a raw JSON override instead of populating the
 	// typed fields. Check the tags on the actual request in either case.
-	data, err = param.MarshalObject(r, (*shadow)(&r))
+	data, err = param.MarshalObject(r.paramObj, (*shadow)(&r))
 	if err != nil {
 		return nil, err
 	}

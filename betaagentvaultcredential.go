@@ -528,7 +528,7 @@ type CredentialAuthCreateParamMcpOAuth struct {
 
 func (r CredentialAuthCreateParamMcpOAuth) MarshalJSON() (data []byte, err error) {
 	type shadow CredentialAuthCreateParamMcpOAuth
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *CredentialAuthCreateParamMcpOAuth) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -559,7 +559,7 @@ type CredentialAuthCreateParamMcpOAuthRefresh struct {
 
 func (r CredentialAuthCreateParamMcpOAuthRefresh) MarshalJSON() (data []byte, err error) {
 	type shadow CredentialAuthCreateParamMcpOAuthRefresh
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *CredentialAuthCreateParamMcpOAuthRefresh) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -583,7 +583,7 @@ type CredentialAuthCreateParamStaticBearer struct {
 
 func (r CredentialAuthCreateParamStaticBearer) MarshalJSON() (data []byte, err error) {
 	type shadow CredentialAuthCreateParamStaticBearer
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *CredentialAuthCreateParamStaticBearer) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -620,7 +620,7 @@ type CredentialAuthCreateParamEnvironmentVariable struct {
 
 func (r CredentialAuthCreateParamEnvironmentVariable) MarshalJSON() (data []byte, err error) {
 	type shadow CredentialAuthCreateParamEnvironmentVariable
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *CredentialAuthCreateParamEnvironmentVariable) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -737,7 +737,7 @@ type CredentialAuthRotateParamMcpOAuth struct {
 
 func (r CredentialAuthRotateParamMcpOAuth) MarshalJSON() (data []byte, err error) {
 	type shadow CredentialAuthRotateParamMcpOAuth
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *CredentialAuthRotateParamMcpOAuth) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -758,7 +758,7 @@ type CredentialAuthRotateParamMcpOAuthRefresh struct {
 
 func (r CredentialAuthRotateParamMcpOAuthRefresh) MarshalJSON() (data []byte, err error) {
 	type shadow CredentialAuthRotateParamMcpOAuthRefresh
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *CredentialAuthRotateParamMcpOAuthRefresh) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -780,7 +780,7 @@ type CredentialAuthRotateParamStaticBearer struct {
 
 func (r CredentialAuthRotateParamStaticBearer) MarshalJSON() (data []byte, err error) {
 	type shadow CredentialAuthRotateParamStaticBearer
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *CredentialAuthRotateParamStaticBearer) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -805,7 +805,7 @@ type CredentialAuthRotateParamEnvironmentVariable struct {
 
 func (r CredentialAuthRotateParamEnvironmentVariable) MarshalJSON() (data []byte, err error) {
 	type shadow CredentialAuthRotateParamEnvironmentVariable
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *CredentialAuthRotateParamEnvironmentVariable) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1010,7 +1010,7 @@ type CredentialNetworkingParamUnrestricted struct {
 
 func (r CredentialNetworkingParamUnrestricted) MarshalJSON() (data []byte, err error) {
 	type shadow CredentialNetworkingParamUnrestricted
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *CredentialNetworkingParamUnrestricted) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1034,7 +1034,7 @@ type CredentialNetworkingParamLimited struct {
 
 func (r CredentialNetworkingParamLimited) MarshalJSON() (data []byte, err error) {
 	type shadow CredentialNetworkingParamLimited
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *CredentialNetworkingParamLimited) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1242,7 +1242,7 @@ type McpOAuthTokenEndpointAuthCreateParamNone struct {
 
 func (r McpOAuthTokenEndpointAuthCreateParamNone) MarshalJSON() (data []byte, err error) {
 	type shadow McpOAuthTokenEndpointAuthCreateParamNone
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *McpOAuthTokenEndpointAuthCreateParamNone) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1264,7 +1264,7 @@ type McpOAuthTokenEndpointAuthCreateParamClientSecretBasic struct {
 
 func (r McpOAuthTokenEndpointAuthCreateParamClientSecretBasic) MarshalJSON() (data []byte, err error) {
 	type shadow McpOAuthTokenEndpointAuthCreateParamClientSecretBasic
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *McpOAuthTokenEndpointAuthCreateParamClientSecretBasic) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1286,7 +1286,7 @@ type McpOAuthTokenEndpointAuthCreateParamClientSecretPost struct {
 
 func (r McpOAuthTokenEndpointAuthCreateParamClientSecretPost) MarshalJSON() (data []byte, err error) {
 	type shadow McpOAuthTokenEndpointAuthCreateParamClientSecretPost
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *McpOAuthTokenEndpointAuthCreateParamClientSecretPost) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1353,7 +1353,7 @@ type McpOAuthTokenEndpointAuthRotateParamClientSecretBasic struct {
 
 func (r McpOAuthTokenEndpointAuthRotateParamClientSecretBasic) MarshalJSON() (data []byte, err error) {
 	type shadow McpOAuthTokenEndpointAuthRotateParamClientSecretBasic
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *McpOAuthTokenEndpointAuthRotateParamClientSecretBasic) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1376,7 +1376,7 @@ type McpOAuthTokenEndpointAuthRotateParamClientSecretPost struct {
 
 func (r McpOAuthTokenEndpointAuthRotateParamClientSecretPost) MarshalJSON() (data []byte, err error) {
 	type shadow McpOAuthTokenEndpointAuthRotateParamClientSecretPost
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *McpOAuthTokenEndpointAuthRotateParamClientSecretPost) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1396,7 +1396,7 @@ type BetaAgentVaultCredentialNewParams struct {
 
 func (r BetaAgentVaultCredentialNewParams) MarshalJSON() (data []byte, err error) {
 	type shadow BetaAgentVaultCredentialNewParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaAgentVaultCredentialNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1413,7 +1413,7 @@ type BetaAgentVaultCredentialUpdateParams struct {
 
 func (r BetaAgentVaultCredentialUpdateParams) MarshalJSON() (data []byte, err error) {
 	type shadow BetaAgentVaultCredentialUpdateParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaAgentVaultCredentialUpdateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

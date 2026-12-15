@@ -227,7 +227,7 @@ type AdminOrganizationSpendAlertNewParams struct {
 
 func (r AdminOrganizationSpendAlertNewParams) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationSpendAlertNewParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationSpendAlertNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -264,7 +264,7 @@ type AdminOrganizationSpendAlertNewParamsNotificationChannel struct {
 
 func (r AdminOrganizationSpendAlertNewParamsNotificationChannel) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationSpendAlertNewParamsNotificationChannel
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationSpendAlertNewParamsNotificationChannel) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -288,7 +288,7 @@ type AdminOrganizationSpendAlertUpdateParams struct {
 
 func (r AdminOrganizationSpendAlertUpdateParams) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationSpendAlertUpdateParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationSpendAlertUpdateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -325,7 +325,7 @@ type AdminOrganizationSpendAlertUpdateParamsNotificationChannel struct {
 
 func (r AdminOrganizationSpendAlertUpdateParamsNotificationChannel) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationSpendAlertUpdateParamsNotificationChannel
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationSpendAlertUpdateParamsNotificationChannel) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

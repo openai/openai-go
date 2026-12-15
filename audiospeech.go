@@ -112,7 +112,7 @@ type AudioSpeechNewParams struct {
 
 func (r AudioSpeechNewParams) MarshalJSON() (data []byte, err error) {
 	type shadow AudioSpeechNewParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AudioSpeechNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -174,7 +174,7 @@ type AudioSpeechNewParamsVoiceID struct {
 
 func (r AudioSpeechNewParamsVoiceID) MarshalJSON() (data []byte, err error) {
 	type shadow AudioSpeechNewParamsVoiceID
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AudioSpeechNewParamsVoiceID) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

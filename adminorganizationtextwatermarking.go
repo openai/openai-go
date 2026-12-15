@@ -89,7 +89,7 @@ type AdminOrganizationTextWatermarkingUpdateParams struct {
 
 func (r AdminOrganizationTextWatermarkingUpdateParams) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationTextWatermarkingUpdateParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationTextWatermarkingUpdateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

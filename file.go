@@ -329,7 +329,7 @@ type FileNewParamsExpiresAfter struct {
 
 func (r FileNewParamsExpiresAfter) MarshalJSON() (data []byte, err error) {
 	type shadow FileNewParamsExpiresAfter
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *FileNewParamsExpiresAfter) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

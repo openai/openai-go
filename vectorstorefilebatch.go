@@ -235,7 +235,7 @@ type VectorStoreFileBatchNewParams struct {
 
 func (r VectorStoreFileBatchNewParams) MarshalJSON() (data []byte, err error) {
 	type shadow VectorStoreFileBatchNewParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *VectorStoreFileBatchNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -280,7 +280,7 @@ type VectorStoreFileBatchNewParamsFile struct {
 
 func (r VectorStoreFileBatchNewParamsFile) MarshalJSON() (data []byte, err error) {
 	type shadow VectorStoreFileBatchNewParamsFile
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *VectorStoreFileBatchNewParamsFile) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

@@ -270,7 +270,7 @@ type AdminOrganizationUserUpdateParams struct {
 
 func (r AdminOrganizationUserUpdateParams) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationUserUpdateParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationUserUpdateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

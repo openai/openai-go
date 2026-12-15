@@ -357,7 +357,7 @@ type AdminOrganizationProjectGroupRoleNewParams struct {
 
 func (r AdminOrganizationProjectGroupRoleNewParams) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationProjectGroupRoleNewParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationProjectGroupRoleNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

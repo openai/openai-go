@@ -239,7 +239,7 @@ type DpoHyperparameters struct {
 
 func (r DpoHyperparameters) MarshalJSON() (data []byte, err error) {
 	type shadow DpoHyperparameters
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *DpoHyperparameters) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -349,7 +349,7 @@ type DpoMethodParam struct {
 
 func (r DpoMethodParam) MarshalJSON() (data []byte, err error) {
 	type shadow DpoMethodParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *DpoMethodParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -666,7 +666,7 @@ type ReinforcementHyperparameters struct {
 
 func (r ReinforcementHyperparameters) MarshalJSON() (data []byte, err error) {
 	type shadow ReinforcementHyperparameters
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ReinforcementHyperparameters) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -922,7 +922,7 @@ type ReinforcementMethodParam struct {
 
 func (r ReinforcementMethodParam) MarshalJSON() (data []byte, err error) {
 	type shadow ReinforcementMethodParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ReinforcementMethodParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1256,7 +1256,7 @@ type SupervisedHyperparameters struct {
 
 func (r SupervisedHyperparameters) MarshalJSON() (data []byte, err error) {
 	type shadow SupervisedHyperparameters
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *SupervisedHyperparameters) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1349,7 +1349,7 @@ type SupervisedMethodParam struct {
 
 func (r SupervisedMethodParam) MarshalJSON() (data []byte, err error) {
 	type shadow SupervisedMethodParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *SupervisedMethodParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

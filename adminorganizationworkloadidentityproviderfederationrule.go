@@ -379,7 +379,7 @@ type AdminOrganizationWorkloadIdentityProviderFederationRuleNewParams struct {
 
 func (r AdminOrganizationWorkloadIdentityProviderFederationRuleNewParams) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationWorkloadIdentityProviderFederationRuleNewParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationWorkloadIdentityProviderFederationRuleNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -460,7 +460,7 @@ type AdminOrganizationWorkloadIdentityProviderFederationRuleNewParamsPermissions
 
 func (r AdminOrganizationWorkloadIdentityProviderFederationRuleNewParamsPermissionsServiceAccountDefault) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationWorkloadIdentityProviderFederationRuleNewParamsPermissionsServiceAccountDefault
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationWorkloadIdentityProviderFederationRuleNewParamsPermissionsServiceAccountDefault) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -476,7 +476,7 @@ type AdminOrganizationWorkloadIdentityProviderFederationRuleNewParamsPermissions
 
 func (r AdminOrganizationWorkloadIdentityProviderFederationRuleNewParamsPermissionsRestricted) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationWorkloadIdentityProviderFederationRuleNewParamsPermissionsRestricted
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationWorkloadIdentityProviderFederationRuleNewParamsPermissionsRestricted) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -493,7 +493,7 @@ type AdminOrganizationWorkloadIdentityProviderFederationRuleUpdateParams struct 
 
 func (r AdminOrganizationWorkloadIdentityProviderFederationRuleUpdateParams) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationWorkloadIdentityProviderFederationRuleUpdateParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationWorkloadIdentityProviderFederationRuleUpdateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -574,7 +574,7 @@ type AdminOrganizationWorkloadIdentityProviderFederationRuleUpdateParamsPermissi
 
 func (r AdminOrganizationWorkloadIdentityProviderFederationRuleUpdateParamsPermissionsDefaultPermissionsParam) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationWorkloadIdentityProviderFederationRuleUpdateParamsPermissionsDefaultPermissionsParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationWorkloadIdentityProviderFederationRuleUpdateParamsPermissionsDefaultPermissionsParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -590,7 +590,7 @@ type AdminOrganizationWorkloadIdentityProviderFederationRuleUpdateParamsPermissi
 
 func (r AdminOrganizationWorkloadIdentityProviderFederationRuleUpdateParamsPermissionsRestrictedPermissionsParam) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationWorkloadIdentityProviderFederationRuleUpdateParamsPermissionsRestrictedPermissionsParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationWorkloadIdentityProviderFederationRuleUpdateParamsPermissionsRestrictedPermissionsParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

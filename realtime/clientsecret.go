@@ -1458,7 +1458,7 @@ type ClientSecretNewParams struct {
 
 func (r ClientSecretNewParams) MarshalJSON() (data []byte, err error) {
 	type shadow ClientSecretNewParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ClientSecretNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1484,7 +1484,7 @@ type ClientSecretNewParamsExpiresAfter struct {
 
 func (r ClientSecretNewParamsExpiresAfter) MarshalJSON() (data []byte, err error) {
 	type shadow ClientSecretNewParamsExpiresAfter
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ClientSecretNewParamsExpiresAfter) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

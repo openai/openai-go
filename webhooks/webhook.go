@@ -2777,7 +2777,7 @@ type WebhookNewParams struct {
 
 func (r WebhookNewParams) MarshalJSON() (data []byte, err error) {
 	type shadow WebhookNewParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *WebhookNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2807,7 +2807,7 @@ type WebhookUpdateParams struct {
 
 func (r WebhookUpdateParams) MarshalJSON() (data []byte, err error) {
 	type shadow WebhookUpdateParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *WebhookUpdateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2838,7 +2838,7 @@ type WebhookRotateSecretParams struct {
 
 func (r WebhookRotateSecretParams) MarshalJSON() (data []byte, err error) {
 	type shadow WebhookRotateSecretParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *WebhookRotateSecretParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2864,7 +2864,7 @@ type WebhookTestParams struct {
 
 func (r WebhookTestParams) MarshalJSON() (data []byte, err error) {
 	type shadow WebhookTestParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *WebhookTestParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

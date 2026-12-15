@@ -145,7 +145,7 @@ type AdminOrganizationProjectHealthAlertRuleNewParams struct {
 
 func (r AdminOrganizationProjectHealthAlertRuleNewParams) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationProjectHealthAlertRuleNewParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationProjectHealthAlertRuleNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -270,7 +270,7 @@ type AdminOrganizationProjectHealthAlertRuleNewParamsConditionErrorRate struct {
 
 func (r AdminOrganizationProjectHealthAlertRuleNewParamsConditionErrorRate) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationProjectHealthAlertRuleNewParamsConditionErrorRate
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationProjectHealthAlertRuleNewParamsConditionErrorRate) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -293,7 +293,7 @@ type AdminOrganizationProjectHealthAlertRuleNewParamsConditionPromptCacheHitRate
 
 func (r AdminOrganizationProjectHealthAlertRuleNewParamsConditionPromptCacheHitRate) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationProjectHealthAlertRuleNewParamsConditionPromptCacheHitRate
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationProjectHealthAlertRuleNewParamsConditionPromptCacheHitRate) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -313,7 +313,7 @@ type AdminOrganizationProjectHealthAlertRuleNewParamsConditionRateLimitUtilizati
 
 func (r AdminOrganizationProjectHealthAlertRuleNewParamsConditionRateLimitUtilization) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationProjectHealthAlertRuleNewParamsConditionRateLimitUtilization
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationProjectHealthAlertRuleNewParamsConditionRateLimitUtilization) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -338,7 +338,7 @@ type AdminOrganizationProjectHealthAlertRuleNewParamsConditionServiceTierFallbac
 
 func (r AdminOrganizationProjectHealthAlertRuleNewParamsConditionServiceTierFallbackRate) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationProjectHealthAlertRuleNewParamsConditionServiceTierFallbackRate
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationProjectHealthAlertRuleNewParamsConditionServiceTierFallbackRate) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -361,7 +361,7 @@ type AdminOrganizationProjectHealthAlertRuleNewParamsFilters struct {
 
 func (r AdminOrganizationProjectHealthAlertRuleNewParamsFilters) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationProjectHealthAlertRuleNewParamsFilters
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationProjectHealthAlertRuleNewParamsFilters) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -375,7 +375,7 @@ type AdminOrganizationProjectHealthAlertRuleNewParamsNotifications struct {
 
 func (r AdminOrganizationProjectHealthAlertRuleNewParamsNotifications) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationProjectHealthAlertRuleNewParamsNotifications
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationProjectHealthAlertRuleNewParamsNotifications) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -391,7 +391,7 @@ type AdminOrganizationProjectHealthAlertRuleNewParamsNotificationsEmail struct {
 
 func (r AdminOrganizationProjectHealthAlertRuleNewParamsNotificationsEmail) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationProjectHealthAlertRuleNewParamsNotificationsEmail
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationProjectHealthAlertRuleNewParamsNotificationsEmail) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -404,7 +404,7 @@ type AdminOrganizationProjectHealthAlertRuleNewParamsNotificationsWebhook struct
 
 func (r AdminOrganizationProjectHealthAlertRuleNewParamsNotificationsWebhook) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationProjectHealthAlertRuleNewParamsNotificationsWebhook
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationProjectHealthAlertRuleNewParamsNotificationsWebhook) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -426,7 +426,7 @@ type AdminOrganizationProjectHealthAlertRuleUpdateParams struct {
 
 func (r AdminOrganizationProjectHealthAlertRuleUpdateParams) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationProjectHealthAlertRuleUpdateParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationProjectHealthAlertRuleUpdateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -551,7 +551,7 @@ type AdminOrganizationProjectHealthAlertRuleUpdateParamsConditionErrorRate struc
 
 func (r AdminOrganizationProjectHealthAlertRuleUpdateParamsConditionErrorRate) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationProjectHealthAlertRuleUpdateParamsConditionErrorRate
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationProjectHealthAlertRuleUpdateParamsConditionErrorRate) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -574,7 +574,7 @@ type AdminOrganizationProjectHealthAlertRuleUpdateParamsConditionPromptCacheHitR
 
 func (r AdminOrganizationProjectHealthAlertRuleUpdateParamsConditionPromptCacheHitRate) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationProjectHealthAlertRuleUpdateParamsConditionPromptCacheHitRate
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationProjectHealthAlertRuleUpdateParamsConditionPromptCacheHitRate) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -594,7 +594,7 @@ type AdminOrganizationProjectHealthAlertRuleUpdateParamsConditionRateLimitUtiliz
 
 func (r AdminOrganizationProjectHealthAlertRuleUpdateParamsConditionRateLimitUtilization) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationProjectHealthAlertRuleUpdateParamsConditionRateLimitUtilization
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationProjectHealthAlertRuleUpdateParamsConditionRateLimitUtilization) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -619,7 +619,7 @@ type AdminOrganizationProjectHealthAlertRuleUpdateParamsConditionServiceTierFall
 
 func (r AdminOrganizationProjectHealthAlertRuleUpdateParamsConditionServiceTierFallbackRate) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationProjectHealthAlertRuleUpdateParamsConditionServiceTierFallbackRate
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationProjectHealthAlertRuleUpdateParamsConditionServiceTierFallbackRate) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -642,7 +642,7 @@ type AdminOrganizationProjectHealthAlertRuleUpdateParamsFilters struct {
 
 func (r AdminOrganizationProjectHealthAlertRuleUpdateParamsFilters) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationProjectHealthAlertRuleUpdateParamsFilters
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationProjectHealthAlertRuleUpdateParamsFilters) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -658,7 +658,7 @@ type AdminOrganizationProjectHealthAlertRuleUpdateParamsNotifications struct {
 
 func (r AdminOrganizationProjectHealthAlertRuleUpdateParamsNotifications) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationProjectHealthAlertRuleUpdateParamsNotifications
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationProjectHealthAlertRuleUpdateParamsNotifications) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -674,7 +674,7 @@ type AdminOrganizationProjectHealthAlertRuleUpdateParamsNotificationsEmail struc
 
 func (r AdminOrganizationProjectHealthAlertRuleUpdateParamsNotificationsEmail) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationProjectHealthAlertRuleUpdateParamsNotificationsEmail
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationProjectHealthAlertRuleUpdateParamsNotificationsEmail) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -687,7 +687,7 @@ type AdminOrganizationProjectHealthAlertRuleUpdateParamsNotificationsWebhook str
 
 func (r AdminOrganizationProjectHealthAlertRuleUpdateParamsNotificationsWebhook) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationProjectHealthAlertRuleUpdateParamsNotificationsWebhook
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationProjectHealthAlertRuleUpdateParamsNotificationsWebhook) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

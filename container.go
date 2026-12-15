@@ -429,7 +429,7 @@ type ContainerNewParams struct {
 
 func (r ContainerNewParams) MarshalJSON() (data []byte, err error) {
 	type shadow ContainerNewParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ContainerNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -450,7 +450,7 @@ type ContainerNewParamsExpiresAfter struct {
 
 func (r ContainerNewParamsExpiresAfter) MarshalJSON() (data []byte, err error) {
 	type shadow ContainerNewParamsExpiresAfter
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ContainerNewParamsExpiresAfter) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

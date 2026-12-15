@@ -97,7 +97,7 @@ type AdminOrganizationDataRetentionUpdateParams struct {
 
 func (r AdminOrganizationDataRetentionUpdateParams) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationDataRetentionUpdateParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationDataRetentionUpdateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
