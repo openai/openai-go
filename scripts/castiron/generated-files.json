@@ -663,7 +663,7 @@
     },
     "chatcompletion.go": {
       "mode": "100644",
-      "sha256": "3917a69d85efc6aa0debb94c8eeb438937f01c239732e7be6142f89252a7cff8"
+      "sha256": "8559b7b0e813924626def7d33bee64c077f3c44224ae2dab53482506d50dca43"
     },
     "chatcompletion_test.go": {
       "mode": "100644",
@@ -671,7 +671,7 @@
     },
     "chatcompletionmessage.go": {
       "mode": "100644",
-      "sha256": "6822a2a384bcd0cf98536821766a19977adc803c389610ec4a5a3d5fe860f044"
+      "sha256": "80f38bb8c1d75fb547c08607725fa5ae5fcec8fd587fccffba87d08d169ba0cb"
     },
     "chatcompletionmessage_test.go": {
       "mode": "100644",
