@@ -40,10 +40,14 @@ func NewFineTuningJobCheckpointService(opts ...option.RequestOption) (r FineTuni
 	return
 }
 
-// This endpoint shuts down on December 15, 2026. See the
-// [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+// This operation shut down for self-serve fine-tuning on December 15, 2026.
+// Existing fine-tuned models can serve requests until their base model shuts down.
+// See the
+// [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
 //
 // List checkpoints for a fine-tuning job.
+//
+// Deprecated: deprecated
 func (r *FineTuningJobCheckpointService) List(ctx context.Context, fineTuningJobID string, query FineTuningJobCheckpointListParams, opts ...option.RequestOption) (res *pagination.CursorPage[FineTuningJobCheckpoint], err error) {
 	var raw *http.Response
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
@@ -66,10 +70,14 @@ func (r *FineTuningJobCheckpointService) List(ctx context.Context, fineTuningJob
 	return res, nil
 }
 
-// This endpoint shuts down on December 15, 2026. See the
-// [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+// This operation shut down for self-serve fine-tuning on December 15, 2026.
+// Existing fine-tuned models can serve requests until their base model shuts down.
+// See the
+// [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
 //
 // List checkpoints for a fine-tuning job.
+//
+// Deprecated: deprecated
 func (r *FineTuningJobCheckpointService) ListAutoPaging(ctx context.Context, fineTuningJobID string, query FineTuningJobCheckpointListParams, opts ...option.RequestOption) *pagination.CursorPageAutoPager[FineTuningJobCheckpoint] {
 	return pagination.NewCursorPageAutoPager(r.List(ctx, fineTuningJobID, query, opts...))
 }

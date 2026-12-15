@@ -2478,8 +2478,8 @@ func (r *ChatCompletionDeleted) UnmarshalJSON(data []byte) error {
 }
 
 // Developer-provided instructions that the model should follow, regardless of
-// messages sent by the user. With o1 models and newer, `developer` messages
-// replace the previous `system` messages.
+// messages sent by the user. On current reasoning models, `developer` messages
+// replace `system` messages.
 //
 // The properties Content, Role are required.
 type ChatCompletionDeveloperMessageParam struct {
@@ -3485,8 +3485,8 @@ func (r *ChatCompletionStreamOptionsParam) UnmarshalJSON(data []byte) error {
 }
 
 // Developer-provided instructions that the model should follow, regardless of
-// messages sent by the user. With o1 models and newer, use `developer` messages
-// for this purpose instead.
+// messages sent by the user. Use `developer` messages for instructions on current
+// reasoning models.
 //
 // The properties Content, Role are required.
 type ChatCompletionSystemMessageParam struct {
@@ -3900,6 +3900,10 @@ type ChatCompletionNewParams struct {
 	// and price points. Refer to the
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
+	//
+	// For
+	// [audio input or output](https://developers.openai.com/api/docs/guides/audio),
+	// use `gpt-audio-1.5` with Chat Completions.
 	Model shared.ChatModel `json:"model,omitzero" api:"required"`
 	// Number between -2.0 and 2.0. Positive values penalize new tokens based on their
 	// existing frequency in the text so far, decreasing the model's likelihood to
@@ -4010,7 +4014,7 @@ type ChatCompletionNewParams struct {
 	//
 	// `["text"]`
 	//
-	// The `gpt-4o-audio-preview` model can also be used to
+	// The `gpt-audio-1.5` model can also be used to
 	// [generate audio](https://developers.openai.com/api/docs/guides/audio). To
 	// request that this model generate both text and audio responses, you can use:
 	//
@@ -4074,7 +4078,8 @@ type ChatCompletionNewParams struct {
 	//
 	// Any of "auto", "default", "flex", "scale", "priority", "fast".
 	ServiceTier ChatCompletionNewParamsServiceTier `json:"service_tier,omitzero"`
-	// Not supported with reasoning models `o3` and `o4-mini`.
+	// Omit `stop` for models that do not support stop sequences, including
+	// `gpt-6.3-astra` and `gpt-6-luna`.
 	//
 	// Up to 4 sequences where the API will stop generating further tokens. The
 	// returned text will not contain the stop sequence.

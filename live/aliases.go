@@ -153,11 +153,10 @@ const AllModelsGPT5_1CodexMax = shared.AllModelsGPT5_1CodexMax
 
 // Equals "gpt-daybreak-blue-latest"
 //
-// Deprecated: The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are
-// deprecated. For organizations with an approved exception, retirement is
-// scheduled for 2026-12-14. Use a supported explicit model ID available to your
-// project. For response creation requests, choose an access_programs.cyber value
-// compatible with the model and your approved access. See
+// Deprecated: This alias retired on December 14, 2026 for organizations with an
+// approved exception. Use an explicit model ID approved for your project. For
+// response creation requests, choose an `access_programs.cyber` value compatible
+// with the model and your access. See
 // https://developers.openai.com/api/docs/guides/daybreak.
 //
 //nolint:staticcheck // SA1019: Keep the deprecated constant available through this compatibility alias.
@@ -165,11 +164,10 @@ const AllModelsGPTDaybreakBlueLatest = shared.AllModelsGPTDaybreakBlueLatest
 
 // Equals "gpt-daybreak-red-latest"
 //
-// Deprecated: The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are
-// deprecated. For organizations with an approved exception, retirement is
-// scheduled for 2026-12-14. Use a supported explicit model ID available to your
-// project. For response creation requests, choose an access_programs.cyber value
-// compatible with the model and your approved access. See
+// Deprecated: This alias retired on December 14, 2026 for organizations with an
+// approved exception. Use an explicit model ID approved for your project. For
+// response creation requests, choose an `access_programs.cyber` value compatible
+// with the model and your access. See
 // https://developers.openai.com/api/docs/guides/daybreak.
 //
 //nolint:staticcheck // SA1019: Keep the deprecated constant available through this compatibility alias.
@@ -1198,8 +1196,8 @@ const ReasoningModePro = shared.ReasoningModePro
 // debugging and understanding the model's reasoning process. One of `auto`,
 // `concise`, or `detailed`.
 //
-// `concise` is supported for `computer-use-preview` models and all reasoning
-// models after `gpt-5`.
+// Summary formats vary by model. Use `auto` to select the most detailed supported
+// summary.
 //
 // This is an alias to an internal type.
 type ReasoningSummary = shared.ReasoningSummary
@@ -1448,11 +1446,10 @@ const ResponsesModelGPT5_1CodexMax = shared.ResponsesModelGPT5_1CodexMax
 
 // Equals "gpt-daybreak-blue-latest"
 //
-// Deprecated: The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are
-// deprecated. For organizations with an approved exception, retirement is
-// scheduled for 2026-12-14. Use a supported explicit model ID available to your
-// project. For response creation requests, choose an access_programs.cyber value
-// compatible with the model and your approved access. See
+// Deprecated: This alias retired on December 14, 2026 for organizations with an
+// approved exception. Use an explicit model ID approved for your project. For
+// response creation requests, choose an `access_programs.cyber` value compatible
+// with the model and your access. See
 // https://developers.openai.com/api/docs/guides/daybreak.
 //
 //nolint:staticcheck // SA1019: Keep the deprecated constant available through this compatibility alias.
@@ -1460,11 +1457,10 @@ const ResponsesModelGPTDaybreakBlueLatest = shared.ResponsesModelGPTDaybreakBlue
 
 // Equals "gpt-daybreak-red-latest"
 //
-// Deprecated: The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are
-// deprecated. For organizations with an approved exception, retirement is
-// scheduled for 2026-12-14. Use a supported explicit model ID available to your
-// project. For response creation requests, choose an access_programs.cyber value
-// compatible with the model and your approved access. See
+// Deprecated: This alias retired on December 14, 2026 for organizations with an
+// approved exception. Use an explicit model ID approved for your project. For
+// response creation requests, choose an `access_programs.cyber` value compatible
+// with the model and your access. See
 // https://developers.openai.com/api/docs/guides/daybreak.
 //
 //nolint:staticcheck // SA1019: Keep the deprecated constant available through this compatibility alias.

@@ -56,7 +56,7 @@ func TestBetaResponseNewWithOptionalParams(t *testing.T) {
 		Metadata: map[string]string{
 			"foo": "string",
 		},
-		Model: openai.BetaResponseNewParamsModelGPT6_3Astra,
+		Model: openai.BetaResponseNewParamsModelGPT6_2Sol,
 		Moderation: openai.BetaResponseNewParamsModeration{
 			Model: "model",
 			Policy: openai.BetaResponseNewParamsModerationPolicy{
@@ -261,7 +261,7 @@ func TestBetaResponseCompactWithOptionalParams(t *testing.T) {
 		option.WithAdminAPIKey("My Admin API Key"),
 	)
 	_, err := client.Beta.Responses.Compact(context.TODO(), openai.BetaResponseCompactParams{
-		Model: openai.BetaResponseCompactParamsModelGPT6Astra,
+		Model: openai.BetaResponseCompactParamsModelGPT6_3Astra,
 		Image: openai.BetaResponseCompactParamsImage{
 			ContextCompression: "auto",
 		},

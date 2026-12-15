@@ -30,7 +30,7 @@ func TestFineTuningJobNewWithOptionalParams(t *testing.T) {
 		option.WithAdminAPIKey("My Admin API Key"),
 	)
 	_, err := client.FineTuning.Jobs.New(context.TODO(), openai.FineTuningJobNewParams{
-		Model:        openai.FineTuningJobNewParamsModelGPT4_1Mini2025_04_14,
+		Model:        openai.FineTuningJobNewParamsModel("gpt-4.1-mini-2025-04-14"),
 		TrainingFile: "file-abc123",
 		Hyperparameters: openai.FineTuningJobNewParamsHyperparameters{
 			BatchSize: openai.FineTuningJobNewParamsHyperparametersBatchSizeUnion{

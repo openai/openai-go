@@ -40,14 +40,18 @@ func NewFineTuningCheckpointPermissionService(opts ...option.RequestOption) (r F
 	return
 }
 
-// This endpoint shuts down on December 15, 2026. See the
-// [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+// This operation shut down for self-serve fine-tuning on December 15, 2026.
+// Existing fine-tuned models can serve requests until their base model shuts down.
+// See the
+// [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
 //
 // **NOTE:** Calling this endpoint requires an
 // [admin API key](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/admin_api_keys).
 //
 // This enables organization owners to share fine-tuned models with other projects
 // in their organization.
+//
+// Deprecated: deprecated
 func (r *FineTuningCheckpointPermissionService) New(ctx context.Context, fineTunedModelCheckpoint string, body FineTuningCheckpointPermissionNewParams, opts ...option.RequestOption) (res *pagination.Page[FineTuningCheckpointPermissionNewResponse], err error) {
 	var raw *http.Response
 	var preClientOpts = []option.RequestOption{requestconfig.WithAdminAPIKeyAuthSecurity()}
@@ -70,20 +74,26 @@ func (r *FineTuningCheckpointPermissionService) New(ctx context.Context, fineTun
 	return res, nil
 }
 
-// This endpoint shuts down on December 15, 2026. See the
-// [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+// This operation shut down for self-serve fine-tuning on December 15, 2026.
+// Existing fine-tuned models can serve requests until their base model shuts down.
+// See the
+// [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
 //
 // **NOTE:** Calling this endpoint requires an
 // [admin API key](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/admin_api_keys).
 //
 // This enables organization owners to share fine-tuned models with other projects
 // in their organization.
+//
+// Deprecated: deprecated
 func (r *FineTuningCheckpointPermissionService) NewAutoPaging(ctx context.Context, fineTunedModelCheckpoint string, body FineTuningCheckpointPermissionNewParams, opts ...option.RequestOption) *pagination.PageAutoPager[FineTuningCheckpointPermissionNewResponse] {
 	return pagination.NewPageAutoPager(r.New(ctx, fineTunedModelCheckpoint, body, opts...))
 }
 
-// This endpoint shuts down on December 15, 2026. See the
-// [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+// This operation shut down for self-serve fine-tuning on December 15, 2026.
+// Existing fine-tuned models can serve requests until their base model shuts down.
+// See the
+// [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
 //
 // **NOTE:** This endpoint requires an
 // [admin API key](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/admin_api_keys).
@@ -105,14 +115,18 @@ func (r *FineTuningCheckpointPermissionService) Get(ctx context.Context, fineTun
 	return res, err
 }
 
-// This endpoint shuts down on December 15, 2026. See the
-// [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+// This operation shut down for self-serve fine-tuning on December 15, 2026.
+// Existing fine-tuned models can serve requests until their base model shuts down.
+// See the
+// [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
 //
 // **NOTE:** This endpoint requires an
 // [admin API key](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/admin_api_keys).
 //
 // Organization owners can use this endpoint to view all permissions for a
 // fine-tuned model checkpoint.
+//
+// Deprecated: deprecated
 func (r *FineTuningCheckpointPermissionService) List(ctx context.Context, fineTunedModelCheckpoint string, query FineTuningCheckpointPermissionListParams, opts ...option.RequestOption) (res *pagination.ConversationCursorPage[FineTuningCheckpointPermissionListResponse], err error) {
 	var raw *http.Response
 	var preClientOpts = []option.RequestOption{requestconfig.WithAdminAPIKeyAuthSecurity()}
@@ -135,26 +149,34 @@ func (r *FineTuningCheckpointPermissionService) List(ctx context.Context, fineTu
 	return res, nil
 }
 
-// This endpoint shuts down on December 15, 2026. See the
-// [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+// This operation shut down for self-serve fine-tuning on December 15, 2026.
+// Existing fine-tuned models can serve requests until their base model shuts down.
+// See the
+// [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
 //
 // **NOTE:** This endpoint requires an
 // [admin API key](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/admin_api_keys).
 //
 // Organization owners can use this endpoint to view all permissions for a
 // fine-tuned model checkpoint.
+//
+// Deprecated: deprecated
 func (r *FineTuningCheckpointPermissionService) ListAutoPaging(ctx context.Context, fineTunedModelCheckpoint string, query FineTuningCheckpointPermissionListParams, opts ...option.RequestOption) *pagination.ConversationCursorPageAutoPager[FineTuningCheckpointPermissionListResponse] {
 	return pagination.NewConversationCursorPageAutoPager(r.List(ctx, fineTunedModelCheckpoint, query, opts...))
 }
 
-// This endpoint shuts down on December 15, 2026. See the
-// [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+// This operation shut down for self-serve fine-tuning on December 15, 2026.
+// Existing fine-tuned models can serve requests until their base model shuts down.
+// See the
+// [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
 //
 // **NOTE:** This endpoint requires an
 // [admin API key](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/admin_api_keys).
 //
 // Organization owners can use this endpoint to delete a permission for a
 // fine-tuned model checkpoint.
+//
+// Deprecated: deprecated
 func (r *FineTuningCheckpointPermissionService) Delete(ctx context.Context, fineTunedModelCheckpoint string, permissionID string, opts ...option.RequestOption) (res *FineTuningCheckpointPermissionDeleteResponse, err error) {
 	var preClientOpts = []option.RequestOption{requestconfig.WithAdminAPIKeyAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)

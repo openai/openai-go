@@ -1995,9 +1995,9 @@ type EasyInputMessage struct {
 	// Any of "user", "assistant", "system", "developer".
 	Role EasyInputMessageRole `json:"role" api:"required"`
 	// Labels an `assistant` message as intermediate commentary (`commentary`) or the
-	// final answer (`final_answer`). For models like `gpt-5.3-codex` and beyond, when
-	// sending follow-up requests, preserve and resend phase on all assistant messages
-	// — dropping it can degrade performance. Not used for user messages.
+	// final answer (`final_answer`). When sending follow-up requests, preserve the
+	// phase of every assistant message that includes it. Dropping the phase can
+	// degrade performance. User messages do not use this field.
 	//
 	// Any of "commentary", "final_answer".
 	Phase EasyInputMessagePhase `json:"phase" api:"nullable"`
@@ -2080,9 +2080,9 @@ const (
 )
 
 // Labels an `assistant` message as intermediate commentary (`commentary`) or the
-// final answer (`final_answer`). For models like `gpt-5.3-codex` and beyond, when
-// sending follow-up requests, preserve and resend phase on all assistant messages
-// — dropping it can degrade performance. Not used for user messages.
+// final answer (`final_answer`). When sending follow-up requests, preserve the
+// phase of every assistant message that includes it. Dropping the phase can
+// degrade performance. User messages do not use this field.
 type EasyInputMessagePhase string
 
 const (
@@ -2114,9 +2114,9 @@ type EasyInputMessageParam struct {
 	// Any of "user", "assistant", "system", "developer".
 	Role EasyInputMessageRole `json:"role,omitzero" api:"required"`
 	// Labels an `assistant` message as intermediate commentary (`commentary`) or the
-	// final answer (`final_answer`). For models like `gpt-5.3-codex` and beyond, when
-	// sending follow-up requests, preserve and resend phase on all assistant messages
-	// — dropping it can degrade performance. Not used for user messages.
+	// final answer (`final_answer`). When sending follow-up requests, preserve the
+	// phase of every assistant message that includes it. Dropping the phase can
+	// degrade performance. User messages do not use this field.
 	//
 	// Any of "commentary", "final_answer".
 	Phase EasyInputMessagePhase `json:"phase,omitzero"`
@@ -3674,12 +3674,9 @@ type Response struct {
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
 	//
-	// The Daybreak Blue and Daybreak Red latest aliases are deprecated. For
-	// organizations with an approved exception, retirement is scheduled for
-	// 2026-12-14. Use a supported explicit model ID available to your project. For
-	// response creation requests, choose an access_programs.cyber value compatible
-	// with the model and your approved access. See
-	// https://developers.openai.com/api/docs/guides/daybreak.
+	// For [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an
+	// explicit model ID approved for your project. Set `access_programs.cyber` to
+	// match your approved access.
 	Model shared.ResponsesModel `json:"model" api:"required"`
 	// The object type of this resource - always set to `response`.
 	Object constant.Response `json:"object" default:"response"`
@@ -3824,9 +3821,10 @@ type Response struct {
 	//     `service_tier=priority` regardless of if you specify `service_tier=fast` or
 	//     `priority` in your request.
 	//   - If set to 'ultrafast', then the request will be processed with the
-	//     access-controlled Ultrafast Processing service tier. This tier is currently
-	//     available for `gpt-5.6-sol`; a response served through it will show
-	//     `service_tier=ultrafast`.
+	//     access-controlled Ultrafast Processing service tier. Check
+	//     [Ultrafast mode](https://developers.openai.com/api/docs/guides/ultrafast-mode)
+	//     for eligible models and access requirements. A response served through this
+	//     tier shows `service_tier=ultrafast`.
 	//   - When not set, the default behavior is 'auto'.
 	//
 	// When the `service_tier` parameter is set, the response body will include the
@@ -4727,9 +4725,10 @@ const (
 //     `service_tier=priority` regardless of if you specify `service_tier=fast` or
 //     `priority` in your request.
 //   - If set to 'ultrafast', then the request will be processed with the
-//     access-controlled Ultrafast Processing service tier. This tier is currently
-//     available for `gpt-5.6-sol`; a response served through it will show
-//     `service_tier=ultrafast`.
+//     access-controlled Ultrafast Processing service tier. Check
+//     [Ultrafast mode](https://developers.openai.com/api/docs/guides/ultrafast-mode)
+//     for eligible models and access requirements. A response served through this
+//     tier shows `service_tier=ultrafast`.
 //   - When not set, the default behavior is 'auto'.
 //
 // When the `service_tier` parameter is set, the response body will include the
@@ -23390,9 +23389,9 @@ type ResponseOutputMessage struct {
 	// The type of the output message. Always `message`.
 	Type constant.Message `json:"type" default:"message"`
 	// Labels an `assistant` message as intermediate commentary (`commentary`) or the
-	// final answer (`final_answer`). For models like `gpt-5.3-codex` and beyond, when
-	// sending follow-up requests, preserve and resend phase on all assistant messages
-	// — dropping it can degrade performance. Not used for user messages.
+	// final answer (`final_answer`). When sending follow-up requests, preserve the
+	// phase of every assistant message that includes it. Dropping the phase can
+	// degrade performance. User messages do not use this field.
 	//
 	// Any of "commentary", "final_answer".
 	Phase ResponseOutputMessagePhase `json:"phase" api:"nullable"`
@@ -23508,9 +23507,9 @@ const (
 )
 
 // Labels an `assistant` message as intermediate commentary (`commentary`) or the
-// final answer (`final_answer`). For models like `gpt-5.3-codex` and beyond, when
-// sending follow-up requests, preserve and resend phase on all assistant messages
-// — dropping it can degrade performance. Not used for user messages.
+// final answer (`final_answer`). When sending follow-up requests, preserve the
+// phase of every assistant message that includes it. Dropping the phase can
+// degrade performance. User messages do not use this field.
 type ResponseOutputMessagePhase string
 
 const (
@@ -23532,9 +23531,9 @@ type ResponseOutputMessageParam struct {
 	// Any of "in_progress", "completed", "incomplete".
 	Status ResponseOutputMessageStatus `json:"status,omitzero" api:"required"`
 	// Labels an `assistant` message as intermediate commentary (`commentary`) or the
-	// final answer (`final_answer`). For models like `gpt-5.3-codex` and beyond, when
-	// sending follow-up requests, preserve and resend phase on all assistant messages
-	// — dropping it can degrade performance. Not used for user messages.
+	// final answer (`final_answer`). When sending follow-up requests, preserve the
+	// phase of every assistant message that includes it. Dropping the phase can
+	// degrade performance. User messages do not use this field.
 	//
 	// Any of "commentary", "final_answer".
 	Phase ResponseOutputMessagePhase `json:"phase,omitzero"`
@@ -28516,8 +28515,6 @@ type ResponseTextConfig struct {
 	//
 	// The default format is `{ "type": "text" }` with no additional options.
 	//
-	// **Not recommended for gpt-4o and newer models:**
-	//
 	// Setting to `{ "type": "json_object" }` enables the older JSON mode, which
 	// ensures the message the model generates is valid JSON. Using `json_schema` is
 	// preferred for models that support it.
@@ -28585,8 +28582,6 @@ type ResponseTextConfigParam struct {
 	// [Structured Outputs guide](https://developers.openai.com/api/docs/guides/structured-outputs).
 	//
 	// The default format is `{ "type": "text" }` with no additional options.
-	//
-	// **Not recommended for gpt-4o and newer models:**
 	//
 	// Setting to `{ "type": "json_object" }` enables the older JSON mode, which
 	// ensures the message the model generates is valid JSON. Using `json_schema` is
@@ -29841,25 +29836,16 @@ type ResponseToolSearchOutputItemParamToolImageGeneration struct {
 	// Duration of each GIF frame in milliseconds, rounded to 10 ms. Requires
 	// `output_format` to be `gif`. Default: 200.
 	FrameDurationMs int64 `json:"frame_duration_ms"`
-	// Control how much effort the model will exert to match the style and features,
-	// especially facial features, of input images. Supports `high` and `low` on
-	// `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For `gpt-image-2`, omit
-	// this parameter. Defaults to `low` on supported models.
+	// Legacy control for matching the style and features of input images. Omit this
+	// parameter for GPT Image 2 and later.
 	//
 	// Any of "high", "low".
 	InputFidelity string `json:"input_fidelity" api:"nullable"`
 	// Optional mask for inpainting. Contains `image_url` (string, optional) and
 	// `file_id` (string, optional).
 	InputImageMask ResponseToolSearchOutputItemParamToolImageGenerationInputImageMaskResp `json:"input_image_mask"`
-	// The image generation model to use. One of `gpt-image-1-mini`, `gpt-image-1.5`,
-	// `gpt-image-2`, `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-	// `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`,
-	// `gpt-image-2.5-flare-2026-09-08`, `gpt-image-2.6-sunburst`,
-	// `gpt-image-2.6-flare`, or `chatgpt-image-latest`. Default:
-	// `gpt-image-2.6-sunburst`.
-	//
-	// `gpt-image-1` was shut down on October 23, 2026. Use `gpt-image-2.5-sunburst` or
-	// `gpt-image-2.5-flare` instead.
+	// Use `gpt-image-2.6-flare` for quick iterations or `gpt-image-2.6-sunburst` for
+	// fine detail. The default is `gpt-image-2.6-sunburst`.
 	Model string `json:"model"`
 	// Moderation level for the generated image. Default: `auto`.
 	//
@@ -29879,23 +29865,18 @@ type ResponseToolSearchOutputItemParamToolImageGeneration struct {
 	// Number of partial images to generate in streaming mode, from 0 (default value)
 	// to 3.
 	PartialImages int64 `json:"partial_images"`
-	// The quality of the generated image. The GPT image models support `low`,
-	// `medium`, and `high`. `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`,
-	// including their `2026-09-08` snapshots, also support `xhigh` and `max`. Default:
-	// `auto`.
+	// Output quality defaults to `auto`. Choose `low`, `medium`, or `high`. GPT Image
+	// 2.6 and 2.5 Sunburst and Flare also support `xhigh` and `max`.
 	//
 	// Any of "low", "medium", "high", "xhigh", "max", "auto".
 	Quality string `json:"quality"`
-	// The size of the generated images. For `gpt-image-2`, `gpt-image-2-2026-04-21`,
-	// `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-	// `gpt-image-2.5-flare`, and `gpt-image-2.5-flare-2026-09-08`, arbitrary
-	// resolutions are supported as `WIDTHxHEIGHT` strings, for example `1536x864`.
-	// Width and height must both be divisible by 16 and the requested aspect ratio
-	// must be between 1:3 and 3:1. Resolutions above `2560x1440` are experimental, and
-	// the maximum supported resolution is `3840x2160`. The requested size must also
-	// satisfy the model's current pixel and edge limits. The standard sizes
-	// `1024x1024`, `1536x1024`, and `1024x1536` are supported by the GPT image models;
-	// `auto` is supported for models that allow automatic sizing.
+	// Use `auto` (default) or a standard size such as `1024x1024`, `1536x1024` or
+	// `1024x1536`. Sunburst and Flare also support custom `WIDTHxHEIGHT` sizes such as
+	// `1536x864`. The deprecated `gpt-image-2` and `gpt-image-2-2026-04-21` models
+	// support custom sizes until their scheduled shutdown on February 10, 2027. Both
+	// edges must be multiples of 16 and at most 3840 pixels. The aspect ratio must be
+	// between 1:3 and 3:1, with 655,360 to 8,294,400 pixels in total. For GPT Image
+	// 2.5, resolutions above `2560x1440` are experimental.
 	Size string `json:"size"`
 	// SVG author model settings. Requires `output_format` to be `svg`. When SVG model
 	// selection is enabled, omitting this object uses the outer response model.
@@ -31206,10 +31187,8 @@ type ResponseToolSearchOutputItemParamToolImageGenerationParam struct {
 	// Number of partial images to generate in streaming mode, from 0 (default value)
 	// to 3.
 	PartialImages param.Opt[int64] `json:"partial_images,omitzero"`
-	// Control how much effort the model will exert to match the style and features,
-	// especially facial features, of input images. Supports `high` and `low` on
-	// `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For `gpt-image-2`, omit
-	// this parameter. Defaults to `low` on supported models.
+	// Legacy control for matching the style and features of input images. Omit this
+	// parameter for GPT Image 2 and later.
 	//
 	// Any of "high", "low".
 	InputFidelity string `json:"input_fidelity,omitzero"`
@@ -31240,15 +31219,8 @@ type ResponseToolSearchOutputItemParamToolImageGenerationParam struct {
 	// Optional mask for inpainting. Contains `image_url` (string, optional) and
 	// `file_id` (string, optional).
 	InputImageMask ResponseToolSearchOutputItemParamToolImageGenerationInputImageMask `json:"input_image_mask,omitzero"`
-	// The image generation model to use. One of `gpt-image-1-mini`, `gpt-image-1.5`,
-	// `gpt-image-2`, `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-	// `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`,
-	// `gpt-image-2.5-flare-2026-09-08`, `gpt-image-2.6-sunburst`,
-	// `gpt-image-2.6-flare`, or `chatgpt-image-latest`. Default:
-	// `gpt-image-2.6-sunburst`.
-	//
-	// `gpt-image-1` was shut down on October 23, 2026. Use `gpt-image-2.5-sunburst` or
-	// `gpt-image-2.5-flare` instead.
+	// Use `gpt-image-2.6-flare` for quick iterations or `gpt-image-2.6-sunburst` for
+	// fine detail. The default is `gpt-image-2.6-sunburst`.
 	Model string `json:"model,omitzero"`
 	// Moderation level for the generated image. Default: `auto`.
 	//
@@ -31263,23 +31235,18 @@ type ResponseToolSearchOutputItemParamToolImageGenerationParam struct {
 	//
 	// Any of "png", "webp", "jpeg", "gif", "svg".
 	OutputFormat string `json:"output_format,omitzero"`
-	// The quality of the generated image. The GPT image models support `low`,
-	// `medium`, and `high`. `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`,
-	// including their `2026-09-08` snapshots, also support `xhigh` and `max`. Default:
-	// `auto`.
+	// Output quality defaults to `auto`. Choose `low`, `medium`, or `high`. GPT Image
+	// 2.6 and 2.5 Sunburst and Flare also support `xhigh` and `max`.
 	//
 	// Any of "low", "medium", "high", "xhigh", "max", "auto".
 	Quality string `json:"quality,omitzero"`
-	// The size of the generated images. For `gpt-image-2`, `gpt-image-2-2026-04-21`,
-	// `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-	// `gpt-image-2.5-flare`, and `gpt-image-2.5-flare-2026-09-08`, arbitrary
-	// resolutions are supported as `WIDTHxHEIGHT` strings, for example `1536x864`.
-	// Width and height must both be divisible by 16 and the requested aspect ratio
-	// must be between 1:3 and 3:1. Resolutions above `2560x1440` are experimental, and
-	// the maximum supported resolution is `3840x2160`. The requested size must also
-	// satisfy the model's current pixel and edge limits. The standard sizes
-	// `1024x1024`, `1536x1024`, and `1024x1536` are supported by the GPT image models;
-	// `auto` is supported for models that allow automatic sizing.
+	// Use `auto` (default) or a standard size such as `1024x1024`, `1536x1024` or
+	// `1024x1536`. Sunburst and Flare also support custom `WIDTHxHEIGHT` sizes such as
+	// `1536x864`. The deprecated `gpt-image-2` and `gpt-image-2-2026-04-21` models
+	// support custom sizes until their scheduled shutdown on February 10, 2027. Both
+	// edges must be multiples of 16 and at most 3840 pixels. The aspect ratio must be
+	// between 1:3 and 3:1, with 655,360 to 8,294,400 pixels in total. For GPT Image
+	// 2.5, resolutions above `2560x1440` are experimental.
 	Size string `json:"size,omitzero"`
 	// SVG author model settings. Requires `output_format` to be `svg`. When SVG model
 	// selection is enabled, omitting this object uses the outer response model.
@@ -33856,9 +33823,10 @@ type ResponsesClientEventResponseCreateParam struct {
 	//     `service_tier=priority` regardless of if you specify `service_tier=fast` or
 	//     `priority` in your request.
 	//   - If set to 'ultrafast', then the request will be processed with the
-	//     access-controlled Ultrafast Processing service tier. This tier is currently
-	//     available for `gpt-5.6-sol`; a response served through it will show
-	//     `service_tier=ultrafast`.
+	//     access-controlled Ultrafast Processing service tier. Check
+	//     [Ultrafast mode](https://developers.openai.com/api/docs/guides/ultrafast-mode)
+	//     for eligible models and access requirements. A response served through this
+	//     tier shows `service_tier=ultrafast`.
 	//   - When not set, the default behavior is 'auto'.
 	//
 	// When the `service_tier` parameter is set, the response body will include the
@@ -33903,12 +33871,9 @@ type ResponsesClientEventResponseCreateParam struct {
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
 	//
-	// The Daybreak Blue and Daybreak Red latest aliases are deprecated. For
-	// organizations with an approved exception, retirement is scheduled for
-	// 2026-12-14. Use a supported explicit model ID available to your project. For
-	// response creation requests, choose an access_programs.cyber value compatible
-	// with the model and your approved access. See
-	// https://developers.openai.com/api/docs/guides/daybreak.
+	// For [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an
+	// explicit model ID approved for your project. Set `access_programs.cyber` to
+	// match your approved access.
 	Model shared.ResponsesModel `json:"model,omitzero"`
 	// Options for prompt caching. Supported for `gpt-5.6` and later models. By
 	// default, OpenAI automatically chooses one implicit cache breakpoint. You can add
@@ -38487,25 +38452,16 @@ type ToolImageGeneration struct {
 	// Duration of each GIF frame in milliseconds, rounded to 10 ms. Requires
 	// `output_format` to be `gif`. Default: 200.
 	FrameDurationMs int64 `json:"frame_duration_ms"`
-	// Control how much effort the model will exert to match the style and features,
-	// especially facial features, of input images. Supports `high` and `low` on
-	// `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For `gpt-image-2`, omit
-	// this parameter. Defaults to `low` on supported models.
+	// Legacy control for matching the style and features of input images. Omit this
+	// parameter for GPT Image 2 and later.
 	//
 	// Any of "high", "low".
 	InputFidelity string `json:"input_fidelity" api:"nullable"`
 	// Optional mask for inpainting. Contains `image_url` (string, optional) and
 	// `file_id` (string, optional).
 	InputImageMask ToolImageGenerationInputImageMask `json:"input_image_mask"`
-	// The image generation model to use. One of `gpt-image-1-mini`, `gpt-image-1.5`,
-	// `gpt-image-2`, `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-	// `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`,
-	// `gpt-image-2.5-flare-2026-09-08`, `gpt-image-2.6-sunburst`,
-	// `gpt-image-2.6-flare`, or `chatgpt-image-latest`. Default:
-	// `gpt-image-2.6-sunburst`.
-	//
-	// `gpt-image-1` was shut down on October 23, 2026. Use `gpt-image-2.5-sunburst` or
-	// `gpt-image-2.5-flare` instead.
+	// Use `gpt-image-2.6-flare` for quick iterations or `gpt-image-2.6-sunburst` for
+	// fine detail. The default is `gpt-image-2.6-sunburst`.
 	Model string `json:"model"`
 	// Moderation level for the generated image. Default: `auto`.
 	//
@@ -38525,23 +38481,18 @@ type ToolImageGeneration struct {
 	// Number of partial images to generate in streaming mode, from 0 (default value)
 	// to 3.
 	PartialImages int64 `json:"partial_images"`
-	// The quality of the generated image. The GPT image models support `low`,
-	// `medium`, and `high`. `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`,
-	// including their `2026-09-08` snapshots, also support `xhigh` and `max`. Default:
-	// `auto`.
+	// Output quality defaults to `auto`. Choose `low`, `medium`, or `high`. GPT Image
+	// 2.6 and 2.5 Sunburst and Flare also support `xhigh` and `max`.
 	//
 	// Any of "low", "medium", "high", "xhigh", "max", "auto".
 	Quality string `json:"quality"`
-	// The size of the generated images. For `gpt-image-2`, `gpt-image-2-2026-04-21`,
-	// `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-	// `gpt-image-2.5-flare`, and `gpt-image-2.5-flare-2026-09-08`, arbitrary
-	// resolutions are supported as `WIDTHxHEIGHT` strings, for example `1536x864`.
-	// Width and height must both be divisible by 16 and the requested aspect ratio
-	// must be between 1:3 and 3:1. Resolutions above `2560x1440` are experimental, and
-	// the maximum supported resolution is `3840x2160`. The requested size must also
-	// satisfy the model's current pixel and edge limits. The standard sizes
-	// `1024x1024`, `1536x1024`, and `1024x1536` are supported by the GPT image models;
-	// `auto` is supported for models that allow automatic sizing.
+	// Use `auto` (default) or a standard size such as `1024x1024`, `1536x1024` or
+	// `1024x1536`. Sunburst and Flare also support custom `WIDTHxHEIGHT` sizes such as
+	// `1536x864`. The deprecated `gpt-image-2` and `gpt-image-2-2026-04-21` models
+	// support custom sizes until their scheduled shutdown on February 10, 2027. Both
+	// edges must be multiples of 16 and at most 3840 pixels. The aspect ratio must be
+	// between 1:3 and 3:1, with 655,360 to 8,294,400 pixels in total. For GPT Image
+	// 2.5, resolutions above `2560x1440` are experimental.
 	Size string `json:"size"`
 	// SVG author model settings. Requires `output_format` to be `svg`. When SVG model
 	// selection is enabled, omitting this object uses the outer response model.
@@ -39798,10 +39749,8 @@ type ToolImageGenerationParam struct {
 	// Number of partial images to generate in streaming mode, from 0 (default value)
 	// to 3.
 	PartialImages param.Opt[int64] `json:"partial_images,omitzero"`
-	// Control how much effort the model will exert to match the style and features,
-	// especially facial features, of input images. Supports `high` and `low` on
-	// `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For `gpt-image-2`, omit
-	// this parameter. Defaults to `low` on supported models.
+	// Legacy control for matching the style and features of input images. Omit this
+	// parameter for GPT Image 2 and later.
 	//
 	// Any of "high", "low".
 	InputFidelity string `json:"input_fidelity,omitzero"`
@@ -39832,15 +39781,8 @@ type ToolImageGenerationParam struct {
 	// Optional mask for inpainting. Contains `image_url` (string, optional) and
 	// `file_id` (string, optional).
 	InputImageMask ToolImageGenerationInputImageMaskParam `json:"input_image_mask,omitzero"`
-	// The image generation model to use. One of `gpt-image-1-mini`, `gpt-image-1.5`,
-	// `gpt-image-2`, `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-	// `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`,
-	// `gpt-image-2.5-flare-2026-09-08`, `gpt-image-2.6-sunburst`,
-	// `gpt-image-2.6-flare`, or `chatgpt-image-latest`. Default:
-	// `gpt-image-2.6-sunburst`.
-	//
-	// `gpt-image-1` was shut down on October 23, 2026. Use `gpt-image-2.5-sunburst` or
-	// `gpt-image-2.5-flare` instead.
+	// Use `gpt-image-2.6-flare` for quick iterations or `gpt-image-2.6-sunburst` for
+	// fine detail. The default is `gpt-image-2.6-sunburst`.
 	Model string `json:"model,omitzero"`
 	// Moderation level for the generated image. Default: `auto`.
 	//
@@ -39855,23 +39797,18 @@ type ToolImageGenerationParam struct {
 	//
 	// Any of "png", "webp", "jpeg", "gif", "svg".
 	OutputFormat string `json:"output_format,omitzero"`
-	// The quality of the generated image. The GPT image models support `low`,
-	// `medium`, and `high`. `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`,
-	// including their `2026-09-08` snapshots, also support `xhigh` and `max`. Default:
-	// `auto`.
+	// Output quality defaults to `auto`. Choose `low`, `medium`, or `high`. GPT Image
+	// 2.6 and 2.5 Sunburst and Flare also support `xhigh` and `max`.
 	//
 	// Any of "low", "medium", "high", "xhigh", "max", "auto".
 	Quality string `json:"quality,omitzero"`
-	// The size of the generated images. For `gpt-image-2`, `gpt-image-2-2026-04-21`,
-	// `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-	// `gpt-image-2.5-flare`, and `gpt-image-2.5-flare-2026-09-08`, arbitrary
-	// resolutions are supported as `WIDTHxHEIGHT` strings, for example `1536x864`.
-	// Width and height must both be divisible by 16 and the requested aspect ratio
-	// must be between 1:3 and 3:1. Resolutions above `2560x1440` are experimental, and
-	// the maximum supported resolution is `3840x2160`. The requested size must also
-	// satisfy the model's current pixel and edge limits. The standard sizes
-	// `1024x1024`, `1536x1024`, and `1024x1536` are supported by the GPT image models;
-	// `auto` is supported for models that allow automatic sizing.
+	// Use `auto` (default) or a standard size such as `1024x1024`, `1536x1024` or
+	// `1024x1536`. Sunburst and Flare also support custom `WIDTHxHEIGHT` sizes such as
+	// `1536x864`. The deprecated `gpt-image-2` and `gpt-image-2-2026-04-21` models
+	// support custom sizes until their scheduled shutdown on February 10, 2027. Both
+	// edges must be multiples of 16 and at most 3840 pixels. The aspect ratio must be
+	// between 1:3 and 3:1, with 655,360 to 8,294,400 pixels in total. For GPT Image
+	// 2.5, resolutions above `2560x1440` are experimental.
 	Size string `json:"size,omitzero"`
 	// SVG author model settings. Requires `output_format` to be `svg`. When SVG model
 	// selection is enabled, omitting this object uses the outer response model.
@@ -41426,9 +41363,10 @@ type ResponseNewParams struct {
 	//     `service_tier=priority` regardless of if you specify `service_tier=fast` or
 	//     `priority` in your request.
 	//   - If set to 'ultrafast', then the request will be processed with the
-	//     access-controlled Ultrafast Processing service tier. This tier is currently
-	//     available for `gpt-5.6-sol`; a response served through it will show
-	//     `service_tier=ultrafast`.
+	//     access-controlled Ultrafast Processing service tier. Check
+	//     [Ultrafast mode](https://developers.openai.com/api/docs/guides/ultrafast-mode)
+	//     for eligible models and access requirements. A response served through this
+	//     tier shows `service_tier=ultrafast`.
 	//   - When not set, the default behavior is 'auto'.
 	//
 	// When the `service_tier` parameter is set, the response body will include the
@@ -41476,12 +41414,9 @@ type ResponseNewParams struct {
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
 	//
-	// The Daybreak Blue and Daybreak Red latest aliases are deprecated. For
-	// organizations with an approved exception, retirement is scheduled for
-	// 2026-12-14. Use a supported explicit model ID available to your project. For
-	// response creation requests, choose an access_programs.cyber value compatible
-	// with the model and your approved access. See
-	// https://developers.openai.com/api/docs/guides/daybreak.
+	// For [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an
+	// explicit model ID approved for your project. Set `access_programs.cyber` to
+	// match your approved access.
 	Model shared.ResponsesModel `json:"model,omitzero"`
 	// Options for prompt caching. Supported for `gpt-5.6` and later models. By
 	// default, OpenAI automatically chooses one implicit cache breakpoint. You can add
@@ -41852,9 +41787,10 @@ const (
 //     `service_tier=priority` regardless of if you specify `service_tier=fast` or
 //     `priority` in your request.
 //   - If set to 'ultrafast', then the request will be processed with the
-//     access-controlled Ultrafast Processing service tier. This tier is currently
-//     available for `gpt-5.6-sol`; a response served through it will show
-//     `service_tier=ultrafast`.
+//     access-controlled Ultrafast Processing service tier. Check
+//     [Ultrafast mode](https://developers.openai.com/api/docs/guides/ultrafast-mode)
+//     for eligible models and access requirements. A response served through this
+//     tier shows `service_tier=ultrafast`.
 //   - When not set, the default behavior is 'auto'.
 //
 // When the `service_tier` parameter is set, the response body will include the
@@ -42067,12 +42003,8 @@ type ResponseCompactParams struct {
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
 	//
-	// The Daybreak Blue and Daybreak Red latest aliases are deprecated. For
-	// organizations with an approved exception, retirement is scheduled for
-	// 2026-12-14. Use a supported explicit model ID available to your project. For
-	// response creation requests, choose an access_programs.cyber value compatible
-	// with the model and your approved access. See
-	// https://developers.openai.com/api/docs/guides/daybreak.
+	// For [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an
+	// explicit model ID approved for your project.
 	Model ResponseCompactParamsModel `json:"model,omitzero" api:"required"`
 	// A system (or developer) message inserted into the model's context. When used
 	// along with `previous_response_id`, the instructions from a previous response
@@ -42152,12 +42084,8 @@ func (r *ResponseCompactParams) UnmarshalJSON(data []byte) error {
 // [model guide](https://developers.openai.com/api/docs/models) to browse and
 // compare available models.
 //
-// The Daybreak Blue and Daybreak Red latest aliases are deprecated. For
-// organizations with an approved exception, retirement is scheduled for
-// 2026-12-14. Use a supported explicit model ID available to your project. For
-// response creation requests, choose an access_programs.cyber value compatible
-// with the model and your approved access. See
-// https://developers.openai.com/api/docs/guides/daybreak.
+// For [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an
+// explicit model ID approved for your project.
 type ResponseCompactParamsModel string
 
 const (
@@ -42529,18 +42457,16 @@ const (
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
 	// replacements.
 	ResponseCompactParamsModelGPT5_1CodexMax ResponseCompactParamsModel = "gpt-5.1-codex-max"
-	// Deprecated: The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are
-	// deprecated. For organizations with an approved exception, retirement is
-	// scheduled for 2026-12-14. Use a supported explicit model ID available to your
-	// project. For response creation requests, choose an access_programs.cyber value
-	// compatible with the model and your approved access. See
+	// Deprecated: This alias retired on December 14, 2026 for organizations with an
+	// approved exception. Use an explicit model ID approved for your project. For
+	// response creation requests, choose an `access_programs.cyber` value compatible
+	// with the model and your access. See
 	// https://developers.openai.com/api/docs/guides/daybreak.
 	ResponseCompactParamsModelGPTDaybreakBlueLatest ResponseCompactParamsModel = "gpt-daybreak-blue-latest"
-	// Deprecated: The gpt-daybreak-blue-latest and gpt-daybreak-red-latest aliases are
-	// deprecated. For organizations with an approved exception, retirement is
-	// scheduled for 2026-12-14. Use a supported explicit model ID available to your
-	// project. For response creation requests, choose an access_programs.cyber value
-	// compatible with the model and your approved access. See
+	// Deprecated: This alias retired on December 14, 2026 for organizations with an
+	// approved exception. Use an explicit model ID approved for your project. For
+	// response creation requests, choose an `access_programs.cyber` value compatible
+	// with the model and your access. See
 	// https://developers.openai.com/api/docs/guides/daybreak.
 	ResponseCompactParamsModelGPTDaybreakRedLatest  ResponseCompactParamsModel = "gpt-daybreak-red-latest"
 	ResponseCompactParamsModelGPT5_6Cyber           ResponseCompactParamsModel = "gpt-5.6-cyber"

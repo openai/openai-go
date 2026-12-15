@@ -36,7 +36,7 @@ func TestCallNewWithOptionalParams(t *testing.T) {
 		option.WithAdminAPIKey("My Admin API Key"),
 	)
 	resp, err := client.Realtime.Calls.New(context.TODO(), realtime.CallNewParams{
-		Sdp: "sdp",
+		Sdp: "<SDP offer from RTCPeerConnection.createOffer()>",
 		Session: realtime.RealtimeSessionCreateRequestParam{
 			Audio: realtime.RealtimeAudioConfigParam{
 				Input: realtime.RealtimeAudioConfigInputParam{
@@ -55,7 +55,7 @@ func TestCallNewWithOptionalParams(t *testing.T) {
 						Keywords:  []string{"string"},
 						Language:  openai.String("language"),
 						Languages: []string{"string"},
-						Model:     realtime.AudioTranscriptionModel("whisper-1"),
+						Model:     realtime.AudioTranscriptionModelGPTLiveTranscribe,
 						Prompt:    openai.String("prompt"),
 					},
 					TurnDetection: realtime.RealtimeAudioInputTurnDetectionUnionParam{
@@ -82,7 +82,7 @@ func TestCallNewWithOptionalParams(t *testing.T) {
 					},
 				},
 			},
-			Include:      []string{"item.input_audio_transcription.logprobs"},
+			Include:      []string{},
 			Instructions: openai.String("instructions"),
 			MaxOutputTokens: realtime.RealtimeSessionCreateRequestMaxOutputTokensUnionParam{
 				OfInf: constant.ValueOf[constant.Inf](),
@@ -183,7 +183,7 @@ func TestCallAcceptWithOptionalParams(t *testing.T) {
 							Keywords:  []string{"string"},
 							Language:  openai.String("language"),
 							Languages: []string{"string"},
-							Model:     realtime.AudioTranscriptionModel("whisper-1"),
+							Model:     realtime.AudioTranscriptionModelGPTLiveTranscribe,
 							Prompt:    openai.String("prompt"),
 						},
 						TurnDetection: realtime.RealtimeAudioInputTurnDetectionUnionParam{
@@ -210,7 +210,7 @@ func TestCallAcceptWithOptionalParams(t *testing.T) {
 						},
 					},
 				},
-				Include:      []string{"item.input_audio_transcription.logprobs"},
+				Include:      []string{},
 				Instructions: openai.String("instructions"),
 				MaxOutputTokens: realtime.RealtimeSessionCreateRequestMaxOutputTokensUnionParam{
 					OfInf: constant.ValueOf[constant.Inf](),

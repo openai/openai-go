@@ -31,7 +31,7 @@ func TestImageNewVariationWithOptionalParams(t *testing.T) {
 	)
 	_, err := client.Images.NewVariation(context.TODO(), openai.ImageNewVariationParams{
 		Image:          io.Reader(bytes.NewBuffer([]byte("Example data"))),
-		Model:          openai.ImageModelGPTImage1_5,
+		Model:          openai.ImageModel("gpt-image-1.5"),
 		N:              openai.Int(1),
 		ResponseFormat: openai.ImageNewVariationParamsResponseFormatURL,
 		Size:           openai.ImageNewVariationParamsSize1024x1024,

@@ -54,7 +54,7 @@ func TestClientSecretNewWithOptionalParams(t *testing.T) {
 							Keywords:  []string{"string"},
 							Language:  openai.String("language"),
 							Languages: []string{"string"},
-							Model:     realtime.AudioTranscriptionModel("whisper-1"),
+							Model:     realtime.AudioTranscriptionModelGPTLiveTranscribe,
 							Prompt:    openai.String("prompt"),
 						},
 						TurnDetection: realtime.RealtimeAudioInputTurnDetectionUnionParam{
@@ -81,7 +81,7 @@ func TestClientSecretNewWithOptionalParams(t *testing.T) {
 						},
 					},
 				},
-				Include:      []string{"item.input_audio_transcription.logprobs"},
+				Include:      []string{},
 				Instructions: openai.String("instructions"),
 				MaxOutputTokens: realtime.RealtimeSessionCreateRequestMaxOutputTokensUnionParam{
 					OfInf: constant.ValueOf[constant.Inf](),

@@ -236,9 +236,8 @@ type Message struct {
 	// The type of the message. Always set to `message`.
 	Type constant.Message `json:"type" default:"message"`
 	// Labels an `assistant` message as intermediate commentary (`commentary`) or the
-	// final answer (`final_answer`). For models like `gpt-5.3-codex` and beyond, when
-	// sending follow-up requests, preserve and resend phase on all assistant messages
-	// — dropping it can degrade performance. Not used for user messages.
+	// final answer (`final_answer`). When sending follow-up requests, preserve the
+	// phase of each assistant message that includes one. Omit it for user messages.
 	//
 	// Any of "commentary", "final_answer".
 	Phase MessagePhase `json:"phase" api:"nullable"`
@@ -482,9 +481,8 @@ const (
 )
 
 // Labels an `assistant` message as intermediate commentary (`commentary`) or the
-// final answer (`final_answer`). For models like `gpt-5.3-codex` and beyond, when
-// sending follow-up requests, preserve and resend phase on all assistant messages
-// — dropping it can degrade performance. Not used for user messages.
+// final answer (`final_answer`). When sending follow-up requests, preserve the
+// phase of each assistant message that includes one. Omit it for user messages.
 type MessagePhase string
 
 const (
