@@ -36,6 +36,9 @@ func NewFineTuningAlphaGraderService(opts ...option.RequestOption) (r FineTuning
 	return
 }
 
+// This endpoint shuts down on December 15, 2026. See the
+// [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+//
 // Run a grader.
 func (r *FineTuningAlphaGraderService) Run(ctx context.Context, body FineTuningAlphaGraderRunParams, opts ...option.RequestOption) (res *FineTuningAlphaGraderRunResponse, err error) {
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
@@ -45,6 +48,9 @@ func (r *FineTuningAlphaGraderService) Run(ctx context.Context, body FineTuningA
 	return res, err
 }
 
+// This endpoint shuts down on December 15, 2026. See the
+// [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+//
 // Validate a grader.
 func (r *FineTuningAlphaGraderService) Validate(ctx context.Context, body FineTuningAlphaGraderValidateParams, opts ...option.RequestOption) (res *FineTuningAlphaGraderValidateResponse, err error) {
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
