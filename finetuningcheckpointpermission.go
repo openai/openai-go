@@ -40,6 +40,9 @@ func NewFineTuningCheckpointPermissionService(opts ...option.RequestOption) (r F
 	return
 }
 
+// This endpoint shuts down on December 15, 2026. See the
+// [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+//
 // **NOTE:** Calling this endpoint requires an
 // [admin API key](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/admin_api_keys).
 //
@@ -67,6 +70,9 @@ func (r *FineTuningCheckpointPermissionService) New(ctx context.Context, fineTun
 	return res, nil
 }
 
+// This endpoint shuts down on December 15, 2026. See the
+// [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+//
 // **NOTE:** Calling this endpoint requires an
 // [admin API key](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/admin_api_keys).
 //
@@ -76,6 +82,9 @@ func (r *FineTuningCheckpointPermissionService) NewAutoPaging(ctx context.Contex
 	return pagination.NewPageAutoPager(r.New(ctx, fineTunedModelCheckpoint, body, opts...))
 }
 
+// This endpoint shuts down on December 15, 2026. See the
+// [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+//
 // **NOTE:** This endpoint requires an
 // [admin API key](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/admin_api_keys).
 //
@@ -96,6 +105,9 @@ func (r *FineTuningCheckpointPermissionService) Get(ctx context.Context, fineTun
 	return res, err
 }
 
+// This endpoint shuts down on December 15, 2026. See the
+// [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+//
 // **NOTE:** This endpoint requires an
 // [admin API key](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/admin_api_keys).
 //
@@ -123,6 +135,9 @@ func (r *FineTuningCheckpointPermissionService) List(ctx context.Context, fineTu
 	return res, nil
 }
 
+// This endpoint shuts down on December 15, 2026. See the
+// [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+//
 // **NOTE:** This endpoint requires an
 // [admin API key](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/admin_api_keys).
 //
@@ -132,6 +147,9 @@ func (r *FineTuningCheckpointPermissionService) ListAutoPaging(ctx context.Conte
 	return pagination.NewConversationCursorPageAutoPager(r.List(ctx, fineTunedModelCheckpoint, query, opts...))
 }
 
+// This endpoint shuts down on December 15, 2026. See the
+// [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+//
 // **NOTE:** This endpoint requires an
 // [admin API key](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/admin_api_keys).
 //

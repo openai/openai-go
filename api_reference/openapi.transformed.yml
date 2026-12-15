@@ -7001,6 +7001,8 @@ paths:
       - Fine-tuning
       summary: Run grader
       description: |
+        This endpoint shuts down on December 15, 2026. See the [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+
         Run a grader.
       requestBody:
         required: true
@@ -7244,6 +7246,8 @@ paths:
       - Fine-tuning
       summary: Validate grader
       description: |
+        This endpoint shuts down on December 15, 2026. See the [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+
         Validate a grader.
       requestBody:
         required: true
@@ -7305,6 +7309,8 @@ paths:
       - Fine-tuning
       summary: List checkpoint permissions
       description: |
+        This endpoint shuts down on December 15, 2026. See the [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+
         **NOTE:** This endpoint requires an [admin API key](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/admin_api_keys).
 
         Organization owners can use this endpoint to view all permissions for a fine-tuned model checkpoint.
@@ -7399,6 +7405,8 @@ paths:
       - Fine-tuning
       summary: Create checkpoint permissions
       description: |
+        This endpoint shuts down on December 15, 2026. See the [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+
         **NOTE:** Calling this endpoint requires an [admin API key](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/admin_api_keys).
 
         This enables organization owners to share fine-tuned models with other projects in their organization.
@@ -7472,6 +7480,8 @@ paths:
       - Fine-tuning
       summary: Delete checkpoint permission
       description: |
+        This endpoint shuts down on December 15, 2026. See the [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+
         **NOTE:** This endpoint requires an [admin API key](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/admin_api_keys).
 
         Organization owners can use this endpoint to delete a permission for a fine-tuned model checkpoint.
@@ -7537,6 +7547,8 @@ paths:
       - Fine-tuning
       summary: Create fine-tuning job
       description: |
+        This endpoint shuts down on December 15, 2026. See the [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+
         Creates a fine-tuning job which begins the process of creating a new model from a given dataset.
 
         Response includes details of the enqueued job including job status and the name of the fine-tuned models once complete.
@@ -7816,6 +7828,8 @@ paths:
       - Fine-tuning
       summary: List fine-tuning jobs
       description: |
+        This endpoint shuts down on December 15, 2026. See the [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+
         List your organization's fine-tuning jobs
       parameters:
       - name: after
@@ -7938,6 +7952,8 @@ paths:
       - Fine-tuning
       summary: Retrieve fine-tuning job
       description: |
+        This endpoint shuts down on December 15, 2026. See the [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+
         Get info about a fine-tuning job.
 
         [Learn more about fine-tuning](https://developers.openai.com/api/docs/guides/model-optimization)
@@ -8000,6 +8016,8 @@ paths:
       - Fine-tuning
       summary: Cancel fine-tuning
       description: |
+        This endpoint shuts down on December 15, 2026. See the [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+
         Immediately cancel a fine-tune job.
       parameters:
       - in: path
@@ -8065,6 +8083,8 @@ paths:
       - Fine-tuning
       summary: List fine-tuning checkpoints
       description: |
+        This endpoint shuts down on December 15, 2026. See the [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+
         List checkpoints for a fine-tuning job.
       parameters:
       - in: path
@@ -8160,6 +8180,8 @@ paths:
       - Fine-tuning
       summary: List fine-tuning events
       description: |
+        This endpoint shuts down on December 15, 2026. See the [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+
         Get status updates for a fine-tuning job.
       parameters:
       - in: path
@@ -8269,6 +8291,8 @@ paths:
       - Fine-tuning
       summary: Pause fine-tuning
       description: |
+        This endpoint shuts down on December 15, 2026. See the [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+
         Pause a fine-tune job.
       parameters:
       - in: path
@@ -8334,6 +8358,8 @@ paths:
       - Fine-tuning
       summary: Resume fine-tuning
       description: |
+        This endpoint shuts down on December 15, 2026. See the [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+
         Resume a fine-tune job.
       parameters:
       - in: path
@@ -25766,7 +25792,7 @@ paths:
       - AdminApiKeyAuth: []
     post:
       summary: Update organization text watermarking settings
-      description: Replace the organization's default text watermarking model selection. Available only to organizations enabled for text watermarking. Otherwise, returns HTTP 403 with code text_watermarking_unavailable, even with a valid Admin API key.
+      description: 'Replace the organization''s default text watermarking model selection. The bare model ID covers every `service_tier` except `ultrafast`, including `default`, `flex`, `fast`, and `priority`. For `auto`, the resolved tier determines the selection. To enable both regular and ultrafast requests where supported, send `{"enabled_model_ids": ["gpt-5.6-sol", "gpt-5.6-sol (ultrafast)"]}`. Use the suffix only in watermarking settings. Keep the bare model ID in generation requests. Available only to organizations enabled for text watermarking. Otherwise, returns HTTP 403 with code text_watermarking_unavailable, even with a valid Admin API key.'
       operationId: Updateorganizationtextwatermarkingsettings
       parameters: []
       requestBody:
@@ -25787,7 +25813,7 @@ paths:
   /organization/projects/{project_id}/text_watermarking:
     get:
       summary: Get project text watermarking settings
-      description: Get a project's effective text watermarking model selection. Available only to organizations enabled for text watermarking. Otherwise, returns HTTP 403 with code text_watermarking_unavailable, even with a valid Admin API key.
+      description: Get a project's effective text watermarking model selection. If the project cannot see all selected fine-tuned models, the read fails with HTTP 409 and `error.code` set to `text_watermarking_selection_incomplete`. Restore access to read the full list. The saved selection stays intact. Available only to organizations enabled for text watermarking. Otherwise, returns HTTP 403 with code text_watermarking_unavailable, even with a valid Admin API key.
       operationId: Getprojecttextwatermarkingsettings
       parameters:
       - name: project_id
@@ -25807,7 +25833,7 @@ paths:
       - AdminApiKeyAuth: []
     post:
       summary: Update project text watermarking settings
-      description: Replace a project's text watermarking selection or restore the organization default. Available only to organizations enabled for text watermarking. Otherwise, returns HTTP 403 with code text_watermarking_unavailable, even with a valid Admin API key.
+      description: 'Replace a project''s text watermarking selection or restore the organization default. The bare model ID covers every `service_tier` except `ultrafast`, including `default`, `flex`, `fast`, and `priority`. For `auto`, the resolved tier determines the selection. To enable both regular and ultrafast requests where supported, send `{"enabled_model_ids": ["gpt-5.6-sol", "gpt-5.6-sol (ultrafast)"]}`. Use the suffix only in watermarking settings. Keep the bare model ID in generation requests. An empty object reads the current settings without changing them. If the project cannot see all selected fine-tuned models, the read fails with HTTP 409 and `error.code` set to `text_watermarking_selection_incomplete`. Restore access to read the full list. The saved selection stays intact. A concurrent write can also return HTTP 409 with a null error code. In that case, read the latest settings and retry. Available only to organizations enabled for text watermarking. Otherwise, returns HTTP 403 with code text_watermarking_unavailable, even with a valid Admin API key.'
       operationId: Updateprojecttextwatermarkingsettings
       parameters:
       - name: project_id
@@ -98351,10 +98377,6 @@ components:
           type: integer
           format: unixtime
           description: The Unix timestamp when the endpoint was created.
-        updated_at:
-          type: integer
-          format: unixtime
-          description: The Unix timestamp of the last endpoint configuration or signing-secret change. Initialized at creation; tests and unchanged updates do not advance it.
         name:
           type: string
           description: The human-readable name of the endpoint.
@@ -98371,6 +98393,10 @@ components:
           - type: string
             description: A masked hint for the endpoint's signing secret.
           - type: 'null'
+        updated_at:
+          type: integer
+          format: unixtime
+          description: The Unix timestamp of the last endpoint configuration or signing-secret change. Initialized at creation; tests and unchanged updates do not advance it.
       type: object
       required:
       - id
@@ -98481,10 +98507,6 @@ components:
           type: integer
           format: unixtime
           description: The Unix timestamp when the endpoint was created.
-        updated_at:
-          type: integer
-          format: unixtime
-          description: The Unix timestamp of the last endpoint configuration or signing-secret change. Initialized at creation; tests and unchanged updates do not advance it.
         name:
           type: string
           description: The human-readable name of the endpoint.
@@ -98501,6 +98523,10 @@ components:
           - type: string
             description: A masked hint for the endpoint's signing secret.
           - type: 'null'
+        updated_at:
+          type: integer
+          format: unixtime
+          description: The Unix timestamp of the last endpoint configuration or signing-secret change. Initialized at creation; tests and unchanged updates do not advance it.
         signing_secret:
           type: string
           description: The endpoint's signing secret. This is returned only when the endpoint is created or the secret is rotated.

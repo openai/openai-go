@@ -45,6 +45,9 @@ func NewFineTuningJobService(opts ...option.RequestOption) (r FineTuningJobServi
 	return
 }
 
+// This endpoint shuts down on December 15, 2026. See the
+// [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+//
 // Creates a fine-tuning job which begins the process of creating a new model from
 // a given dataset.
 //
@@ -60,6 +63,9 @@ func (r *FineTuningJobService) New(ctx context.Context, body FineTuningJobNewPar
 	return res, err
 }
 
+// This endpoint shuts down on December 15, 2026. See the
+// [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+//
 // Get info about a fine-tuning job.
 //
 // [Learn more about fine-tuning](https://developers.openai.com/api/docs/guides/model-optimization)
@@ -75,6 +81,9 @@ func (r *FineTuningJobService) Get(ctx context.Context, fineTuningJobID string, 
 	return res, err
 }
 
+// This endpoint shuts down on December 15, 2026. See the
+// [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+//
 // List your organization's fine-tuning jobs
 func (r *FineTuningJobService) List(ctx context.Context, query FineTuningJobListParams, opts ...option.RequestOption) (res *pagination.CursorPage[FineTuningJob], err error) {
 	var raw *http.Response
@@ -94,11 +103,17 @@ func (r *FineTuningJobService) List(ctx context.Context, query FineTuningJobList
 	return res, nil
 }
 
+// This endpoint shuts down on December 15, 2026. See the
+// [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+//
 // List your organization's fine-tuning jobs
 func (r *FineTuningJobService) ListAutoPaging(ctx context.Context, query FineTuningJobListParams, opts ...option.RequestOption) *pagination.CursorPageAutoPager[FineTuningJob] {
 	return pagination.NewCursorPageAutoPager(r.List(ctx, query, opts...))
 }
 
+// This endpoint shuts down on December 15, 2026. See the
+// [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+//
 // Immediately cancel a fine-tune job.
 func (r *FineTuningJobService) Cancel(ctx context.Context, fineTuningJobID string, opts ...option.RequestOption) (res *FineTuningJob, err error) {
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
@@ -112,6 +127,9 @@ func (r *FineTuningJobService) Cancel(ctx context.Context, fineTuningJobID strin
 	return res, err
 }
 
+// This endpoint shuts down on December 15, 2026. See the
+// [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+//
 // Get status updates for a fine-tuning job.
 func (r *FineTuningJobService) ListEvents(ctx context.Context, fineTuningJobID string, query FineTuningJobListEventsParams, opts ...option.RequestOption) (res *pagination.CursorPage[FineTuningJobEvent], err error) {
 	var raw *http.Response
@@ -135,11 +153,17 @@ func (r *FineTuningJobService) ListEvents(ctx context.Context, fineTuningJobID s
 	return res, nil
 }
 
+// This endpoint shuts down on December 15, 2026. See the
+// [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+//
 // Get status updates for a fine-tuning job.
 func (r *FineTuningJobService) ListEventsAutoPaging(ctx context.Context, fineTuningJobID string, query FineTuningJobListEventsParams, opts ...option.RequestOption) *pagination.CursorPageAutoPager[FineTuningJobEvent] {
 	return pagination.NewCursorPageAutoPager(r.ListEvents(ctx, fineTuningJobID, query, opts...))
 }
 
+// This endpoint shuts down on December 15, 2026. See the
+// [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+//
 // Pause a fine-tune job.
 func (r *FineTuningJobService) Pause(ctx context.Context, fineTuningJobID string, opts ...option.RequestOption) (res *FineTuningJob, err error) {
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
@@ -153,6 +177,9 @@ func (r *FineTuningJobService) Pause(ctx context.Context, fineTuningJobID string
 	return res, err
 }
 
+// This endpoint shuts down on December 15, 2026. See the
+// [fine-tuning shutdown timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+//
 // Resume a fine-tune job.
 func (r *FineTuningJobService) Resume(ctx context.Context, fineTuningJobID string, opts ...option.RequestOption) (res *FineTuningJob, err error) {
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
