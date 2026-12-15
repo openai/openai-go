@@ -1315,7 +1315,7 @@ type AgentReasoning struct {
 	// The requested reasoning effort, or `null` when the model selects its own
 	// default.
 	//
-	// Any of "none", "minimal", "low", "medium", "high", "xhigh", "max".
+	// Any of "none", "minimal", "low", "medium", "high", "xhigh", "max", "persistent".
 	Effort AgentReasoningEffort `json:"effort" api:"required"`
 	// The requested reasoning summary format, or `null` when summaries are disabled.
 	//
@@ -1341,13 +1341,14 @@ func (r *AgentReasoning) UnmarshalJSON(data []byte) error {
 type AgentReasoningEffort string
 
 const (
-	AgentReasoningEffortNone    AgentReasoningEffort = "none"
-	AgentReasoningEffortMinimal AgentReasoningEffort = "minimal"
-	AgentReasoningEffortLow     AgentReasoningEffort = "low"
-	AgentReasoningEffortMedium  AgentReasoningEffort = "medium"
-	AgentReasoningEffortHigh    AgentReasoningEffort = "high"
-	AgentReasoningEffortXhigh   AgentReasoningEffort = "xhigh"
-	AgentReasoningEffortMax     AgentReasoningEffort = "max"
+	AgentReasoningEffortNone       AgentReasoningEffort = "none"
+	AgentReasoningEffortMinimal    AgentReasoningEffort = "minimal"
+	AgentReasoningEffortLow        AgentReasoningEffort = "low"
+	AgentReasoningEffortMedium     AgentReasoningEffort = "medium"
+	AgentReasoningEffortHigh       AgentReasoningEffort = "high"
+	AgentReasoningEffortXhigh      AgentReasoningEffort = "xhigh"
+	AgentReasoningEffortMax        AgentReasoningEffort = "max"
+	AgentReasoningEffortPersistent AgentReasoningEffort = "persistent"
 )
 
 // The requested reasoning summary format, or `null` when summaries are disabled.
@@ -1396,7 +1397,7 @@ type AgentReasoningParam struct {
 	// The amount of reasoning effort the model should use. Omission lets the model
 	// select it.
 	//
-	// Any of "none", "minimal", "low", "medium", "high", "xhigh", "max".
+	// Any of "none", "minimal", "low", "medium", "high", "xhigh", "max", "persistent".
 	Effort AgentReasoningParamEffort `json:"effort,omitzero"`
 	// Controls whether the response includes a reasoning summary.
 	//
@@ -1418,13 +1419,14 @@ func (r *AgentReasoningParam) UnmarshalJSON(data []byte) error {
 type AgentReasoningParamEffort string
 
 const (
-	AgentReasoningParamEffortNone    AgentReasoningParamEffort = "none"
-	AgentReasoningParamEffortMinimal AgentReasoningParamEffort = "minimal"
-	AgentReasoningParamEffortLow     AgentReasoningParamEffort = "low"
-	AgentReasoningParamEffortMedium  AgentReasoningParamEffort = "medium"
-	AgentReasoningParamEffortHigh    AgentReasoningParamEffort = "high"
-	AgentReasoningParamEffortXhigh   AgentReasoningParamEffort = "xhigh"
-	AgentReasoningParamEffortMax     AgentReasoningParamEffort = "max"
+	AgentReasoningParamEffortNone       AgentReasoningParamEffort = "none"
+	AgentReasoningParamEffortMinimal    AgentReasoningParamEffort = "minimal"
+	AgentReasoningParamEffortLow        AgentReasoningParamEffort = "low"
+	AgentReasoningParamEffortMedium     AgentReasoningParamEffort = "medium"
+	AgentReasoningParamEffortHigh       AgentReasoningParamEffort = "high"
+	AgentReasoningParamEffortXhigh      AgentReasoningParamEffort = "xhigh"
+	AgentReasoningParamEffortMax        AgentReasoningParamEffort = "max"
+	AgentReasoningParamEffortPersistent AgentReasoningParamEffort = "persistent"
 )
 
 // Controls whether the response includes a reasoning summary.

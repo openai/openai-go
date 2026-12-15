@@ -496,7 +496,7 @@ func (r *BetaAgentSessionUpdateParamsAgent) UnmarshalJSON(data []byte) error {
 type BetaAgentSessionUpdateParamsAgentReasoning struct {
 	// Omit to keep the current effort. Null selects the model's default effort.
 	//
-	// Any of "none", "minimal", "low", "medium", "high", "xhigh", "max".
+	// Any of "none", "minimal", "low", "medium", "high", "xhigh", "max", "persistent".
 	Effort param.Opt[string] `json:"effort,omitzero"`
 	paramObj
 }
