@@ -760,63 +760,56 @@ if address := animal.GetOwner().GetAddress(); address != nil {
 
 ### Response objects
 
-All fields in response structs are ordinary value types (not pointers or wrappers).
-Response structs also include a special `JSON` field containing metadata about
-each property.
+SDK response types store decoded values in ordinary Go fields. For example,
+`model.Created` is zero both when the API returns `0` and when it omits `created`.
+
+Check the field's metadata in `model.JSON`. `Valid()` returns true when the
+SDK decodes a non-null value, including zero. If it returns false, use
+`Raw()` to distinguish a missing field (`respjson.Omitted`) from JSON
+`null` (`respjson.Null`) or a value the SDK couldn't decode.
+
+Here, `shutdown_date` is null, so no shutdown date has been announced. If the
+field is missing, check the [deprecation schedule](https://developers.openai.com/api/docs/deprecations#best-practices).
+The SDK stores the unrecognized property `custom_flag` in `JSON.ExtraFields`.
 
 ```go
-type Animal struct {
-	Name   string `json:"name,nullable"`
-	Owners int    `json:"owners"`
-	Age    int    `json:"age"`
-	JSON   struct {
-		Name        respjson.Field
-		Owner       respjson.Field
-		Age         respjson.Field
-		ExtraFields map[string]respjson.Field
-	} `json:"-"`
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"time"
+
+	"github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/packages/respjson"
+)
+
+func main() {
+	data := []byte(`{
+		"id": "example", "object": "model", "created": 0, "owned_by": "example",
+		"shutdown_date": null, "custom_flag": true
+	}`)
+	var model openai.Model
+	if err := json.Unmarshal(data, &model); err != nil {
+		panic(err)
+	}
+
+	fmt.Println(model.Created, model.JSON.Created.Valid()) // 0 true
+
+	field := model.JSON.ShutdownDate
+	switch {
+	case field.Valid():
+		fmt.Println(model.ShutdownDate.Format(time.DateOnly))
+	case field.Raw() == respjson.Null:
+		fmt.Println("No shutdown date announced")
+	case field.Raw() == respjson.Omitted:
+		fmt.Println("Check the deprecation schedule")
+	default:
+		fmt.Println("Invalid shutdown date")
+	}
+
+	fmt.Println(model.JSON.ExtraFields["custom_flag"].Raw()) // true
 }
-```
-
-To handle optional data, use the `.Valid()` method on the JSON field.
-`.Valid()` returns true if a field is not `null`, not present, or couldn't be marshaled.
-
-If `.Valid()` is false, the corresponding field will simply be its zero value.
-
-```go
-raw := `{"owners": 1, "name": null}`
-
-var res Animal
-json.Unmarshal([]byte(raw), &res)
-
-// Accessing regular fields
-
-res.Owners // 1
-res.Name   // ""
-res.Age    // 0
-
-// Optional field checks
-
-res.JSON.Owners.Valid() // true
-res.JSON.Name.Valid()   // false
-res.JSON.Age.Valid()    // false
-
-// Raw JSON values
-
-res.JSON.Owners.Raw()                  // "1"
-res.JSON.Name.Raw() == "null"          // true
-res.JSON.Name.Raw() == respjson.Null   // true
-res.JSON.Age.Raw() == ""               // true
-res.JSON.Age.Raw() == respjson.Omitted // true
-```
-
-These `.JSON` structs also include an `ExtraFields` map containing
-any properties in the json response that were not specified
-in the struct. This can be useful for API features not yet
-present in the SDK.
-
-```go
-body := res.JSON.ExtraFields["my_unexpected_field"].Raw()
 ```
 
 ### Response Unions
@@ -1365,11 +1358,9 @@ client.Foo.New(context.Background(), params, option.WithJSONSet("data.last_name"
 
 #### Undocumented response properties
 
-To access undocumented response properties, you may either access the raw JSON of the response as a string
-with `result.JSON.RawJSON()`, or get the raw JSON of a particular field on the result with
-`result.JSON.Foo.Raw()`.
-
-Any fields that are not present on the response struct will be saved and can be accessed by `result.JSON.ExtraFields()` which returns the extra fields as a `map[string]Field`.
+Use `model.RawJSON()` to read the original JSON for a model. For properties
+that the SDK doesn't define, look up the field in `model.JSON.ExtraFields`
+and call `Raw()` on it. See [Response objects](#response-objects).
 
 ### Middleware
 
