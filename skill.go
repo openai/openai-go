@@ -259,7 +259,7 @@ type SkillUpdateParams struct {
 
 func (r SkillUpdateParams) MarshalJSON() (data []byte, err error) {
 	type shadow SkillUpdateParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *SkillUpdateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

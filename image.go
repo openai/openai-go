@@ -1371,7 +1371,7 @@ type ImageEditParamsSvg struct {
 
 func (r ImageEditParamsSvg) MarshalJSON() (data []byte, err error) {
 	type shadow ImageEditParamsSvg
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ImageEditParamsSvg) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1389,7 +1389,7 @@ type ImageEditParamsSvgReasoning struct {
 
 func (r ImageEditParamsSvgReasoning) MarshalJSON() (data []byte, err error) {
 	type shadow ImageEditParamsSvgReasoning
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ImageEditParamsSvgReasoning) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1522,7 +1522,7 @@ type ImageGenerateParams struct {
 
 func (r ImageGenerateParams) MarshalJSON() (data []byte, err error) {
 	type shadow ImageGenerateParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ImageGenerateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1671,7 +1671,7 @@ type ImageGenerateParamsSvg struct {
 
 func (r ImageGenerateParamsSvg) MarshalJSON() (data []byte, err error) {
 	type shadow ImageGenerateParamsSvg
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ImageGenerateParamsSvg) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1691,7 +1691,7 @@ type ImageGenerateParamsSvgReasoning struct {
 
 func (r ImageGenerateParamsSvgReasoning) MarshalJSON() (data []byte, err error) {
 	type shadow ImageGenerateParamsSvgReasoning
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ImageGenerateParamsSvgReasoning) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

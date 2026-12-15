@@ -294,7 +294,7 @@ type FineTuningAlphaGraderRunParams struct {
 
 func (r FineTuningAlphaGraderRunParams) MarshalJSON() (data []byte, err error) {
 	type shadow FineTuningAlphaGraderRunParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *FineTuningAlphaGraderRunParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -483,7 +483,7 @@ type FineTuningAlphaGraderValidateParams struct {
 
 func (r FineTuningAlphaGraderValidateParams) MarshalJSON() (data []byte, err error) {
 	type shadow FineTuningAlphaGraderValidateParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *FineTuningAlphaGraderValidateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

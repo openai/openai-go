@@ -217,7 +217,7 @@ type ApplyPatchToolParam struct {
 
 func (r ApplyPatchToolParam) MarshalJSON() (data []byte, err error) {
 	type shadow ApplyPatchToolParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ApplyPatchToolParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -264,7 +264,7 @@ type ClockToolParam struct {
 
 func (r ClockToolParam) MarshalJSON() (data []byte, err error) {
 	type shadow ClockToolParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ClockToolParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -967,7 +967,7 @@ type ComputerActionClickParam struct {
 
 func (r ComputerActionClickParam) MarshalJSON() (data []byte, err error) {
 	type shadow ComputerActionClickParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ComputerActionClickParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -999,7 +999,7 @@ type ComputerActionDoubleClickParam struct {
 
 func (r ComputerActionDoubleClickParam) MarshalJSON() (data []byte, err error) {
 	type shadow ComputerActionDoubleClickParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ComputerActionDoubleClickParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1033,7 +1033,7 @@ type ComputerActionDragParam struct {
 
 func (r ComputerActionDragParam) MarshalJSON() (data []byte, err error) {
 	type shadow ComputerActionDragParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ComputerActionDragParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1052,7 +1052,7 @@ type ComputerActionDragPathParam struct {
 
 func (r ComputerActionDragPathParam) MarshalJSON() (data []byte, err error) {
 	type shadow ComputerActionDragPathParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ComputerActionDragPathParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1075,7 +1075,7 @@ type ComputerActionKeypressParam struct {
 
 func (r ComputerActionKeypressParam) MarshalJSON() (data []byte, err error) {
 	type shadow ComputerActionKeypressParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ComputerActionKeypressParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1101,7 +1101,7 @@ type ComputerActionMoveParam struct {
 
 func (r ComputerActionMoveParam) MarshalJSON() (data []byte, err error) {
 	type shadow ComputerActionMoveParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ComputerActionMoveParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1126,7 +1126,7 @@ type ComputerActionScreenshotParam struct {
 
 func (r ComputerActionScreenshotParam) MarshalJSON() (data []byte, err error) {
 	type shadow ComputerActionScreenshotParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ComputerActionScreenshotParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1156,7 +1156,7 @@ type ComputerActionScrollParam struct {
 
 func (r ComputerActionScrollParam) MarshalJSON() (data []byte, err error) {
 	type shadow ComputerActionScrollParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ComputerActionScrollParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1178,7 +1178,7 @@ type ComputerActionTypeParam struct {
 
 func (r ComputerActionTypeParam) MarshalJSON() (data []byte, err error) {
 	type shadow ComputerActionTypeParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ComputerActionTypeParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1203,7 +1203,7 @@ type ComputerActionWaitParam struct {
 
 func (r ComputerActionWaitParam) MarshalJSON() (data []byte, err error) {
 	type shadow ComputerActionWaitParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ComputerActionWaitParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1259,7 +1259,7 @@ type ComputerToolParam struct {
 
 func (r ComputerToolParam) MarshalJSON() (data []byte, err error) {
 	type shadow ComputerToolParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ComputerToolParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1338,7 +1338,7 @@ type ComputerUsePreviewToolParam struct {
 
 func (r ComputerUsePreviewToolParam) MarshalJSON() (data []byte, err error) {
 	type shadow ComputerUsePreviewToolParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ComputerUsePreviewToolParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1562,7 +1562,7 @@ type ContainerAutoParam struct {
 
 func (r ContainerAutoParam) MarshalJSON() (data []byte, err error) {
 	type shadow ContainerAutoParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ContainerAutoParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1740,7 +1740,7 @@ type ContainerNetworkPolicyAllowlistParam struct {
 
 func (r ContainerNetworkPolicyAllowlistParam) MarshalJSON() (data []byte, err error) {
 	type shadow ContainerNetworkPolicyAllowlistParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ContainerNetworkPolicyAllowlistParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1789,7 +1789,7 @@ type ContainerNetworkPolicyDisabledParam struct {
 
 func (r ContainerNetworkPolicyDisabledParam) MarshalJSON() (data []byte, err error) {
 	type shadow ContainerNetworkPolicyDisabledParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ContainerNetworkPolicyDisabledParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1841,7 +1841,7 @@ type ContainerNetworkPolicyDomainSecretParam struct {
 
 func (r ContainerNetworkPolicyDomainSecretParam) MarshalJSON() (data []byte, err error) {
 	type shadow ContainerNetworkPolicyDomainSecretParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ContainerNetworkPolicyDomainSecretParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1890,7 +1890,7 @@ type ContainerReferenceParam struct {
 
 func (r ContainerReferenceParam) MarshalJSON() (data []byte, err error) {
 	type shadow ContainerReferenceParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ContainerReferenceParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1974,7 +1974,7 @@ type CustomToolParam struct {
 
 func (r CustomToolParam) MarshalJSON() (data []byte, err error) {
 	type shadow CustomToolParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *CustomToolParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2129,7 +2129,7 @@ type EasyInputMessageParam struct {
 
 func (r EasyInputMessageParam) MarshalJSON() (data []byte, err error) {
 	type shadow EasyInputMessageParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *EasyInputMessageParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2315,7 +2315,7 @@ type FileSearchToolParam struct {
 
 func (r FileSearchToolParam) MarshalJSON() (data []byte, err error) {
 	type shadow FileSearchToolParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *FileSearchToolParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2398,7 +2398,7 @@ type FileSearchToolRankingOptionsParam struct {
 
 func (r FileSearchToolRankingOptionsParam) MarshalJSON() (data []byte, err error) {
 	type shadow FileSearchToolRankingOptionsParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *FileSearchToolRankingOptionsParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2424,7 +2424,7 @@ type FileSearchToolRankingOptionsHybridSearchParam struct {
 
 func (r FileSearchToolRankingOptionsHybridSearchParam) MarshalJSON() (data []byte, err error) {
 	type shadow FileSearchToolRankingOptionsHybridSearchParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *FileSearchToolRankingOptionsHybridSearchParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2594,7 +2594,7 @@ type FunctionShellToolParam struct {
 
 func (r FunctionShellToolParam) MarshalJSON() (data []byte, err error) {
 	type shadow FunctionShellToolParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *FunctionShellToolParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2797,7 +2797,7 @@ type FunctionToolParam struct {
 
 func (r FunctionToolParam) MarshalJSON() (data []byte, err error) {
 	type shadow FunctionToolParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *FunctionToolParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2855,7 +2855,7 @@ type InlineSkillParam struct {
 
 func (r InlineSkillParam) MarshalJSON() (data []byte, err error) {
 	type shadow InlineSkillParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *InlineSkillParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2913,7 +2913,7 @@ type InlineSkillSourceParam struct {
 
 func (r InlineSkillSourceParam) MarshalJSON() (data []byte, err error) {
 	type shadow InlineSkillSourceParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *InlineSkillSourceParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2961,7 +2961,7 @@ type LocalEnvironmentParam struct {
 
 func (r LocalEnvironmentParam) MarshalJSON() (data []byte, err error) {
 	type shadow LocalEnvironmentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *LocalEnvironmentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -3012,7 +3012,7 @@ type LocalSkillParam struct {
 
 func (r LocalSkillParam) MarshalJSON() (data []byte, err error) {
 	type shadow LocalSkillParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *LocalSkillParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -3270,7 +3270,7 @@ type McpToolCallErrorMcpProtocolErrorParam struct {
 
 func (r McpToolCallErrorMcpProtocolErrorParam) MarshalJSON() (data []byte, err error) {
 	type shadow McpToolCallErrorMcpProtocolErrorParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *McpToolCallErrorMcpProtocolErrorParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -3287,7 +3287,7 @@ type McpToolCallErrorMcpToolExecutionErrorParam struct {
 
 func (r McpToolCallErrorMcpToolExecutionErrorParam) MarshalJSON() (data []byte, err error) {
 	type shadow McpToolCallErrorMcpToolExecutionErrorParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *McpToolCallErrorMcpToolExecutionErrorParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -3304,7 +3304,7 @@ type McpToolCallErrorHTTPErrorParam struct {
 
 func (r McpToolCallErrorHTTPErrorParam) MarshalJSON() (data []byte, err error) {
 	type shadow McpToolCallErrorHTTPErrorParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *McpToolCallErrorHTTPErrorParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -3489,7 +3489,7 @@ type NamespaceToolParam struct {
 
 func (r NamespaceToolParam) MarshalJSON() (data []byte, err error) {
 	type shadow NamespaceToolParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *NamespaceToolParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -3640,7 +3640,7 @@ type NamespaceToolToolFunctionParam struct {
 
 func (r NamespaceToolToolFunctionParam) MarshalJSON() (data []byte, err error) {
 	type shadow NamespaceToolToolFunctionParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *NamespaceToolToolFunctionParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -5462,7 +5462,7 @@ type ResponseClientVideoReferenceParam struct {
 
 func (r ResponseClientVideoReferenceParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseClientVideoReferenceParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseClientVideoReferenceParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -5485,7 +5485,7 @@ type ResponseClientVideoReferencePromptCacheBreakpointParam struct {
 
 func (r ResponseClientVideoReferencePromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseClientVideoReferencePromptCacheBreakpointParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseClientVideoReferencePromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -5556,7 +5556,7 @@ type ResponseClockCallOutputParam struct {
 
 func (r ResponseClockCallOutputParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseClockCallOutputParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseClockCallOutputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -5573,7 +5573,7 @@ type ResponseClockCallParam struct {
 
 func (r ResponseClockCallParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseClockCallParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseClockCallParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -5923,7 +5923,7 @@ type ResponseCodeInterpreterToolCallParam struct {
 
 func (r ResponseCodeInterpreterToolCallParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseCodeInterpreterToolCallParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseCodeInterpreterToolCallParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -5994,7 +5994,7 @@ type ResponseCodeInterpreterToolCallOutputLogsParam struct {
 
 func (r ResponseCodeInterpreterToolCallOutputLogsParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseCodeInterpreterToolCallOutputLogsParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseCodeInterpreterToolCallOutputLogsParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -6015,7 +6015,7 @@ type ResponseCodeInterpreterToolCallOutputImageParam struct {
 
 func (r ResponseCodeInterpreterToolCallOutputImageParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseCodeInterpreterToolCallOutputImageParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseCodeInterpreterToolCallOutputImageParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -6132,7 +6132,7 @@ type ResponseCompactionItemParam struct {
 
 func (r ResponseCompactionItemParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseCompactionItemParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseCompactionItemParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -6704,7 +6704,7 @@ type ResponseComputerToolCallParam struct {
 
 func (r ResponseComputerToolCallParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseComputerToolCallParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseComputerToolCallParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -6725,7 +6725,7 @@ type ResponseComputerToolCallPendingSafetyCheckParam struct {
 
 func (r ResponseComputerToolCallPendingSafetyCheckParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseComputerToolCallPendingSafetyCheckParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseComputerToolCallPendingSafetyCheckParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -6934,7 +6934,7 @@ type ResponseComputerToolCallActionClickParam struct {
 
 func (r ResponseComputerToolCallActionClickParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseComputerToolCallActionClickParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseComputerToolCallActionClickParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -6966,7 +6966,7 @@ type ResponseComputerToolCallActionDoubleClickParam struct {
 
 func (r ResponseComputerToolCallActionDoubleClickParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseComputerToolCallActionDoubleClickParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseComputerToolCallActionDoubleClickParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -7000,7 +7000,7 @@ type ResponseComputerToolCallActionDragParam struct {
 
 func (r ResponseComputerToolCallActionDragParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseComputerToolCallActionDragParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseComputerToolCallActionDragParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -7019,7 +7019,7 @@ type ResponseComputerToolCallActionDragPathParam struct {
 
 func (r ResponseComputerToolCallActionDragPathParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseComputerToolCallActionDragPathParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseComputerToolCallActionDragPathParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -7042,7 +7042,7 @@ type ResponseComputerToolCallActionKeypressParam struct {
 
 func (r ResponseComputerToolCallActionKeypressParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseComputerToolCallActionKeypressParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseComputerToolCallActionKeypressParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -7068,7 +7068,7 @@ type ResponseComputerToolCallActionMoveParam struct {
 
 func (r ResponseComputerToolCallActionMoveParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseComputerToolCallActionMoveParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseComputerToolCallActionMoveParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -7093,7 +7093,7 @@ type ResponseComputerToolCallActionScreenshotParam struct {
 
 func (r ResponseComputerToolCallActionScreenshotParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseComputerToolCallActionScreenshotParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseComputerToolCallActionScreenshotParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -7123,7 +7123,7 @@ type ResponseComputerToolCallActionScrollParam struct {
 
 func (r ResponseComputerToolCallActionScrollParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseComputerToolCallActionScrollParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseComputerToolCallActionScrollParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -7145,7 +7145,7 @@ type ResponseComputerToolCallActionTypeParam struct {
 
 func (r ResponseComputerToolCallActionTypeParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseComputerToolCallActionTypeParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseComputerToolCallActionTypeParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -7170,7 +7170,7 @@ type ResponseComputerToolCallActionWaitParam struct {
 
 func (r ResponseComputerToolCallActionWaitParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseComputerToolCallActionWaitParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseComputerToolCallActionWaitParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -7308,7 +7308,7 @@ type ResponseComputerToolCallOutputScreenshotParam struct {
 
 func (r ResponseComputerToolCallOutputScreenshotParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseComputerToolCallOutputScreenshotParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseComputerToolCallOutputScreenshotParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -7720,7 +7720,7 @@ type ResponseConfigurationUpdateItemParam struct {
 
 func (r ResponseConfigurationUpdateItemParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseConfigurationUpdateItemParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseConfigurationUpdateItemParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -7739,7 +7739,7 @@ type ResponseConfigurationUpdateItemParamReasoning struct {
 
 func (r ResponseConfigurationUpdateItemParamReasoning) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseConfigurationUpdateItemParamReasoning
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseConfigurationUpdateItemParamReasoning) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -7756,7 +7756,7 @@ type ResponseConfigurationUpdateItemParamReasoningExperimental struct {
 
 func (r ResponseConfigurationUpdateItemParamReasoningExperimental) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseConfigurationUpdateItemParamReasoningExperimental
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseConfigurationUpdateItemParamReasoningExperimental) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -7779,7 +7779,7 @@ type ResponseConfigurationUpdateItemParamReasoningExperimentalPersistent struct 
 
 func (r ResponseConfigurationUpdateItemParamReasoningExperimentalPersistent) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseConfigurationUpdateItemParamReasoningExperimentalPersistent
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseConfigurationUpdateItemParamReasoningExperimentalPersistent) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -7802,7 +7802,7 @@ type ResponseConfigurationUpdateItemParamText struct {
 
 func (r ResponseConfigurationUpdateItemParamText) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseConfigurationUpdateItemParamText
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseConfigurationUpdateItemParamText) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -8054,7 +8054,7 @@ type ResponseContentPartBufferAppendEventParam struct {
 
 func (r ResponseContentPartBufferAppendEventParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseContentPartBufferAppendEventParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseContentPartBufferAppendEventParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -8137,7 +8137,7 @@ type ResponseContentPartBufferAudioParam struct {
 
 func (r ResponseContentPartBufferAudioParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseContentPartBufferAudioParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseContentPartBufferAudioParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -8168,7 +8168,7 @@ type ResponseContentPartBufferCreateEventParam struct {
 
 func (r ResponseContentPartBufferCreateEventParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseContentPartBufferCreateEventParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseContentPartBufferCreateEventParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -8221,7 +8221,7 @@ type ResponseContentPartBufferDeleteEventParam struct {
 
 func (r ResponseContentPartBufferDeleteEventParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseContentPartBufferDeleteEventParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseContentPartBufferDeleteEventParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -8268,7 +8268,7 @@ type ResponseContentPartBufferReferenceParam struct {
 
 func (r ResponseContentPartBufferReferenceParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseContentPartBufferReferenceParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseContentPartBufferReferenceParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -8421,7 +8421,7 @@ type ResponseConversationParam struct {
 
 func (r ResponseConversationParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseConversationParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseConversationParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -8486,7 +8486,7 @@ type ResponseCurrentTimeReminderParam struct {
 
 func (r ResponseCurrentTimeReminderParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseCurrentTimeReminderParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseCurrentTimeReminderParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -8669,7 +8669,7 @@ type ResponseCustomToolCallParam struct {
 
 func (r ResponseCustomToolCallParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseCustomToolCallParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseCustomToolCallParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -8741,7 +8741,7 @@ type ResponseCustomToolCallCallerDirectParam struct {
 
 func (r ResponseCustomToolCallCallerDirectParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseCustomToolCallCallerDirectParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseCustomToolCallCallerDirectParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -8758,7 +8758,7 @@ type ResponseCustomToolCallCallerProgramParam struct {
 
 func (r ResponseCustomToolCallCallerProgramParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseCustomToolCallCallerProgramParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseCustomToolCallCallerProgramParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -9180,7 +9180,7 @@ type ResponseCustomToolCallOutputParam struct {
 
 func (r ResponseCustomToolCallOutputParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseCustomToolCallOutputParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseCustomToolCallOutputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -9434,7 +9434,7 @@ type ResponseCustomToolCallOutputCallerDirectParam struct {
 
 func (r ResponseCustomToolCallOutputCallerDirectParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseCustomToolCallOutputCallerDirectParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseCustomToolCallOutputCallerDirectParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -9453,7 +9453,7 @@ type ResponseCustomToolCallOutputCallerProgramParam struct {
 
 func (r ResponseCustomToolCallOutputCallerProgramParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseCustomToolCallOutputCallerProgramParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseCustomToolCallOutputCallerProgramParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -9893,7 +9893,7 @@ type ResponseFileSearchToolCallParam struct {
 
 func (r ResponseFileSearchToolCallParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseFileSearchToolCallParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseFileSearchToolCallParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -9919,7 +9919,7 @@ type ResponseFileSearchToolCallResultParam struct {
 
 func (r ResponseFileSearchToolCallResultParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseFileSearchToolCallResultParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseFileSearchToolCallResultParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -10188,7 +10188,7 @@ type ResponseFormatTextJSONSchemaConfigParam struct {
 
 func (r ResponseFormatTextJSONSchemaConfigParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseFormatTextJSONSchemaConfigParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseFormatTextJSONSchemaConfigParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -10701,7 +10701,7 @@ type ResponseFunctionShellCallOutputContentParam struct {
 
 func (r ResponseFunctionShellCallOutputContentParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseFunctionShellCallOutputContentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseFunctionShellCallOutputContentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -10767,7 +10767,7 @@ type ResponseFunctionShellCallOutputContentOutcomeTimeoutParam struct {
 
 func (r ResponseFunctionShellCallOutputContentOutcomeTimeoutParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseFunctionShellCallOutputContentOutcomeTimeoutParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseFunctionShellCallOutputContentOutcomeTimeoutParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -10788,7 +10788,7 @@ type ResponseFunctionShellCallOutputContentOutcomeExitParam struct {
 
 func (r ResponseFunctionShellCallOutputContentOutcomeExitParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseFunctionShellCallOutputContentOutcomeExitParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseFunctionShellCallOutputContentOutcomeExitParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -11532,7 +11532,7 @@ type ResponseFunctionToolCallParam struct {
 
 func (r ResponseFunctionToolCallParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseFunctionToolCallParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseFunctionToolCallParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -11604,7 +11604,7 @@ type ResponseFunctionToolCallCallerDirectParam struct {
 
 func (r ResponseFunctionToolCallCallerDirectParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseFunctionToolCallCallerDirectParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseFunctionToolCallCallerDirectParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -11621,7 +11621,7 @@ type ResponseFunctionToolCallCallerProgramParam struct {
 
 func (r ResponseFunctionToolCallCallerProgramParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseFunctionToolCallCallerProgramParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseFunctionToolCallCallerProgramParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -12242,7 +12242,7 @@ type ResponseFunctionWebSearchParam struct {
 
 func (r ResponseFunctionWebSearchParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseFunctionWebSearchParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseFunctionWebSearchParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -12360,7 +12360,7 @@ type ResponseFunctionWebSearchActionSearchParam struct {
 
 func (r ResponseFunctionWebSearchActionSearchParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseFunctionWebSearchActionSearchParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseFunctionWebSearchActionSearchParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -12381,7 +12381,7 @@ type ResponseFunctionWebSearchActionSearchSourceParam struct {
 
 func (r ResponseFunctionWebSearchActionSearchSourceParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseFunctionWebSearchActionSearchSourceParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseFunctionWebSearchActionSearchSourceParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -12402,7 +12402,7 @@ type ResponseFunctionWebSearchActionOpenPageParam struct {
 
 func (r ResponseFunctionWebSearchActionOpenPageParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseFunctionWebSearchActionOpenPageParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseFunctionWebSearchActionOpenPageParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -12425,7 +12425,7 @@ type ResponseFunctionWebSearchActionFindParam struct {
 
 func (r ResponseFunctionWebSearchActionFindParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseFunctionWebSearchActionFindParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseFunctionWebSearchActionFindParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -12449,7 +12449,7 @@ type ResponseHostedVideoReferenceParam struct {
 
 func (r ResponseHostedVideoReferenceParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseHostedVideoReferenceParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseHostedVideoReferenceParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -12472,7 +12472,7 @@ type ResponseHostedVideoReferencePromptCacheBreakpointParam struct {
 
 func (r ResponseHostedVideoReferencePromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseHostedVideoReferencePromptCacheBreakpointParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseHostedVideoReferencePromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -12765,7 +12765,7 @@ type ResponseInputAudioParam struct {
 
 func (r ResponseInputAudioParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputAudioParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputAudioParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -12784,7 +12784,7 @@ type ResponseInputAudioInputAudioParam struct {
 
 func (r ResponseInputAudioInputAudioParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputAudioInputAudioParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputAudioInputAudioParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -12942,7 +12942,7 @@ type ResponseInputAudioFileParam struct {
 
 func (r ResponseInputAudioFileParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputAudioFileParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputAudioFileParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -12967,7 +12967,7 @@ type ResponseInputAudioFilePromptCacheBreakpointParam struct {
 
 func (r ResponseInputAudioFilePromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputAudioFilePromptCacheBreakpointParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputAudioFilePromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -13080,7 +13080,7 @@ type ResponseInputAudioFormatEncodedAudioFormatParam struct {
 
 func (r ResponseInputAudioFormatEncodedAudioFormatParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputAudioFormatEncodedAudioFormatParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputAudioFormatEncodedAudioFormatParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -13106,7 +13106,7 @@ type ResponseInputAudioFormatRawAudioFormatParam struct {
 
 func (r ResponseInputAudioFormatRawAudioFormatParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputAudioFormatRawAudioFormatParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputAudioFormatRawAudioFormatParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -13144,7 +13144,7 @@ type ResponseInputAudioURLParam struct {
 
 func (r ResponseInputAudioURLParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputAudioURLParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputAudioURLParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -13169,7 +13169,7 @@ type ResponseInputAudioURLPromptCacheBreakpointParam struct {
 
 func (r ResponseInputAudioURLPromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputAudioURLPromptCacheBreakpointParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputAudioURLPromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -13701,7 +13701,7 @@ type ResponseInputFileParam struct {
 
 func (r ResponseInputFileParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputFileParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputFileParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -13731,7 +13731,7 @@ type ResponseInputFilePromptCacheBreakpointParam struct {
 
 func (r ResponseInputFilePromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputFilePromptCacheBreakpointParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputFilePromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -13868,7 +13868,7 @@ type ResponseInputFileContentParam struct {
 
 func (r ResponseInputFileContentParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputFileContentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputFileContentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -13898,7 +13898,7 @@ type ResponseInputFileContentPromptCacheBreakpointParam struct {
 
 func (r ResponseInputFileContentPromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputFileContentPromptCacheBreakpointParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputFileContentPromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -14022,7 +14022,7 @@ type ResponseInputImageParam struct {
 
 func (r ResponseInputImageParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputImageParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputImageParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -14052,7 +14052,7 @@ type ResponseInputImagePromptCacheBreakpointParam struct {
 
 func (r ResponseInputImagePromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputImagePromptCacheBreakpointParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputImagePromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -14175,7 +14175,7 @@ type ResponseInputImageContentParam struct {
 
 func (r ResponseInputImageContentParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputImageContentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputImageContentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -14205,7 +14205,7 @@ type ResponseInputImageContentPromptCacheBreakpointParam struct {
 
 func (r ResponseInputImageContentPromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputImageContentPromptCacheBreakpointParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputImageContentPromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -18244,7 +18244,7 @@ type ResponseInputItemMessageParam struct {
 
 func (r ResponseInputItemMessageParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputItemMessageParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputItemMessageParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -18290,7 +18290,7 @@ type ResponseInputItemComputerCallOutputParam struct {
 
 func (r ResponseInputItemComputerCallOutputParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputItemComputerCallOutputParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputItemComputerCallOutputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -18317,7 +18317,7 @@ type ResponseInputItemComputerCallOutputAcknowledgedSafetyCheckParam struct {
 
 func (r ResponseInputItemComputerCallOutputAcknowledgedSafetyCheckParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputItemComputerCallOutputAcknowledgedSafetyCheckParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputItemComputerCallOutputAcknowledgedSafetyCheckParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -18355,7 +18355,7 @@ type ResponseInputItemFunctionCallOutputParam struct {
 
 func (r ResponseInputItemFunctionCallOutputParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputItemFunctionCallOutputParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputItemFunctionCallOutputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -18459,7 +18459,7 @@ type ResponseInputItemFunctionCallOutputCallerDirectParam struct {
 
 func (r ResponseInputItemFunctionCallOutputCallerDirectParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputItemFunctionCallOutputCallerDirectParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputItemFunctionCallOutputCallerDirectParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -18478,7 +18478,7 @@ type ResponseInputItemFunctionCallOutputCallerProgramParam struct {
 
 func (r ResponseInputItemFunctionCallOutputCallerProgramParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputItemFunctionCallOutputCallerProgramParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputItemFunctionCallOutputCallerProgramParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -18509,7 +18509,7 @@ type ResponseInputItemToolSearchCallParam struct {
 
 func (r ResponseInputItemToolSearchCallParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputItemToolSearchCallParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputItemToolSearchCallParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -18545,7 +18545,7 @@ func (r ResponseInputItemAdditionalToolsParam) MarshalJSON() (data []byte, err e
 	type shadow ResponseInputItemAdditionalToolsParam
 	// ToParam may preserve a raw JSON override instead of populating the
 	// typed fields. Check the tags on the actual request in either case.
-	data, err = param.MarshalObject(r, (*shadow)(&r))
+	data, err = param.MarshalObject(r.paramObj, (*shadow)(&r))
 	if err != nil {
 		return nil, err
 	}
@@ -18609,7 +18609,7 @@ type ResponseInputItemImageGenerationCallParam struct {
 
 func (r ResponseInputItemImageGenerationCallParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputItemImageGenerationCallParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputItemImageGenerationCallParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -18643,7 +18643,7 @@ type ResponseInputItemImageGenerationCallErrorParam struct {
 
 func (r ResponseInputItemImageGenerationCallErrorParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputItemImageGenerationCallErrorParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputItemImageGenerationCallErrorParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -18664,7 +18664,7 @@ type ResponseInputItemImageGenerationCallErrorModerationDetailsParam struct {
 
 func (r ResponseInputItemImageGenerationCallErrorModerationDetailsParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputItemImageGenerationCallErrorModerationDetailsParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputItemImageGenerationCallErrorModerationDetailsParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -18689,7 +18689,7 @@ type ResponseInputItemImageGenerationCallSvgUsageParam struct {
 
 func (r ResponseInputItemImageGenerationCallSvgUsageParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputItemImageGenerationCallSvgUsageParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputItemImageGenerationCallSvgUsageParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -18718,7 +18718,7 @@ type ResponseInputItemLocalShellCallParam struct {
 
 func (r ResponseInputItemLocalShellCallParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputItemLocalShellCallParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputItemLocalShellCallParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -18753,7 +18753,7 @@ type ResponseInputItemLocalShellCallActionParam struct {
 
 func (r ResponseInputItemLocalShellCallActionParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputItemLocalShellCallActionParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputItemLocalShellCallActionParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -18781,7 +18781,7 @@ type ResponseInputItemLocalShellCallOutputParam struct {
 
 func (r ResponseInputItemLocalShellCallOutputParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputItemLocalShellCallOutputParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputItemLocalShellCallOutputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -18822,7 +18822,7 @@ type ResponseInputItemShellCallParam struct {
 
 func (r ResponseInputItemShellCallParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputItemShellCallParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputItemShellCallParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -18850,7 +18850,7 @@ type ResponseInputItemShellCallActionParam struct {
 
 func (r ResponseInputItemShellCallActionParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputItemShellCallActionParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputItemShellCallActionParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -18923,7 +18923,7 @@ type ResponseInputItemShellCallCallerDirectParam struct {
 
 func (r ResponseInputItemShellCallCallerDirectParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputItemShellCallCallerDirectParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputItemShellCallCallerDirectParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -18942,7 +18942,7 @@ type ResponseInputItemShellCallCallerProgramParam struct {
 
 func (r ResponseInputItemShellCallCallerProgramParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputItemShellCallCallerProgramParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputItemShellCallCallerProgramParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -19029,7 +19029,7 @@ type ResponseInputItemShellCallOutputParam struct {
 
 func (r ResponseInputItemShellCallOutputParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputItemShellCallOutputParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputItemShellCallOutputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -19108,7 +19108,7 @@ type ResponseInputItemShellCallOutputCallerDirectParam struct {
 
 func (r ResponseInputItemShellCallOutputCallerDirectParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputItemShellCallOutputCallerDirectParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputItemShellCallOutputCallerDirectParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -19127,7 +19127,7 @@ type ResponseInputItemShellCallOutputCallerProgramParam struct {
 
 func (r ResponseInputItemShellCallOutputCallerProgramParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputItemShellCallOutputCallerProgramParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputItemShellCallOutputCallerProgramParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -19161,7 +19161,7 @@ type ResponseInputItemApplyPatchCallParam struct {
 
 func (r ResponseInputItemApplyPatchCallParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputItemApplyPatchCallParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputItemApplyPatchCallParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -19250,7 +19250,7 @@ type ResponseInputItemApplyPatchCallOperationCreateFileParam struct {
 
 func (r ResponseInputItemApplyPatchCallOperationCreateFileParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputItemApplyPatchCallOperationCreateFileParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputItemApplyPatchCallOperationCreateFileParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -19271,7 +19271,7 @@ type ResponseInputItemApplyPatchCallOperationDeleteFileParam struct {
 
 func (r ResponseInputItemApplyPatchCallOperationDeleteFileParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputItemApplyPatchCallOperationDeleteFileParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputItemApplyPatchCallOperationDeleteFileParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -19294,7 +19294,7 @@ type ResponseInputItemApplyPatchCallOperationUpdateFileParam struct {
 
 func (r ResponseInputItemApplyPatchCallOperationUpdateFileParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputItemApplyPatchCallOperationUpdateFileParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputItemApplyPatchCallOperationUpdateFileParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -19367,7 +19367,7 @@ type ResponseInputItemApplyPatchCallCallerDirectParam struct {
 
 func (r ResponseInputItemApplyPatchCallCallerDirectParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputItemApplyPatchCallCallerDirectParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputItemApplyPatchCallCallerDirectParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -19386,7 +19386,7 @@ type ResponseInputItemApplyPatchCallCallerProgramParam struct {
 
 func (r ResponseInputItemApplyPatchCallCallerProgramParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputItemApplyPatchCallCallerProgramParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputItemApplyPatchCallCallerProgramParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -19420,7 +19420,7 @@ type ResponseInputItemApplyPatchCallOutputParam struct {
 
 func (r ResponseInputItemApplyPatchCallOutputParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputItemApplyPatchCallOutputParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputItemApplyPatchCallOutputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -19499,7 +19499,7 @@ type ResponseInputItemApplyPatchCallOutputCallerDirectParam struct {
 
 func (r ResponseInputItemApplyPatchCallOutputCallerDirectParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputItemApplyPatchCallOutputCallerDirectParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputItemApplyPatchCallOutputCallerDirectParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -19518,7 +19518,7 @@ type ResponseInputItemApplyPatchCallOutputCallerProgramParam struct {
 
 func (r ResponseInputItemApplyPatchCallOutputCallerProgramParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputItemApplyPatchCallOutputCallerProgramParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputItemApplyPatchCallOutputCallerProgramParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -19545,7 +19545,7 @@ type ResponseInputItemMcpListToolsParam struct {
 
 func (r ResponseInputItemMcpListToolsParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputItemMcpListToolsParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputItemMcpListToolsParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -19568,7 +19568,7 @@ type ResponseInputItemMcpListToolsToolParam struct {
 
 func (r ResponseInputItemMcpListToolsToolParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputItemMcpListToolsToolParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputItemMcpListToolsToolParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -19596,7 +19596,7 @@ type ResponseInputItemMcpApprovalRequestParam struct {
 
 func (r ResponseInputItemMcpApprovalRequestParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputItemMcpApprovalRequestParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputItemMcpApprovalRequestParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -19624,7 +19624,7 @@ type ResponseInputItemMcpApprovalResponseParam struct {
 
 func (r ResponseInputItemMcpApprovalResponseParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputItemMcpApprovalResponseParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputItemMcpApprovalResponseParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -19664,7 +19664,7 @@ type ResponseInputItemMcpCallParam struct {
 
 func (r ResponseInputItemMcpCallParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputItemMcpCallParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputItemMcpCallParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -19696,7 +19696,7 @@ type ResponseInputItemCompactionTriggerParam struct {
 
 func (r ResponseInputItemCompactionTriggerParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputItemCompactionTriggerParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputItemCompactionTriggerParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -19717,7 +19717,7 @@ type ResponseInputItemItemReferenceParam struct {
 
 func (r ResponseInputItemItemReferenceParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputItemItemReferenceParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputItemItemReferenceParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -19748,7 +19748,7 @@ type ResponseInputItemProgramParam struct {
 
 func (r ResponseInputItemProgramParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputItemProgramParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputItemProgramParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -19775,7 +19775,7 @@ type ResponseInputItemProgramOutputParam struct {
 
 func (r ResponseInputItemProgramOutputParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputItemProgramOutputParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputItemProgramOutputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -19929,7 +19929,7 @@ type ResponseInputTextParam struct {
 
 func (r ResponseInputTextParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputTextParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputTextParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -19959,7 +19959,7 @@ type ResponseInputTextPromptCacheBreakpointParam struct {
 
 func (r ResponseInputTextPromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputTextPromptCacheBreakpointParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputTextPromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -20051,7 +20051,7 @@ type ResponseInputTextContentParam struct {
 
 func (r ResponseInputTextContentParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputTextContentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputTextContentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -20081,7 +20081,7 @@ type ResponseInputTextContentPromptCacheBreakpointParam struct {
 
 func (r ResponseInputTextContentPromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseInputTextContentPromptCacheBreakpointParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseInputTextContentPromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -21965,7 +21965,7 @@ type ResponseMediaUserMessageParam struct {
 
 func (r ResponseMediaUserMessageParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseMediaUserMessageParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseMediaUserMessageParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -23551,7 +23551,7 @@ type ResponseOutputMessageParam struct {
 
 func (r ResponseOutputMessageParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseOutputMessageParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseOutputMessageParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -23670,7 +23670,7 @@ type ResponseOutputRefusalParam struct {
 
 func (r ResponseOutputRefusalParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseOutputRefusalParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseOutputRefusalParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -23990,7 +23990,7 @@ type ResponseOutputTextParam struct {
 
 func (r ResponseOutputTextParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseOutputTextParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseOutputTextParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -24133,7 +24133,7 @@ type ResponseOutputTextAnnotationFileCitationParam struct {
 
 func (r ResponseOutputTextAnnotationFileCitationParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseOutputTextAnnotationFileCitationParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseOutputTextAnnotationFileCitationParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -24160,7 +24160,7 @@ type ResponseOutputTextAnnotationURLCitationParam struct {
 
 func (r ResponseOutputTextAnnotationURLCitationParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseOutputTextAnnotationURLCitationParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseOutputTextAnnotationURLCitationParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -24191,7 +24191,7 @@ type ResponseOutputTextAnnotationContainerFileCitationParam struct {
 
 func (r ResponseOutputTextAnnotationContainerFileCitationParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseOutputTextAnnotationContainerFileCitationParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseOutputTextAnnotationContainerFileCitationParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -24214,7 +24214,7 @@ type ResponseOutputTextAnnotationFilePathParam struct {
 
 func (r ResponseOutputTextAnnotationFilePathParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseOutputTextAnnotationFilePathParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseOutputTextAnnotationFilePathParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -24233,7 +24233,7 @@ type ResponseOutputTextLogprobParam struct {
 
 func (r ResponseOutputTextLogprobParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseOutputTextLogprobParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseOutputTextLogprobParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -24251,7 +24251,7 @@ type ResponseOutputTextLogprobTopLogprobParam struct {
 
 func (r ResponseOutputTextLogprobTopLogprobParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseOutputTextLogprobTopLogprobParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseOutputTextLogprobTopLogprobParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -24673,7 +24673,7 @@ type ResponsePromptParam struct {
 
 func (r ResponsePromptParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponsePromptParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponsePromptParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -24902,7 +24902,7 @@ type ResponseReasoningDeadlineParam struct {
 
 func (r ResponseReasoningDeadlineParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseReasoningDeadlineParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseReasoningDeadlineParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -25061,7 +25061,7 @@ type ResponseReasoningItemParam struct {
 
 func (r ResponseReasoningItemParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseReasoningItemParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseReasoningItemParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -25082,7 +25082,7 @@ type ResponseReasoningItemSummaryParam struct {
 
 func (r ResponseReasoningItemSummaryParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseReasoningItemSummaryParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseReasoningItemSummaryParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -25103,7 +25103,7 @@ type ResponseReasoningItemContentParam struct {
 
 func (r ResponseReasoningItemContentParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseReasoningItemContentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseReasoningItemContentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -25590,7 +25590,7 @@ type ResponseReturnedInputAudioParam struct {
 
 func (r ResponseReturnedInputAudioParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseReturnedInputAudioParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseReturnedInputAudioParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -25607,7 +25607,7 @@ type ResponseReturnedInputAudioFormatParam struct {
 
 func (r ResponseReturnedInputAudioFormatParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseReturnedInputAudioFormatParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseReturnedInputAudioFormatParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -25637,7 +25637,7 @@ type ResponseReturnedInputAudioPromptCacheBreakpointParam struct {
 
 func (r ResponseReturnedInputAudioPromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseReturnedInputAudioPromptCacheBreakpointParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseReturnedInputAudioPromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -25744,7 +25744,7 @@ type ResponseReturnedVideoReferenceParam struct {
 
 func (r ResponseReturnedVideoReferenceParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseReturnedVideoReferenceParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseReturnedVideoReferenceParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -25774,7 +25774,7 @@ type ResponseReturnedVideoReferencePromptCacheBreakpointParam struct {
 
 func (r ResponseReturnedVideoReferencePromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseReturnedVideoReferencePromptCacheBreakpointParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseReturnedVideoReferencePromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -26254,7 +26254,7 @@ type ResponseSteerEventParam struct {
 
 func (r ResponseSteerEventParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseSteerEventParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseSteerEventParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -26910,7 +26910,7 @@ type ResponseSteerInputResponseSteerInputItemListItemMessageParam struct {
 
 func (r ResponseSteerInputResponseSteerInputItemListItemMessageParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseSteerInputResponseSteerInputItemListItemMessageParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseSteerInputResponseSteerInputItemListItemMessageParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -26964,7 +26964,7 @@ type ResponseSteerInputResponseSteerInputItemListItemFunctionCallOutputParam str
 
 func (r ResponseSteerInputResponseSteerInputItemListItemFunctionCallOutputParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseSteerInputResponseSteerInputItemListItemFunctionCallOutputParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseSteerInputResponseSteerInputItemListItemFunctionCallOutputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -27052,7 +27052,7 @@ type ResponseSteerInputResponseSteerInputItemListItemFunctionCallOutputCallerDir
 
 func (r ResponseSteerInputResponseSteerInputItemListItemFunctionCallOutputCallerDirectParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseSteerInputResponseSteerInputItemListItemFunctionCallOutputCallerDirectParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseSteerInputResponseSteerInputItemListItemFunctionCallOutputCallerDirectParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -27071,7 +27071,7 @@ type ResponseSteerInputResponseSteerInputItemListItemFunctionCallOutputCallerPro
 
 func (r ResponseSteerInputResponseSteerInputItemListItemFunctionCallOutputCallerProgramParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseSteerInputResponseSteerInputItemListItemFunctionCallOutputCallerProgramParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseSteerInputResponseSteerInputItemListItemFunctionCallOutputCallerProgramParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -28597,7 +28597,7 @@ type ResponseTextConfigParam struct {
 
 func (r ResponseTextConfigParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseTextConfigParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseTextConfigParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -30065,7 +30065,7 @@ type ResponseToolSearchOutputItemParam struct {
 
 func (r ResponseToolSearchOutputItemParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseToolSearchOutputItemParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseToolSearchOutputItemParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -30919,7 +30919,7 @@ type ResponseToolSearchOutputItemParamToolMcpParam struct {
 
 func (r ResponseToolSearchOutputItemParamToolMcpParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseToolSearchOutputItemParamToolMcpParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseToolSearchOutputItemParamToolMcpParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -30961,7 +30961,7 @@ type ResponseToolSearchOutputItemParamToolMcpAllowedToolsMcpToolFilterParam stru
 
 func (r ResponseToolSearchOutputItemParamToolMcpAllowedToolsMcpToolFilterParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseToolSearchOutputItemParamToolMcpAllowedToolsMcpToolFilterParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseToolSearchOutputItemParamToolMcpAllowedToolsMcpToolFilterParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -30997,7 +30997,7 @@ type ResponseToolSearchOutputItemParamToolMcpRequireApprovalMcpToolApprovalFilte
 
 func (r ResponseToolSearchOutputItemParamToolMcpRequireApprovalMcpToolApprovalFilterParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseToolSearchOutputItemParamToolMcpRequireApprovalMcpToolApprovalFilterParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseToolSearchOutputItemParamToolMcpRequireApprovalMcpToolApprovalFilterParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -31017,7 +31017,7 @@ type ResponseToolSearchOutputItemParamToolMcpRequireApprovalMcpToolApprovalFilte
 
 func (r ResponseToolSearchOutputItemParamToolMcpRequireApprovalMcpToolApprovalFilterAlways) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseToolSearchOutputItemParamToolMcpRequireApprovalMcpToolApprovalFilterAlways
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseToolSearchOutputItemParamToolMcpRequireApprovalMcpToolApprovalFilterAlways) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -31037,7 +31037,7 @@ type ResponseToolSearchOutputItemParamToolMcpRequireApprovalMcpToolApprovalFilte
 
 func (r ResponseToolSearchOutputItemParamToolMcpRequireApprovalMcpToolApprovalFilterNever) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseToolSearchOutputItemParamToolMcpRequireApprovalMcpToolApprovalFilterNever
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseToolSearchOutputItemParamToolMcpRequireApprovalMcpToolApprovalFilterNever) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -31064,7 +31064,7 @@ type ResponseToolSearchOutputItemParamToolCodeInterpreterParam struct {
 
 func (r ResponseToolSearchOutputItemParamToolCodeInterpreterParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseToolSearchOutputItemParamToolCodeInterpreterParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseToolSearchOutputItemParamToolCodeInterpreterParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -31108,7 +31108,7 @@ type ToolCodeInterpreterContainerCodeInterpreterContainerAutoParam struct {
 
 func (r ToolCodeInterpreterContainerCodeInterpreterContainerAutoParam) MarshalJSON() (data []byte, err error) {
 	type shadow ToolCodeInterpreterContainerCodeInterpreterContainerAutoParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ToolCodeInterpreterContainerCodeInterpreterContainerAutoParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -31186,7 +31186,7 @@ type ResponseToolSearchOutputItemParamToolProgrammaticToolCallingParam struct {
 
 func (r ResponseToolSearchOutputItemParamToolProgrammaticToolCallingParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseToolSearchOutputItemParamToolProgrammaticToolCallingParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseToolSearchOutputItemParamToolProgrammaticToolCallingParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -31295,7 +31295,7 @@ type ResponseToolSearchOutputItemParamToolImageGenerationParam struct {
 
 func (r ResponseToolSearchOutputItemParamToolImageGenerationParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseToolSearchOutputItemParamToolImageGenerationParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseToolSearchOutputItemParamToolImageGenerationParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -31337,7 +31337,7 @@ type ResponseToolSearchOutputItemParamToolImageGenerationInputImageMask struct {
 
 func (r ResponseToolSearchOutputItemParamToolImageGenerationInputImageMask) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseToolSearchOutputItemParamToolImageGenerationInputImageMask
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseToolSearchOutputItemParamToolImageGenerationInputImageMask) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -31357,7 +31357,7 @@ type ResponseToolSearchOutputItemParamToolImageGenerationSvg struct {
 
 func (r ResponseToolSearchOutputItemParamToolImageGenerationSvg) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseToolSearchOutputItemParamToolImageGenerationSvg
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseToolSearchOutputItemParamToolImageGenerationSvg) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -31375,7 +31375,7 @@ type ResponseToolSearchOutputItemParamToolImageGenerationSvgReasoning struct {
 
 func (r ResponseToolSearchOutputItemParamToolImageGenerationSvgReasoning) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseToolSearchOutputItemParamToolImageGenerationSvgReasoning
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseToolSearchOutputItemParamToolImageGenerationSvgReasoning) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -31405,7 +31405,7 @@ type ResponseToolSearchOutputItemParamToolLocalShellParam struct {
 
 func (r ResponseToolSearchOutputItemParamToolLocalShellParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseToolSearchOutputItemParamToolLocalShellParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseToolSearchOutputItemParamToolLocalShellParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -31877,7 +31877,7 @@ type ResponseVideoFrameOptionsParam struct {
 
 func (r ResponseVideoFrameOptionsParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseVideoFrameOptionsParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseVideoFrameOptionsParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -31897,7 +31897,7 @@ type ResponseVideoFrameOptionsCropParam struct {
 
 func (r ResponseVideoFrameOptionsCropParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseVideoFrameOptionsCropParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseVideoFrameOptionsCropParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -31914,7 +31914,7 @@ type ResponseVideoFrameOptionsSizeParam struct {
 
 func (r ResponseVideoFrameOptionsSizeParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseVideoFrameOptionsSizeParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseVideoFrameOptionsSizeParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -32020,7 +32020,7 @@ type ResponseVideoMediaInputParam struct {
 
 func (r ResponseVideoMediaInputParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseVideoMediaInputParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseVideoMediaInputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -32040,7 +32040,7 @@ type ResponseVideoMediaInputAudioParam struct {
 
 func (r ResponseVideoMediaInputAudioParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseVideoMediaInputAudioParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseVideoMediaInputAudioParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -32060,7 +32060,7 @@ type ResponseVideoMediaInputFrameParam struct {
 
 func (r ResponseVideoMediaInputFrameParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseVideoMediaInputFrameParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseVideoMediaInputFrameParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -32083,7 +32083,7 @@ type ResponseVideoMediaInputPromptCacheBreakpointParam struct {
 
 func (r ResponseVideoMediaInputPromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseVideoMediaInputPromptCacheBreakpointParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseVideoMediaInputPromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -32176,7 +32176,7 @@ type ResponseVideoMetadataCallInputParam struct {
 
 func (r ResponseVideoMetadataCallInputParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseVideoMetadataCallInputParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseVideoMetadataCallInputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -32289,7 +32289,7 @@ type ResponseVideoMetadataCallOutputInputParam struct {
 
 func (r ResponseVideoMetadataCallOutputInputParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseVideoMetadataCallOutputInputParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseVideoMetadataCallOutputInputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -32333,7 +32333,7 @@ type ResponseVideoMetadataInputParam struct {
 
 func (r ResponseVideoMetadataInputParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseVideoMetadataInputParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseVideoMetadataInputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -32427,7 +32427,7 @@ type ResponseVideoReadCallInputParam struct {
 
 func (r ResponseVideoReadCallInputParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseVideoReadCallInputParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseVideoReadCallInputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -32549,7 +32549,7 @@ type ResponseVideoReadCallOutputInputParam struct {
 
 func (r ResponseVideoReadCallOutputInputParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseVideoReadCallOutputInputParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseVideoReadCallOutputInputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -32671,7 +32671,7 @@ type ResponseVideoReadToolParam struct {
 
 func (r ResponseVideoReadToolParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseVideoReadToolParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseVideoReadToolParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -32892,7 +32892,7 @@ type ResponseWebsocketUserMessageParam struct {
 
 func (r ResponseWebsocketUserMessageParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseWebsocketUserMessageParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseWebsocketUserMessageParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -33963,7 +33963,7 @@ type ResponsesClientEventResponseCreateParam struct {
 
 func (r ResponsesClientEventResponseCreateParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponsesClientEventResponseCreateParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponsesClientEventResponseCreateParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -34001,7 +34001,7 @@ type ResponsesClientEventResponseCreateAccessProgramsParam struct {
 
 func (r ResponsesClientEventResponseCreateAccessProgramsParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponsesClientEventResponseCreateAccessProgramsParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponsesClientEventResponseCreateAccessProgramsParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -34030,7 +34030,7 @@ type ResponsesClientEventResponseCreateBackgroundOptionsParam struct {
 
 func (r ResponsesClientEventResponseCreateBackgroundOptionsParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponsesClientEventResponseCreateBackgroundOptionsParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponsesClientEventResponseCreateBackgroundOptionsParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -34053,7 +34053,7 @@ type ResponsesClientEventResponseCreateContextManagementParam struct {
 
 func (r ResponsesClientEventResponseCreateContextManagementParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponsesClientEventResponseCreateContextManagementParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponsesClientEventResponseCreateContextManagementParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -34091,7 +34091,7 @@ type ResponsesClientEventResponseCreateImageParam struct {
 
 func (r ResponsesClientEventResponseCreateImageParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponsesClientEventResponseCreateImageParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponsesClientEventResponseCreateImageParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -34145,7 +34145,7 @@ type ResponsesClientEventResponseCreateModerationParam struct {
 
 func (r ResponsesClientEventResponseCreateModerationParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponsesClientEventResponseCreateModerationParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponsesClientEventResponseCreateModerationParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -34162,7 +34162,7 @@ type ResponsesClientEventResponseCreateModerationPolicyParam struct {
 
 func (r ResponsesClientEventResponseCreateModerationPolicyParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponsesClientEventResponseCreateModerationPolicyParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponsesClientEventResponseCreateModerationPolicyParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -34179,7 +34179,7 @@ type ResponsesClientEventResponseCreateModerationPolicyInputParam struct {
 
 func (r ResponsesClientEventResponseCreateModerationPolicyInputParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponsesClientEventResponseCreateModerationPolicyInputParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponsesClientEventResponseCreateModerationPolicyInputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -34202,7 +34202,7 @@ type ResponsesClientEventResponseCreateModerationPolicyOutputParam struct {
 
 func (r ResponsesClientEventResponseCreateModerationPolicyOutputParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponsesClientEventResponseCreateModerationPolicyOutputParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponsesClientEventResponseCreateModerationPolicyOutputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -34250,7 +34250,7 @@ type ResponsesClientEventResponseCreatePromptCacheOptionsParam struct {
 
 func (r ResponsesClientEventResponseCreatePromptCacheOptionsParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponsesClientEventResponseCreatePromptCacheOptionsParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponsesClientEventResponseCreatePromptCacheOptionsParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -34274,7 +34274,7 @@ type ResponsesClientEventResponseCreateStorageRoutingParam struct {
 
 func (r ResponsesClientEventResponseCreateStorageRoutingParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponsesClientEventResponseCreateStorageRoutingParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponsesClientEventResponseCreateStorageRoutingParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -34294,7 +34294,7 @@ type ResponsesClientEventResponseCreateStreamOptionsParam struct {
 
 func (r ResponsesClientEventResponseCreateStreamOptionsParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponsesClientEventResponseCreateStreamOptionsParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponsesClientEventResponseCreateStreamOptionsParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -34406,7 +34406,7 @@ type ResponsesClientEventResponseCreateToolChoiceSpecificProgrammaticToolCalling
 
 func (r ResponsesClientEventResponseCreateToolChoiceSpecificProgrammaticToolCallingParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponsesClientEventResponseCreateToolChoiceSpecificProgrammaticToolCallingParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponsesClientEventResponseCreateToolChoiceSpecificProgrammaticToolCallingParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -37708,7 +37708,7 @@ type SkillReferenceParam struct {
 
 func (r SkillReferenceParam) MarshalJSON() (data []byte, err error) {
 	type shadow SkillReferenceParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *SkillReferenceParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -39595,7 +39595,7 @@ type ToolMcpParam struct {
 
 func (r ToolMcpParam) MarshalJSON() (data []byte, err error) {
 	type shadow ToolMcpParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ToolMcpParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -39637,7 +39637,7 @@ type ToolMcpAllowedToolsMcpToolFilterParam struct {
 
 func (r ToolMcpAllowedToolsMcpToolFilterParam) MarshalJSON() (data []byte, err error) {
 	type shadow ToolMcpAllowedToolsMcpToolFilterParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ToolMcpAllowedToolsMcpToolFilterParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -39673,7 +39673,7 @@ type ToolMcpRequireApprovalMcpToolApprovalFilterParam struct {
 
 func (r ToolMcpRequireApprovalMcpToolApprovalFilterParam) MarshalJSON() (data []byte, err error) {
 	type shadow ToolMcpRequireApprovalMcpToolApprovalFilterParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ToolMcpRequireApprovalMcpToolApprovalFilterParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -39693,7 +39693,7 @@ type ToolMcpRequireApprovalMcpToolApprovalFilterAlwaysParam struct {
 
 func (r ToolMcpRequireApprovalMcpToolApprovalFilterAlwaysParam) MarshalJSON() (data []byte, err error) {
 	type shadow ToolMcpRequireApprovalMcpToolApprovalFilterAlwaysParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ToolMcpRequireApprovalMcpToolApprovalFilterAlwaysParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -39713,7 +39713,7 @@ type ToolMcpRequireApprovalMcpToolApprovalFilterNeverParam struct {
 
 func (r ToolMcpRequireApprovalMcpToolApprovalFilterNeverParam) MarshalJSON() (data []byte, err error) {
 	type shadow ToolMcpRequireApprovalMcpToolApprovalFilterNeverParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ToolMcpRequireApprovalMcpToolApprovalFilterNeverParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -39740,7 +39740,7 @@ type ToolCodeInterpreterParam struct {
 
 func (r ToolCodeInterpreterParam) MarshalJSON() (data []byte, err error) {
 	type shadow ToolCodeInterpreterParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ToolCodeInterpreterParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -39778,7 +39778,7 @@ type ToolProgrammaticToolCallingParam struct {
 
 func (r ToolProgrammaticToolCallingParam) MarshalJSON() (data []byte, err error) {
 	type shadow ToolProgrammaticToolCallingParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ToolProgrammaticToolCallingParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -39887,7 +39887,7 @@ type ToolImageGenerationParam struct {
 
 func (r ToolImageGenerationParam) MarshalJSON() (data []byte, err error) {
 	type shadow ToolImageGenerationParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ToolImageGenerationParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -39929,7 +39929,7 @@ type ToolImageGenerationInputImageMaskParam struct {
 
 func (r ToolImageGenerationInputImageMaskParam) MarshalJSON() (data []byte, err error) {
 	type shadow ToolImageGenerationInputImageMaskParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ToolImageGenerationInputImageMaskParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -39949,7 +39949,7 @@ type ToolImageGenerationSvgParam struct {
 
 func (r ToolImageGenerationSvgParam) MarshalJSON() (data []byte, err error) {
 	type shadow ToolImageGenerationSvgParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ToolImageGenerationSvgParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -39967,7 +39967,7 @@ type ToolImageGenerationSvgReasoningParam struct {
 
 func (r ToolImageGenerationSvgReasoningParam) MarshalJSON() (data []byte, err error) {
 	type shadow ToolImageGenerationSvgReasoningParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ToolImageGenerationSvgReasoningParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -39996,7 +39996,7 @@ type ToolLocalShellParam struct {
 
 func (r ToolLocalShellParam) MarshalJSON() (data []byte, err error) {
 	type shadow ToolLocalShellParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ToolLocalShellParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -40103,7 +40103,7 @@ type ToolChoiceAllowedParam struct {
 
 func (r ToolChoiceAllowedParam) MarshalJSON() (data []byte, err error) {
 	type shadow ToolChoiceAllowedParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ToolChoiceAllowedParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -40154,7 +40154,7 @@ type ToolChoiceApplyPatchParam struct {
 
 func (r ToolChoiceApplyPatchParam) MarshalJSON() (data []byte, err error) {
 	type shadow ToolChoiceApplyPatchParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ToolChoiceApplyPatchParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -40205,7 +40205,7 @@ type ToolChoiceCustomParam struct {
 
 func (r ToolChoiceCustomParam) MarshalJSON() (data []byte, err error) {
 	type shadow ToolChoiceCustomParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ToolChoiceCustomParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -40256,7 +40256,7 @@ type ToolChoiceFunctionParam struct {
 
 func (r ToolChoiceFunctionParam) MarshalJSON() (data []byte, err error) {
 	type shadow ToolChoiceFunctionParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ToolChoiceFunctionParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -40314,7 +40314,7 @@ type ToolChoiceMcpParam struct {
 
 func (r ToolChoiceMcpParam) MarshalJSON() (data []byte, err error) {
 	type shadow ToolChoiceMcpParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ToolChoiceMcpParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -40380,7 +40380,7 @@ type ToolChoiceShellParam struct {
 
 func (r ToolChoiceShellParam) MarshalJSON() (data []byte, err error) {
 	type shadow ToolChoiceShellParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ToolChoiceShellParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -40481,7 +40481,7 @@ type ToolChoiceTypesParam struct {
 
 func (r ToolChoiceTypesParam) MarshalJSON() (data []byte, err error) {
 	type shadow ToolChoiceTypesParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ToolChoiceTypesParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -40670,7 +40670,7 @@ type ToolSearchOutputNamespaceToolParam struct {
 
 func (r ToolSearchOutputNamespaceToolParam) MarshalJSON() (data []byte, err error) {
 	type shadow ToolSearchOutputNamespaceToolParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ToolSearchOutputNamespaceToolParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -40822,7 +40822,7 @@ type ToolSearchOutputNamespaceToolToolFunctionParam struct {
 
 func (r ToolSearchOutputNamespaceToolToolFunctionParam) MarshalJSON() (data []byte, err error) {
 	type shadow ToolSearchOutputNamespaceToolToolFunctionParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ToolSearchOutputNamespaceToolToolFunctionParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -40895,7 +40895,7 @@ type ToolSearchToolParam struct {
 
 func (r ToolSearchToolParam) MarshalJSON() (data []byte, err error) {
 	type shadow ToolSearchToolParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ToolSearchToolParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -41035,7 +41035,7 @@ type WebSearchPreviewToolParam struct {
 
 func (r WebSearchPreviewToolParam) MarshalJSON() (data []byte, err error) {
 	type shadow WebSearchPreviewToolParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *WebSearchPreviewToolParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -41066,7 +41066,7 @@ type WebSearchPreviewToolUserLocationParam struct {
 
 func (r WebSearchPreviewToolUserLocationParam) MarshalJSON() (data []byte, err error) {
 	type shadow WebSearchPreviewToolUserLocationParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *WebSearchPreviewToolUserLocationParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -41225,7 +41225,7 @@ type WebSearchToolParam struct {
 
 func (r WebSearchToolParam) MarshalJSON() (data []byte, err error) {
 	type shadow WebSearchToolParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *WebSearchToolParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -41243,7 +41243,7 @@ type WebSearchToolFiltersParam struct {
 
 func (r WebSearchToolFiltersParam) MarshalJSON() (data []byte, err error) {
 	type shadow WebSearchToolFiltersParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *WebSearchToolFiltersParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -41272,7 +41272,7 @@ type WebSearchToolUserLocationParam struct {
 
 func (r WebSearchToolUserLocationParam) MarshalJSON() (data []byte, err error) {
 	type shadow WebSearchToolUserLocationParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *WebSearchToolUserLocationParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -41532,7 +41532,7 @@ type ResponseNewParams struct {
 
 func (r ResponseNewParams) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseNewParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -41558,7 +41558,7 @@ type ResponseNewParamsAccessPrograms struct {
 
 func (r ResponseNewParamsAccessPrograms) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseNewParamsAccessPrograms
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseNewParamsAccessPrograms) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -41587,7 +41587,7 @@ type ResponseNewParamsBackgroundOptions struct {
 
 func (r ResponseNewParamsBackgroundOptions) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseNewParamsBackgroundOptions
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseNewParamsBackgroundOptions) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -41610,7 +41610,7 @@ type ResponseNewParamsContextManagement struct {
 
 func (r ResponseNewParamsContextManagement) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseNewParamsContextManagement
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseNewParamsContextManagement) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -41648,7 +41648,7 @@ type ResponseNewParamsImage struct {
 
 func (r ResponseNewParamsImage) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseNewParamsImage
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseNewParamsImage) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -41691,7 +41691,7 @@ type ResponseNewParamsModeration struct {
 
 func (r ResponseNewParamsModeration) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseNewParamsModeration
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseNewParamsModeration) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -41708,7 +41708,7 @@ type ResponseNewParamsModerationPolicy struct {
 
 func (r ResponseNewParamsModerationPolicy) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseNewParamsModerationPolicy
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseNewParamsModerationPolicy) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -41725,7 +41725,7 @@ type ResponseNewParamsModerationPolicyInput struct {
 
 func (r ResponseNewParamsModerationPolicyInput) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseNewParamsModerationPolicyInput
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseNewParamsModerationPolicyInput) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -41748,7 +41748,7 @@ type ResponseNewParamsModerationPolicyOutput struct {
 
 func (r ResponseNewParamsModerationPolicyOutput) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseNewParamsModerationPolicyOutput
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseNewParamsModerationPolicyOutput) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -41796,7 +41796,7 @@ type ResponseNewParamsPromptCacheOptions struct {
 
 func (r ResponseNewParamsPromptCacheOptions) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseNewParamsPromptCacheOptions
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseNewParamsPromptCacheOptions) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -41882,7 +41882,7 @@ type ResponseNewParamsStorageRouting struct {
 
 func (r ResponseNewParamsStorageRouting) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseNewParamsStorageRouting
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseNewParamsStorageRouting) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -41902,7 +41902,7 @@ type ResponseNewParamsStreamOptions struct {
 
 func (r ResponseNewParamsStreamOptions) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseNewParamsStreamOptions
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseNewParamsStreamOptions) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -42014,7 +42014,7 @@ type ResponseNewParamsToolChoiceSpecificProgrammaticToolCallingParam struct {
 
 func (r ResponseNewParamsToolChoiceSpecificProgrammaticToolCallingParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseNewParamsToolChoiceSpecificProgrammaticToolCallingParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseNewParamsToolChoiceSpecificProgrammaticToolCallingParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -42140,7 +42140,7 @@ type ResponseCompactParams struct {
 
 func (r ResponseCompactParams) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseCompactParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseCompactParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -42574,7 +42574,7 @@ type ResponseCompactParamsImage struct {
 
 func (r ResponseCompactParamsImage) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseCompactParamsImage
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseCompactParamsImage) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -42633,7 +42633,7 @@ type ResponseCompactParamsPromptCacheOptions struct {
 
 func (r ResponseCompactParamsPromptCacheOptions) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseCompactParamsPromptCacheOptions
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseCompactParamsPromptCacheOptions) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

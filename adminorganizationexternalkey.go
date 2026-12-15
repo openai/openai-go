@@ -266,7 +266,7 @@ type AdminOrganizationExternalKeyNewParamsBodyAws struct {
 
 func (r AdminOrganizationExternalKeyNewParamsBodyAws) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationExternalKeyNewParamsBodyAws
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationExternalKeyNewParamsBodyAws) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -309,7 +309,7 @@ type AdminOrganizationExternalKeyNewParamsBodyGcp struct {
 
 func (r AdminOrganizationExternalKeyNewParamsBodyGcp) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationExternalKeyNewParamsBodyGcp
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationExternalKeyNewParamsBodyGcp) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -337,7 +337,7 @@ type AdminOrganizationExternalKeyNewParamsBodyAzure struct {
 
 func (r AdminOrganizationExternalKeyNewParamsBodyAzure) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationExternalKeyNewParamsBodyAzure
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationExternalKeyNewParamsBodyAzure) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -364,7 +364,7 @@ type AdminOrganizationExternalKeyNewParamsBodyOci struct {
 
 func (r AdminOrganizationExternalKeyNewParamsBodyOci) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationExternalKeyNewParamsBodyOci
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationExternalKeyNewParamsBodyOci) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

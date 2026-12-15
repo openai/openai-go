@@ -224,7 +224,7 @@ type ChatSessionChatKitConfigurationParam struct {
 
 func (r ChatSessionChatKitConfigurationParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatSessionChatKitConfigurationParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatSessionChatKitConfigurationParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -240,7 +240,7 @@ type ChatSessionChatKitConfigurationParamAutomaticThreadTitling struct {
 
 func (r ChatSessionChatKitConfigurationParamAutomaticThreadTitling) MarshalJSON() (data []byte, err error) {
 	type shadow ChatSessionChatKitConfigurationParamAutomaticThreadTitling
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatSessionChatKitConfigurationParamAutomaticThreadTitling) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -261,7 +261,7 @@ type ChatSessionChatKitConfigurationParamFileUpload struct {
 
 func (r ChatSessionChatKitConfigurationParamFileUpload) MarshalJSON() (data []byte, err error) {
 	type shadow ChatSessionChatKitConfigurationParamFileUpload
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatSessionChatKitConfigurationParamFileUpload) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -280,7 +280,7 @@ type ChatSessionChatKitConfigurationParamHistory struct {
 
 func (r ChatSessionChatKitConfigurationParamHistory) MarshalJSON() (data []byte, err error) {
 	type shadow ChatSessionChatKitConfigurationParamHistory
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatSessionChatKitConfigurationParamHistory) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -301,7 +301,7 @@ type ChatSessionExpiresAfterParam struct {
 
 func (r ChatSessionExpiresAfterParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatSessionExpiresAfterParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatSessionExpiresAfterParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -380,7 +380,7 @@ type ChatSessionRateLimitsParam struct {
 
 func (r ChatSessionRateLimitsParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatSessionRateLimitsParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatSessionRateLimitsParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -413,7 +413,7 @@ type ChatSessionWorkflowParam struct {
 
 func (r ChatSessionWorkflowParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatSessionWorkflowParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatSessionWorkflowParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -447,7 +447,7 @@ type ChatSessionWorkflowParamTracing struct {
 
 func (r ChatSessionWorkflowParamTracing) MarshalJSON() (data []byte, err error) {
 	type shadow ChatSessionWorkflowParamTracing
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatSessionWorkflowParamTracing) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

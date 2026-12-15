@@ -698,7 +698,7 @@ type ChatCompletionAllowedToolChoiceParam struct {
 
 func (r ChatCompletionAllowedToolChoiceParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionAllowedToolChoiceParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionAllowedToolChoiceParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -735,7 +735,7 @@ type ChatCompletionAssistantMessageParam struct {
 
 func (r ChatCompletionAssistantMessageParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionAssistantMessageParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionAssistantMessageParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -753,7 +753,7 @@ type ChatCompletionAssistantMessageParamAudio struct {
 
 func (r ChatCompletionAssistantMessageParamAudio) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionAssistantMessageParamAudio
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionAssistantMessageParamAudio) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -861,7 +861,7 @@ type ChatCompletionAssistantMessageParamFunctionCall struct {
 
 func (r ChatCompletionAssistantMessageParamFunctionCall) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionAssistantMessageParamFunctionCall
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionAssistantMessageParamFunctionCall) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -920,7 +920,7 @@ type ChatCompletionAudioParam struct {
 
 func (r ChatCompletionAudioParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionAudioParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionAudioParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -984,7 +984,7 @@ type ChatCompletionAudioParamVoiceID struct {
 
 func (r ChatCompletionAudioParamVoiceID) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionAudioParamVoiceID
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionAudioParamVoiceID) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1840,7 +1840,7 @@ type ChatCompletionContentPartFileParam struct {
 
 func (r ChatCompletionContentPartFileParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionContentPartFileParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionContentPartFileParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1859,7 +1859,7 @@ type ChatCompletionContentPartFileFileParam struct {
 
 func (r ChatCompletionContentPartFileFileParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionContentPartFileFileParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionContentPartFileFileParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1889,7 +1889,7 @@ type ChatCompletionContentPartFilePromptCacheBreakpointParam struct {
 
 func (r ChatCompletionContentPartFilePromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionContentPartFilePromptCacheBreakpointParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionContentPartFilePromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2004,7 +2004,7 @@ type ChatCompletionContentPartImageParam struct {
 
 func (r ChatCompletionContentPartImageParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionContentPartImageParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionContentPartImageParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2024,7 +2024,7 @@ type ChatCompletionContentPartImageImageURLParam struct {
 
 func (r ChatCompletionContentPartImageImageURLParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionContentPartImageImageURLParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionContentPartImageImageURLParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2060,7 +2060,7 @@ type ChatCompletionContentPartImagePromptCacheBreakpointParam struct {
 
 func (r ChatCompletionContentPartImagePromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionContentPartImagePromptCacheBreakpointParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionContentPartImagePromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2090,7 +2090,7 @@ type ChatCompletionContentPartInputAudioParam struct {
 
 func (r ChatCompletionContentPartInputAudioParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionContentPartInputAudioParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionContentPartInputAudioParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2109,7 +2109,7 @@ type ChatCompletionContentPartInputAudioInputAudioParam struct {
 
 func (r ChatCompletionContentPartInputAudioInputAudioParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionContentPartInputAudioInputAudioParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionContentPartInputAudioInputAudioParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2145,7 +2145,7 @@ type ChatCompletionContentPartInputAudioPromptCacheBreakpointParam struct {
 
 func (r ChatCompletionContentPartInputAudioPromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionContentPartInputAudioPromptCacheBreakpointParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionContentPartInputAudioPromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2170,7 +2170,7 @@ type ChatCompletionContentPartRefusalParam struct {
 
 func (r ChatCompletionContentPartRefusalParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionContentPartRefusalParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionContentPartRefusalParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2256,7 +2256,7 @@ type ChatCompletionContentPartTextParam struct {
 
 func (r ChatCompletionContentPartTextParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionContentPartTextParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionContentPartTextParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2286,7 +2286,7 @@ type ChatCompletionContentPartTextPromptCacheBreakpointParam struct {
 
 func (r ChatCompletionContentPartTextPromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionContentPartTextPromptCacheBreakpointParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionContentPartTextPromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2313,7 +2313,7 @@ type ChatCompletionCustomToolParam struct {
 
 func (r ChatCompletionCustomToolParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionCustomToolParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionCustomToolParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2334,7 +2334,7 @@ type ChatCompletionCustomToolCustomParam struct {
 
 func (r ChatCompletionCustomToolCustomParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionCustomToolCustomParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionCustomToolCustomParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2400,7 +2400,7 @@ type ChatCompletionCustomToolCustomFormatTextParam struct {
 
 func (r ChatCompletionCustomToolCustomFormatTextParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionCustomToolCustomFormatTextParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionCustomToolCustomFormatTextParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2421,7 +2421,7 @@ type ChatCompletionCustomToolCustomFormatGrammarParam struct {
 
 func (r ChatCompletionCustomToolCustomFormatGrammarParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionCustomToolCustomFormatGrammarParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionCustomToolCustomFormatGrammarParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2442,7 +2442,7 @@ type ChatCompletionCustomToolCustomFormatGrammarGrammarParam struct {
 
 func (r ChatCompletionCustomToolCustomFormatGrammarGrammarParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionCustomToolCustomFormatGrammarGrammarParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionCustomToolCustomFormatGrammarGrammarParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2497,7 +2497,7 @@ type ChatCompletionDeveloperMessageParam struct {
 
 func (r ChatCompletionDeveloperMessageParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionDeveloperMessageParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionDeveloperMessageParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2540,7 +2540,7 @@ type ChatCompletionFunctionCallOptionParam struct {
 
 func (r ChatCompletionFunctionCallOptionParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionFunctionCallOptionParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionFunctionCallOptionParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2563,7 +2563,7 @@ type ChatCompletionFunctionMessageParam struct {
 
 func (r ChatCompletionFunctionMessageParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionFunctionMessageParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionFunctionMessageParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2583,7 +2583,7 @@ type ChatCompletionFunctionToolParam struct {
 
 func (r ChatCompletionFunctionToolParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionFunctionToolParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionFunctionToolParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2778,7 +2778,7 @@ type ChatCompletionMessageCustomToolCallParam struct {
 
 func (r ChatCompletionMessageCustomToolCallParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionMessageCustomToolCallParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionMessageCustomToolCallParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2797,7 +2797,7 @@ type ChatCompletionMessageCustomToolCallCustomParam struct {
 
 func (r ChatCompletionMessageCustomToolCallCustomParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionMessageCustomToolCallCustomParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionMessageCustomToolCallCustomParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2878,7 +2878,7 @@ type ChatCompletionMessageFunctionToolCallParam struct {
 
 func (r ChatCompletionMessageFunctionToolCallParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionMessageFunctionToolCallParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionMessageFunctionToolCallParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2900,7 +2900,7 @@ type ChatCompletionMessageFunctionToolCallFunctionParam struct {
 
 func (r ChatCompletionMessageFunctionToolCallFunctionParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionMessageFunctionToolCallFunctionParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionMessageFunctionToolCallFunctionParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -3274,7 +3274,7 @@ type ChatCompletionNamedToolChoiceParam struct {
 
 func (r ChatCompletionNamedToolChoiceParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionNamedToolChoiceParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionNamedToolChoiceParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -3289,7 +3289,7 @@ type ChatCompletionNamedToolChoiceFunctionParam struct {
 
 func (r ChatCompletionNamedToolChoiceFunctionParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionNamedToolChoiceFunctionParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionNamedToolChoiceFunctionParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -3310,7 +3310,7 @@ type ChatCompletionNamedToolChoiceCustomParam struct {
 
 func (r ChatCompletionNamedToolChoiceCustomParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionNamedToolChoiceCustomParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionNamedToolChoiceCustomParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -3325,7 +3325,7 @@ type ChatCompletionNamedToolChoiceCustomCustomParam struct {
 
 func (r ChatCompletionNamedToolChoiceCustomCustomParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionNamedToolChoiceCustomCustomParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionNamedToolChoiceCustomCustomParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -3350,7 +3350,7 @@ type ChatCompletionPredictionContentParam struct {
 
 func (r ChatCompletionPredictionContentParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionPredictionContentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionPredictionContentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -3478,7 +3478,7 @@ type ChatCompletionStreamOptionsParam struct {
 
 func (r ChatCompletionStreamOptionsParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionStreamOptionsParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionStreamOptionsParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -3504,7 +3504,7 @@ type ChatCompletionSystemMessageParam struct {
 
 func (r ChatCompletionSystemMessageParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionSystemMessageParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionSystemMessageParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -3756,7 +3756,7 @@ type ChatCompletionToolMessageParam struct {
 
 func (r ChatCompletionToolMessageParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionToolMessageParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionToolMessageParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -3806,7 +3806,7 @@ type ChatCompletionUserMessageParam struct {
 
 func (r ChatCompletionUserMessageParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionUserMessageParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionUserMessageParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -3868,7 +3868,7 @@ type ChatCompletionAllowedToolsParam struct {
 
 func (r ChatCompletionAllowedToolsParam) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionAllowedToolsParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionAllowedToolsParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -4158,7 +4158,7 @@ type ChatCompletionNewParams struct {
 
 func (r ChatCompletionNewParams) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionNewParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -4214,7 +4214,7 @@ type ChatCompletionNewParamsFunction struct {
 
 func (r ChatCompletionNewParamsFunction) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionNewParamsFunction
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionNewParamsFunction) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -4234,7 +4234,7 @@ type ChatCompletionNewParamsModeration struct {
 
 func (r ChatCompletionNewParamsModeration) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionNewParamsModeration
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionNewParamsModeration) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -4251,7 +4251,7 @@ type ChatCompletionNewParamsModerationPolicy struct {
 
 func (r ChatCompletionNewParamsModerationPolicy) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionNewParamsModerationPolicy
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionNewParamsModerationPolicy) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -4268,7 +4268,7 @@ type ChatCompletionNewParamsModerationPolicyInput struct {
 
 func (r ChatCompletionNewParamsModerationPolicyInput) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionNewParamsModerationPolicyInput
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionNewParamsModerationPolicyInput) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -4291,7 +4291,7 @@ type ChatCompletionNewParamsModerationPolicyOutput struct {
 
 func (r ChatCompletionNewParamsModerationPolicyOutput) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionNewParamsModerationPolicyOutput
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionNewParamsModerationPolicyOutput) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -4333,7 +4333,7 @@ type ChatCompletionNewParamsPromptCacheOptions struct {
 
 func (r ChatCompletionNewParamsPromptCacheOptions) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionNewParamsPromptCacheOptions
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionNewParamsPromptCacheOptions) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -4495,7 +4495,7 @@ type ChatCompletionNewParamsWebSearchOptions struct {
 
 func (r ChatCompletionNewParamsWebSearchOptions) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionNewParamsWebSearchOptions
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionNewParamsWebSearchOptions) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -4522,7 +4522,7 @@ type ChatCompletionNewParamsWebSearchOptionsUserLocation struct {
 
 func (r ChatCompletionNewParamsWebSearchOptionsUserLocation) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionNewParamsWebSearchOptionsUserLocation
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionNewParamsWebSearchOptionsUserLocation) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -4545,7 +4545,7 @@ type ChatCompletionNewParamsWebSearchOptionsUserLocationApproximate struct {
 
 func (r ChatCompletionNewParamsWebSearchOptionsUserLocationApproximate) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionNewParamsWebSearchOptionsUserLocationApproximate
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionNewParamsWebSearchOptionsUserLocationApproximate) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -4563,7 +4563,7 @@ type ChatCompletionUpdateParams struct {
 
 func (r ChatCompletionUpdateParams) MarshalJSON() (data []byte, err error) {
 	type shadow ChatCompletionUpdateParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ChatCompletionUpdateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

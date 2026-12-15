@@ -158,7 +158,7 @@ type CallReferParams struct {
 
 func (r CallReferParams) MarshalJSON() (data []byte, err error) {
 	type shadow CallReferParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *CallReferParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -173,7 +173,7 @@ type CallRejectParams struct {
 
 func (r CallRejectParams) MarshalJSON() (data []byte, err error) {
 	type shadow CallRejectParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *CallRejectParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

@@ -140,7 +140,7 @@ func (r BetaResponseInputTokenCountParams) MarshalJSON() (data []byte, err error
 	type shadow BetaResponseInputTokenCountParams
 	// ToParam may preserve a raw JSON override instead of populating the
 	// typed fields. Check the tags on the actual request in either case.
-	data, err = param.MarshalObject(r, (*shadow)(&r))
+	data, err = param.MarshalObject(r.paramObj, (*shadow)(&r))
 	if err != nil {
 		return nil, err
 	}
@@ -180,7 +180,7 @@ type BetaResponseInputTokenCountParamsAccessPrograms struct {
 
 func (r BetaResponseInputTokenCountParamsAccessPrograms) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputTokenCountParamsAccessPrograms
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputTokenCountParamsAccessPrograms) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -285,7 +285,7 @@ type BetaResponseInputTokenCountParamsReasoning struct {
 
 func (r BetaResponseInputTokenCountParamsReasoning) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputTokenCountParamsReasoning
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputTokenCountParamsReasoning) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -318,7 +318,7 @@ type BetaResponseInputTokenCountParamsReasoningExperimental struct {
 
 func (r BetaResponseInputTokenCountParamsReasoningExperimental) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputTokenCountParamsReasoningExperimental
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputTokenCountParamsReasoningExperimental) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -341,7 +341,7 @@ type BetaResponseInputTokenCountParamsReasoningExperimentalPersistent struct {
 
 func (r BetaResponseInputTokenCountParamsReasoningExperimentalPersistent) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputTokenCountParamsReasoningExperimentalPersistent
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputTokenCountParamsReasoningExperimentalPersistent) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -392,7 +392,7 @@ type BetaResponseInputTokenCountParamsText struct {
 
 func (r BetaResponseInputTokenCountParamsText) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputTokenCountParamsText
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputTokenCountParamsText) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -510,7 +510,7 @@ type BetaResponseInputTokenCountParamsToolChoiceBetaSpecificProgrammaticToolCall
 
 func (r BetaResponseInputTokenCountParamsToolChoiceBetaSpecificProgrammaticToolCallingParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputTokenCountParamsToolChoiceBetaSpecificProgrammaticToolCallingParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputTokenCountParamsToolChoiceBetaSpecificProgrammaticToolCallingParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

@@ -551,7 +551,7 @@ func (r ConversationNewParams) MarshalJSON() (data []byte, err error) {
 	type shadow ConversationNewParams
 	// ToParam may preserve a raw JSON override instead of populating the
 	// typed fields. Check the tags on the actual request in either case.
-	data, err = param.MarshalObject(r, (*shadow)(&r))
+	data, err = param.MarshalObject(r.paramObj, (*shadow)(&r))
 	if err != nil {
 		return nil, err
 	}
@@ -587,7 +587,7 @@ type ConversationUpdateParams struct {
 
 func (r ConversationUpdateParams) MarshalJSON() (data []byte, err error) {
 	type shadow ConversationUpdateParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ConversationUpdateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

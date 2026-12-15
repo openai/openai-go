@@ -197,7 +197,7 @@ type AdminOrganizationProjectHostedToolPermissionUpdateParams struct {
 
 func (r AdminOrganizationProjectHostedToolPermissionUpdateParams) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationProjectHostedToolPermissionUpdateParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationProjectHostedToolPermissionUpdateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -214,7 +214,7 @@ type AdminOrganizationProjectHostedToolPermissionUpdateParamsCodeInterpreter str
 
 func (r AdminOrganizationProjectHostedToolPermissionUpdateParamsCodeInterpreter) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationProjectHostedToolPermissionUpdateParamsCodeInterpreter
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationProjectHostedToolPermissionUpdateParamsCodeInterpreter) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -231,7 +231,7 @@ type AdminOrganizationProjectHostedToolPermissionUpdateParamsFileSearch struct {
 
 func (r AdminOrganizationProjectHostedToolPermissionUpdateParamsFileSearch) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationProjectHostedToolPermissionUpdateParamsFileSearch
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationProjectHostedToolPermissionUpdateParamsFileSearch) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -248,7 +248,7 @@ type AdminOrganizationProjectHostedToolPermissionUpdateParamsImageGeneration str
 
 func (r AdminOrganizationProjectHostedToolPermissionUpdateParamsImageGeneration) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationProjectHostedToolPermissionUpdateParamsImageGeneration
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationProjectHostedToolPermissionUpdateParamsImageGeneration) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -265,7 +265,7 @@ type AdminOrganizationProjectHostedToolPermissionUpdateParamsMcp struct {
 
 func (r AdminOrganizationProjectHostedToolPermissionUpdateParamsMcp) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationProjectHostedToolPermissionUpdateParamsMcp
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationProjectHostedToolPermissionUpdateParamsMcp) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -282,7 +282,7 @@ type AdminOrganizationProjectHostedToolPermissionUpdateParamsWebSearch struct {
 
 func (r AdminOrganizationProjectHostedToolPermissionUpdateParamsWebSearch) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationProjectHostedToolPermissionUpdateParamsWebSearch
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationProjectHostedToolPermissionUpdateParamsWebSearch) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

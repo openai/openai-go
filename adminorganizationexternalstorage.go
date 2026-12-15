@@ -450,7 +450,7 @@ type AdminOrganizationExternalStorageNewParams struct {
 
 func (r AdminOrganizationExternalStorageNewParams) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationExternalStorageNewParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationExternalStorageNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -633,7 +633,7 @@ type AdminOrganizationExternalStorageNewParamsProviderAws struct {
 
 func (r AdminOrganizationExternalStorageNewParamsProviderAws) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationExternalStorageNewParamsProviderAws
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationExternalStorageNewParamsProviderAws) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -654,7 +654,7 @@ type AdminOrganizationExternalStorageNewParamsProviderAzure struct {
 
 func (r AdminOrganizationExternalStorageNewParamsProviderAzure) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationExternalStorageNewParamsProviderAzure
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationExternalStorageNewParamsProviderAzure) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -674,7 +674,7 @@ type AdminOrganizationExternalStorageNewParamsProviderGcp struct {
 
 func (r AdminOrganizationExternalStorageNewParamsProviderGcp) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationExternalStorageNewParamsProviderGcp
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationExternalStorageNewParamsProviderGcp) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -692,7 +692,7 @@ type AdminOrganizationExternalStorageNewParamsProviderOci struct {
 
 func (r AdminOrganizationExternalStorageNewParamsProviderOci) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationExternalStorageNewParamsProviderOci
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationExternalStorageNewParamsProviderOci) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -713,7 +713,7 @@ type AdminOrganizationExternalStorageNewParamsProviderCustomEndpoint struct {
 
 func (r AdminOrganizationExternalStorageNewParamsProviderCustomEndpoint) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationExternalStorageNewParamsProviderCustomEndpoint
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationExternalStorageNewParamsProviderCustomEndpoint) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

@@ -174,7 +174,7 @@ type BetaAgentEnvironmentNewParams struct {
 
 func (r BetaAgentEnvironmentNewParams) MarshalJSON() (data []byte, err error) {
 	type shadow BetaAgentEnvironmentNewParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaAgentEnvironmentNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -218,7 +218,7 @@ type BetaAgentEnvironmentNewParamsEnvironment struct {
 
 func (r BetaAgentEnvironmentNewParamsEnvironment) MarshalJSON() (data []byte, err error) {
 	type shadow BetaAgentEnvironmentNewParamsEnvironment
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaAgentEnvironmentNewParamsEnvironment) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -236,7 +236,7 @@ type BetaAgentEnvironmentNewParamsEnvironmentDesktop struct {
 
 func (r BetaAgentEnvironmentNewParamsEnvironmentDesktop) MarshalJSON() (data []byte, err error) {
 	type shadow BetaAgentEnvironmentNewParamsEnvironmentDesktop
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaAgentEnvironmentNewParamsEnvironmentDesktop) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -262,7 +262,7 @@ type BetaAgentEnvironmentNewParamsEnvironmentNetwork struct {
 
 func (r BetaAgentEnvironmentNewParamsEnvironmentNetwork) MarshalJSON() (data []byte, err error) {
 	type shadow BetaAgentEnvironmentNewParamsEnvironmentNetwork
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaAgentEnvironmentNewParamsEnvironmentNetwork) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -287,7 +287,7 @@ type BetaAgentEnvironmentNewParamsEnvironmentPackages struct {
 
 func (r BetaAgentEnvironmentNewParamsEnvironmentPackages) MarshalJSON() (data []byte, err error) {
 	type shadow BetaAgentEnvironmentNewParamsEnvironmentPackages
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaAgentEnvironmentNewParamsEnvironmentPackages) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

@@ -243,7 +243,7 @@ type GraderInputOutputTextParam struct {
 
 func (r GraderInputOutputTextParam) MarshalJSON() (data []byte, err error) {
 	type shadow GraderInputOutputTextParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *GraderInputOutputTextParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -267,7 +267,7 @@ type GraderInputInputImageParam struct {
 
 func (r GraderInputInputImageParam) MarshalJSON() (data []byte, err error) {
 	type shadow GraderInputInputImageParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *GraderInputInputImageParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -494,7 +494,7 @@ type LabelModelGraderParam struct {
 
 func (r LabelModelGraderParam) MarshalJSON() (data []byte, err error) {
 	type shadow LabelModelGraderParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *LabelModelGraderParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -525,7 +525,7 @@ type LabelModelGraderInputParam struct {
 
 func (r LabelModelGraderInputParam) MarshalJSON() (data []byte, err error) {
 	type shadow LabelModelGraderInputParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *LabelModelGraderInputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -636,7 +636,7 @@ type LabelModelGraderInputContentOutputTextParam struct {
 
 func (r LabelModelGraderInputContentOutputTextParam) MarshalJSON() (data []byte, err error) {
 	type shadow LabelModelGraderInputContentOutputTextParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *LabelModelGraderInputContentOutputTextParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -660,7 +660,7 @@ type LabelModelGraderInputContentInputImageParam struct {
 
 func (r LabelModelGraderInputContentInputImageParam) MarshalJSON() (data []byte, err error) {
 	type shadow LabelModelGraderInputContentInputImageParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *LabelModelGraderInputContentInputImageParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -874,7 +874,7 @@ type MultiGraderParam struct {
 
 func (r MultiGraderParam) MarshalJSON() (data []byte, err error) {
 	type shadow MultiGraderParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *MultiGraderParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1116,7 +1116,7 @@ type PythonGraderParam struct {
 
 func (r PythonGraderParam) MarshalJSON() (data []byte, err error) {
 	type shadow PythonGraderParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *PythonGraderParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1382,7 +1382,7 @@ type ScoreModelGraderParam struct {
 
 func (r ScoreModelGraderParam) MarshalJSON() (data []byte, err error) {
 	type shadow ScoreModelGraderParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ScoreModelGraderParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1413,7 +1413,7 @@ type ScoreModelGraderInputParam struct {
 
 func (r ScoreModelGraderInputParam) MarshalJSON() (data []byte, err error) {
 	type shadow ScoreModelGraderInputParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ScoreModelGraderInputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1524,7 +1524,7 @@ type ScoreModelGraderInputContentOutputTextParam struct {
 
 func (r ScoreModelGraderInputContentOutputTextParam) MarshalJSON() (data []byte, err error) {
 	type shadow ScoreModelGraderInputContentOutputTextParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ScoreModelGraderInputContentOutputTextParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1548,7 +1548,7 @@ type ScoreModelGraderInputContentInputImageParam struct {
 
 func (r ScoreModelGraderInputContentInputImageParam) MarshalJSON() (data []byte, err error) {
 	type shadow ScoreModelGraderInputContentInputImageParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ScoreModelGraderInputContentInputImageParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1578,7 +1578,7 @@ type ScoreModelGraderSamplingParamsParam struct {
 
 func (r ScoreModelGraderSamplingParamsParam) MarshalJSON() (data []byte, err error) {
 	type shadow ScoreModelGraderSamplingParamsParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ScoreModelGraderSamplingParamsParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1660,7 +1660,7 @@ type StringCheckGraderParam struct {
 
 func (r StringCheckGraderParam) MarshalJSON() (data []byte, err error) {
 	type shadow StringCheckGraderParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *StringCheckGraderParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1752,7 +1752,7 @@ type TextSimilarityGraderParam struct {
 
 func (r TextSimilarityGraderParam) MarshalJSON() (data []byte, err error) {
 	type shadow TextSimilarityGraderParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *TextSimilarityGraderParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

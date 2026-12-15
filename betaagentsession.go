@@ -221,7 +221,7 @@ type BetaAgentSessionNewParams struct {
 
 func (r BetaAgentSessionNewParams) MarshalJSON() (data []byte, err error) {
 	type shadow BetaAgentSessionNewParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaAgentSessionNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -240,7 +240,7 @@ type BetaAgentSessionNewParamsAccessPrograms struct {
 
 func (r BetaAgentSessionNewParamsAccessPrograms) MarshalJSON() (data []byte, err error) {
 	type shadow BetaAgentSessionNewParamsAccessPrograms
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaAgentSessionNewParamsAccessPrograms) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -285,7 +285,7 @@ type BetaAgentSessionNewParamsAgent struct {
 
 func (r BetaAgentSessionNewParamsAgent) MarshalJSON() (data []byte, err error) {
 	type shadow BetaAgentSessionNewParamsAgent
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaAgentSessionNewParamsAgent) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -306,7 +306,7 @@ type BetaAgentSessionNewParamsAgentCompaction struct {
 
 func (r BetaAgentSessionNewParamsAgentCompaction) MarshalJSON() (data []byte, err error) {
 	type shadow BetaAgentSessionNewParamsAgentCompaction
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaAgentSessionNewParamsAgentCompaction) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -323,7 +323,7 @@ type BetaAgentSessionNewParamsAgentExperimental struct {
 
 func (r BetaAgentSessionNewParamsAgentExperimental) MarshalJSON() (data []byte, err error) {
 	type shadow BetaAgentSessionNewParamsAgentExperimental
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaAgentSessionNewParamsAgentExperimental) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -358,7 +358,7 @@ type BetaAgentSessionNewParamsPromptCacheOptions struct {
 
 func (r BetaAgentSessionNewParamsPromptCacheOptions) MarshalJSON() (data []byte, err error) {
 	type shadow BetaAgentSessionNewParamsPromptCacheOptions
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaAgentSessionNewParamsPromptCacheOptions) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -390,7 +390,7 @@ type BetaAgentSessionNewParamsSpendControl struct {
 
 func (r BetaAgentSessionNewParamsSpendControl) MarshalJSON() (data []byte, err error) {
 	type shadow BetaAgentSessionNewParamsSpendControl
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaAgentSessionNewParamsSpendControl) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -406,7 +406,7 @@ type BetaAgentSessionNewParamsStreamOptions struct {
 
 func (r BetaAgentSessionNewParamsStreamOptions) MarshalJSON() (data []byte, err error) {
 	type shadow BetaAgentSessionNewParamsStreamOptions
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaAgentSessionNewParamsStreamOptions) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -443,7 +443,7 @@ type BetaAgentSessionUpdateParams struct {
 
 func (r BetaAgentSessionUpdateParams) MarshalJSON() (data []byte, err error) {
 	type shadow BetaAgentSessionUpdateParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaAgentSessionUpdateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -461,7 +461,7 @@ type BetaAgentSessionUpdateParamsAccessPrograms struct {
 
 func (r BetaAgentSessionUpdateParamsAccessPrograms) MarshalJSON() (data []byte, err error) {
 	type shadow BetaAgentSessionUpdateParamsAccessPrograms
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaAgentSessionUpdateParamsAccessPrograms) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -486,7 +486,7 @@ type BetaAgentSessionUpdateParamsAgent struct {
 
 func (r BetaAgentSessionUpdateParamsAgent) MarshalJSON() (data []byte, err error) {
 	type shadow BetaAgentSessionUpdateParamsAgent
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaAgentSessionUpdateParamsAgent) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -503,7 +503,7 @@ type BetaAgentSessionUpdateParamsAgentReasoning struct {
 
 func (r BetaAgentSessionUpdateParamsAgentReasoning) MarshalJSON() (data []byte, err error) {
 	type shadow BetaAgentSessionUpdateParamsAgentReasoning
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaAgentSessionUpdateParamsAgentReasoning) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -521,7 +521,7 @@ type BetaAgentSessionUpdateParamsPromptCacheOptions struct {
 
 func (r BetaAgentSessionUpdateParamsPromptCacheOptions) MarshalJSON() (data []byte, err error) {
 	type shadow BetaAgentSessionUpdateParamsPromptCacheOptions
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaAgentSessionUpdateParamsPromptCacheOptions) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -554,7 +554,7 @@ type BetaAgentSessionUpdateParamsSpendControl struct {
 
 func (r BetaAgentSessionUpdateParamsSpendControl) MarshalJSON() (data []byte, err error) {
 	type shadow BetaAgentSessionUpdateParamsSpendControl
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaAgentSessionUpdateParamsSpendControl) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -616,7 +616,7 @@ type BetaAgentSessionNewParamsInputSessionMessageParamUser struct {
 
 func (r BetaAgentSessionNewParamsInputSessionMessageParamUser) MarshalJSON() (data []byte, err error) {
 	type shadow BetaAgentSessionNewParamsInputSessionMessageParamUser
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaAgentSessionNewParamsInputSessionMessageParamUser) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -660,7 +660,7 @@ type BetaAgentSessionNewParamsInputSessionMessageParamDeveloper struct {
 
 func (r BetaAgentSessionNewParamsInputSessionMessageParamDeveloper) MarshalJSON() (data []byte, err error) {
 	type shadow BetaAgentSessionNewParamsInputSessionMessageParamDeveloper
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaAgentSessionNewParamsInputSessionMessageParamDeveloper) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -700,7 +700,7 @@ type BetaAgentSessionNewParamsInputSessionMessageParamDeveloperContentItem struc
 
 func (r BetaAgentSessionNewParamsInputSessionMessageParamDeveloperContentItem) MarshalJSON() (data []byte, err error) {
 	type shadow BetaAgentSessionNewParamsInputSessionMessageParamDeveloperContentItem
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaAgentSessionNewParamsInputSessionMessageParamDeveloperContentItem) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -726,7 +726,7 @@ type BetaAgentSessionNewParamsInputSessionMessageParamAssistant struct {
 
 func (r BetaAgentSessionNewParamsInputSessionMessageParamAssistant) MarshalJSON() (data []byte, err error) {
 	type shadow BetaAgentSessionNewParamsInputSessionMessageParamAssistant
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaAgentSessionNewParamsInputSessionMessageParamAssistant) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -772,7 +772,7 @@ type BetaAgentSessionNewParamsInputSessionMessageParamAssistantContentItem struc
 
 func (r BetaAgentSessionNewParamsInputSessionMessageParamAssistantContentItem) MarshalJSON() (data []byte, err error) {
 	type shadow BetaAgentSessionNewParamsInputSessionMessageParamAssistantContentItem
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaAgentSessionNewParamsInputSessionMessageParamAssistantContentItem) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -795,7 +795,7 @@ type BetaAgentSessionNewParamsInputFunctionCall struct {
 
 func (r BetaAgentSessionNewParamsInputFunctionCall) MarshalJSON() (data []byte, err error) {
 	type shadow BetaAgentSessionNewParamsInputFunctionCall
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaAgentSessionNewParamsInputFunctionCall) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -815,7 +815,7 @@ type BetaAgentSessionNewParamsInputFunctionCallOutput struct {
 
 func (r BetaAgentSessionNewParamsInputFunctionCallOutput) MarshalJSON() (data []byte, err error) {
 	type shadow BetaAgentSessionNewParamsInputFunctionCallOutput
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaAgentSessionNewParamsInputFunctionCallOutput) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

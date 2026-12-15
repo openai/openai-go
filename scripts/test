@@ -54,3 +54,13 @@ fi
 
 echo "==> Running tests"
 go test ./... "$@"
+
+if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+  (
+    binary=$(mktemp)
+    trap 'rm -f "$binary"' EXIT
+    CGO_ENABLED=0 go build -C examples -trimpath -mod=readonly -buildvcs=false -ldflags='-s -w' -o "$binary" ./responses
+    printf 'Stripped Responses example (%s, CGO disabled) — %s bytes\n' \
+      "$(go version)" "$(wc -c < "$binary")" >> "$GITHUB_STEP_SUMMARY"
+  )
+fi

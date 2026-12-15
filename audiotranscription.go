@@ -982,7 +982,7 @@ type AudioTranscriptionNewParamsChunkingStrategyVadConfig struct {
 
 func (r AudioTranscriptionNewParamsChunkingStrategyVadConfig) MarshalJSON() (data []byte, err error) {
 	type shadow AudioTranscriptionNewParamsChunkingStrategyVadConfig
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AudioTranscriptionNewParamsChunkingStrategyVadConfig) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

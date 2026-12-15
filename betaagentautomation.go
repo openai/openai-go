@@ -1084,7 +1084,7 @@ type AutomationScheduleParamPeriodic struct {
 
 func (r AutomationScheduleParamPeriodic) MarshalJSON() (data []byte, err error) {
 	type shadow AutomationScheduleParamPeriodic
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AutomationScheduleParamPeriodic) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1108,7 +1108,7 @@ type AutomationScheduleParamOnce struct {
 
 func (r AutomationScheduleParamOnce) MarshalJSON() (data []byte, err error) {
 	type shadow AutomationScheduleParamOnce
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AutomationScheduleParamOnce) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1425,7 +1425,7 @@ type AutomationTargetParamNewSession struct {
 
 func (r AutomationTargetParamNewSession) MarshalJSON() (data []byte, err error) {
 	type shadow AutomationTargetParamNewSession
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AutomationTargetParamNewSession) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1463,7 +1463,7 @@ type AutomationTargetParamNewSessionAgent struct {
 
 func (r AutomationTargetParamNewSessionAgent) MarshalJSON() (data []byte, err error) {
 	type shadow AutomationTargetParamNewSessionAgent
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AutomationTargetParamNewSessionAgent) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1484,7 +1484,7 @@ type AutomationTargetParamNewSessionAgentCompaction struct {
 
 func (r AutomationTargetParamNewSessionAgentCompaction) MarshalJSON() (data []byte, err error) {
 	type shadow AutomationTargetParamNewSessionAgentCompaction
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AutomationTargetParamNewSessionAgentCompaction) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1501,7 +1501,7 @@ type AutomationTargetParamNewSessionAgentExperimental struct {
 
 func (r AutomationTargetParamNewSessionAgentExperimental) MarshalJSON() (data []byte, err error) {
 	type shadow AutomationTargetParamNewSessionAgentExperimental
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AutomationTargetParamNewSessionAgentExperimental) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1524,7 +1524,7 @@ type AutomationTargetParamExistingSession struct {
 
 func (r AutomationTargetParamExistingSession) MarshalJSON() (data []byte, err error) {
 	type shadow AutomationTargetParamExistingSession
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AutomationTargetParamExistingSession) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1702,7 +1702,7 @@ type BetaAgentAutomationUpdateParams struct {
 
 func (r BetaAgentAutomationUpdateParams) MarshalJSON() (data []byte, err error) {
 	type shadow BetaAgentAutomationUpdateParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaAgentAutomationUpdateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

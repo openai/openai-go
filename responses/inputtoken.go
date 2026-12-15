@@ -134,7 +134,7 @@ func (r InputTokenCountParams) MarshalJSON() (data []byte, err error) {
 	type shadow InputTokenCountParams
 	// ToParam may preserve a raw JSON override instead of populating the
 	// typed fields. Check the tags on the actual request in either case.
-	data, err = param.MarshalObject(r, (*shadow)(&r))
+	data, err = param.MarshalObject(r.paramObj, (*shadow)(&r))
 	if err != nil {
 		return nil, err
 	}
@@ -174,7 +174,7 @@ type InputTokenCountParamsAccessPrograms struct {
 
 func (r InputTokenCountParamsAccessPrograms) MarshalJSON() (data []byte, err error) {
 	type shadow InputTokenCountParamsAccessPrograms
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *InputTokenCountParamsAccessPrograms) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -261,7 +261,7 @@ type InputTokenCountParamsText struct {
 
 func (r InputTokenCountParamsText) MarshalJSON() (data []byte, err error) {
 	type shadow InputTokenCountParamsText
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *InputTokenCountParamsText) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -379,7 +379,7 @@ type InputTokenCountParamsToolChoiceSpecificProgrammaticToolCallingParam struct 
 
 func (r InputTokenCountParamsToolChoiceSpecificProgrammaticToolCallingParam) MarshalJSON() (data []byte, err error) {
 	type shadow InputTokenCountParamsToolChoiceSpecificProgrammaticToolCallingParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *InputTokenCountParamsToolChoiceSpecificProgrammaticToolCallingParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
