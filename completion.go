@@ -38,10 +38,14 @@ func NewCompletionService(opts ...option.RequestOption) (r CompletionService) {
 	return
 }
 
-// Creates a completion for the provided prompt and parameters.
+// All listed base models for this legacy endpoint shut down on September 28, 2026.
+// [Migrate to Responses](https://developers.openai.com/api/docs/guides/migrate-to-responses).
+// For short text tasks, send `input` instead of `prompt` to `POST /v1/responses`
+// with `gpt-6-luna`. Read `output_text` in the SDK or handle
+// `response.output_text.delta` events when streaming. The legacy `suffix`
+// parameter has no direct equivalent.
 //
-// Returns a completion object, or a sequence of completion objects if the request
-// is streamed.
+// Deprecated: deprecated
 func (r *CompletionService) New(ctx context.Context, body CompletionNewParams, opts ...option.RequestOption) (res *Completion, err error) {
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
@@ -50,10 +54,14 @@ func (r *CompletionService) New(ctx context.Context, body CompletionNewParams, o
 	return res, err
 }
 
-// Creates a completion for the provided prompt and parameters.
+// All listed base models for this legacy endpoint shut down on September 28, 2026.
+// [Migrate to Responses](https://developers.openai.com/api/docs/guides/migrate-to-responses).
+// For short text tasks, send `input` instead of `prompt` to `POST /v1/responses`
+// with `gpt-6-luna`. Read `output_text` in the SDK or handle
+// `response.output_text.delta` events when streaming. The legacy `suffix`
+// parameter has no direct equivalent.
 //
-// Returns a completion object, or a sequence of completion objects if the request
-// is streamed.
+// Deprecated: deprecated
 func (r *CompletionService) NewStreaming(ctx context.Context, body CompletionNewParams, opts ...option.RequestOption) (stream *ssestream.Stream[Completion]) {
 	var (
 		raw *http.Response
@@ -271,11 +279,9 @@ type CompletionNewParams struct {
 	// training, so if a prompt is not specified the model will generate as if from the
 	// beginning of a new document.
 	Prompt CompletionNewParamsPromptUnion `json:"prompt,omitzero" api:"required"`
-	// ID of the model to use. You can use the
-	// [List models](https://developers.openai.com/api/reference/resources/models/methods/list)
-	// API to see all of your available models, or see our
-	// [Model overview](https://developers.openai.com/api/docs/models) for descriptions
-	// of them.
+	// The named base models for this legacy endpoint have shut down. Use the
+	// [Responses API](https://developers.openai.com/api/docs/guides/migrate-to-responses)
+	// for new requests.
 	Model CompletionNewParamsModel `json:"model,omitzero" api:"required"`
 	// Generates `best_of` completions server-side and returns the "best" (the one with
 	// the highest log probability per token). Results cannot be streamed.
@@ -364,7 +370,8 @@ type CompletionNewParams struct {
 	// As an example, you can pass `{"50256": -100}` to prevent the <|endoftext|> token
 	// from being generated.
 	LogitBias map[string]int64 `json:"logit_bias,omitzero"`
-	// Not supported with reasoning models `o3` and `o4-mini`.
+	// Omit `stop` for models that do not support stop sequences, including
+	// `gpt-6.3-astra` and `gpt-6-luna`.
 	//
 	// Up to 4 sequences where the API will stop generating further tokens. The
 	// returned text will not contain the stop sequence.
@@ -382,17 +389,24 @@ func (r *CompletionNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// ID of the model to use. You can use the
-// [List models](https://developers.openai.com/api/reference/resources/models/methods/list)
-// API to see all of your available models, or see our
-// [Model overview](https://developers.openai.com/api/docs/models) for descriptions
-// of them.
+// The named base models for this legacy endpoint have shut down. Use the
+// [Responses API](https://developers.openai.com/api/docs/guides/migrate-to-responses)
+// for new requests.
 type CompletionNewParamsModel string
 
 const (
+	// Deprecated: Announced shutdown date: 2026-09-28. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
 	CompletionNewParamsModelGPT3_5TurboInstruct CompletionNewParamsModel = "gpt-3.5-turbo-instruct"
-	CompletionNewParamsModelDavinci002          CompletionNewParamsModel = "davinci-002"
-	CompletionNewParamsModelBabbage002          CompletionNewParamsModel = "babbage-002"
+	// Deprecated: Announced shutdown date: 2026-09-28. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
+	CompletionNewParamsModelDavinci002 CompletionNewParamsModel = "davinci-002"
+	// Deprecated: Announced shutdown date: 2026-09-28. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
+	CompletionNewParamsModelBabbage002 CompletionNewParamsModel = "babbage-002"
 )
 
 // Only one field can be non-zero.

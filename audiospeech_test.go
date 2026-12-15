@@ -32,7 +32,7 @@ func TestAudioSpeechNewWithOptionalParams(t *testing.T) {
 	)
 	resp, err := client.Audio.Speech.New(context.TODO(), openai.AudioSpeechNewParams{
 		Input: "input",
-		Model: openai.SpeechModel("tts-1"),
+		Model: openai.SpeechModel("gpt-4o-mini-tts"),
 		Voice: openai.AudioSpeechNewParamsVoiceUnion{
 			OfAudioSpeechNewsVoiceString2: openai.String("alloy"),
 		},

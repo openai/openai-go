@@ -260,6 +260,9 @@ func (r *SessionAcceptParamsSession) UnmarshalJSON(data []byte) error {
 type SessionAcceptParamsSessionModel string
 
 const (
+	// Deprecated: Announced shutdown date: 2027-06-01. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
 	SessionAcceptParamsSessionModelGPTLive1   SessionAcceptParamsSessionModel = "gpt-live-1"
 	SessionAcceptParamsSessionModelGPTLive1_1 SessionAcceptParamsSessionModel = "gpt-live-1.1"
 )

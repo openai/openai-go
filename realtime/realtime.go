@@ -51,26 +51,29 @@ type AudioTranscription struct {
 	// Words or phrases to guide transcription of the input audio. Supported by
 	// `gpt-transcribe` and `gpt-live-transcribe`.
 	Keywords []string `json:"keywords"`
-	// The language of the input audio. Supplying the input language in
-	// [ISO-639-1](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes) (e.g. `en`)
-	// format will improve accuracy and latency.
+	// An ISO-639-1 language code for models that accept a single hint. For
+	// `gpt-transcribe` and `gpt-live-transcribe`, use `languages` instead. Do not send
+	// both fields.
 	Language string `json:"language"`
 	// Possible languages of the input audio, in
 	// [ISO-639-1](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes) format.
 	// Supported by `gpt-transcribe` and `gpt-live-transcribe`.
 	Languages []string `json:"languages"`
-	// The model to use for transcription. Current options are `whisper-1`,
-	// `gpt-transcribe`, `gpt-live-transcribe`, `gpt-4o-mini-transcribe`,
-	// `gpt-4o-mini-transcribe-2025-12-15`, `gpt-4o-transcribe`,
-	// `gpt-4o-transcribe-diarize`, and `gpt-realtime-whisper`. Use
-	// `gpt-4o-transcribe-diarize` when you need diarization with speaker labels.
+	// Use `gpt-live-transcribe` for
+	// [live transcription](https://developers.openai.com/api/docs/guides/realtime-transcription).
+	// This model does not support voice activity detection (VAD). When switching an
+	// existing session to this model, set `audio.input.turn_detection` to `null` in
+	// `session.update`. Omitting the field leaves the previous setting in place. In
+	// the legacy `transcription_session.update` event, set `session.turn_detection` to
+	// `null`. Use `gpt-transcribe` for committed audio over WebSocket. The legacy
+	// Whisper 1 and GPT-4o transcription models are scheduled to shut down on February
+	// 26, 2027.
 	Model AudioTranscriptionModel `json:"model"`
-	// An optional text to guide the model's style or continue a previous audio
-	// segment. For `whisper-1`, the
-	// [prompt is a list of keywords](https://developers.openai.com/api/docs/guides/speech-to-text#prompting).
-	// For `gpt-4o-transcribe` models (excluding `gpt-4o-transcribe-diarize`), the
-	// prompt is a free text string, for example "expect words related to technology".
-	// Prompt is not supported with `gpt-realtime-whisper` in GA Realtime sessions.
+	// Provide context about the recording, such as its topic or setting, for
+	// `gpt-live-transcribe` or `gpt-transcribe`. Use `keywords` for specific terms.
+	// The `gpt-realtime-whisper` model does not support prompts. For legacy
+	// `whisper-1` requests, supply a
+	// [list of keywords](https://developers.openai.com/api/docs/guides/speech-to-text#prompting).
 	Prompt string `json:"prompt"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -113,11 +116,15 @@ const (
 	AudioTranscriptionDelayXhigh   AudioTranscriptionDelay = "xhigh"
 )
 
-// The model to use for transcription. Current options are `whisper-1`,
-// `gpt-transcribe`, `gpt-live-transcribe`, `gpt-4o-mini-transcribe`,
-// `gpt-4o-mini-transcribe-2025-12-15`, `gpt-4o-transcribe`,
-// `gpt-4o-transcribe-diarize`, and `gpt-realtime-whisper`. Use
-// `gpt-4o-transcribe-diarize` when you need diarization with speaker labels.
+// Use `gpt-live-transcribe` for
+// [live transcription](https://developers.openai.com/api/docs/guides/realtime-transcription).
+// This model does not support voice activity detection (VAD). When switching an
+// existing session to this model, set `audio.input.turn_detection` to `null` in
+// `session.update`. Omitting the field leaves the previous setting in place. In
+// the legacy `transcription_session.update` event, set `session.turn_detection` to
+// `null`. Use `gpt-transcribe` for committed audio over WebSocket. The legacy
+// Whisper 1 and GPT-4o transcription models are scheduled to shut down on February
+// 26, 2027.
 type AudioTranscriptionModel string
 
 const (
@@ -147,16 +154,15 @@ const (
 )
 
 type AudioTranscriptionParam struct {
-	// The language of the input audio. Supplying the input language in
-	// [ISO-639-1](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes) (e.g. `en`)
-	// format will improve accuracy and latency.
+	// An ISO-639-1 language code for models that accept a single hint. For
+	// `gpt-transcribe` and `gpt-live-transcribe`, use `languages` instead. Do not send
+	// both fields.
 	Language param.Opt[string] `json:"language,omitzero"`
-	// An optional text to guide the model's style or continue a previous audio
-	// segment. For `whisper-1`, the
-	// [prompt is a list of keywords](https://developers.openai.com/api/docs/guides/speech-to-text#prompting).
-	// For `gpt-4o-transcribe` models (excluding `gpt-4o-transcribe-diarize`), the
-	// prompt is a free text string, for example "expect words related to technology".
-	// Prompt is not supported with `gpt-realtime-whisper` in GA Realtime sessions.
+	// Provide context about the recording, such as its topic or setting, for
+	// `gpt-live-transcribe` or `gpt-transcribe`. Use `keywords` for specific terms.
+	// The `gpt-realtime-whisper` model does not support prompts. For legacy
+	// `whisper-1` requests, supply a
+	// [list of keywords](https://developers.openai.com/api/docs/guides/speech-to-text#prompting).
 	Prompt param.Opt[string] `json:"prompt,omitzero"`
 	// Controls how long the model waits before emitting transcription text. Higher
 	// values can improve transcription accuracy at the cost of latency. Only supported
@@ -171,11 +177,15 @@ type AudioTranscriptionParam struct {
 	// [ISO-639-1](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes) format.
 	// Supported by `gpt-transcribe` and `gpt-live-transcribe`.
 	Languages []string `json:"languages,omitzero"`
-	// The model to use for transcription. Current options are `whisper-1`,
-	// `gpt-transcribe`, `gpt-live-transcribe`, `gpt-4o-mini-transcribe`,
-	// `gpt-4o-mini-transcribe-2025-12-15`, `gpt-4o-transcribe`,
-	// `gpt-4o-transcribe-diarize`, and `gpt-realtime-whisper`. Use
-	// `gpt-4o-transcribe-diarize` when you need diarization with speaker labels.
+	// Use `gpt-live-transcribe` for
+	// [live transcription](https://developers.openai.com/api/docs/guides/realtime-transcription).
+	// This model does not support voice activity detection (VAD). When switching an
+	// existing session to this model, set `audio.input.turn_detection` to `null` in
+	// `session.update`. Omitting the field leaves the previous setting in place. In
+	// the legacy `transcription_session.update` event, set `session.turn_detection` to
+	// `null`. Use `gpt-transcribe` for committed audio over WebSocket. The legacy
+	// Whisper 1 and GPT-4o transcription models are scheduled to shut down on February
+	// 26, 2027.
 	Model AudioTranscriptionModel `json:"model,omitzero"`
 	paramObj
 }
@@ -1796,6 +1806,11 @@ func (r *RateLimitsUpdatedEventRateLimit) UnmarshalJSON(data []byte) error {
 
 // Configuration for input and output audio.
 type RealtimeAudioConfig struct {
+	// Leave turn detection at its default for automatic replies. For manual turns with
+	// gpt-live-transcribe, set TurnDetection to
+	// param.NullStruct[realtime.RealtimeAudioInputTurnDetectionUnionParam](). Send
+	// input_audio_buffer.commit after each turn, then response.create to trigger a
+	// reply.
 	Input  RealtimeAudioConfigInput  `json:"input"`
 	Output RealtimeAudioConfigOutput `json:"output"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -1824,6 +1839,11 @@ func (r RealtimeAudioConfig) ToParam() RealtimeAudioConfigParam {
 
 // Configuration for input and output audio.
 type RealtimeAudioConfigParam struct {
+	// Leave turn detection at its default for automatic replies. For manual turns with
+	// gpt-live-transcribe, set TurnDetection to
+	// param.NullStruct[realtime.RealtimeAudioInputTurnDetectionUnionParam](). Send
+	// input_audio_buffer.commit after each turn, then response.create to trigger a
+	// reply.
 	Input  RealtimeAudioConfigInputParam  `json:"input,omitzero"`
 	Output RealtimeAudioConfigOutputParam `json:"output,omitzero"`
 	paramObj
@@ -1837,6 +1857,11 @@ func (r *RealtimeAudioConfigParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// Leave turn detection at its default for automatic replies. For manual turns with
+// gpt-live-transcribe, set TurnDetection to
+// param.NullStruct[realtime.RealtimeAudioInputTurnDetectionUnionParam](). Send
+// input_audio_buffer.commit after each turn, then response.create to trigger a
+// reply.
 type RealtimeAudioConfigInput struct {
 	// The format of the input audio.
 	Format RealtimeAudioFormatsUnion `json:"format"`
@@ -1847,16 +1872,13 @@ type RealtimeAudioConfigInput struct {
 	// detection accuracy (reducing false positives) and model performance by improving
 	// perception of the input audio.
 	NoiseReduction RealtimeAudioConfigInputNoiseReduction `json:"noise_reduction" api:"nullable"`
-	// Configuration for input audio transcription, defaults to off and can be set to
-	// `null` to turn off once on. Input audio transcription is not native to the
-	// model, since the model consumes audio directly. Transcription runs
-	// asynchronously through
-	// [the /audio/transcriptions endpoint](https://developers.openai.com/api/reference/resources/audio/subresources/transcriptions/methods/create)
-	// and should be treated as guidance of input audio content rather than precisely
-	// what the model heard. The client can optionally set the language and prompt for
-	// transcription, these offer additional guidance to the transcription service.
+	// Optional input transcription runs separately from the voice model. The
+	// transcript may differ from what the model heard. Set this field to `null` to
+	// turn transcription off. See
+	// [Realtime transcription](https://developers.openai.com/api/docs/guides/realtime-transcription)
+	// for model and language options.
 	Transcription AudioTranscription `json:"transcription"`
-	// Configuration for turn detection, ether Server VAD or Semantic VAD. This can be
+	// Configuration for turn detection, either Server VAD or Semantic VAD. This can be
 	// set to `null` to turn off, in which case the client must manually trigger model
 	// response.
 	//
@@ -1870,8 +1892,8 @@ type RealtimeAudioConfigInput struct {
 	// wait longer for the user to continue speaking. This can be useful for more
 	// natural conversations, but may have a higher latency.
 	//
-	// For `gpt-realtime-whisper` transcription sessions, turn detection must be set to
-	// `null`; VAD is not supported.
+	// For `gpt-live-transcribe` or `gpt-realtime-whisper` transcription sessions, turn
+	// detection must be set to `null`. These models do not support VAD.
 	TurnDetection RealtimeAudioInputTurnDetectionUnion `json:"turn_detection" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -1932,6 +1954,11 @@ func (r *RealtimeAudioConfigInputNoiseReduction) UnmarshalJSON(data []byte) erro
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// Leave turn detection at its default for automatic replies. For manual turns with
+// gpt-live-transcribe, set TurnDetection to
+// param.NullStruct[realtime.RealtimeAudioInputTurnDetectionUnionParam](). Send
+// input_audio_buffer.commit after each turn, then response.create to trigger a
+// reply.
 type RealtimeAudioConfigInputParam struct {
 	// When you supply a `noise_reduction` object, you must set `type` to `near_field`
 	// or `far_field`. Set `noise_reduction` to `null` to turn off input audio noise
@@ -1940,7 +1967,7 @@ type RealtimeAudioConfigInputParam struct {
 	// detection accuracy (reducing false positives) and model performance by improving
 	// perception of the input audio.
 	NoiseReduction RealtimeAudioConfigInputNoiseReductionParam `json:"noise_reduction,omitzero"`
-	// Configuration for turn detection, ether Server VAD or Semantic VAD. This can be
+	// Configuration for turn detection, either Server VAD or Semantic VAD. This can be
 	// set to `null` to turn off, in which case the client must manually trigger model
 	// response.
 	//
@@ -1954,19 +1981,16 @@ type RealtimeAudioConfigInputParam struct {
 	// wait longer for the user to continue speaking. This can be useful for more
 	// natural conversations, but may have a higher latency.
 	//
-	// For `gpt-realtime-whisper` transcription sessions, turn detection must be set to
-	// `null`; VAD is not supported.
+	// For `gpt-live-transcribe` or `gpt-realtime-whisper` transcription sessions, turn
+	// detection must be set to `null`. These models do not support VAD.
 	TurnDetection RealtimeAudioInputTurnDetectionUnionParam `json:"turn_detection,omitzero"`
 	// The format of the input audio.
 	Format RealtimeAudioFormatsUnionParam `json:"format,omitzero"`
-	// Configuration for input audio transcription, defaults to off and can be set to
-	// `null` to turn off once on. Input audio transcription is not native to the
-	// model, since the model consumes audio directly. Transcription runs
-	// asynchronously through
-	// [the /audio/transcriptions endpoint](https://developers.openai.com/api/reference/resources/audio/subresources/transcriptions/methods/create)
-	// and should be treated as guidance of input audio content rather than precisely
-	// what the model heard. The client can optionally set the language and prompt for
-	// transcription, these offer additional guidance to the transcription service.
+	// Optional input transcription runs separately from the voice model. The
+	// transcript may differ from what the model heard. Set this field to `null` to
+	// turn transcription off. See
+	// [Realtime transcription](https://developers.openai.com/api/docs/guides/realtime-transcription)
+	// for model and language options.
 	Transcription AudioTranscriptionParam `json:"transcription,omitzero"`
 	paramObj
 }
@@ -4491,10 +4515,10 @@ func (r *RealtimeMcphttpErrorParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Configuration for reasoning-capable Realtime models such as `gpt-realtime-2`.
+// Configuration for reasoning-capable Realtime models such as `gpt-realtime-2.1`.
 type RealtimeReasoning struct {
 	// Constrains effort on reasoning for reasoning-capable Realtime models such as
-	// `gpt-realtime-2`.
+	// `gpt-realtime-2.1`.
 	//
 	// Any of "minimal", "low", "medium", "high", "xhigh".
 	Effort RealtimeReasoningEffort `json:"effort"`
@@ -4521,10 +4545,10 @@ func (r RealtimeReasoning) ToParam() RealtimeReasoningParam {
 	return param.Override[RealtimeReasoningParam](json.RawMessage(r.RawJSON()))
 }
 
-// Configuration for reasoning-capable Realtime models such as `gpt-realtime-2`.
+// Configuration for reasoning-capable Realtime models such as `gpt-realtime-2.1`.
 type RealtimeReasoningParam struct {
 	// Constrains effort on reasoning for reasoning-capable Realtime models such as
-	// `gpt-realtime-2`.
+	// `gpt-realtime-2.1`.
 	//
 	// Any of "minimal", "low", "medium", "high", "xhigh".
 	Effort RealtimeReasoningEffort `json:"effort,omitzero"`
@@ -4540,7 +4564,7 @@ func (r *RealtimeReasoningParam) UnmarshalJSON(data []byte) error {
 }
 
 // Constrains effort on reasoning for reasoning-capable Realtime models such as
-// `gpt-realtime-2`.
+// `gpt-realtime-2.1`.
 type RealtimeReasoningEffort string
 
 const (
@@ -5046,7 +5070,7 @@ type RealtimeResponseCreateParams struct {
 	// `session.created` event at the start of the session.
 	Instructions param.Opt[string] `json:"instructions,omitzero"`
 	// Whether the model may call multiple tools in parallel. Only supported by
-	// reasoning Realtime models such as `gpt-realtime-2`.
+	// reasoning Realtime models such as `gpt-realtime-2.1`.
 	ParallelToolCalls param.Opt[bool] `json:"parallel_tool_calls,omitzero"`
 	// Set of 16 key-value pairs that can be attached to an object. This can be useful
 	// for storing additional information about the object in a structured format.
@@ -5087,7 +5111,7 @@ type RealtimeResponseCreateParams struct {
 	//
 	// Any of "text", "audio".
 	OutputModalities []string `json:"output_modalities,omitzero"`
-	// Configuration for reasoning-capable Realtime models such as `gpt-realtime-2`.
+	// Configuration for reasoning-capable Realtime models such as `gpt-realtime-2.1`.
 	Reasoning RealtimeReasoningParam `json:"reasoning,omitzero"`
 	// How the model chooses tools. Provide one of the string modes or force a specific
 	// function/MCP tool.
@@ -6380,7 +6404,7 @@ type RealtimeSessionCreateRequest struct {
 	// Additional fields to include in server outputs.
 	//
 	// `item.input_audio_transcription.logprobs`: Include logprobs for input audio
-	// transcription.
+	// transcription on supported models. Omit this option with `gpt-live-transcribe`.
 	//
 	// Any of "item.input_audio_transcription.logprobs".
 	Include []string `json:"include"`
@@ -6410,7 +6434,7 @@ type RealtimeSessionCreateRequest struct {
 	// Any of "text", "audio".
 	OutputModalities []string `json:"output_modalities"`
 	// Whether the model may call multiple tools in parallel. Only supported by
-	// reasoning Realtime models such as `gpt-realtime-2`.
+	// reasoning Realtime models such as `gpt-realtime-2.1`.
 	ParallelToolCalls bool `json:"parallel_tool_calls"`
 	// Reference to a prompt template and its variables.
 	//
@@ -6420,7 +6444,7 @@ type RealtimeSessionCreateRequest struct {
 	//
 	// Deprecated: deprecated
 	Prompt responses.ResponsePrompt `json:"prompt" api:"nullable"`
-	// Configuration for reasoning-capable Realtime models such as `gpt-realtime-2`.
+	// Configuration for reasoning-capable Realtime models such as `gpt-realtime-2.1`.
 	Reasoning RealtimeReasoning `json:"reasoning"`
 	// How the model chooses tools. Provide one of the string modes or force a specific
 	// function/MCP tool.
@@ -6535,25 +6559,49 @@ const (
 	// Deprecated: Announced shutdown date: 2027-01-20. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
 	// replacements.
-	RealtimeSessionCreateRequestModelGPTRealtime        RealtimeSessionCreateRequestModel = "gpt-realtime"
-	RealtimeSessionCreateRequestModelGPTRealtime1_5     RealtimeSessionCreateRequestModel = "gpt-realtime-1.5"
+	RealtimeSessionCreateRequestModelGPTRealtime    RealtimeSessionCreateRequestModel = "gpt-realtime"
+	RealtimeSessionCreateRequestModelGPTRealtime1_5 RealtimeSessionCreateRequestModel = "gpt-realtime-1.5"
+	// Deprecated: Announced shutdown date: 2027-06-01. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
 	RealtimeSessionCreateRequestModelGPTRealtime2       RealtimeSessionCreateRequestModel = "gpt-realtime-2"
 	RealtimeSessionCreateRequestModelGPTRealtime2_1     RealtimeSessionCreateRequestModel = "gpt-realtime-2.1"
 	RealtimeSessionCreateRequestModelGPTRealtime2_1Mini RealtimeSessionCreateRequestModel = "gpt-realtime-2.1-mini"
 	// Deprecated: Announced shutdown date: 2027-01-20. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
 	// replacements.
-	RealtimeSessionCreateRequestModelGPTRealtime2025_08_28              RealtimeSessionCreateRequestModel = "gpt-realtime-2025-08-28"
-	RealtimeSessionCreateRequestModelGPT4oRealtimePreview               RealtimeSessionCreateRequestModel = "gpt-4o-realtime-preview"
-	RealtimeSessionCreateRequestModelGPT4oRealtimePreview2024_10_01     RealtimeSessionCreateRequestModel = "gpt-4o-realtime-preview-2024-10-01"
-	RealtimeSessionCreateRequestModelGPT4oRealtimePreview2024_12_17     RealtimeSessionCreateRequestModel = "gpt-4o-realtime-preview-2024-12-17"
-	RealtimeSessionCreateRequestModelGPT4oRealtimePreview2025_06_03     RealtimeSessionCreateRequestModel = "gpt-4o-realtime-preview-2025-06-03"
-	RealtimeSessionCreateRequestModelGPT4oMiniRealtimePreview           RealtimeSessionCreateRequestModel = "gpt-4o-mini-realtime-preview"
+	RealtimeSessionCreateRequestModelGPTRealtime2025_08_28 RealtimeSessionCreateRequestModel = "gpt-realtime-2025-08-28"
+	// Deprecated: Announced shutdown date: 2026-05-07. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
+	RealtimeSessionCreateRequestModelGPT4oRealtimePreview RealtimeSessionCreateRequestModel = "gpt-4o-realtime-preview"
+	// Deprecated: Announced shutdown date: 2025-10-10. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
+	RealtimeSessionCreateRequestModelGPT4oRealtimePreview2024_10_01 RealtimeSessionCreateRequestModel = "gpt-4o-realtime-preview-2024-10-01"
+	// Deprecated: Announced shutdown date: 2026-05-07. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
+	RealtimeSessionCreateRequestModelGPT4oRealtimePreview2024_12_17 RealtimeSessionCreateRequestModel = "gpt-4o-realtime-preview-2024-12-17"
+	// Deprecated: Announced shutdown date: 2026-05-07. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
+	RealtimeSessionCreateRequestModelGPT4oRealtimePreview2025_06_03 RealtimeSessionCreateRequestModel = "gpt-4o-realtime-preview-2025-06-03"
+	// Deprecated: Announced shutdown date: 2026-05-07. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
+	RealtimeSessionCreateRequestModelGPT4oMiniRealtimePreview RealtimeSessionCreateRequestModel = "gpt-4o-mini-realtime-preview"
+	// Deprecated: Announced shutdown date: 2026-05-07. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
 	RealtimeSessionCreateRequestModelGPT4oMiniRealtimePreview2024_12_17 RealtimeSessionCreateRequestModel = "gpt-4o-mini-realtime-preview-2024-12-17"
 	// Deprecated: Announced shutdown date: 2027-01-20. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
 	// replacements.
-	RealtimeSessionCreateRequestModelGPTRealtimeMini           RealtimeSessionCreateRequestModel = "gpt-realtime-mini"
+	RealtimeSessionCreateRequestModelGPTRealtimeMini RealtimeSessionCreateRequestModel = "gpt-realtime-mini"
+	// Deprecated: Announced shutdown date: 2026-07-23. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
 	RealtimeSessionCreateRequestModelGPTRealtimeMini2025_10_06 RealtimeSessionCreateRequestModel = "gpt-realtime-mini-2025-10-06"
 	// Deprecated: Announced shutdown date: 2027-01-20. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
@@ -6563,7 +6611,10 @@ const (
 	// Deprecated: Announced shutdown date: 2027-01-20. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
 	// replacements.
-	RealtimeSessionCreateRequestModelGPTAudioMini           RealtimeSessionCreateRequestModel = "gpt-audio-mini"
+	RealtimeSessionCreateRequestModelGPTAudioMini RealtimeSessionCreateRequestModel = "gpt-audio-mini"
+	// Deprecated: Announced shutdown date: 2026-07-23. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
 	RealtimeSessionCreateRequestModelGPTAudioMini2025_10_06 RealtimeSessionCreateRequestModel = "gpt-audio-mini-2025-10-06"
 	// Deprecated: Announced shutdown date: 2027-01-20. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
@@ -6588,7 +6639,7 @@ type RealtimeSessionCreateRequestParam struct {
 	// session.
 	Instructions param.Opt[string] `json:"instructions,omitzero"`
 	// Whether the model may call multiple tools in parallel. Only supported by
-	// reasoning Realtime models such as `gpt-realtime-2`.
+	// reasoning Realtime models such as `gpt-realtime-2.1`.
 	ParallelToolCalls param.Opt[bool] `json:"parallel_tool_calls,omitzero"`
 	// Reference to a prompt template and its variables.
 	//
@@ -6611,7 +6662,7 @@ type RealtimeSessionCreateRequestParam struct {
 	// Additional fields to include in server outputs.
 	//
 	// `item.input_audio_transcription.logprobs`: Include logprobs for input audio
-	// transcription.
+	// transcription on supported models. Omit this option with `gpt-live-transcribe`.
 	//
 	// Any of "item.input_audio_transcription.logprobs".
 	Include []string `json:"include,omitzero"`
@@ -6628,7 +6679,7 @@ type RealtimeSessionCreateRequestParam struct {
 	//
 	// Any of "text", "audio".
 	OutputModalities []string `json:"output_modalities,omitzero"`
-	// Configuration for reasoning-capable Realtime models such as `gpt-realtime-2`.
+	// Configuration for reasoning-capable Realtime models such as `gpt-realtime-2.1`.
 	Reasoning RealtimeReasoningParam `json:"reasoning,omitzero"`
 	// How the model chooses tools. Provide one of the string modes or force a specific
 	// function/MCP tool.
@@ -7632,16 +7683,13 @@ type RealtimeTranscriptionSessionAudioInput struct {
 	// detection accuracy (reducing false positives) and model performance by improving
 	// perception of the input audio.
 	NoiseReduction RealtimeTranscriptionSessionAudioInputNoiseReduction `json:"noise_reduction" api:"nullable"`
-	// Configuration for input audio transcription, defaults to off and can be set to
-	// `null` to turn off once on. Input audio transcription is not native to the
-	// model, since the model consumes audio directly. Transcription runs
-	// asynchronously through
-	// [the /audio/transcriptions endpoint](https://developers.openai.com/api/reference/resources/audio/subresources/transcriptions/methods/create)
-	// and should be treated as guidance of input audio content rather than precisely
-	// what the model heard. The client can optionally set the language and prompt for
-	// transcription, these offer additional guidance to the transcription service.
+	// Configure
+	// [live transcription](https://developers.openai.com/api/docs/guides/realtime-transcription)
+	// with `gpt-live-transcribe`. Use `languages` for expected languages and `prompt`
+	// or `keywords` for context. For transcription after a committed audio turn over
+	// WebSocket, use `gpt-transcribe`.
 	Transcription AudioTranscription `json:"transcription"`
-	// Configuration for turn detection, ether Server VAD or Semantic VAD. This can be
+	// Configuration for turn detection, either Server VAD or Semantic VAD. This can be
 	// set to `null` to turn off, in which case the client must manually trigger model
 	// response.
 	//
@@ -7655,8 +7703,8 @@ type RealtimeTranscriptionSessionAudioInput struct {
 	// wait longer for the user to continue speaking. This can be useful for more
 	// natural conversations, but may have a higher latency.
 	//
-	// For `gpt-realtime-whisper` transcription sessions, turn detection must be set to
-	// `null`; VAD is not supported.
+	// For `gpt-live-transcribe` or `gpt-realtime-whisper` transcription sessions, turn
+	// detection must be set to `null`. These models do not support VAD.
 	TurnDetection RealtimeTranscriptionSessionAudioInputTurnDetectionUnion `json:"turn_detection" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -7723,7 +7771,7 @@ type RealtimeTranscriptionSessionAudioInputParam struct {
 	// detection accuracy (reducing false positives) and model performance by improving
 	// perception of the input audio.
 	NoiseReduction RealtimeTranscriptionSessionAudioInputNoiseReductionParam `json:"noise_reduction,omitzero"`
-	// Configuration for turn detection, ether Server VAD or Semantic VAD. This can be
+	// Configuration for turn detection, either Server VAD or Semantic VAD. This can be
 	// set to `null` to turn off, in which case the client must manually trigger model
 	// response.
 	//
@@ -7737,19 +7785,16 @@ type RealtimeTranscriptionSessionAudioInputParam struct {
 	// wait longer for the user to continue speaking. This can be useful for more
 	// natural conversations, but may have a higher latency.
 	//
-	// For `gpt-realtime-whisper` transcription sessions, turn detection must be set to
-	// `null`; VAD is not supported.
+	// For `gpt-live-transcribe` or `gpt-realtime-whisper` transcription sessions, turn
+	// detection must be set to `null`. These models do not support VAD.
 	TurnDetection RealtimeTranscriptionSessionAudioInputTurnDetectionUnionParam `json:"turn_detection,omitzero"`
 	// The PCM audio format. Only a 24kHz sample rate is supported.
 	Format RealtimeAudioFormatsUnionParam `json:"format,omitzero"`
-	// Configuration for input audio transcription, defaults to off and can be set to
-	// `null` to turn off once on. Input audio transcription is not native to the
-	// model, since the model consumes audio directly. Transcription runs
-	// asynchronously through
-	// [the /audio/transcriptions endpoint](https://developers.openai.com/api/reference/resources/audio/subresources/transcriptions/methods/create)
-	// and should be treated as guidance of input audio content rather than precisely
-	// what the model heard. The client can optionally set the language and prompt for
-	// transcription, these offer additional guidance to the transcription service.
+	// Configure
+	// [live transcription](https://developers.openai.com/api/docs/guides/realtime-transcription)
+	// with `gpt-live-transcribe`. Use `languages` for expected languages and `prompt`
+	// or `keywords` for context. For transcription after a committed audio turn over
+	// WebSocket, use `gpt-transcribe`.
 	Transcription AudioTranscriptionParam `json:"transcription,omitzero"`
 	paramObj
 }
@@ -8175,7 +8220,7 @@ type RealtimeTranscriptionSessionCreateRequest struct {
 	// Additional fields to include in server outputs.
 	//
 	// `item.input_audio_transcription.logprobs`: Include logprobs for input audio
-	// transcription.
+	// transcription on supported models. Omit this option with `gpt-live-transcribe`.
 	//
 	// Any of "item.input_audio_transcription.logprobs".
 	Include []string `json:"include"`
@@ -8214,7 +8259,7 @@ type RealtimeTranscriptionSessionCreateRequestParam struct {
 	// Additional fields to include in server outputs.
 	//
 	// `item.input_audio_transcription.logprobs`: Include logprobs for input audio
-	// transcription.
+	// transcription on supported models. Omit this option with `gpt-live-transcribe`.
 	//
 	// Any of "item.input_audio_transcription.logprobs".
 	Include []string `json:"include,omitzero"`

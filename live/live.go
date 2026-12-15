@@ -1717,9 +1717,8 @@ type DecisionAssistantMessageParam struct {
 	// The unique ID of this message item.
 	ID param.Opt[string] `json:"id,omitzero"`
 	// Labels an `assistant` message as intermediate commentary (`commentary`) or the
-	// final answer (`final_answer`). For models like `gpt-5.3-codex` and beyond, when
-	// sending follow-up requests, preserve and resend phase on all assistant messages
-	// — dropping it can degrade performance. Not used for user messages.
+	// final answer (`final_answer`). When sending follow-up requests, preserve the
+	// phase of each assistant message that includes one. Omit it for user messages.
 	//
 	// Any of "commentary", "final_answer".
 	Phase DecisionAssistantMessagePhase `json:"phase,omitzero"`
@@ -1965,9 +1964,8 @@ func (r *DecisionAssistantMessageContentPartRefusalParam) UnmarshalJSON(data []b
 }
 
 // Labels an `assistant` message as intermediate commentary (`commentary`) or the
-// final answer (`final_answer`). For models like `gpt-5.3-codex` and beyond, when
-// sending follow-up requests, preserve and resend phase on all assistant messages
-// — dropping it can degrade performance. Not used for user messages.
+// final answer (`final_answer`). When sending follow-up requests, preserve the
+// phase of each assistant message that includes one. Omit it for user messages.
 type DecisionAssistantMessagePhase string
 
 const (
@@ -4555,9 +4553,8 @@ type DecisionStoredAssistantMessage struct {
 	Content DecisionStoredAssistantMessageContentUnion `json:"content" api:"required"`
 	Role    constant.Assistant                         `json:"role" default:"assistant"`
 	// Labels an `assistant` message as intermediate commentary (`commentary`) or the
-	// final answer (`final_answer`). For models like `gpt-5.3-codex` and beyond, when
-	// sending follow-up requests, preserve and resend phase on all assistant messages
-	// — dropping it can degrade performance. Not used for user messages.
+	// final answer (`final_answer`). When sending follow-up requests, preserve the
+	// phase of each assistant message that includes one. Omit it for user messages.
 	//
 	// Any of "commentary", "final_answer".
 	Phase DecisionStoredAssistantMessagePhase `json:"phase" api:"nullable"`
@@ -4689,9 +4686,8 @@ func (r *DecisionStoredAssistantMessageContentPartRefusal) UnmarshalJSON(data []
 }
 
 // Labels an `assistant` message as intermediate commentary (`commentary`) or the
-// final answer (`final_answer`). For models like `gpt-5.3-codex` and beyond, when
-// sending follow-up requests, preserve and resend phase on all assistant messages
-// — dropping it can degrade performance. Not used for user messages.
+// final answer (`final_answer`). When sending follow-up requests, preserve the
+// phase of each assistant message that includes one. Omit it for user messages.
 type DecisionStoredAssistantMessagePhase string
 
 const (
@@ -7127,6 +7123,9 @@ func (r *MediaSessionConfigParam) UnmarshalJSON(data []byte) error {
 type MediaSessionConfigModel = string
 
 const (
+	// Deprecated: Announced shutdown date: 2027-06-01. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
 	MediaSessionConfigModelGPTLive1   MediaSessionConfigModel = "gpt-live-1"
 	MediaSessionConfigModelGPTLive1_1 MediaSessionConfigModel = "gpt-live-1.1"
 )
@@ -13971,6 +13970,9 @@ func (r *SessionConfigParam) UnmarshalJSON(data []byte) error {
 type SessionConfigModel = string
 
 const (
+	// Deprecated: Announced shutdown date: 2027-06-01. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
 	SessionConfigModelGPTLive1   SessionConfigModel = "gpt-live-1"
 	SessionConfigModelGPTLive1_1 SessionConfigModel = "gpt-live-1.1"
 )
@@ -14235,6 +14237,9 @@ func (r *SessionResource) UnmarshalJSON(data []byte) error {
 type SessionResourceModel = string
 
 const (
+	// Deprecated: Announced shutdown date: 2027-06-01. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
 	SessionResourceModelGPTLive1   SessionResourceModel = "gpt-live-1"
 	SessionResourceModelGPTLive1_1 SessionResourceModel = "gpt-live-1.1"
 )

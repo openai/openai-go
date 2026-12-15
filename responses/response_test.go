@@ -58,7 +58,7 @@ func TestResponseNewWithOptionalParams(t *testing.T) {
 		Metadata: shared.Metadata{
 			"foo": "string",
 		},
-		Model: shared.ResponsesModel("gpt-6.3-astra"),
+		Model: shared.ResponsesModel("gpt-6.2-sol"),
 		Moderation: responses.ResponseNewParamsModeration{
 			Model: "model",
 			Policy: responses.ResponseNewParamsModerationPolicy{
@@ -245,7 +245,7 @@ func TestResponseCompactWithOptionalParams(t *testing.T) {
 		option.WithAdminAPIKey("My Admin API Key"),
 	)
 	_, err := client.Responses.Compact(context.TODO(), responses.ResponseCompactParams{
-		Model: responses.ResponseCompactParamsModelGPT6Astra,
+		Model: responses.ResponseCompactParamsModelGPT6_3Astra,
 		Image: responses.ResponseCompactParamsImage{
 			ContextCompression: "auto",
 		},

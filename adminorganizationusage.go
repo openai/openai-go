@@ -643,8 +643,8 @@ type AdminOrganizationUsageAudioSpeechesResponseDataResultOrganizationUsageEmbed
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -684,8 +684,8 @@ type AdminOrganizationUsageAudioSpeechesResponseDataResultOrganizationUsageModer
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -725,8 +725,8 @@ type AdminOrganizationUsageAudioSpeechesResponseDataResultOrganizationUsageImage
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -774,8 +774,8 @@ type AdminOrganizationUsageAudioSpeechesResponseDataResultOrganizationUsageAudio
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -815,8 +815,8 @@ type AdminOrganizationUsageAudioSpeechesResponseDataResultOrganizationUsageAudio
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -1551,8 +1551,8 @@ type AdminOrganizationUsageAudioTranscriptionsResponseDataResultOrganizationUsag
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -1592,8 +1592,8 @@ type AdminOrganizationUsageAudioTranscriptionsResponseDataResultOrganizationUsag
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -1633,8 +1633,8 @@ type AdminOrganizationUsageAudioTranscriptionsResponseDataResultOrganizationUsag
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -1682,8 +1682,8 @@ type AdminOrganizationUsageAudioTranscriptionsResponseDataResultOrganizationUsag
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -1723,8 +1723,8 @@ type AdminOrganizationUsageAudioTranscriptionsResponseDataResultOrganizationUsag
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -2462,8 +2462,8 @@ type AdminOrganizationUsageCodeInterpreterSessionsResponseDataResultOrganization
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -2503,8 +2503,8 @@ type AdminOrganizationUsageCodeInterpreterSessionsResponseDataResultOrganization
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -2544,8 +2544,8 @@ type AdminOrganizationUsageCodeInterpreterSessionsResponseDataResultOrganization
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -2593,8 +2593,8 @@ type AdminOrganizationUsageCodeInterpreterSessionsResponseDataResultOrganization
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -2634,8 +2634,8 @@ type AdminOrganizationUsageCodeInterpreterSessionsResponseDataResultOrganization
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -3367,8 +3367,8 @@ type AdminOrganizationUsageCompletionsResponseDataResultOrganizationUsageEmbeddi
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -3408,8 +3408,8 @@ type AdminOrganizationUsageCompletionsResponseDataResultOrganizationUsageModerat
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -3449,8 +3449,8 @@ type AdminOrganizationUsageCompletionsResponseDataResultOrganizationUsageImagesR
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -3498,8 +3498,8 @@ type AdminOrganizationUsageCompletionsResponseDataResultOrganizationUsageAudioSp
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -3539,8 +3539,8 @@ type AdminOrganizationUsageCompletionsResponseDataResultOrganizationUsageAudioTr
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -4273,8 +4273,8 @@ type AdminOrganizationUsageCostsResponseDataResultOrganizationUsageEmbeddingsRes
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -4314,8 +4314,8 @@ type AdminOrganizationUsageCostsResponseDataResultOrganizationUsageModerationsRe
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -4355,8 +4355,8 @@ type AdminOrganizationUsageCostsResponseDataResultOrganizationUsageImagesResult 
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -4404,8 +4404,8 @@ type AdminOrganizationUsageCostsResponseDataResultOrganizationUsageAudioSpeeches
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -4445,8 +4445,8 @@ type AdminOrganizationUsageCostsResponseDataResultOrganizationUsageAudioTranscri
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -5353,8 +5353,8 @@ type AdminOrganizationUsageEmbeddingsResponseDataResultOrganizationUsageEmbeddin
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -5394,8 +5394,8 @@ type AdminOrganizationUsageEmbeddingsResponseDataResultOrganizationUsageModerati
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -5435,8 +5435,8 @@ type AdminOrganizationUsageEmbeddingsResponseDataResultOrganizationUsageImagesRe
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -5484,8 +5484,8 @@ type AdminOrganizationUsageEmbeddingsResponseDataResultOrganizationUsageAudioSpe
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -5525,8 +5525,8 @@ type AdminOrganizationUsageEmbeddingsResponseDataResultOrganizationUsageAudioTra
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -6260,8 +6260,8 @@ type AdminOrganizationUsageFileSearchCallsResponseDataResultOrganizationUsageEmb
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -6301,8 +6301,8 @@ type AdminOrganizationUsageFileSearchCallsResponseDataResultOrganizationUsageMod
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -6342,8 +6342,8 @@ type AdminOrganizationUsageFileSearchCallsResponseDataResultOrganizationUsageIma
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -6391,8 +6391,8 @@ type AdminOrganizationUsageFileSearchCallsResponseDataResultOrganizationUsageAud
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -6432,8 +6432,8 @@ type AdminOrganizationUsageFileSearchCallsResponseDataResultOrganizationUsageAud
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -7164,8 +7164,8 @@ type AdminOrganizationUsageImagesResponseDataResultOrganizationUsageEmbeddingsRe
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -7205,8 +7205,8 @@ type AdminOrganizationUsageImagesResponseDataResultOrganizationUsageModerationsR
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -7246,8 +7246,8 @@ type AdminOrganizationUsageImagesResponseDataResultOrganizationUsageImagesResult
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -7295,8 +7295,8 @@ type AdminOrganizationUsageImagesResponseDataResultOrganizationUsageAudioSpeeche
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -7336,8 +7336,8 @@ type AdminOrganizationUsageImagesResponseDataResultOrganizationUsageAudioTranscr
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -8069,8 +8069,8 @@ type AdminOrganizationUsageModerationsResponseDataResultOrganizationUsageEmbeddi
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -8110,8 +8110,8 @@ type AdminOrganizationUsageModerationsResponseDataResultOrganizationUsageModerat
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -8151,8 +8151,8 @@ type AdminOrganizationUsageModerationsResponseDataResultOrganizationUsageImagesR
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -8200,8 +8200,8 @@ type AdminOrganizationUsageModerationsResponseDataResultOrganizationUsageAudioSp
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -8241,8 +8241,8 @@ type AdminOrganizationUsageModerationsResponseDataResultOrganizationUsageAudioTr
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -8976,8 +8976,8 @@ type AdminOrganizationUsageVectorStoresResponseDataResultOrganizationUsageEmbedd
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -9017,8 +9017,8 @@ type AdminOrganizationUsageVectorStoresResponseDataResultOrganizationUsageModera
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -9058,8 +9058,8 @@ type AdminOrganizationUsageVectorStoresResponseDataResultOrganizationUsageImages
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -9107,8 +9107,8 @@ type AdminOrganizationUsageVectorStoresResponseDataResultOrganizationUsageAudioS
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -9148,8 +9148,8 @@ type AdminOrganizationUsageVectorStoresResponseDataResultOrganizationUsageAudioT
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -9883,8 +9883,8 @@ type AdminOrganizationUsageWebSearchCallsResponseDataResultOrganizationUsageEmbe
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -9924,8 +9924,8 @@ type AdminOrganizationUsageWebSearchCallsResponseDataResultOrganizationUsageMode
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -9965,8 +9965,8 @@ type AdminOrganizationUsageWebSearchCallsResponseDataResultOrganizationUsageImag
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -10014,8 +10014,8 @@ type AdminOrganizationUsageWebSearchCallsResponseDataResultOrganizationUsageAudi
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
@@ -10055,8 +10055,8 @@ type AdminOrganizationUsageWebSearchCallsResponseDataResultOrganizationUsageAudi
 	// When `group_by=api_key_id`, this field provides the API key ID of the grouped
 	// usage result.
 	APIKeyID string `json:"api_key_id" api:"nullable"`
-	// When `group_by=model`, this field provides the model name of the grouped usage
-	// result.
+	// When grouped by `model`, the resolved model identifier for this usage bucket. It
+	// can differ from the alias used in the request. Otherwise this field is null.
 	Model string `json:"model" api:"nullable"`
 	// When `group_by=project_id`, this field provides the project ID of the grouped
 	// usage result.
