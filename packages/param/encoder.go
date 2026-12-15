@@ -47,102 +47,108 @@ func MarshalWithExtras[T ParamStruct, R any](f T, underlying any, extras map[str
 	if f.null() {
 		return []byte("null"), nil
 	} else if len(extras) > 0 {
-		bytes, err := shimjson.Marshal(underlying)
-		if err != nil {
-			return nil, err
-		}
-		keys := slices.Sorted(maps.Keys(extras))
-		object := gjson.ParseBytes(bytes)
-		legacy := !object.IsObject()
-		for _, k := range keys {
-			// Omit has always accepted an unescaped SJSON path. Preserve its
-			// effects on earlier extras as well as on the underlying object.
-			if any(extras[k]) == Omit && (k == "" || EscapeSJSONKey(k) != k) {
-				legacy = true
-				break
-			}
-		}
-		if legacy {
-			for _, k := range keys {
-				v := extras[k]
-				if any(v) == Omit {
-					// Errors when handling ForceOmitted are ignored.
-					if b, e := sjson.DeleteBytes(bytes, k); e == nil {
-						bytes = b
-					}
-					continue
-				}
-				bytes, err = sjson.SetBytes(bytes, EscapeSJSONKey(k), v)
-				if err != nil {
-					return nil, err
-				}
-			}
-			return bytes, nil
-		}
-
-		// Encode in the established sorted order before merging, so custom
-		// marshalers and errors still occur in that order. SJSON encodes []byte
-		// and numbers differently from encoding/json. Encoding against a fixed
-		// small object avoids copying the growing output for every extra field.
-		type encodedExtra struct {
-			value  []byte
-			member []byte
-		}
-		fields := make(map[string]encodedExtra, len(keys))
-		for _, k := range keys {
-			v := extras[k]
-			if any(v) == Omit {
-				fields[k] = encodedExtra{}
-				continue
-			}
-			encoded, err := sjson.SetBytes([]byte("{}"), "v", v)
-			if err != nil {
-				return nil, err
-			}
-			value := encoded[len(`{"v":`) : len(encoded)-1]
-			member, err := sjson.SetRawBytes([]byte("{}"), EscapeSJSONKey(k), value)
-			if err != nil {
-				return nil, err
-			}
-			fields[k] = encodedExtra{value: value, member: member[1 : len(member)-1]}
-		}
-
-		merged := make([]byte, 0, len(bytes))
-		merged = append(merged, '{')
-		object.ForEach(func(key, value gjson.Result) bool {
-			field, replaced := fields[key.Str]
-			if replaced {
-				delete(fields, key.Str)
-				if field.value == nil { // Omit
-					return true
-				}
-			}
-			if len(merged) > 1 {
-				merged = append(merged, ',')
-			}
-			merged = append(merged, key.Raw...)
-			merged = append(merged, ':')
-			if replaced {
-				merged = append(merged, field.value...)
-			} else {
-				merged = append(merged, value.Raw...)
-			}
-			return true
-		})
-		for _, k := range keys {
-			if field, remaining := fields[k]; remaining && field.value != nil {
-				if len(merged) > 1 {
-					merged = append(merged, ',')
-				}
-				merged = append(merged, field.member...)
-			}
-		}
-		return append(merged, '}'), nil
+		return marshalExtraFields(underlying, extras)
 	} else if ovr, ok := f.Overrides(); ok {
 		return shimjson.Marshal(ovr)
 	} else {
 		return shimjson.Marshal(underlying, shimjson.WithSkipCompaction(true))
 	}
+}
+
+// Keep the request type T out of this helper so generated request structs
+// with the same extra-field value type share one compiled merge implementation.
+func marshalExtraFields[R any](underlying any, extras map[string]R) ([]byte, error) {
+	bytes, err := shimjson.Marshal(underlying)
+	if err != nil {
+		return nil, err
+	}
+	keys := slices.Sorted(maps.Keys(extras))
+	object := gjson.ParseBytes(bytes)
+	legacy := !object.IsObject()
+	for _, k := range keys {
+		// Omit has always accepted an unescaped SJSON path. Preserve its
+		// effects on earlier extras as well as on the underlying object.
+		if any(extras[k]) == Omit && (k == "" || EscapeSJSONKey(k) != k) {
+			legacy = true
+			break
+		}
+	}
+	if legacy {
+		for _, k := range keys {
+			v := extras[k]
+			if any(v) == Omit {
+				// Errors when handling ForceOmitted are ignored.
+				if b, e := sjson.DeleteBytes(bytes, k); e == nil {
+					bytes = b
+				}
+				continue
+			}
+			bytes, err = sjson.SetBytes(bytes, EscapeSJSONKey(k), v)
+			if err != nil {
+				return nil, err
+			}
+		}
+		return bytes, nil
+	}
+
+	// Encode in the established sorted order before merging, so custom
+	// marshalers and errors still occur in that order. SJSON encodes []byte
+	// and numbers differently from encoding/json. Encoding against a fixed
+	// small object avoids copying the growing output for every extra field.
+	type encodedExtra struct {
+		value  []byte
+		member []byte
+	}
+	fields := make(map[string]encodedExtra, len(keys))
+	for _, k := range keys {
+		v := extras[k]
+		if any(v) == Omit {
+			fields[k] = encodedExtra{}
+			continue
+		}
+		encoded, err := sjson.SetBytes([]byte("{}"), "v", v)
+		if err != nil {
+			return nil, err
+		}
+		value := encoded[len(`{"v":`) : len(encoded)-1]
+		member, err := sjson.SetRawBytes([]byte("{}"), EscapeSJSONKey(k), value)
+		if err != nil {
+			return nil, err
+		}
+		fields[k] = encodedExtra{value: value, member: member[1 : len(member)-1]}
+	}
+
+	merged := make([]byte, 0, len(bytes))
+	merged = append(merged, '{')
+	object.ForEach(func(key, value gjson.Result) bool {
+		field, replaced := fields[key.Str]
+		if replaced {
+			delete(fields, key.Str)
+			if field.value == nil { // Omit
+				return true
+			}
+		}
+		if len(merged) > 1 {
+			merged = append(merged, ',')
+		}
+		merged = append(merged, key.Raw...)
+		merged = append(merged, ':')
+		if replaced {
+			merged = append(merged, field.value...)
+		} else {
+			merged = append(merged, value.Raw...)
+		}
+		return true
+	})
+	for _, k := range keys {
+		if field, remaining := fields[k]; remaining && field.value != nil {
+			if len(merged) > 1 {
+				merged = append(merged, ',')
+			}
+			merged = append(merged, field.member...)
+		}
+	}
+	return append(merged, '}'), nil
 }
 
 // MarshalUnion uses a shimmed 'encoding/json' from Go 1.24, to support the 'omitzero' tag
