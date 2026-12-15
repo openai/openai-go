@@ -639,7 +639,7 @@ provides the connection options and typed events.
 ```go
 conn, err := client.Realtime.Connect(
 	ctx, realtime.RealtimeConnectionOptions{},
-	option.WithQuery("model", "gpt-realtime"),
+	option.WithQuery("model", "gpt-realtime-2.1"),
 )
 if err != nil {
 	return err
@@ -948,9 +948,11 @@ To handle errors, we recommend that you use the `errors.As` pattern:
 > headers. Sanitize this output before logging, sharing, or storing it.
 
 ```go
-_, err := client.FineTuning.Jobs.New(context.TODO(), openai.FineTuningJobNewParams{
-	Model:        openai.FineTuningJobNewParamsModel("gpt-4o"),
-	TrainingFile: "file-abc123",
+// Use an invalid token limit to trigger a 400 response.
+_, err := client.Responses.New(context.TODO(), responses.ResponseNewParams{
+	Model:           openai.ChatModelGPT6_2Sol,
+	Input:           responses.ResponseNewParamsInputUnion{OfString: openai.String("Hello")},
+	MaxOutputTokens: openai.Int(-1),
 })
 if err != nil {
 	var apierr *openai.Error

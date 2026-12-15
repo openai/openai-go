@@ -190,6 +190,9 @@ const AllModelsGPT6Rosalind = shared.AllModelsGPT6Rosalind
 // Equals "gpt-6.2-astra-law"
 const AllModelsGPT6_2AstraLaw = shared.AllModelsGPT6_2AstraLaw
 
+// Equals "gpt-6.3-astra-law"
+const AllModelsGPT6_3AstraLaw = shared.AllModelsGPT6_3AstraLaw
+
 // Equals "gpt-6-astra-healthcare"
 const AllModelsGPT6AstraHealthcare = shared.AllModelsGPT6AstraHealthcare
 
@@ -1481,6 +1484,9 @@ const ResponsesModelGPT6Rosalind = shared.ResponsesModelGPT6Rosalind
 
 // Equals "gpt-6.2-astra-law"
 const ResponsesModelGPT6_2AstraLaw = shared.ResponsesModelGPT6_2AstraLaw
+
+// Equals "gpt-6.3-astra-law"
+const ResponsesModelGPT6_3AstraLaw = shared.ResponsesModelGPT6_3AstraLaw
 
 // Equals "gpt-6-astra-healthcare"
 const ResponsesModelGPT6AstraHealthcare = shared.ResponsesModelGPT6AstraHealthcare
