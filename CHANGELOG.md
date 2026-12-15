@@ -1,5 +1,34 @@
 # Changelog
 
+## [4.9.0](https://github.com/openai/openai-go/compare/v4.8.0...v4.9.0) (2026-12-15)
+
+
+### Features
+
+* **api:** add gpt-6.3-astra-law to Responses models ([#1404](https://github.com/openai/openai-go/issues/1404)) ([91cfa36](https://github.com/openai/openai-go/commit/91cfa366ea5fe4025ec4a27678535e8e4ba18787))
+* **api:** add persistent agent reasoning effort ([#1409](https://github.com/openai/openai-go/issues/1409)) ([36ddb88](https://github.com/openai/openai-go/commit/36ddb88f88c702d9cdd2a9adff4c349bc8251604))
+
+
+### Bug Fixes
+
+* **api:** clarify fine-tuning and watermarking behavior ([#1403](https://github.com/openai/openai-go/issues/1403)) ([fccb255](https://github.com/openai/openai-go/commit/fccb2556e5d2ad0c034831b7227809b5740354c9))
+
+
+### Performance Improvements
+
+* **param:** reduce Go binary size by sharing the JSON extra-field merge ([#1410](https://github.com/openai/openai-go/issues/1410)) ([bcf0945](https://github.com/openai/openai-go/commit/bcf09451608efc003aab6fe2d01129676f562c0e))
+
+
+### Chores
+
+* **api:** clarify when the API stores chat completions ([#1407](https://github.com/openai/openai-go/issues/1407)) ([304d8cc](https://github.com/openai/openai-go/commit/304d8cc669f3ff8e9c7067ecfb091c04d3ebcd7e))
+
+
+### Documentation
+
+* distinguish missing, null, and invalid response fields ([#1408](https://github.com/openai/openai-go/issues/1408)) ([ebf2224](https://github.com/openai/openai-go/commit/ebf2224d2ca6cb52a791152962a776d4e2e1e858))
+* refresh Realtime and error handling examples ([#1406](https://github.com/openai/openai-go/issues/1406)) ([958fb99](https://github.com/openai/openai-go/commit/958fb99c0a22d74ade45f9e3034bfe6713df9ee7))
+
 ## [4.8.0](https://github.com/openai/openai-go/compare/v4.7.0...v4.8.0) (2026-12-14)
 
 
