@@ -109,8 +109,9 @@ func (r *ChatCompletionService) NewStreaming(ctx context.Context, body ChatCompl
 	return ssestream.NewStream[ChatCompletionChunk](ssestream.NewDecoder(raw), err)
 }
 
-// Get a stored chat completion. Only Chat Completions that have been created with
-// the `store` parameter set to `true` will be returned.
+// Get a chat completion stored with `store: true` or by default through your
+// project's
+// [API call logging setting](https://developers.openai.com/api/docs/guides/your-data#v1chatcompletions).
 func (r *ChatCompletionService) Get(ctx context.Context, completionID string, opts ...option.RequestOption) (res *ChatCompletion, err error) {
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
@@ -123,9 +124,8 @@ func (r *ChatCompletionService) Get(ctx context.Context, completionID string, op
 	return res, err
 }
 
-// Modify a stored chat completion. Only Chat Completions that have been created
-// with the `store` parameter set to `true` can be modified. Currently, the only
-// supported modification is to update the `metadata` field.
+// Update the `metadata` field of a stored chat completion. This is the only field
+// you can modify.
 func (r *ChatCompletionService) Update(ctx context.Context, completionID string, body ChatCompletionUpdateParams, opts ...option.RequestOption) (res *ChatCompletion, err error) {
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
@@ -138,8 +138,9 @@ func (r *ChatCompletionService) Update(ctx context.Context, completionID string,
 	return res, err
 }
 
-// List stored Chat Completions. Only Chat Completions that have been stored with
-// the `store` parameter set to `true` will be returned.
+// List chat completions stored with `store: true` or by default through your
+// project's
+// [API call logging setting](https://developers.openai.com/api/docs/guides/your-data#v1chatcompletions).
 func (r *ChatCompletionService) List(ctx context.Context, query ChatCompletionListParams, opts ...option.RequestOption) (res *pagination.CursorPage[ChatCompletion], err error) {
 	var raw *http.Response
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
@@ -158,14 +159,14 @@ func (r *ChatCompletionService) List(ctx context.Context, query ChatCompletionLi
 	return res, nil
 }
 
-// List stored Chat Completions. Only Chat Completions that have been stored with
-// the `store` parameter set to `true` will be returned.
+// List chat completions stored with `store: true` or by default through your
+// project's
+// [API call logging setting](https://developers.openai.com/api/docs/guides/your-data#v1chatcompletions).
 func (r *ChatCompletionService) ListAutoPaging(ctx context.Context, query ChatCompletionListParams, opts ...option.RequestOption) *pagination.CursorPageAutoPager[ChatCompletion] {
 	return pagination.NewCursorPageAutoPager(r.List(ctx, query, opts...))
 }
 
-// Delete a stored chat completion. Only Chat Completions that have been created
-// with the `store` parameter set to `true` can be deleted.
+// Delete a stored chat completion.
 func (r *ChatCompletionService) Delete(ctx context.Context, completionID string, opts ...option.RequestOption) (res *ChatCompletionDeleted, err error) {
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
@@ -3946,10 +3947,16 @@ type ChatCompletionNewParams struct {
 	// should refer to the `system_fingerprint` response parameter to monitor changes
 	// in the backend.
 	Seed param.Opt[int64] `json:"seed,omitzero"`
-	// Whether or not to store the output of this chat completion request for use in
-	// our
-	// [model distillation](https://developers.openai.com/api/docs/guides/supervised-fine-tuning#distilling-from-a-larger-model)
-	// or [evals](https://developers.openai.com/api/docs/guides/evals) products.
+	// Whether to store this chat completion for later retrieval,
+	// [model distillation](https://developers.openai.com/api/docs/guides/supervised-fine-tuning#distilling-from-a-larger-model),
+	// or [evals](https://developers.openai.com/api/docs/guides/evals).
+	//
+	// If you omit `store`, the API uses your project's
+	// [API call logging setting](https://developers.openai.com/api/docs/guides/your-data#v1chatcompletions).
+	// New organizations start with **Enabled per call**, so omitting `store` has the
+	// same effect as setting it to `false`. If logging is enabled by default for your
+	// project, omitting `store` has the same effect as setting it to `true`. Set
+	// `store` to `false` to opt out for this request.
 	//
 	// Supports text and image inputs. Note: image inputs over 8MB will be dropped.
 	Store param.Opt[bool] `json:"store,omitzero"`
