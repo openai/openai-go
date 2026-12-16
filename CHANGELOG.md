@@ -1,5 +1,26 @@
 # Changelog
 
+## [4.12.0](https://github.com/openai/openai-go/compare/v4.11.0...v4.12.0) (2026-12-16)
+
+
+### Features
+
+* **api:** support agent session outcome commands and events ([#1424](https://github.com/openai/openai-go/issues/1424)) ([230ece4](https://github.com/openai/openai-go/commit/230ece4d985dcc5215cd0b1615dfca7238eb9a29))
+* **api:** support tool updates and preserve nulls on typed replay ([#1426](https://github.com/openai/openai-go/issues/1426)) ([bdfacce](https://github.com/openai/openai-go/commit/bdfacce92b2c14721541578bf126cbce8e720a61))
+
+
+### Performance Improvements
+
+* **apijson:** cache response metadata field paths ([#1421](https://github.com/openai/openai-go/issues/1421)) ([02cec3e](https://github.com/openai/openai-go/commit/02cec3eb61fae475788d9f8ead7e4e7740eebda4))
+* **apijson:** decode numeric float arrays directly into the destination slice ([#1420](https://github.com/openai/openai-go/issues/1420)) ([d388c99](https://github.com/openai/openai-go/commit/d388c9943cd1684ecdfc3086d310545036177bc9))
+* **apijson:** skip enum interface checks for primitives without methods ([#1419](https://github.com/openai/openai-go/issues/1419)) ([0304cdd](https://github.com/openai/openai-go/commit/0304cdd6dade1046c3444adc1d146966e3f7ed75))
+* **ssestream:** reuse the Responses event decode destination per stream ([#1422](https://github.com/openai/openai-go/issues/1422)) ([0257a19](https://github.com/openai/openai-go/commit/0257a198102bf6de1277ed35fa8e5a1271d82640))
+
+
+### Documentation
+
+* explain how to record retry delays in metrics ([#1425](https://github.com/openai/openai-go/issues/1425)) ([ba744a6](https://github.com/openai/openai-go/commit/ba744a6139c88c8011c5d1b24d6f12263084219c))
+
 ## [4.11.0](https://github.com/openai/openai-go/compare/v4.10.0...v4.11.0) (2026-12-16)
 
 
