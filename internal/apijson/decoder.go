@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"reflect"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 	"unsafe"
@@ -378,6 +379,27 @@ func (d *decoderBuilder) newMapDecoder(t reflect.Type) decoderFunc {
 	}
 }
 
+// decodeFloatArray skips the intermediate []gjson.Result for numeric vectors.
+// Mixed arrays still need the normal per-element coercion and union scoring.
+func decodeFloatArray(node gjson.Result) ([]float64, bool) {
+	raw := node.Raw
+	// Exclude nested containers and strings before counting delimiters. Direct
+	// UnmarshalJSON calls may supply invalid input, so validate before sizing.
+	if len(raw) <= 2 || strings.ContainsAny(raw[1:], "\"[{") || !gjson.Valid(raw) {
+		return nil, false
+	}
+	count := strings.Count(raw, ",") + 1
+	values := make([]float64, 0, count)
+	node.ForEach(func(_, item gjson.Result) bool {
+		if item.Type != gjson.Number {
+			return false
+		}
+		values = append(values, item.Num)
+		return true
+	})
+	return values, len(values) == count
+}
+
 func (d *decoderBuilder) newArrayTypeDecoder(t reflect.Type) decoderFunc {
 	preserveUnknownUnion := isTaggedUnionSlice(t)
 	itemBuilder := *d
@@ -385,12 +407,19 @@ func (d *decoderBuilder) newArrayTypeDecoder(t reflect.Type) decoderFunc {
 		itemBuilder.root = true
 	}
 	itemDecoder := itemBuilder.typeDecoder(t.Elem())
+	plainFloats := t == reflect.TypeFor[[]float64]()
 
 	return func(node gjson.Result, value reflect.Value, state *decoderState) (err error) {
 		if !node.IsArray() {
 			return fmt.Errorf("apijson: could not deserialize to an array")
 		}
 
+		if plainFloats && state.listScore == nil && state.validator == nil {
+			if floats, ok := decodeFloatArray(node); ok {
+				value.Set(reflect.ValueOf(floats))
+				return nil
+			}
+		}
 		arrayNode := node.Array()
 
 		arrayValue := reflect.MakeSlice(reflect.SliceOf(t.Elem()), len(arrayNode), len(arrayNode))
