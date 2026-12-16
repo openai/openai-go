@@ -61,13 +61,13 @@ type AudioTranscription struct {
 	Languages []string `json:"languages"`
 	// Use `gpt-live-transcribe` for
 	// [live transcription](https://developers.openai.com/api/docs/guides/realtime-transcription).
-	// This model does not support voice activity detection (VAD). When switching an
-	// existing session to this model, set `audio.input.turn_detection` to `null` in
-	// `session.update`. Omitting the field leaves the previous setting in place. In
-	// the legacy `transcription_session.update` event, set `session.turn_detection` to
-	// `null`. Use `gpt-transcribe` for committed audio over WebSocket. The legacy
-	// Whisper 1 and GPT-4o transcription models are scheduled to shut down on February
-	// 26, 2027.
+	// This model does not support voice activity detection (VAD). To update a
+	// transcription session over WebSocket, send `session.update` with `session.type`
+	// set to `transcription`. Set `session.audio.input.transcription` to the model and
+	// language configuration and `session.audio.input.turn_detection` to `null`.
+	// Omitting `turn_detection` leaves the previous setting in place. Use
+	// `gpt-transcribe` for committed audio over WebSocket. The legacy Whisper 1 and
+	// GPT-4o transcription models are scheduled to shut down on February 26, 2027.
 	Model AudioTranscriptionModel `json:"model"`
 	// Provide context about the recording, such as its topic or setting, for
 	// `gpt-live-transcribe` or `gpt-transcribe`. Use `keywords` for specific terms.
@@ -118,13 +118,13 @@ const (
 
 // Use `gpt-live-transcribe` for
 // [live transcription](https://developers.openai.com/api/docs/guides/realtime-transcription).
-// This model does not support voice activity detection (VAD). When switching an
-// existing session to this model, set `audio.input.turn_detection` to `null` in
-// `session.update`. Omitting the field leaves the previous setting in place. In
-// the legacy `transcription_session.update` event, set `session.turn_detection` to
-// `null`. Use `gpt-transcribe` for committed audio over WebSocket. The legacy
-// Whisper 1 and GPT-4o transcription models are scheduled to shut down on February
-// 26, 2027.
+// This model does not support voice activity detection (VAD). To update a
+// transcription session over WebSocket, send `session.update` with `session.type`
+// set to `transcription`. Set `session.audio.input.transcription` to the model and
+// language configuration and `session.audio.input.turn_detection` to `null`.
+// Omitting `turn_detection` leaves the previous setting in place. Use
+// `gpt-transcribe` for committed audio over WebSocket. The legacy Whisper 1 and
+// GPT-4o transcription models are scheduled to shut down on February 26, 2027.
 type AudioTranscriptionModel string
 
 const (
@@ -179,13 +179,13 @@ type AudioTranscriptionParam struct {
 	Languages []string `json:"languages,omitzero"`
 	// Use `gpt-live-transcribe` for
 	// [live transcription](https://developers.openai.com/api/docs/guides/realtime-transcription).
-	// This model does not support voice activity detection (VAD). When switching an
-	// existing session to this model, set `audio.input.turn_detection` to `null` in
-	// `session.update`. Omitting the field leaves the previous setting in place. In
-	// the legacy `transcription_session.update` event, set `session.turn_detection` to
-	// `null`. Use `gpt-transcribe` for committed audio over WebSocket. The legacy
-	// Whisper 1 and GPT-4o transcription models are scheduled to shut down on February
-	// 26, 2027.
+	// This model does not support voice activity detection (VAD). To update a
+	// transcription session over WebSocket, send `session.update` with `session.type`
+	// set to `transcription`. Set `session.audio.input.transcription` to the model and
+	// language configuration and `session.audio.input.turn_detection` to `null`.
+	// Omitting `turn_detection` leaves the previous setting in place. Use
+	// `gpt-transcribe` for committed audio over WebSocket. The legacy Whisper 1 and
+	// GPT-4o transcription models are scheduled to shut down on February 26, 2027.
 	Model AudioTranscriptionModel `json:"model,omitzero"`
 	paramObj
 }
@@ -10296,6 +10296,26 @@ func (r *SessionCreatedEventSessionUnion) UnmarshalJSON(data []byte) error {
 // For a transcription session, use `"type":"transcription"` inside `session`.
 // Omitting `audio.input.noise_reduction` from an update leaves its current setting
 // unchanged.
+//
+// This event sets an English language hint for live transcription and disables
+// voice activity detection.
+//
+// ```json
+// {
+//
+//	"type": "session.update",
+//	"session": {
+//	  "type": "transcription",
+//	  "audio": {
+//	    "input": {
+//	      "transcription": { "model": "gpt-live-transcribe", "languages": ["en"] },
+//	      "turn_detection": null
+//	    }
+//	  }
+//	}
+//
+// }
+// ```
 //
 // The properties Session, Type are required.
 type SessionUpdateEventParam struct {
