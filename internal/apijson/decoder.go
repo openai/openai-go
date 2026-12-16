@@ -706,6 +706,9 @@ func (d *decoderBuilder) newStructTypeDecoder(t reflect.Type, isRoot bool) decod
 }
 
 func (d *decoderBuilder) newPrimitiveTypeDecoder(t reflect.Type) decoderFunc {
+	// A primitive with no exported methods cannot implement either enum
+	// interface. Check once here to avoid boxing every decoded value.
+	checkMethods := t.NumMethod() != 0
 	switch t.Kind() {
 	case reflect.String:
 		return func(n gjson.Result, v reflect.Value, state *decoderState) error {
@@ -720,7 +723,7 @@ func (d *decoderBuilder) newPrimitiveTypeDecoder(t reflect.Type) decoderFunc {
 
 			state.validateString(v)
 
-			if guardUnknown(state, v) {
+			if checkMethods && guardUnknown(state, v) {
 				return fmt.Errorf("apijson: failed string enum validation")
 			}
 			return nil
@@ -739,7 +742,7 @@ func (d *decoderBuilder) newPrimitiveTypeDecoder(t reflect.Type) decoderFunc {
 
 			state.validateBool(v)
 
-			if guardUnknown(state, v) {
+			if checkMethods && guardUnknown(state, v) {
 				return fmt.Errorf("apijson: failed bool enum validation")
 			}
 			return nil
@@ -758,7 +761,7 @@ func (d *decoderBuilder) newPrimitiveTypeDecoder(t reflect.Type) decoderFunc {
 
 			state.validateInt(v)
 
-			if guardUnknown(state, v) {
+			if checkMethods && guardUnknown(state, v) {
 				return fmt.Errorf("apijson: failed int enum validation")
 			}
 			return nil
@@ -774,7 +777,7 @@ func (d *decoderBuilder) newPrimitiveTypeDecoder(t reflect.Type) decoderFunc {
 			if n.Type == gjson.JSON || (n.Type == gjson.String && !canParseAsNumber(n.Str)) {
 				return fmt.Errorf("apijson: failed to parse uint")
 			}
-			if guardUnknown(state, v) {
+			if checkMethods && guardUnknown(state, v) {
 				return fmt.Errorf("apijson: failed uint enum validation")
 			}
 			return nil
@@ -790,7 +793,7 @@ func (d *decoderBuilder) newPrimitiveTypeDecoder(t reflect.Type) decoderFunc {
 			if n.Type == gjson.JSON || (n.Type == gjson.String && !canParseAsNumber(n.Str)) {
 				return fmt.Errorf("apijson: failed to parse float")
 			}
-			if guardUnknown(state, v) {
+			if checkMethods && guardUnknown(state, v) {
 				return fmt.Errorf("apijson: failed float enum validation")
 			}
 			return nil
