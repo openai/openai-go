@@ -1,5 +1,18 @@
 # Changelog
 
+## [4.10.0](https://github.com/openai/openai-go/compare/v4.9.0...v4.10.0) (2026-12-16)
+
+
+### Features
+
+* **api:** add agent session budget warnings ([#1414](https://github.com/openai/openai-go/issues/1414)) ([9286947](https://github.com/openai/openai-go/commit/928694781319ef1aca3abf7bcce201bba2563a1e))
+
+
+### Bug Fixes
+
+* **api:** mark deprecated model constants and update guidance ([#1413](https://github.com/openai/openai-go/issues/1413)) ([55467a9](https://github.com/openai/openai-go/commit/55467a9d1523cebbcaef1674942e625afcd2d449))
+* **api:** reduce binary size when encoding request objects ([#1411](https://github.com/openai/openai-go/issues/1411)) ([b531937](https://github.com/openai/openai-go/commit/b531937e69c6bba75e96e0d2c86186fc477a051d))
+
 ## [4.9.0](https://github.com/openai/openai-go/compare/v4.8.0...v4.9.0) (2026-12-15)
 
 
