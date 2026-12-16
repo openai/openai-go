@@ -57,10 +57,19 @@ type AgentSessionFailed string                                // Always "agent.s
 type AgentSessionIdle string                                  // Always "agent.session.idle"
 type AgentSessionInProgress string                            // Always "agent.session.in_progress"
 type AgentSessionInputCancel string                           // Always "agent.session.input.cancel"
+type AgentSessionInputClearOutcome string                     // Always "agent.session.input.clear_outcome"
 type AgentSessionInputComputerUseApprovalRequestResult string // Always "agent.session.input.computer_use_approval_request_result"
 type AgentSessionInputMcpApprovalRequestResult string         // Always "agent.session.input.mcp_approval_request_result"
 type AgentSessionInputMessage string                          // Always "agent.session.input.message"
+type AgentSessionInputSetOutcome string                       // Always "agent.session.input.set_outcome"
 type AgentSessionInputToolResult string                       // Always "agent.session.input.tool_result"
+type AgentSessionOutcomeCleared string                        // Always "agent.session.outcome.cleared"
+type AgentSessionOutcomeEvaluationCompleted string            // Always "agent.session.outcome.evaluation.completed"
+type AgentSessionOutcomeEvaluationFailed string               // Always "agent.session.outcome.evaluation.failed"
+type AgentSessionOutcomeEvaluationHeartbeat string            // Always "agent.session.outcome.evaluation.heartbeat"
+type AgentSessionOutcomeEvaluationInterrupted string          // Always "agent.session.outcome.evaluation.interrupted"
+type AgentSessionOutcomeEvaluationStarted string              // Always "agent.session.outcome.evaluation.started"
+type AgentSessionOutcomeSet string                            // Always "agent.session.outcome.set"
 type AgentSessionRequiresAction string                        // Always "agent.session.requires_action"
 type AgentSessionSubagentActive string                        // Always "agent.session.subagent.active"
 type AgentSessionSubagentClosed string                        // Always "agent.session.subagent.closed"
@@ -709,6 +718,9 @@ func (c AgentSessionInProgress) Default() AgentSessionInProgress { return "agent
 func (c AgentSessionInputCancel) Default() AgentSessionInputCancel {
 	return "agent.session.input.cancel"
 }
+func (c AgentSessionInputClearOutcome) Default() AgentSessionInputClearOutcome {
+	return "agent.session.input.clear_outcome"
+}
 func (c AgentSessionInputComputerUseApprovalRequestResult) Default() AgentSessionInputComputerUseApprovalRequestResult {
 	return "agent.session.input.computer_use_approval_request_result"
 }
@@ -718,9 +730,31 @@ func (c AgentSessionInputMcpApprovalRequestResult) Default() AgentSessionInputMc
 func (c AgentSessionInputMessage) Default() AgentSessionInputMessage {
 	return "agent.session.input.message"
 }
+func (c AgentSessionInputSetOutcome) Default() AgentSessionInputSetOutcome {
+	return "agent.session.input.set_outcome"
+}
 func (c AgentSessionInputToolResult) Default() AgentSessionInputToolResult {
 	return "agent.session.input.tool_result"
 }
+func (c AgentSessionOutcomeCleared) Default() AgentSessionOutcomeCleared {
+	return "agent.session.outcome.cleared"
+}
+func (c AgentSessionOutcomeEvaluationCompleted) Default() AgentSessionOutcomeEvaluationCompleted {
+	return "agent.session.outcome.evaluation.completed"
+}
+func (c AgentSessionOutcomeEvaluationFailed) Default() AgentSessionOutcomeEvaluationFailed {
+	return "agent.session.outcome.evaluation.failed"
+}
+func (c AgentSessionOutcomeEvaluationHeartbeat) Default() AgentSessionOutcomeEvaluationHeartbeat {
+	return "agent.session.outcome.evaluation.heartbeat"
+}
+func (c AgentSessionOutcomeEvaluationInterrupted) Default() AgentSessionOutcomeEvaluationInterrupted {
+	return "agent.session.outcome.evaluation.interrupted"
+}
+func (c AgentSessionOutcomeEvaluationStarted) Default() AgentSessionOutcomeEvaluationStarted {
+	return "agent.session.outcome.evaluation.started"
+}
+func (c AgentSessionOutcomeSet) Default() AgentSessionOutcomeSet { return "agent.session.outcome.set" }
 func (c AgentSessionRequiresAction) Default() AgentSessionRequiresAction {
 	return "agent.session.requires_action"
 }
@@ -1675,30 +1709,45 @@ func (c AgentSessionFailed) MarshalJSON() ([]byte, error)                   { re
 func (c AgentSessionIdle) MarshalJSON() ([]byte, error)                     { return marshalString(c) }
 func (c AgentSessionInProgress) MarshalJSON() ([]byte, error)               { return marshalString(c) }
 func (c AgentSessionInputCancel) MarshalJSON() ([]byte, error)              { return marshalString(c) }
+func (c AgentSessionInputClearOutcome) MarshalJSON() ([]byte, error)        { return marshalString(c) }
 func (c AgentSessionInputComputerUseApprovalRequestResult) MarshalJSON() ([]byte, error) {
 	return marshalString(c)
 }
 func (c AgentSessionInputMcpApprovalRequestResult) MarshalJSON() ([]byte, error) {
 	return marshalString(c)
 }
-func (c AgentSessionInputMessage) MarshalJSON() ([]byte, error)         { return marshalString(c) }
-func (c AgentSessionInputToolResult) MarshalJSON() ([]byte, error)      { return marshalString(c) }
-func (c AgentSessionRequiresAction) MarshalJSON() ([]byte, error)       { return marshalString(c) }
-func (c AgentSessionSubagentActive) MarshalJSON() ([]byte, error)       { return marshalString(c) }
-func (c AgentSessionSubagentClosed) MarshalJSON() ([]byte, error)       { return marshalString(c) }
-func (c AgentSessionSubagentCreated) MarshalJSON() ([]byte, error)      { return marshalString(c) }
-func (c AgentSessionTrace) MarshalJSON() ([]byte, error)                { return marshalString(c) }
-func (c AgentSessionTurnCancelled) MarshalJSON() ([]byte, error)        { return marshalString(c) }
-func (c AgentSessionTurnCompleted) MarshalJSON() ([]byte, error)        { return marshalString(c) }
-func (c AgentSessionTurnContentPartAdded) MarshalJSON() ([]byte, error) { return marshalString(c) }
-func (c AgentSessionTurnContentPartDone) MarshalJSON() ([]byte, error)  { return marshalString(c) }
-func (c AgentSessionTurnCreated) MarshalJSON() ([]byte, error)          { return marshalString(c) }
-func (c AgentSessionTurnFailed) MarshalJSON() ([]byte, error)           { return marshalString(c) }
-func (c AgentSessionTurnInProgress) MarshalJSON() ([]byte, error)       { return marshalString(c) }
-func (c AgentSessionTurnItemAdded) MarshalJSON() ([]byte, error)        { return marshalString(c) }
-func (c AgentSessionTurnItemDone) MarshalJSON() ([]byte, error)         { return marshalString(c) }
-func (c AgentSessionTurnOutputTextDelta) MarshalJSON() ([]byte, error)  { return marshalString(c) }
-func (c AgentSessionTurnOutputTextDone) MarshalJSON() ([]byte, error)   { return marshalString(c) }
+func (c AgentSessionInputMessage) MarshalJSON() ([]byte, error)    { return marshalString(c) }
+func (c AgentSessionInputSetOutcome) MarshalJSON() ([]byte, error) { return marshalString(c) }
+func (c AgentSessionInputToolResult) MarshalJSON() ([]byte, error) { return marshalString(c) }
+func (c AgentSessionOutcomeCleared) MarshalJSON() ([]byte, error)  { return marshalString(c) }
+func (c AgentSessionOutcomeEvaluationCompleted) MarshalJSON() ([]byte, error) {
+	return marshalString(c)
+}
+func (c AgentSessionOutcomeEvaluationFailed) MarshalJSON() ([]byte, error) { return marshalString(c) }
+func (c AgentSessionOutcomeEvaluationHeartbeat) MarshalJSON() ([]byte, error) {
+	return marshalString(c)
+}
+func (c AgentSessionOutcomeEvaluationInterrupted) MarshalJSON() ([]byte, error) {
+	return marshalString(c)
+}
+func (c AgentSessionOutcomeEvaluationStarted) MarshalJSON() ([]byte, error) { return marshalString(c) }
+func (c AgentSessionOutcomeSet) MarshalJSON() ([]byte, error)               { return marshalString(c) }
+func (c AgentSessionRequiresAction) MarshalJSON() ([]byte, error)           { return marshalString(c) }
+func (c AgentSessionSubagentActive) MarshalJSON() ([]byte, error)           { return marshalString(c) }
+func (c AgentSessionSubagentClosed) MarshalJSON() ([]byte, error)           { return marshalString(c) }
+func (c AgentSessionSubagentCreated) MarshalJSON() ([]byte, error)          { return marshalString(c) }
+func (c AgentSessionTrace) MarshalJSON() ([]byte, error)                    { return marshalString(c) }
+func (c AgentSessionTurnCancelled) MarshalJSON() ([]byte, error)            { return marshalString(c) }
+func (c AgentSessionTurnCompleted) MarshalJSON() ([]byte, error)            { return marshalString(c) }
+func (c AgentSessionTurnContentPartAdded) MarshalJSON() ([]byte, error)     { return marshalString(c) }
+func (c AgentSessionTurnContentPartDone) MarshalJSON() ([]byte, error)      { return marshalString(c) }
+func (c AgentSessionTurnCreated) MarshalJSON() ([]byte, error)              { return marshalString(c) }
+func (c AgentSessionTurnFailed) MarshalJSON() ([]byte, error)               { return marshalString(c) }
+func (c AgentSessionTurnInProgress) MarshalJSON() ([]byte, error)           { return marshalString(c) }
+func (c AgentSessionTurnItemAdded) MarshalJSON() ([]byte, error)            { return marshalString(c) }
+func (c AgentSessionTurnItemDone) MarshalJSON() ([]byte, error)             { return marshalString(c) }
+func (c AgentSessionTurnOutputTextDelta) MarshalJSON() ([]byte, error)      { return marshalString(c) }
+func (c AgentSessionTurnOutputTextDone) MarshalJSON() ([]byte, error)       { return marshalString(c) }
 func (c AgentSessionTurnReasoningSummaryPartAdded) MarshalJSON() ([]byte, error) {
 	return marshalString(c)
 }

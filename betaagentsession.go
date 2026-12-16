@@ -26,13 +26,14 @@ import (
 // automatically. You should not instantiate this service directly, and instead use
 // the [NewBetaAgentSessionService] method instead.
 type BetaAgentSessionService struct {
-	Options   []option.RequestOption
-	Subagents BetaAgentSessionSubagentService
-	Artifacts BetaAgentSessionArtifactService
-	Items     BetaAgentSessionItemService
-	Events    BetaAgentSessionEventService
-	Traces    BetaAgentSessionTraceService
-	Turns     BetaAgentSessionTurnService
+	Options            []option.RequestOption
+	Subagents          BetaAgentSessionSubagentService
+	Artifacts          BetaAgentSessionArtifactService
+	Items              BetaAgentSessionItemService
+	Events             BetaAgentSessionEventService
+	Traces             BetaAgentSessionTraceService
+	Turns              BetaAgentSessionTurnService
+	OutcomeEvaluations BetaAgentSessionOutcomeEvaluationService
 }
 
 // NewBetaAgentSessionService generates a new service that applies the given
@@ -47,6 +48,7 @@ func NewBetaAgentSessionService(opts ...option.RequestOption) (r BetaAgentSessio
 	r.Events = NewBetaAgentSessionEventService(opts...)
 	r.Traces = NewBetaAgentSessionTraceService(opts...)
 	r.Turns = NewBetaAgentSessionTurnService(opts...)
+	r.OutcomeEvaluations = NewBetaAgentSessionOutcomeEvaluationService(opts...)
 	return
 }
 
@@ -185,6 +187,9 @@ type BetaAgentSessionNewParams struct {
 	// The ID of a saved reusable agent. Omit `agent` to use its configuration
 	// unchanged.
 	AgentID param.Opt[string] `json:"agent_id,omitzero"`
+	// Initial events may contain a set_outcome command, a message, or both in that
+	// order. Supply a message in either input or events, never both.
+	Events []AgentSessionInputParamUnion `json:"events,omitzero"`
 	// Initial input to submit when the session is created. A string is shorthand for a
 	// single user message. Required when `environment.type` is `none`, or when
 	// `stream` is `true` for an environment that is not `self_hosted`; optional for

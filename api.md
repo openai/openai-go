@@ -898,6 +898,17 @@ Methods:
 
 - <code title="get /agents/sessions/{session_id}/turns/{turn_id}/items">client.Beta.Agents.Sessions.Turns.Items.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaAgentSessionTurnItemService.List">List</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, sessionID <a href="https://pkg.go.dev/builtin#string">string</a>, turnID <a href="https://pkg.go.dev/builtin#string">string</a>, query <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaAgentSessionTurnItemListParams">BetaAgentSessionTurnItemListParams</a>) (\*<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/packages/pagination">pagination</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/packages/pagination#ConversationCursorPage">ConversationCursorPage</a>[<a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AgentSessionItemUnion">AgentSessionItemUnion</a>], <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
 
+#### OutcomeEvaluations
+
+Response Types:
+
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#OutcomeEvaluation">OutcomeEvaluation</a>
+
+Methods:
+
+- <code title="get /agents/sessions/{session_id}/outcomes/{outcome_id}/evaluations/{evaluation_id}">client.Beta.Agents.Sessions.OutcomeEvaluations.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaAgentSessionOutcomeEvaluationService.Get">Get</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, sessionID <a href="https://pkg.go.dev/builtin#string">string</a>, outcomeID <a href="https://pkg.go.dev/builtin#string">string</a>, evaluationID <a href="https://pkg.go.dev/builtin#string">string</a>) (\*<a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#OutcomeEvaluation">OutcomeEvaluation</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+- <code title="get /agents/sessions/{session_id}/outcomes/{outcome_id}/evaluations">client.Beta.Agents.Sessions.OutcomeEvaluations.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaAgentSessionOutcomeEvaluationService.List">List</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, sessionID <a href="https://pkg.go.dev/builtin#string">string</a>, outcomeID <a href="https://pkg.go.dev/builtin#string">string</a>, query <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaAgentSessionOutcomeEvaluationListParams">BetaAgentSessionOutcomeEvaluationListParams</a>) (\*<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/packages/pagination">pagination</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/packages/pagination#CursorPage">CursorPage</a>[<a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#OutcomeEvaluation">OutcomeEvaluation</a>], <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+
 ## Responses
 
 Params Types:

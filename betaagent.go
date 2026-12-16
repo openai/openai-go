@@ -1548,6 +1548,8 @@ type AgentSession struct {
 	AccessPrograms AgentSessionAccessPrograms `json:"access_programs"`
 	// Inactivity timeout, or null if the session does not expire.
 	ExpiresAfter AgentSessionExpiration `json:"expires_after" api:"nullable"`
+	// The outcome configured by input events, if any.
+	Outcome AgentSessionOutcome `json:"outcome" api:"nullable"`
 	// Default prompt cache lifetime for turns in this session, when configured.
 	PromptCacheOptions AgentSessionPromptCacheOptions `json:"prompt_cache_options" api:"nullable"`
 	// Review applied to eligible actions in this session. Omitted when review is none
@@ -1572,6 +1574,7 @@ type AgentSession struct {
 		VaultIDs           respjson.Field
 		AccessPrograms     respjson.Field
 		ExpiresAfter       respjson.Field
+		Outcome            respjson.Field
 		PromptCacheOptions respjson.Field
 		Review             respjson.Field
 		ExtraFields        map[string]respjson.Field
@@ -2160,6 +2163,69 @@ type AgentSessionAccessPrograms struct {
 // Returns the unmodified JSON received from the API
 func (r AgentSessionAccessPrograms) RawJSON() string { return r.JSON.raw }
 func (r *AgentSessionAccessPrograms) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The outcome configured by input events, if any.
+type AgentSessionOutcome struct {
+	ID string `json:"id" api:"required"`
+	// The evaluation criteria, optionally accompanied by reference images.
+	Input               AgentSessionOutcomeInputUnion `json:"input" api:"required"`
+	MaxIterations       int64                         `json:"max_iterations" api:"required"`
+	Model               string                        `json:"model" api:"required"`
+	RemainingIterations int64                         `json:"remaining_iterations" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID                  respjson.Field
+		Input               respjson.Field
+		MaxIterations       respjson.Field
+		Model               respjson.Field
+		RemainingIterations respjson.Field
+		ExtraFields         map[string]respjson.Field
+		raw                 string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentSessionOutcome) RawJSON() string { return r.JSON.raw }
+func (r *AgentSessionOutcome) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// AgentSessionOutcomeInputUnion contains all possible properties and values from
+// [string], [[]InputContentUnion].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString OfAgentSessionOutcomeInputArray]
+type AgentSessionOutcomeInputUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field will be present if the value is a [[]InputContentUnion] instead of an
+	// object.
+	OfAgentSessionOutcomeInputArray []InputContentUnion `json:",inline"`
+	JSON                            struct {
+		OfString                        respjson.Field
+		OfAgentSessionOutcomeInputArray respjson.Field
+		raw                             string
+	} `json:"-"`
+}
+
+func (u AgentSessionOutcomeInputUnion) AsString() (v string) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u AgentSessionOutcomeInputUnion) AsAgentSessionOutcomeInputArray() (v []InputContentUnion) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u AgentSessionOutcomeInputUnion) RawJSON() string { return u.JSON.raw }
+
+func (r *AgentSessionOutcomeInputUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -3172,7 +3238,14 @@ func (r *AgentSessionErrorEvent) UnmarshalJSON(data []byte) error {
 // [AgentSessionTurnReasoningSummaryPartAddedEvent],
 // [AgentSessionTurnReasoningSummaryPartDoneEvent],
 // [AgentSessionTurnReasoningSummaryTextDeltaEvent],
-// [AgentSessionTurnReasoningSummaryTextDoneEvent].
+// [AgentSessionTurnReasoningSummaryTextDoneEvent],
+// [AgentSessionEventAgentSessionOutcomeSet],
+// [AgentSessionEventAgentSessionOutcomeCleared],
+// [AgentSessionEventAgentSessionOutcomeEvaluationStarted],
+// [AgentSessionEventAgentSessionOutcomeEvaluationHeartbeat],
+// [AgentSessionEventAgentSessionOutcomeEvaluationCompleted],
+// [AgentSessionEventAgentSessionOutcomeEvaluationFailed],
+// [AgentSessionEventAgentSessionOutcomeEvaluationInterrupted].
 //
 // Use the [AgentSessionEventUnion.AsAny] method to switch on the variant.
 //
@@ -3201,7 +3274,12 @@ type AgentSessionEventUnion struct {
 	// "agent.session.turn.reasoning_summary_part.added",
 	// "agent.session.turn.reasoning_summary_part.done",
 	// "agent.session.turn.reasoning_summary_text.delta",
-	// "agent.session.turn.reasoning_summary_text.done".
+	// "agent.session.turn.reasoning_summary_text.done", "agent.session.outcome.set",
+	// "agent.session.outcome.cleared", "agent.session.outcome.evaluation.started",
+	// "agent.session.outcome.evaluation.heartbeat",
+	// "agent.session.outcome.evaluation.completed",
+	// "agent.session.outcome.evaluation.failed",
+	// "agent.session.outcome.evaluation.interrupted".
 	Type        string `json:"type"`
 	Obfuscation string `json:"obfuscation"`
 	// This field is from variant [AgentSessionBudgetConsumedPercentageEvent].
@@ -3234,8 +3312,12 @@ type AgentSessionEventUnion struct {
 	Text         string                     `json:"text"`
 	SummaryIndex int64                      `json:"summary_index"`
 	// This field is from variant [AgentSessionTurnReasoningSummaryPartDoneEvent].
-	Status constant.Incomplete `json:"status"`
-	JSON   struct {
+	Status    constant.Incomplete `json:"status"`
+	OutcomeID string              `json:"outcome_id"`
+	// This field is from variant
+	// [AgentSessionEventAgentSessionOutcomeEvaluationStarted].
+	Evaluation OutcomeEvaluation `json:"evaluation"`
+	JSON       struct {
 		Error               respjson.Field
 		EventID             respjson.Field
 		SessionID           respjson.Field
@@ -3260,6 +3342,8 @@ type AgentSessionEventUnion struct {
 		Text                respjson.Field
 		SummaryIndex        respjson.Field
 		Status              respjson.Field
+		OutcomeID           respjson.Field
+		Evaluation          respjson.Field
 		raw                 string
 	} `json:"-"`
 }
@@ -3270,42 +3354,49 @@ type anyAgentSessionEvent interface {
 	implAgentSessionEventUnion()
 }
 
-func (AgentSessionErrorEvent) implAgentSessionEventUnion()                         {}
-func (AgentSessionBudgetConsumedPercentageEvent) implAgentSessionEventUnion()      {}
-func (AgentSessionEnvironmentReadyEvent) implAgentSessionEventUnion()              {}
-func (AgentSessionEnvironmentSuspendedEvent) implAgentSessionEventUnion()          {}
-func (AgentSessionEnvironmentExpiredEvent) implAgentSessionEventUnion()            {}
-func (AgentSessionEnvironmentResetEvent) implAgentSessionEventUnion()              {}
-func (AgentOutputCommandExecutionOutputDeltaEvent) implAgentSessionEventUnion()    {}
-func (AgentSessionCreatedEvent) implAgentSessionEventUnion()                       {}
-func (AgentSessionTurnCreatedEvent) implAgentSessionEventUnion()                   {}
-func (AgentSessionTurnInProgressEvent) implAgentSessionEventUnion()                {}
-func (AgentSessionTurnCompletedEvent) implAgentSessionEventUnion()                 {}
-func (AgentSessionTurnFailedEvent) implAgentSessionEventUnion()                    {}
-func (AgentSessionTurnCancelledEvent) implAgentSessionEventUnion()                 {}
-func (AgentSessionTurnItemAddedEvent) implAgentSessionEventUnion()                 {}
-func (AgentSessionExpiredEvent) implAgentSessionEventUnion()                       {}
-func (AgentSessionIdleEvent) implAgentSessionEventUnion()                          {}
-func (AgentSessionBudgetReachedEvent) implAgentSessionEventUnion()                 {}
-func (AgentSessionInProgressEvent) implAgentSessionEventUnion()                    {}
-func (AgentSessionRequiresActionEvent) implAgentSessionEventUnion()                {}
-func (AgentSessionFailedEvent) implAgentSessionEventUnion()                        {}
-func (AgentSessionEnvironmentPendingEvent) implAgentSessionEventUnion()            {}
-func (AgentSessionEnvironmentConnectedEvent) implAgentSessionEventUnion()          {}
-func (AgentSessionEnvironmentDisconnectedEvent) implAgentSessionEventUnion()       {}
-func (AgentSessionEnvironmentFailedEvent) implAgentSessionEventUnion()             {}
-func (AgentSessionSubagentCreatedEvent) implAgentSessionEventUnion()               {}
-func (AgentSessionSubagentActiveEvent) implAgentSessionEventUnion()                {}
-func (AgentSessionSubagentClosedEvent) implAgentSessionEventUnion()                {}
-func (AgentSessionTurnItemDoneEvent) implAgentSessionEventUnion()                  {}
-func (AgentSessionTurnContentPartAddedEvent) implAgentSessionEventUnion()          {}
-func (AgentSessionTurnContentPartDoneEvent) implAgentSessionEventUnion()           {}
-func (AgentSessionTurnOutputTextDeltaEvent) implAgentSessionEventUnion()           {}
-func (AgentSessionTurnOutputTextDoneEvent) implAgentSessionEventUnion()            {}
-func (AgentSessionTurnReasoningSummaryPartAddedEvent) implAgentSessionEventUnion() {}
-func (AgentSessionTurnReasoningSummaryPartDoneEvent) implAgentSessionEventUnion()  {}
-func (AgentSessionTurnReasoningSummaryTextDeltaEvent) implAgentSessionEventUnion() {}
-func (AgentSessionTurnReasoningSummaryTextDoneEvent) implAgentSessionEventUnion()  {}
+func (AgentSessionErrorEvent) implAgentSessionEventUnion()                                    {}
+func (AgentSessionBudgetConsumedPercentageEvent) implAgentSessionEventUnion()                 {}
+func (AgentSessionEnvironmentReadyEvent) implAgentSessionEventUnion()                         {}
+func (AgentSessionEnvironmentSuspendedEvent) implAgentSessionEventUnion()                     {}
+func (AgentSessionEnvironmentExpiredEvent) implAgentSessionEventUnion()                       {}
+func (AgentSessionEnvironmentResetEvent) implAgentSessionEventUnion()                         {}
+func (AgentOutputCommandExecutionOutputDeltaEvent) implAgentSessionEventUnion()               {}
+func (AgentSessionCreatedEvent) implAgentSessionEventUnion()                                  {}
+func (AgentSessionTurnCreatedEvent) implAgentSessionEventUnion()                              {}
+func (AgentSessionTurnInProgressEvent) implAgentSessionEventUnion()                           {}
+func (AgentSessionTurnCompletedEvent) implAgentSessionEventUnion()                            {}
+func (AgentSessionTurnFailedEvent) implAgentSessionEventUnion()                               {}
+func (AgentSessionTurnCancelledEvent) implAgentSessionEventUnion()                            {}
+func (AgentSessionTurnItemAddedEvent) implAgentSessionEventUnion()                            {}
+func (AgentSessionExpiredEvent) implAgentSessionEventUnion()                                  {}
+func (AgentSessionIdleEvent) implAgentSessionEventUnion()                                     {}
+func (AgentSessionBudgetReachedEvent) implAgentSessionEventUnion()                            {}
+func (AgentSessionInProgressEvent) implAgentSessionEventUnion()                               {}
+func (AgentSessionRequiresActionEvent) implAgentSessionEventUnion()                           {}
+func (AgentSessionFailedEvent) implAgentSessionEventUnion()                                   {}
+func (AgentSessionEnvironmentPendingEvent) implAgentSessionEventUnion()                       {}
+func (AgentSessionEnvironmentConnectedEvent) implAgentSessionEventUnion()                     {}
+func (AgentSessionEnvironmentDisconnectedEvent) implAgentSessionEventUnion()                  {}
+func (AgentSessionEnvironmentFailedEvent) implAgentSessionEventUnion()                        {}
+func (AgentSessionSubagentCreatedEvent) implAgentSessionEventUnion()                          {}
+func (AgentSessionSubagentActiveEvent) implAgentSessionEventUnion()                           {}
+func (AgentSessionSubagentClosedEvent) implAgentSessionEventUnion()                           {}
+func (AgentSessionTurnItemDoneEvent) implAgentSessionEventUnion()                             {}
+func (AgentSessionTurnContentPartAddedEvent) implAgentSessionEventUnion()                     {}
+func (AgentSessionTurnContentPartDoneEvent) implAgentSessionEventUnion()                      {}
+func (AgentSessionTurnOutputTextDeltaEvent) implAgentSessionEventUnion()                      {}
+func (AgentSessionTurnOutputTextDoneEvent) implAgentSessionEventUnion()                       {}
+func (AgentSessionTurnReasoningSummaryPartAddedEvent) implAgentSessionEventUnion()            {}
+func (AgentSessionTurnReasoningSummaryPartDoneEvent) implAgentSessionEventUnion()             {}
+func (AgentSessionTurnReasoningSummaryTextDeltaEvent) implAgentSessionEventUnion()            {}
+func (AgentSessionTurnReasoningSummaryTextDoneEvent) implAgentSessionEventUnion()             {}
+func (AgentSessionEventAgentSessionOutcomeSet) implAgentSessionEventUnion()                   {}
+func (AgentSessionEventAgentSessionOutcomeCleared) implAgentSessionEventUnion()               {}
+func (AgentSessionEventAgentSessionOutcomeEvaluationStarted) implAgentSessionEventUnion()     {}
+func (AgentSessionEventAgentSessionOutcomeEvaluationHeartbeat) implAgentSessionEventUnion()   {}
+func (AgentSessionEventAgentSessionOutcomeEvaluationCompleted) implAgentSessionEventUnion()   {}
+func (AgentSessionEventAgentSessionOutcomeEvaluationFailed) implAgentSessionEventUnion()      {}
+func (AgentSessionEventAgentSessionOutcomeEvaluationInterrupted) implAgentSessionEventUnion() {}
 
 // Use the following switch statement to find the correct variant
 //
@@ -3346,6 +3437,13 @@ func (AgentSessionTurnReasoningSummaryTextDoneEvent) implAgentSessionEventUnion(
 //	case openai.AgentSessionTurnReasoningSummaryPartDoneEvent:
 //	case openai.AgentSessionTurnReasoningSummaryTextDeltaEvent:
 //	case openai.AgentSessionTurnReasoningSummaryTextDoneEvent:
+//	case openai.AgentSessionEventAgentSessionOutcomeSet:
+//	case openai.AgentSessionEventAgentSessionOutcomeCleared:
+//	case openai.AgentSessionEventAgentSessionOutcomeEvaluationStarted:
+//	case openai.AgentSessionEventAgentSessionOutcomeEvaluationHeartbeat:
+//	case openai.AgentSessionEventAgentSessionOutcomeEvaluationCompleted:
+//	case openai.AgentSessionEventAgentSessionOutcomeEvaluationFailed:
+//	case openai.AgentSessionEventAgentSessionOutcomeEvaluationInterrupted:
 //	default:
 //	  fmt.Errorf("no variant present")
 //	}
@@ -3423,6 +3521,20 @@ func (u AgentSessionEventUnion) AsAny() anyAgentSessionEvent {
 		return u.AsAgentSessionTurnReasoningSummaryTextDelta()
 	case "agent.session.turn.reasoning_summary_text.done":
 		return u.AsAgentSessionTurnReasoningSummaryTextDone()
+	case "agent.session.outcome.set":
+		return u.AsAgentSessionOutcomeSet()
+	case "agent.session.outcome.cleared":
+		return u.AsAgentSessionOutcomeCleared()
+	case "agent.session.outcome.evaluation.started":
+		return u.AsAgentSessionOutcomeEvaluationStarted()
+	case "agent.session.outcome.evaluation.heartbeat":
+		return u.AsAgentSessionOutcomeEvaluationHeartbeat()
+	case "agent.session.outcome.evaluation.completed":
+		return u.AsAgentSessionOutcomeEvaluationCompleted()
+	case "agent.session.outcome.evaluation.failed":
+		return u.AsAgentSessionOutcomeEvaluationFailed()
+	case "agent.session.outcome.evaluation.interrupted":
+		return u.AsAgentSessionOutcomeEvaluationInterrupted()
 	}
 	return nil
 }
@@ -3603,6 +3715,41 @@ func (u AgentSessionEventUnion) AsAgentSessionTurnReasoningSummaryTextDelta() (v
 }
 
 func (u AgentSessionEventUnion) AsAgentSessionTurnReasoningSummaryTextDone() (v AgentSessionTurnReasoningSummaryTextDoneEvent) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u AgentSessionEventUnion) AsAgentSessionOutcomeSet() (v AgentSessionEventAgentSessionOutcomeSet) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u AgentSessionEventUnion) AsAgentSessionOutcomeCleared() (v AgentSessionEventAgentSessionOutcomeCleared) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u AgentSessionEventUnion) AsAgentSessionOutcomeEvaluationStarted() (v AgentSessionEventAgentSessionOutcomeEvaluationStarted) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u AgentSessionEventUnion) AsAgentSessionOutcomeEvaluationHeartbeat() (v AgentSessionEventAgentSessionOutcomeEvaluationHeartbeat) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u AgentSessionEventUnion) AsAgentSessionOutcomeEvaluationCompleted() (v AgentSessionEventAgentSessionOutcomeEvaluationCompleted) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u AgentSessionEventUnion) AsAgentSessionOutcomeEvaluationFailed() (v AgentSessionEventAgentSessionOutcomeEvaluationFailed) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u AgentSessionEventUnion) AsAgentSessionOutcomeEvaluationInterrupted() (v AgentSessionEventAgentSessionOutcomeEvaluationInterrupted) {
 	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -3925,6 +4072,202 @@ func (r *AgentSessionEventUnionPart) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// The outcome is available for evaluation lookups, even before the first turn.
+type AgentSessionEventAgentSessionOutcomeSet struct {
+	EventID   string `json:"event_id" api:"required"`
+	OutcomeID string `json:"outcome_id" api:"required"`
+	SessionID string `json:"session_id" api:"required"`
+	// The type of the object. Always `agent.session.outcome.set`.
+	Type constant.AgentSessionOutcomeSet `json:"type" default:"agent.session.outcome.set"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		EventID     respjson.Field
+		OutcomeID   respjson.Field
+		SessionID   respjson.Field
+		Type        respjson.Field
+		Obfuscation respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentSessionEventAgentSessionOutcomeSet) RawJSON() string { return r.JSON.raw }
+func (r *AgentSessionEventAgentSessionOutcomeSet) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The outcome removed by a clear_outcome command.
+type AgentSessionEventAgentSessionOutcomeCleared struct {
+	EventID   string `json:"event_id" api:"required"`
+	OutcomeID string `json:"outcome_id" api:"required"`
+	SessionID string `json:"session_id" api:"required"`
+	// The type of the object. Always `agent.session.outcome.cleared`.
+	Type constant.AgentSessionOutcomeCleared `json:"type" default:"agent.session.outcome.cleared"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		EventID     respjson.Field
+		OutcomeID   respjson.Field
+		SessionID   respjson.Field
+		Type        respjson.Field
+		Obfuscation respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentSessionEventAgentSessionOutcomeCleared) RawJSON() string { return r.JSON.raw }
+func (r *AgentSessionEventAgentSessionOutcomeCleared) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type AgentSessionEventAgentSessionOutcomeEvaluationStarted struct {
+	Evaluation OutcomeEvaluation `json:"evaluation" api:"required"`
+	EventID    string            `json:"event_id" api:"required"`
+	SessionID  string            `json:"session_id" api:"required"`
+	TurnID     string            `json:"turn_id" api:"required"`
+	// The type of the object. Always `agent.session.outcome.evaluation.started`.
+	Type constant.AgentSessionOutcomeEvaluationStarted `json:"type" default:"agent.session.outcome.evaluation.started"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Evaluation  respjson.Field
+		EventID     respjson.Field
+		SessionID   respjson.Field
+		TurnID      respjson.Field
+		Type        respjson.Field
+		Obfuscation respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentSessionEventAgentSessionOutcomeEvaluationStarted) RawJSON() string { return r.JSON.raw }
+func (r *AgentSessionEventAgentSessionOutcomeEvaluationStarted) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type AgentSessionEventAgentSessionOutcomeEvaluationHeartbeat struct {
+	Evaluation OutcomeEvaluation `json:"evaluation" api:"required"`
+	EventID    string            `json:"event_id" api:"required"`
+	SessionID  string            `json:"session_id" api:"required"`
+	TurnID     string            `json:"turn_id" api:"required"`
+	// The type of the object. Always `agent.session.outcome.evaluation.heartbeat`.
+	Type constant.AgentSessionOutcomeEvaluationHeartbeat `json:"type" default:"agent.session.outcome.evaluation.heartbeat"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Evaluation  respjson.Field
+		EventID     respjson.Field
+		SessionID   respjson.Field
+		TurnID      respjson.Field
+		Type        respjson.Field
+		Obfuscation respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentSessionEventAgentSessionOutcomeEvaluationHeartbeat) RawJSON() string { return r.JSON.raw }
+func (r *AgentSessionEventAgentSessionOutcomeEvaluationHeartbeat) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type AgentSessionEventAgentSessionOutcomeEvaluationCompleted struct {
+	Evaluation OutcomeEvaluation `json:"evaluation" api:"required"`
+	EventID    string            `json:"event_id" api:"required"`
+	SessionID  string            `json:"session_id" api:"required"`
+	TurnID     string            `json:"turn_id" api:"required"`
+	// The type of the object. Always `agent.session.outcome.evaluation.completed`.
+	Type constant.AgentSessionOutcomeEvaluationCompleted `json:"type" default:"agent.session.outcome.evaluation.completed"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Evaluation  respjson.Field
+		EventID     respjson.Field
+		SessionID   respjson.Field
+		TurnID      respjson.Field
+		Type        respjson.Field
+		Obfuscation respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentSessionEventAgentSessionOutcomeEvaluationCompleted) RawJSON() string { return r.JSON.raw }
+func (r *AgentSessionEventAgentSessionOutcomeEvaluationCompleted) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type AgentSessionEventAgentSessionOutcomeEvaluationFailed struct {
+	Evaluation OutcomeEvaluation `json:"evaluation" api:"required"`
+	EventID    string            `json:"event_id" api:"required"`
+	SessionID  string            `json:"session_id" api:"required"`
+	TurnID     string            `json:"turn_id" api:"required"`
+	// The type of the object. Always `agent.session.outcome.evaluation.failed`.
+	Type constant.AgentSessionOutcomeEvaluationFailed `json:"type" default:"agent.session.outcome.evaluation.failed"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Evaluation  respjson.Field
+		EventID     respjson.Field
+		SessionID   respjson.Field
+		TurnID      respjson.Field
+		Type        respjson.Field
+		Obfuscation respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentSessionEventAgentSessionOutcomeEvaluationFailed) RawJSON() string { return r.JSON.raw }
+func (r *AgentSessionEventAgentSessionOutcomeEvaluationFailed) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type AgentSessionEventAgentSessionOutcomeEvaluationInterrupted struct {
+	Evaluation OutcomeEvaluation `json:"evaluation" api:"required"`
+	EventID    string            `json:"event_id" api:"required"`
+	SessionID  string            `json:"session_id" api:"required"`
+	TurnID     string            `json:"turn_id" api:"required"`
+	// The type of the object. Always `agent.session.outcome.evaluation.interrupted`.
+	Type constant.AgentSessionOutcomeEvaluationInterrupted `json:"type" default:"agent.session.outcome.evaluation.interrupted"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Evaluation  respjson.Field
+		EventID     respjson.Field
+		SessionID   respjson.Field
+		TurnID      respjson.Field
+		Type        respjson.Field
+		Obfuscation respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentSessionEventAgentSessionOutcomeEvaluationInterrupted) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *AgentSessionEventAgentSessionOutcomeEvaluationInterrupted) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 type AgentSessionExpiration struct {
 	// Session timestamp from which to measure inactivity.
 	Anchor constant.LastActiveAt `json:"anchor" default:"last_active_at"`
@@ -4104,6 +4447,12 @@ const (
 	AgentSessionInputMessageParamTypeMessage AgentSessionInputMessageParamType = "message"
 )
 
+func AgentSessionInputParamOfParamAgentSessionInputSetOutcome(outcome AgentSessionInputParamAgentSessionInputSetOutcomeOutcome) AgentSessionInputParamUnion {
+	var paramAgentSessionInputSetOutcome AgentSessionInputParamAgentSessionInputSetOutcome
+	paramAgentSessionInputSetOutcome.Outcome = outcome
+	return AgentSessionInputParamUnion{OfParamAgentSessionInputSetOutcome: &paramAgentSessionInputSetOutcome}
+}
+
 func AgentSessionInputParamOfParamAgentSessionInputMcpApprovalRequestResult(requestID string, response AgentSessionInputParamAgentSessionInputMcpApprovalRequestResultResponse) AgentSessionInputParamUnion {
 	var paramAgentSessionInputMcpApprovalRequestResult AgentSessionInputParamAgentSessionInputMcpApprovalRequestResult
 	paramAgentSessionInputMcpApprovalRequestResult.RequestID = requestID
@@ -4145,6 +4494,8 @@ func AgentSessionInputParamOfParamAgentSessionInputToolResult(callID string, suc
 //
 // Use [param.IsOmitted] to confirm if a field is set.
 type AgentSessionInputParamUnion struct {
+	OfParamAgentSessionInputSetOutcome                       *AgentSessionInputParamAgentSessionInputSetOutcome                       `json:",omitzero,inline"`
+	OfParamAgentSessionInputClearOutcome                     *AgentSessionInputParamAgentSessionInputClearOutcome                     `json:",omitzero,inline"`
 	OfParamAgentSessionInputMcpApprovalRequestResult         *AgentSessionInputParamAgentSessionInputMcpApprovalRequestResult         `json:",omitzero,inline"`
 	OfParamAgentSessionInputComputerUseApprovalRequestResult *AgentSessionInputParamAgentSessionInputComputerUseApprovalRequestResult `json:",omitzero,inline"`
 	OfParamAgentSessionInputMessage                          *AgentSessionInputParamAgentSessionInputMessage                          `json:",omitzero,inline"`
@@ -4154,7 +4505,9 @@ type AgentSessionInputParamUnion struct {
 }
 
 func (u AgentSessionInputParamUnion) MarshalJSON() ([]byte, error) {
-	return param.MarshalUnion(u, u.OfParamAgentSessionInputMcpApprovalRequestResult,
+	return param.MarshalUnion(u, u.OfParamAgentSessionInputSetOutcome,
+		u.OfParamAgentSessionInputClearOutcome,
+		u.OfParamAgentSessionInputMcpApprovalRequestResult,
 		u.OfParamAgentSessionInputComputerUseApprovalRequestResult,
 		u.OfParamAgentSessionInputMessage,
 		u.OfParamAgentSessionInputCancel,
@@ -4162,6 +4515,14 @@ func (u AgentSessionInputParamUnion) MarshalJSON() ([]byte, error) {
 }
 func (u *AgentSessionInputParamUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u AgentSessionInputParamUnion) GetOutcome() *AgentSessionInputParamAgentSessionInputSetOutcomeOutcome {
+	if vt := u.OfParamAgentSessionInputSetOutcome; vt != nil {
+		return &vt.Outcome
+	}
+	return nil
 }
 
 // Returns a pointer to the underlying variant's property, if present.
@@ -4221,18 +4582,12 @@ func (u AgentSessionInputParamUnion) GetOutput() *AgentFunctionCallOutputParamUn
 }
 
 // Returns a pointer to the underlying variant's property, if present.
-func (u AgentSessionInputParamUnion) GetRequestID() *string {
-	if vt := u.OfParamAgentSessionInputMcpApprovalRequestResult; vt != nil {
-		return (*string)(&vt.RequestID)
-	} else if vt := u.OfParamAgentSessionInputComputerUseApprovalRequestResult; vt != nil {
-		return (*string)(&vt.RequestID)
-	}
-	return nil
-}
-
-// Returns a pointer to the underlying variant's property, if present.
 func (u AgentSessionInputParamUnion) GetType() *string {
-	if vt := u.OfParamAgentSessionInputMcpApprovalRequestResult; vt != nil {
+	if vt := u.OfParamAgentSessionInputSetOutcome; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfParamAgentSessionInputClearOutcome; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfParamAgentSessionInputMcpApprovalRequestResult; vt != nil {
 		return (*string)(&vt.Type)
 	} else if vt := u.OfParamAgentSessionInputComputerUseApprovalRequestResult; vt != nil {
 		return (*string)(&vt.Type)
@@ -4246,15 +4601,112 @@ func (u AgentSessionInputParamUnion) GetType() *string {
 	return nil
 }
 
+// Returns a pointer to the underlying variant's property, if present.
+func (u AgentSessionInputParamUnion) GetRequestID() *string {
+	if vt := u.OfParamAgentSessionInputMcpApprovalRequestResult; vt != nil {
+		return (*string)(&vt.RequestID)
+	} else if vt := u.OfParamAgentSessionInputComputerUseApprovalRequestResult; vt != nil {
+		return (*string)(&vt.RequestID)
+	}
+	return nil
+}
+
 func init() {
 	apijson.RegisterUnion[AgentSessionInputParamUnion](
 		"type",
+		apijson.Discriminator[AgentSessionInputParamAgentSessionInputSetOutcome]("agent.session.input.set_outcome"),
+		apijson.Discriminator[AgentSessionInputParamAgentSessionInputClearOutcome]("agent.session.input.clear_outcome"),
 		apijson.Discriminator[AgentSessionInputParamAgentSessionInputMcpApprovalRequestResult]("agent.session.input.mcp_approval_request_result"),
 		apijson.Discriminator[AgentSessionInputParamAgentSessionInputComputerUseApprovalRequestResult]("agent.session.input.computer_use_approval_request_result"),
 		apijson.Discriminator[AgentSessionInputParamAgentSessionInputMessage]("agent.session.input.message"),
 		apijson.Discriminator[AgentSessionInputParamAgentSessionInputCancel]("agent.session.input.cancel"),
 		apijson.Discriminator[AgentSessionInputParamAgentSessionInputToolResult]("agent.session.input.tool_result"),
 	)
+}
+
+// Install an outcome for the current and subsequent turns, replacing any previous
+// outcome.
+//
+// The properties Outcome, Type are required.
+type AgentSessionInputParamAgentSessionInputSetOutcome struct {
+	// An outcome is evaluated after successful root turns until its iteration limit is
+	// reached.
+	Outcome AgentSessionInputParamAgentSessionInputSetOutcomeOutcome `json:"outcome" api:"required"`
+	// The type of the object. Always `agent.session.input.set_outcome`.
+	//
+	// This field can be elided, and will marshal its zero value as
+	// "agent.session.input.set_outcome".
+	Type constant.AgentSessionInputSetOutcome `json:"type" default:"agent.session.input.set_outcome"`
+	paramObj
+}
+
+func (r AgentSessionInputParamAgentSessionInputSetOutcome) MarshalJSON() (data []byte, err error) {
+	type shadow AgentSessionInputParamAgentSessionInputSetOutcome
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *AgentSessionInputParamAgentSessionInputSetOutcome) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// An outcome is evaluated after successful root turns until its iteration limit is
+// reached.
+//
+// The properties Input, MaxIterations, Model are required.
+type AgentSessionInputParamAgentSessionInputSetOutcomeOutcome struct {
+	// The evaluation criteria, optionally accompanied by reference images.
+	Input AgentSessionInputParamAgentSessionInputSetOutcomeOutcomeInputUnion `json:"input,omitzero" api:"required"`
+	// Maximum number of evaluations, from 1 to 10.
+	MaxIterations int64  `json:"max_iterations" api:"required"`
+	Model         string `json:"model" api:"required"`
+	paramObj
+}
+
+func (r AgentSessionInputParamAgentSessionInputSetOutcomeOutcome) MarshalJSON() (data []byte, err error) {
+	type shadow AgentSessionInputParamAgentSessionInputSetOutcomeOutcome
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *AgentSessionInputParamAgentSessionInputSetOutcomeOutcome) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type AgentSessionInputParamAgentSessionInputSetOutcomeOutcomeInputUnion struct {
+	OfString               param.Opt[string]        `json:",omitzero,inline"`
+	OfArrayOfInputContents []InputContentParamUnion `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u AgentSessionInputParamAgentSessionInputSetOutcomeOutcomeInputUnion) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfString, u.OfArrayOfInputContents)
+}
+func (u *AgentSessionInputParamAgentSessionInputSetOutcomeOutcomeInputUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+func NewAgentSessionInputParamAgentSessionInputClearOutcome() AgentSessionInputParamAgentSessionInputClearOutcome {
+	return AgentSessionInputParamAgentSessionInputClearOutcome{
+		Type: "agent.session.input.clear_outcome",
+	}
+}
+
+// Stop pending evaluations and leave the writer running.
+//
+// This struct has a constant value, construct it with
+// [NewAgentSessionInputParamAgentSessionInputClearOutcome].
+type AgentSessionInputParamAgentSessionInputClearOutcome struct {
+	// The type of the object. Always `agent.session.input.clear_outcome`.
+	Type constant.AgentSessionInputClearOutcome `json:"type" default:"agent.session.input.clear_outcome"`
+	paramObj
+}
+
+func (r AgentSessionInputParamAgentSessionInputClearOutcome) MarshalJSON() (data []byte, err error) {
+	type shadow AgentSessionInputParamAgentSessionInputClearOutcome
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *AgentSessionInputParamAgentSessionInputClearOutcome) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
 }
 
 // Responds to a pending MCP tool-call approval request.
