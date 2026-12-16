@@ -44,6 +44,7 @@ type AdminOrganizationService struct {
 	ExternalKeys              AdminOrganizationExternalKeyService
 	Health                    AdminOrganizationHealthService
 	TextWatermarking          AdminOrganizationTextWatermarkingService
+	Webhooks                  AdminOrganizationWebhookService
 }
 
 // NewAdminOrganizationService generates a new service that applies the given
@@ -69,6 +70,7 @@ func NewAdminOrganizationService(opts ...option.RequestOption) (r AdminOrganizat
 	r.ExternalKeys = NewAdminOrganizationExternalKeyService(opts...)
 	r.Health = NewAdminOrganizationHealthService(opts...)
 	r.TextWatermarking = NewAdminOrganizationTextWatermarkingService(opts...)
+	r.Webhooks = NewAdminOrganizationWebhookService(opts...)
 	return
 }
 

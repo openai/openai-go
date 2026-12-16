@@ -7,7 +7,7 @@
     },
     "adminorganization.go": {
       "mode": "100644",
-      "sha256": "5ab27241f4a72238c9a039becb68e471c25a2117b9f791d43996c11727c37a35"
+      "sha256": "cbdfe36cf79faf0ed05ab068418bb525e89039ecd9dd395601c9effe7a67fa94"
     },
     "adminorganization_test.go": {
       "mode": "100644",
@@ -341,6 +341,22 @@
       "mode": "100644",
       "sha256": "57008cfc3fd71a04d8326095d8d6f274057d23ed2d6ede5706d4781e94a1f5a1"
     },
+    "adminorganizationwebhook.go": {
+      "mode": "100644",
+      "sha256": "56b41ca8899763379bd53950b2f5c40f9beb50ccd55d19b63367fb5fd52ff0a5"
+    },
+    "adminorganizationwebhook_test.go": {
+      "mode": "100644",
+      "sha256": "4d71326865afafb896463622319a8cca668cf952fea7fb705e3a5afeec3a7484"
+    },
+    "adminorganizationwebhookeventtype.go": {
+      "mode": "100644",
+      "sha256": "c6181e14725541b9d603620bd6b31a76b7d612d010c070481d9dbd760a2c663f"
+    },
+    "adminorganizationwebhookeventtype_test.go": {
+      "mode": "100644",
+      "sha256": "9561bb2eb00d278fac2b093da950cd058d4915dfad6977f4b829460b08345e81"
+    },
     "adminorganizationworkloadidentityprovider.go": {
       "mode": "100644",
       "sha256": "a90791523c15fab993846b7c767406d34c3a01b50f3e99529ec4211fd772776c"
@@ -363,7 +379,7 @@
     },
     "api.md": {
       "mode": "100644",
-      "sha256": "4256aaa4375aeb525ebea8349aaa070da1fd9c85cbbede34d5be2b6160bb95b9"
+      "sha256": "0f28ad5026c0c08289b1c0f19b2bf8072df0d56ff114577a2b69de8b48d6cf85"
     },
     "audio.go": {
       "mode": "100644",

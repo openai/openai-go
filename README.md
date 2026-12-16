@@ -1220,7 +1220,11 @@ Certain errors will be automatically retried 2 times by default, with a short ex
 We retry by default all connection errors, 408 Request Timeout, 409 Conflict, 429 Rate Limit,
 and >=500 Internal errors.
 
-You can use the `WithMaxRetries` option to configure or disable this:
+By default, the SDK does not retry requests to create an organization webhook, send a test
+event, or rotate a signing secret. If you lose the response, the operation may have already
+succeeded.
+
+Use `option.WithMaxRetries` to set the retry limit on the client or on an individual request.
 
 ```go
 // Configure the default for all requests:
