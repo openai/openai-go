@@ -363,7 +363,7 @@
     },
     "api.md": {
       "mode": "100644",
-      "sha256": "b90d589675f0ad17255b2572ee33d6a8c9f5cb838ecb1e63648900df3e5a1a82"
+      "sha256": "4256aaa4375aeb525ebea8349aaa070da1fd9c85cbbede34d5be2b6160bb95b9"
     },
     "audio.go": {
       "mode": "100644",
@@ -431,7 +431,7 @@
     },
     "betaagent.go": {
       "mode": "100644",
-      "sha256": "41038716757e3cbfbb079dc35291691c9d6c524267daaa4875661016dcaffe64"
+      "sha256": "db96da457cf93251474904ff2dfd7a610e91e5dff8b0ee12cc364851553571db"
     },
     "betaagent_test.go": {
       "mode": "100644",
@@ -1063,7 +1063,7 @@
     },
     "shared/constant/constants.go": {
       "mode": "100644",
-      "sha256": "71631f0b35e1825d001e4427510b0bb6dd49fbf388b8d2864b9844ec6367cd92"
+      "sha256": "9f52d4c948e347ff10cf6a5d8792bfde4d5f3ecaf60d3b65278d4cb902f954af"
     },
     "shared/shared.go": {
       "mode": "100644",

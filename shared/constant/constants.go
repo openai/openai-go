@@ -40,6 +40,7 @@ type AgentSession string                                      // Always "agent.s
 type AgentSessionActionRequired string                        // Always "agent.session.action_required"
 type AgentSessionArtifact string                              // Always "agent.session.artifact"
 type AgentSessionArtifactDeleted string                       // Always "agent.session.artifact.deleted"
+type AgentSessionBudgetConsumedPercentage string              // Always "agent.session.budget_consumed_percentage"
 type AgentSessionBudgetReached string                         // Always "agent.session.budget_reached"
 type AgentSessionCreated string                               // Always "agent.session.created"
 type AgentSessionDeleted string                               // Always "agent.session.deleted"
@@ -668,6 +669,9 @@ func (c AgentSessionActionRequired) Default() AgentSessionActionRequired {
 func (c AgentSessionArtifact) Default() AgentSessionArtifact { return "agent.session.artifact" }
 func (c AgentSessionArtifactDeleted) Default() AgentSessionArtifactDeleted {
 	return "agent.session.artifact.deleted"
+}
+func (c AgentSessionBudgetConsumedPercentage) Default() AgentSessionBudgetConsumedPercentage {
+	return "agent.session.budget_consumed_percentage"
 }
 func (c AgentSessionBudgetReached) Default() AgentSessionBudgetReached {
 	return "agent.session.budget_reached"
@@ -1650,26 +1654,27 @@ func (c AgentEnvironmentTemplateDeleted) MarshalJSON() ([]byte, error) { return 
 func (c AgentOutputCommandExecutionOutputDelta) MarshalJSON() ([]byte, error) {
 	return marshalString(c)
 }
-func (c AgentSession) MarshalJSON() ([]byte, error)                        { return marshalString(c) }
-func (c AgentSessionActionRequired) MarshalJSON() ([]byte, error)          { return marshalString(c) }
-func (c AgentSessionArtifact) MarshalJSON() ([]byte, error)                { return marshalString(c) }
-func (c AgentSessionArtifactDeleted) MarshalJSON() ([]byte, error)         { return marshalString(c) }
-func (c AgentSessionBudgetReached) MarshalJSON() ([]byte, error)           { return marshalString(c) }
-func (c AgentSessionCreated) MarshalJSON() ([]byte, error)                 { return marshalString(c) }
-func (c AgentSessionDeleted) MarshalJSON() ([]byte, error)                 { return marshalString(c) }
-func (c AgentSessionEnvironmentConnected) MarshalJSON() ([]byte, error)    { return marshalString(c) }
-func (c AgentSessionEnvironmentDisconnected) MarshalJSON() ([]byte, error) { return marshalString(c) }
-func (c AgentSessionEnvironmentExpired) MarshalJSON() ([]byte, error)      { return marshalString(c) }
-func (c AgentSessionEnvironmentFailed) MarshalJSON() ([]byte, error)       { return marshalString(c) }
-func (c AgentSessionEnvironmentPending) MarshalJSON() ([]byte, error)      { return marshalString(c) }
-func (c AgentSessionEnvironmentReady) MarshalJSON() ([]byte, error)        { return marshalString(c) }
-func (c AgentSessionEnvironmentReset) MarshalJSON() ([]byte, error)        { return marshalString(c) }
-func (c AgentSessionEnvironmentSuspended) MarshalJSON() ([]byte, error)    { return marshalString(c) }
-func (c AgentSessionExpired) MarshalJSON() ([]byte, error)                 { return marshalString(c) }
-func (c AgentSessionFailed) MarshalJSON() ([]byte, error)                  { return marshalString(c) }
-func (c AgentSessionIdle) MarshalJSON() ([]byte, error)                    { return marshalString(c) }
-func (c AgentSessionInProgress) MarshalJSON() ([]byte, error)              { return marshalString(c) }
-func (c AgentSessionInputCancel) MarshalJSON() ([]byte, error)             { return marshalString(c) }
+func (c AgentSession) MarshalJSON() ([]byte, error)                         { return marshalString(c) }
+func (c AgentSessionActionRequired) MarshalJSON() ([]byte, error)           { return marshalString(c) }
+func (c AgentSessionArtifact) MarshalJSON() ([]byte, error)                 { return marshalString(c) }
+func (c AgentSessionArtifactDeleted) MarshalJSON() ([]byte, error)          { return marshalString(c) }
+func (c AgentSessionBudgetConsumedPercentage) MarshalJSON() ([]byte, error) { return marshalString(c) }
+func (c AgentSessionBudgetReached) MarshalJSON() ([]byte, error)            { return marshalString(c) }
+func (c AgentSessionCreated) MarshalJSON() ([]byte, error)                  { return marshalString(c) }
+func (c AgentSessionDeleted) MarshalJSON() ([]byte, error)                  { return marshalString(c) }
+func (c AgentSessionEnvironmentConnected) MarshalJSON() ([]byte, error)     { return marshalString(c) }
+func (c AgentSessionEnvironmentDisconnected) MarshalJSON() ([]byte, error)  { return marshalString(c) }
+func (c AgentSessionEnvironmentExpired) MarshalJSON() ([]byte, error)       { return marshalString(c) }
+func (c AgentSessionEnvironmentFailed) MarshalJSON() ([]byte, error)        { return marshalString(c) }
+func (c AgentSessionEnvironmentPending) MarshalJSON() ([]byte, error)       { return marshalString(c) }
+func (c AgentSessionEnvironmentReady) MarshalJSON() ([]byte, error)         { return marshalString(c) }
+func (c AgentSessionEnvironmentReset) MarshalJSON() ([]byte, error)         { return marshalString(c) }
+func (c AgentSessionEnvironmentSuspended) MarshalJSON() ([]byte, error)     { return marshalString(c) }
+func (c AgentSessionExpired) MarshalJSON() ([]byte, error)                  { return marshalString(c) }
+func (c AgentSessionFailed) MarshalJSON() ([]byte, error)                   { return marshalString(c) }
+func (c AgentSessionIdle) MarshalJSON() ([]byte, error)                     { return marshalString(c) }
+func (c AgentSessionInProgress) MarshalJSON() ([]byte, error)               { return marshalString(c) }
+func (c AgentSessionInputCancel) MarshalJSON() ([]byte, error)              { return marshalString(c) }
 func (c AgentSessionInputComputerUseApprovalRequestResult) MarshalJSON() ([]byte, error) {
 	return marshalString(c)
 }
