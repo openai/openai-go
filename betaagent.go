@@ -2238,6 +2238,62 @@ const (
 	AgentSessionAssistantMessagePhaseFinalAnswer AgentSessionAssistantMessagePhase = "final_answer"
 )
 
+// Emitted when recorded spend crosses an OpenAI-defined percentage of the session
+// limit. A jump across several thresholds emits only the highest newly crossed
+// threshold.
+type AgentSessionBudgetConsumedPercentageEvent struct {
+	// The unique event ID. Retries of this crossing retain the same ID.
+	EventID string `json:"event_id" api:"required"`
+	// The session whose spending crossed the threshold.
+	SessionID string `json:"session_id" api:"required"`
+	// The limit used for this crossing, unaffected by later budget edits.
+	SpendControl AgentSessionBudgetConsumedPercentageEventSpendControl `json:"spend_control" api:"required"`
+	// The highest newly crossed integer percentage. Additional values may be enabled.
+	ThresholdPercentage int64 `json:"threshold_percentage" api:"required"`
+	// The type of the object. Always `agent.session.budget_consumed_percentage`.
+	Type constant.AgentSessionBudgetConsumedPercentage `json:"type" default:"agent.session.budget_consumed_percentage"`
+	// Random alphanumeric padding. Present when stream obfuscation is enabled.
+	Obfuscation string `json:"obfuscation"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		EventID             respjson.Field
+		SessionID           respjson.Field
+		SpendControl        respjson.Field
+		ThresholdPercentage respjson.Field
+		Type                respjson.Field
+		Obfuscation         respjson.Field
+		ExtraFields         map[string]respjson.Field
+		raw                 string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentSessionBudgetConsumedPercentageEvent) RawJSON() string { return r.JSON.raw }
+func (r *AgentSessionBudgetConsumedPercentageEvent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The limit used for this crossing, unaffected by later budget edits.
+type AgentSessionBudgetConsumedPercentageEventSpendControl struct {
+	// The currency of the limit, always USD.
+	Currency string `json:"currency" api:"required"`
+	// The positive limit in USD cents at the time of this event.
+	Limit int64 `json:"limit" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Currency    respjson.Field
+		Limit       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentSessionBudgetConsumedPercentageEventSpendControl) RawJSON() string { return r.JSON.raw }
+func (r *AgentSessionBudgetConsumedPercentageEventSpendControl) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // Emitted when a session pauses because its spending limit was reached.
 type AgentSessionBudgetReachedEvent struct {
 	// The unique ID of the event.
@@ -3096,9 +3152,9 @@ func (r *AgentSessionErrorEvent) UnmarshalJSON(data []byte) error {
 }
 
 // AgentSessionEventUnion contains all possible properties and values from
-// [AgentSessionErrorEvent], [AgentSessionEnvironmentReadyEvent],
-// [AgentSessionEnvironmentSuspendedEvent], [AgentSessionEnvironmentExpiredEvent],
-// [AgentSessionEnvironmentResetEvent],
+// [AgentSessionErrorEvent], [AgentSessionBudgetConsumedPercentageEvent],
+// [AgentSessionEnvironmentReadyEvent], [AgentSessionEnvironmentSuspendedEvent],
+// [AgentSessionEnvironmentExpiredEvent], [AgentSessionEnvironmentResetEvent],
 // [AgentOutputCommandExecutionOutputDeltaEvent], [AgentSessionCreatedEvent],
 // [AgentSessionTurnCreatedEvent], [AgentSessionTurnInProgressEvent],
 // [AgentSessionTurnCompletedEvent], [AgentSessionTurnFailedEvent],
@@ -3126,9 +3182,9 @@ type AgentSessionEventUnion struct {
 	Error     SessionError `json:"error"`
 	EventID   string       `json:"event_id"`
 	SessionID string       `json:"session_id"`
-	// Any of "error", "agent.session.environment.ready",
-	// "agent.session.environment.suspended", "agent.session.environment.expired",
-	// "agent.session.environment.reset",
+	// Any of "error", "agent.session.budget_consumed_percentage",
+	// "agent.session.environment.ready", "agent.session.environment.suspended",
+	// "agent.session.environment.expired", "agent.session.environment.reset",
 	// "agent.output.command_execution_output.delta", "agent.session.created",
 	// "agent.session.turn.created", "agent.session.turn.in_progress",
 	// "agent.session.turn.completed", "agent.session.turn.failed",
@@ -3148,6 +3204,10 @@ type AgentSessionEventUnion struct {
 	// "agent.session.turn.reasoning_summary_text.done".
 	Type        string `json:"type"`
 	Obfuscation string `json:"obfuscation"`
+	// This field is from variant [AgentSessionBudgetConsumedPercentageEvent].
+	SpendControl AgentSessionBudgetConsumedPercentageEventSpendControl `json:"spend_control"`
+	// This field is from variant [AgentSessionBudgetConsumedPercentageEvent].
+	ThresholdPercentage int64 `json:"threshold_percentage"`
 	// This field is from variant [AgentSessionEnvironmentReadyEvent].
 	Environment AgentSessionEnvironmentState `json:"environment"`
 	TurnID      string                       `json:"turn_id"`
@@ -3176,29 +3236,31 @@ type AgentSessionEventUnion struct {
 	// This field is from variant [AgentSessionTurnReasoningSummaryPartDoneEvent].
 	Status constant.Incomplete `json:"status"`
 	JSON   struct {
-		Error         respjson.Field
-		EventID       respjson.Field
-		SessionID     respjson.Field
-		Type          respjson.Field
-		Obfuscation   respjson.Field
-		Environment   respjson.Field
-		TurnID        respjson.Field
-		EnvironmentID respjson.Field
-		ResetCount    respjson.Field
-		Delta         respjson.Field
-		ItemID        respjson.Field
-		OutputIndex   respjson.Field
-		Session       respjson.Field
-		Turn          respjson.Field
-		Usage         respjson.Field
-		Item          respjson.Field
-		Subagent      respjson.Field
-		ContentIndex  respjson.Field
-		Part          respjson.Field
-		Text          respjson.Field
-		SummaryIndex  respjson.Field
-		Status        respjson.Field
-		raw           string
+		Error               respjson.Field
+		EventID             respjson.Field
+		SessionID           respjson.Field
+		Type                respjson.Field
+		Obfuscation         respjson.Field
+		SpendControl        respjson.Field
+		ThresholdPercentage respjson.Field
+		Environment         respjson.Field
+		TurnID              respjson.Field
+		EnvironmentID       respjson.Field
+		ResetCount          respjson.Field
+		Delta               respjson.Field
+		ItemID              respjson.Field
+		OutputIndex         respjson.Field
+		Session             respjson.Field
+		Turn                respjson.Field
+		Usage               respjson.Field
+		Item                respjson.Field
+		Subagent            respjson.Field
+		ContentIndex        respjson.Field
+		Part                respjson.Field
+		Text                respjson.Field
+		SummaryIndex        respjson.Field
+		Status              respjson.Field
+		raw                 string
 	} `json:"-"`
 }
 
@@ -3209,6 +3271,7 @@ type anyAgentSessionEvent interface {
 }
 
 func (AgentSessionErrorEvent) implAgentSessionEventUnion()                         {}
+func (AgentSessionBudgetConsumedPercentageEvent) implAgentSessionEventUnion()      {}
 func (AgentSessionEnvironmentReadyEvent) implAgentSessionEventUnion()              {}
 func (AgentSessionEnvironmentSuspendedEvent) implAgentSessionEventUnion()          {}
 func (AgentSessionEnvironmentExpiredEvent) implAgentSessionEventUnion()            {}
@@ -3248,6 +3311,7 @@ func (AgentSessionTurnReasoningSummaryTextDoneEvent) implAgentSessionEventUnion(
 //
 //	switch variant := AgentSessionEventUnion.AsAny().(type) {
 //	case openai.AgentSessionErrorEvent:
+//	case openai.AgentSessionBudgetConsumedPercentageEvent:
 //	case openai.AgentSessionEnvironmentReadyEvent:
 //	case openai.AgentSessionEnvironmentSuspendedEvent:
 //	case openai.AgentSessionEnvironmentExpiredEvent:
@@ -3289,6 +3353,8 @@ func (u AgentSessionEventUnion) AsAny() anyAgentSessionEvent {
 	switch u.Type {
 	case "error":
 		return u.AsError()
+	case "agent.session.budget_consumed_percentage":
+		return u.AsAgentSessionBudgetConsumedPercentage()
 	case "agent.session.environment.ready":
 		return u.AsAgentSessionEnvironmentReady()
 	case "agent.session.environment.suspended":
@@ -3362,6 +3428,11 @@ func (u AgentSessionEventUnion) AsAny() anyAgentSessionEvent {
 }
 
 func (u AgentSessionEventUnion) AsError() (v AgentSessionErrorEvent) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u AgentSessionEventUnion) AsAgentSessionBudgetConsumedPercentage() (v AgentSessionBudgetConsumedPercentageEvent) {
 	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }

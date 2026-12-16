@@ -559,6 +559,7 @@ Response Types:
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AgentSendSubagentInputCallItem">AgentSendSubagentInputCallItem</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AgentSession">AgentSession</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AgentSessionAssistantMessage">AgentSessionAssistantMessage</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AgentSessionBudgetConsumedPercentageEvent">AgentSessionBudgetConsumedPercentageEvent</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AgentSessionBudgetReachedEvent">AgentSessionBudgetReachedEvent</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AgentSessionCreatedEvent">AgentSessionCreatedEvent</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AgentSessionDeleted">AgentSessionDeleted</a>
