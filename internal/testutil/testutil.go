@@ -8,6 +8,16 @@ import (
 )
 
 func CheckTestServer(t *testing.T, url string) bool {
+	// Generated mock tests use fixture credentials and may dump failed requests.
+	// Keep headers from the developer's shell out of those requests and logs.
+	for _, name := range []string{"OPENAI_CUSTOM_HEADERS", "OPENAI_ORG_ID", "OPENAI_PROJECT_ID", "OPENAI_BASE_URL"} {
+		if _, present := os.LookupEnv(name); present {
+			t.Setenv(name, "") // Registers cleanup to restore the original value.
+			if err := os.Unsetenv(name); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
 	response, err := http.Get(url)
 	if err != nil {
 		const SKIP_MOCK_TESTS = "SKIP_MOCK_TESTS"

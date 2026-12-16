@@ -117,6 +117,7 @@ func TestOrganizationSettingsPreservePublishedServiceFields(t *testing.T) {
 		"ExternalKeys",
 		"Health",
 		"TextWatermarking",
+		"Webhooks",
 	}
 	if service.NumField() != len(fields) {
 		t.Fatalf("organization service has %d fields, want %d", service.NumField(), len(fields))
