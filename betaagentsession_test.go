@@ -71,6 +71,17 @@ func TestBetaAgentSessionNewWithOptionalParams(t *testing.T) {
 			}},
 		},
 		AgentID: openai.String("agent_id"),
+		Events: []openai.AgentSessionInputParamUnion{{
+			OfParamAgentSessionInputSetOutcome: &openai.AgentSessionInputParamAgentSessionInputSetOutcome{
+				Outcome: openai.AgentSessionInputParamAgentSessionInputSetOutcomeOutcome{
+					Input: openai.AgentSessionInputParamAgentSessionInputSetOutcomeOutcomeInputUnion{
+						OfString: openai.String("string"),
+					},
+					MaxIterations: 0,
+					Model:         "model",
+				},
+			},
+		}},
 		ExpiresAfter: openai.AgentSessionExpirationParam{
 			Minutes: 1,
 		},

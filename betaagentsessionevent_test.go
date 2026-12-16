@@ -32,10 +32,13 @@ func TestBetaAgentSessionEventNewWithOptionalParams(t *testing.T) {
 		"session_id",
 		openai.BetaAgentSessionEventNewParams{
 			Events: []openai.AgentSessionInputParamUnion{{
-				OfParamAgentSessionInputMcpApprovalRequestResult: &openai.AgentSessionInputParamAgentSessionInputMcpApprovalRequestResult{
-					RequestID: "request_id",
-					Response: openai.AgentSessionInputParamAgentSessionInputMcpApprovalRequestResultResponse{
-						Decision: "approve",
+				OfParamAgentSessionInputSetOutcome: &openai.AgentSessionInputParamAgentSessionInputSetOutcome{
+					Outcome: openai.AgentSessionInputParamAgentSessionInputSetOutcomeOutcome{
+						Input: openai.AgentSessionInputParamAgentSessionInputSetOutcomeOutcomeInputUnion{
+							OfString: openai.String("string"),
+						},
+						MaxIterations: 0,
+						Model:         "model",
 					},
 				},
 			}},

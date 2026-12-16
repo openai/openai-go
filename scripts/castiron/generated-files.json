@@ -379,7 +379,7 @@
     },
     "api.md": {
       "mode": "100644",
-      "sha256": "16b9f1f36163d653479e5b18ecab6d908996db66ecea71644621bd201051cee2"
+      "sha256": "afb6b1f038c840cee2b8f6a299098b8007ed44ffaca9f4064631c4e85d5ec800"
     },
     "audio.go": {
       "mode": "100644",
@@ -447,7 +447,7 @@
     },
     "betaagent.go": {
       "mode": "100644",
-      "sha256": "db96da457cf93251474904ff2dfd7a610e91e5dff8b0ee12cc364851553571db"
+      "sha256": "b4b64b98cd9e0b895fafdf8479d8029ddccd4d3a58eafccf1275db8818f19880"
     },
     "betaagent_test.go": {
       "mode": "100644",
@@ -527,11 +527,11 @@
     },
     "betaagentsession.go": {
       "mode": "100644",
-      "sha256": "e2bf3a146daf14c814faffc823ee0f2d4caf306800e1439dff713eeb9a483f7f"
+      "sha256": "8fc5156063b65efba51da2ebcde18eedea05e8cba1494bf19ffdf888200b4c52"
     },
     "betaagentsession_test.go": {
       "mode": "100644",
-      "sha256": "6a53137f23a4888c04cbdf306cd3eef7ad0d3a1a5434e033aed735fc5df2ba2e"
+      "sha256": "053f93e85b1e08f6aa8b99f2dd4940ac18f311687624f27ffb84b2f3d5977470"
     },
     "betaagentsessionartifact.go": {
       "mode": "100644",
@@ -547,7 +547,7 @@
     },
     "betaagentsessionevent_test.go": {
       "mode": "100644",
-      "sha256": "e2ddc13069c69eb6a7f1ee9f5f2d51befe3dec9ca693eaf0f394b9679ec583cd"
+      "sha256": "7434a7f523d7bac99d961c26b108216d4d3ba1b89b79cc9268620d7609147460"
     },
     "betaagentsessionitem.go": {
       "mode": "100644",
@@ -556,6 +556,14 @@
     "betaagentsessionitem_test.go": {
       "mode": "100644",
       "sha256": "5291cc45d38b94ca47f66e07d89d3f87cfc944cfb8522d386a4c395a36c85fdc"
+    },
+    "betaagentsessionoutcomeevaluation.go": {
+      "mode": "100644",
+      "sha256": "cd8fed5b6e375c61e27ebd8188525265faeba6d0036c78d500df1ac626295ac0"
+    },
+    "betaagentsessionoutcomeevaluation_test.go": {
+      "mode": "100644",
+      "sha256": "714797b438e6276e8c926fa2e7cd030a8bf93788a73bcb69b5c1bf71c18e8fcb"
     },
     "betaagentsessionsubagent.go": {
       "mode": "100644",
@@ -1079,7 +1087,7 @@
     },
     "shared/constant/constants.go": {
       "mode": "100644",
-      "sha256": "9f52d4c948e347ff10cf6a5d8792bfde4d5f3ecaf60d3b65278d4cb902f954af"
+      "sha256": "14e76deb8e436917c8fb287fefcbbdb1519887176aec9c6d555a4ad78e215854"
     },
     "shared/shared.go": {
       "mode": "100644",
