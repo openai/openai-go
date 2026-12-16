@@ -699,14 +699,15 @@ func (d *decoderBuilder) newStructTypeDecoder(t reflect.Type, isRoot bool) decod
 				continue
 			}
 
-			if preserveParamNull && itemNode.Type == gjson.Null {
-				if nullValue := paramNullValue(dest.Type()); nullValue.IsValid() {
-					dest.Set(nullValue)
-					continue
-				}
-			}
-
 			if itemNode.Type == gjson.Null {
+				// A nil optional any parameter is omitted on marshal. Retain explicit null separately.
+				optionalAny := paramRoot && explicit && !df.tag.required && dest.Type() == reflect.TypeFor[any]()
+				if preserveParamNull || optionalAny {
+					if nullValue := paramNullValue(dest.Type()); nullValue.IsValid() {
+						dest.Set(nullValue)
+						continue
+					}
+				}
 				meta = Field{
 					raw:    itemNode.Raw,
 					status: null,

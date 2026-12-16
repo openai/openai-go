@@ -1980,6 +1980,52 @@ func (r *CustomToolParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+type CustomToolReference struct {
+	Name      string          `json:"name" api:"required"`
+	Type      constant.Custom `json:"type" default:"custom"`
+	Namespace string          `json:"namespace"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Name        respjson.Field
+		Type        respjson.Field
+		Namespace   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r CustomToolReference) RawJSON() string { return r.JSON.raw }
+func (r *CustomToolReference) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this CustomToolReference to a CustomToolReferenceParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// CustomToolReferenceParam.Overrides()
+func (r CustomToolReference) ToParam() CustomToolReferenceParam {
+	return param.Override[CustomToolReferenceParam](json.RawMessage(r.RawJSON()))
+}
+
+// The properties Name, Type are required.
+type CustomToolReferenceParam struct {
+	Name      string            `json:"name" api:"required"`
+	Namespace param.Opt[string] `json:"namespace,omitzero"`
+	// This field can be elided, and will marshal its zero value as "custom".
+	Type constant.Custom `json:"type" default:"custom"`
+	paramObj
+}
+
+func (r CustomToolReferenceParam) MarshalJSON() (data []byte, err error) {
+	type shadow CustomToolReferenceParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *CustomToolReferenceParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // A message input to the model with a role indicating instruction following
 // hierarchy. Instructions given with the `developer` or `system` role take
 // precedence over instructions given with the `user` role. Messages with the
@@ -2803,6 +2849,163 @@ func (r *FunctionToolParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+type FunctionToolReference struct {
+	Name      string            `json:"name" api:"required"`
+	Type      constant.Function `json:"type" default:"function"`
+	Namespace string            `json:"namespace"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Name        respjson.Field
+		Type        respjson.Field
+		Namespace   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r FunctionToolReference) RawJSON() string { return r.JSON.raw }
+func (r *FunctionToolReference) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this FunctionToolReference to a FunctionToolReferenceParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// FunctionToolReferenceParam.Overrides()
+func (r FunctionToolReference) ToParam() FunctionToolReferenceParam {
+	return param.Override[FunctionToolReferenceParam](json.RawMessage(r.RawJSON()))
+}
+
+// The properties Name, Type are required.
+type FunctionToolReferenceParam struct {
+	Name      string            `json:"name" api:"required"`
+	Namespace param.Opt[string] `json:"namespace,omitzero"`
+	// This field can be elided, and will marshal its zero value as "function".
+	Type constant.Function `json:"type" default:"function"`
+	paramObj
+}
+
+func (r FunctionToolReferenceParam) MarshalJSON() (data []byte, err error) {
+	type shadow FunctionToolReferenceParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *FunctionToolReferenceParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type HostedToolReference struct {
+	// Any of "code_interpreter", "programmatic_tool_calling", "clock", "tool_search",
+	// "file_search", "web_search", "web_search_preview",
+	// "web_search_preview_2025_03_11", "web_search_2025_08_26", "image_generation",
+	// "computer", "computer_use_preview", "shell", "apply_patch".
+	Type HostedToolReferenceType `json:"type" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r HostedToolReference) RawJSON() string { return r.JSON.raw }
+func (r *HostedToolReference) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this HostedToolReference to a HostedToolReferenceParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// HostedToolReferenceParam.Overrides()
+func (r HostedToolReference) ToParam() HostedToolReferenceParam {
+	return param.Override[HostedToolReferenceParam](json.RawMessage(r.RawJSON()))
+}
+
+type HostedToolReferenceType string
+
+const (
+	HostedToolReferenceTypeCodeInterpreter            HostedToolReferenceType = "code_interpreter"
+	HostedToolReferenceTypeProgrammaticToolCalling    HostedToolReferenceType = "programmatic_tool_calling"
+	HostedToolReferenceTypeClock                      HostedToolReferenceType = "clock"
+	HostedToolReferenceTypeToolSearch                 HostedToolReferenceType = "tool_search"
+	HostedToolReferenceTypeFileSearch                 HostedToolReferenceType = "file_search"
+	HostedToolReferenceTypeWebSearch                  HostedToolReferenceType = "web_search"
+	HostedToolReferenceTypeWebSearchPreview           HostedToolReferenceType = "web_search_preview"
+	HostedToolReferenceTypeWebSearchPreview2025_03_11 HostedToolReferenceType = "web_search_preview_2025_03_11"
+	HostedToolReferenceTypeWebSearch2025_08_26        HostedToolReferenceType = "web_search_2025_08_26"
+	HostedToolReferenceTypeImageGeneration            HostedToolReferenceType = "image_generation"
+	HostedToolReferenceTypeComputer                   HostedToolReferenceType = "computer"
+	HostedToolReferenceTypeComputerUsePreview         HostedToolReferenceType = "computer_use_preview"
+	HostedToolReferenceTypeShell                      HostedToolReferenceType = "shell"
+	HostedToolReferenceTypeApplyPatch                 HostedToolReferenceType = "apply_patch"
+)
+
+// The property Type is required.
+type HostedToolReferenceParam struct {
+	// Any of "code_interpreter", "programmatic_tool_calling", "clock", "tool_search",
+	// "file_search", "web_search", "web_search_preview",
+	// "web_search_preview_2025_03_11", "web_search_2025_08_26", "image_generation",
+	// "computer", "computer_use_preview", "shell", "apply_patch".
+	Type HostedToolReferenceType `json:"type,omitzero" api:"required"`
+	paramObj
+}
+
+func (r HostedToolReferenceParam) MarshalJSON() (data []byte, err error) {
+	type shadow HostedToolReferenceParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *HostedToolReferenceParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type IncrementalToolUpdate struct {
+	// Add or update tool definitions, or restore tools by reference.
+	Add []ToolUpdateEntryUnion `json:"add"`
+	// Disable the tools selected by these references.
+	Remove []ToolReferenceUnion `json:"remove"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Add         respjson.Field
+		Remove      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r IncrementalToolUpdate) RawJSON() string { return r.JSON.raw }
+func (r *IncrementalToolUpdate) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this IncrementalToolUpdate to a IncrementalToolUpdateParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// IncrementalToolUpdateParam.Overrides()
+func (r IncrementalToolUpdate) ToParam() IncrementalToolUpdateParam {
+	return param.Override[IncrementalToolUpdateParam](json.RawMessage(r.RawJSON()))
+}
+
+type IncrementalToolUpdateParam struct {
+	// Add or update tool definitions, or restore tools by reference.
+	Add []ToolUpdateEntryUnionParam `json:"add,omitzero"`
+	// Disable the tools selected by these references.
+	Remove []ToolReferenceUnionParam `json:"remove,omitzero"`
+	paramObj
+}
+
+func (r IncrementalToolUpdateParam) MarshalJSON() (data []byte, err error) {
+	type shadow IncrementalToolUpdateParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *IncrementalToolUpdateParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 type InlineSkill struct {
 	// The description of the skill.
 	Description string `json:"description" api:"required"`
@@ -3310,6 +3513,54 @@ func (r *McpToolCallErrorHTTPErrorParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+type McpToolReference struct {
+	ServerLabel string       `json:"server_label" api:"required"`
+	Type        constant.Mcp `json:"type" default:"mcp"`
+	// The MCP method name. Omit it to select the entire server.
+	Name string `json:"name"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ServerLabel respjson.Field
+		Type        respjson.Field
+		Name        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r McpToolReference) RawJSON() string { return r.JSON.raw }
+func (r *McpToolReference) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this McpToolReference to a McpToolReferenceParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// McpToolReferenceParam.Overrides()
+func (r McpToolReference) ToParam() McpToolReferenceParam {
+	return param.Override[McpToolReferenceParam](json.RawMessage(r.RawJSON()))
+}
+
+// The properties ServerLabel, Type are required.
+type McpToolReferenceParam struct {
+	ServerLabel string `json:"server_label" api:"required"`
+	// The MCP method name. Omit it to select the entire server.
+	Name param.Opt[string] `json:"name,omitzero"`
+	// This field can be elided, and will marshal its zero value as "mcp".
+	Type constant.Mcp `json:"type" default:"mcp"`
+	paramObj
+}
+
+func (r McpToolReferenceParam) MarshalJSON() (data []byte, err error) {
+	type shadow McpToolReferenceParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *McpToolReferenceParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // Groups function/custom tools under a shared namespace.
 type NamespaceTool struct {
 	// A description of the namespace shown to the model.
@@ -3643,6 +3894,90 @@ func (r NamespaceToolToolFunctionParam) MarshalJSON() (data []byte, err error) {
 	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *NamespaceToolToolFunctionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type NamespaceToolReference struct {
+	Name string             `json:"name" api:"required"`
+	Type constant.Namespace `json:"type" default:"namespace"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Name        respjson.Field
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r NamespaceToolReference) RawJSON() string { return r.JSON.raw }
+func (r *NamespaceToolReference) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this NamespaceToolReference to a NamespaceToolReferenceParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// NamespaceToolReferenceParam.Overrides()
+func (r NamespaceToolReference) ToParam() NamespaceToolReferenceParam {
+	return param.Override[NamespaceToolReferenceParam](json.RawMessage(r.RawJSON()))
+}
+
+// The properties Name, Type are required.
+type NamespaceToolReferenceParam struct {
+	Name string `json:"name" api:"required"`
+	// This field can be elided, and will marshal its zero value as "namespace".
+	Type constant.Namespace `json:"type" default:"namespace"`
+	paramObj
+}
+
+func (r NamespaceToolReferenceParam) MarshalJSON() (data []byte, err error) {
+	type shadow NamespaceToolReferenceParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *NamespaceToolReferenceParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ReplaceToolUpdate struct {
+	// Replace the active tools with these entries. An empty array clears all tools.
+	Replace []ToolUpdateEntryUnion `json:"replace" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Replace     respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ReplaceToolUpdate) RawJSON() string { return r.JSON.raw }
+func (r *ReplaceToolUpdate) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this ReplaceToolUpdate to a ReplaceToolUpdateParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// ReplaceToolUpdateParam.Overrides()
+func (r ReplaceToolUpdate) ToParam() ReplaceToolUpdateParam {
+	return param.Override[ReplaceToolUpdateParam](json.RawMessage(r.RawJSON()))
+}
+
+// The property Replace is required.
+type ReplaceToolUpdateParam struct {
+	// Replace the active tools with these entries. An empty array clears all tools.
+	Replace []ToolUpdateEntryUnionParam `json:"replace,omitzero" api:"required"`
+	paramObj
+}
+
+func (r ReplaceToolUpdateParam) MarshalJSON() (data []byte, err error) {
+	type shadow ReplaceToolUpdateParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *ReplaceToolUpdateParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -7314,7 +7649,7 @@ func (r *ResponseComputerToolCallOutputScreenshotParam) UnmarshalJSON(data []byt
 }
 
 // A configuration update for subsequent responses. Each setting stays in effect
-// until a later update replaces that setting.
+// until a later update changes it.
 type ResponseConfigurationUpdateItem struct {
 	// The unique ID of the configuration update item.
 	ID string `json:"id" api:"required"`
@@ -7324,12 +7659,15 @@ type ResponseConfigurationUpdateItem struct {
 	Reasoning ResponseConfigurationUpdateItemReasoning `json:"reasoning"`
 	// The text output configuration for subsequent responses.
 	Text ResponseConfigurationUpdateItemText `json:"text"`
+	// The tool changes made by this update.
+	Tools ToolUpdateUnion `json:"tools"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID          respjson.Field
 		Type        respjson.Field
 		Reasoning   respjson.Field
 		Text        respjson.Field
+		Tools       respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -7496,8 +7834,9 @@ func (r *ResponseConfigurationUpdateItemTextFormatUnion) UnmarshalJSON(data []by
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// An update to the conversation's response configuration. Supply reasoning, text,
-// or both. Each setting stays in effect until a later update replaces it.
+// An update to the conversation's response configuration. Supply one or more of
+// `reasoning`, `text`, and `tools`. Each setting stays in effect until a later
+// update changes it.
 type ResponseConfigurationUpdateItemParamResp struct {
 	// The item type. Always `configuration_update`.
 	Type constant.ConfigurationUpdate `json:"type" default:"configuration_update"`
@@ -7507,12 +7846,20 @@ type ResponseConfigurationUpdateItemParamResp struct {
 	Reasoning ResponseConfigurationUpdateItemParamReasoningResp `json:"reasoning"`
 	// The text output configuration for subsequent responses.
 	Text ResponseConfigurationUpdateItemParamTextResp `json:"text"`
+	// On supported models, change which tools are available from this point in the
+	// conversation. Use `add` or `remove`, or both for different tools. Use `replace`
+	// on its own. For an existing MCP server, use references to enable or disable
+	// methods. To change the server configuration, declare a new `server_label`. Keep
+	// the top-level `tools` and earlier input items unchanged so the API can reuse the
+	// cached prompt prefix.
+	Tools ToolUpdateUnion `json:"tools"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Type        respjson.Field
 		ID          respjson.Field
 		Reasoning   respjson.Field
 		Text        respjson.Field
+		Tools       respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -7698,8 +8045,9 @@ func (r *ResponseConfigurationUpdateItemParamTextFormatUnionResp) UnmarshalJSON(
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// An update to the conversation's response configuration. Supply reasoning, text,
-// or both. Each setting stays in effect until a later update replaces it.
+// An update to the conversation's response configuration. Supply one or more of
+// `reasoning`, `text`, and `tools`. Each setting stays in effect until a later
+// update changes it.
 //
 // The property Type is required.
 type ResponseConfigurationUpdateItemParam struct {
@@ -7709,6 +8057,13 @@ type ResponseConfigurationUpdateItemParam struct {
 	Reasoning ResponseConfigurationUpdateItemParamReasoning `json:"reasoning,omitzero"`
 	// The text output configuration for subsequent responses.
 	Text ResponseConfigurationUpdateItemParamText `json:"text,omitzero"`
+	// On supported models, change which tools are available from this point in the
+	// conversation. Use `add` or `remove`, or both for different tools. Use `replace`
+	// on its own. For an existing MCP server, use references to enable or disable
+	// methods. To change the server configuration, declare a new `server_label`. Keep
+	// the top-level `tools` and earlier input items unchanged so the API can reuse the
+	// cached prompt prefix.
+	Tools ToolUpdateUnionParam `json:"tools,omitzero"`
 	// The item type. Always `configuration_update`.
 	//
 	// This field can be elided, and will marshal its zero value as
@@ -14295,7 +14650,7 @@ type ResponseInputItemUnion struct {
 	Namespace string                       `json:"namespace"`
 	Execution string                       `json:"execution"`
 	// This field is a union of [[]ResponseToolSearchOutputItemParamToolUnionResp],
-	// [[]ToolUnion], [[]ResponseInputItemMcpListToolsTool]
+	// [[]ToolUnion], [ToolUpdateUnion], [[]ResponseInputItemMcpListToolsTool]
 	Tools ResponseInputItemUnionTools `json:"tools"`
 	// This field is from variant [ResponseConfigurationUpdateItemParamResp].
 	Reasoning ResponseConfigurationUpdateItemParamReasoningResp `json:"reasoning"`
@@ -14997,10 +15352,19 @@ type ResponseInputItemUnionTools struct {
 	// This field will be present if the value is a
 	// [[]ResponseInputItemMcpListToolsTool] instead of an object.
 	OfResponseInputItemMcpListToolsTools []ResponseInputItemMcpListToolsTool `json:",inline"`
-	JSON                                 struct {
+	// This field is from variant [ToolUpdateUnion].
+	Replace []ToolUpdateEntryUnion `json:"replace"`
+	// This field is from variant [ToolUpdateUnion].
+	Add []ToolUpdateEntryUnion `json:"add"`
+	// This field is from variant [ToolUpdateUnion].
+	Remove []ToolReferenceUnion `json:"remove"`
+	JSON   struct {
 		OfResponseToolSearchOutputItemToolArray respjson.Field
 		OfToolArray                             respjson.Field
 		OfResponseInputItemMcpListToolsTools    respjson.Field
+		Replace                                 respjson.Field
+		Add                                     respjson.Field
+		Remove                                  respjson.Field
 		raw                                     string
 	} `json:"-"`
 }
@@ -18084,6 +18448,8 @@ func (u ResponseInputItemUnionParam) GetTools() (res responseInputItemUnionParam
 		res.any = &vt.Tools
 	} else if vt := u.OfAdditionalTools; vt != nil {
 		res.any = &vt.Tools
+	} else if vt := u.OfConfigurationUpdate; vt != nil {
+		res.any = vt.Tools.asAny()
 	} else if vt := u.OfMcpListTools; vt != nil {
 		res.any = &vt.Tools
 	}
@@ -18091,7 +18457,8 @@ func (u ResponseInputItemUnionParam) GetTools() (res responseInputItemUnionParam
 }
 
 // Can have the runtime types [_[]ResponseToolSearchOutputItemParamToolUnion],
-// [_[]ToolUnionParam], [\*[]ResponseInputItemMcpListToolsToolParam]
+// [_[]ToolUnionParam], [*ReplaceToolUpdateParam], [*IncrementalToolUpdateParam],
+// [\*[]ResponseInputItemMcpListToolsToolParam]
 type responseInputItemUnionParamTools struct{ any }
 
 // Use the following switch statement to get the type of the union:
@@ -18099,11 +18466,40 @@ type responseInputItemUnionParamTools struct{ any }
 //	switch u.AsAny().(type) {
 //	case *[]responses.ResponseToolSearchOutputItemParamToolUnion:
 //	case *[]responses.ToolUnionParam:
+//	case *responses.ReplaceToolUpdateParam:
+//	case *responses.IncrementalToolUpdateParam:
 //	case *[]responses.ResponseInputItemMcpListToolsToolParam:
 //	default:
 //	    fmt.Errorf("not present")
 //	}
 func (u responseInputItemUnionParamTools) AsAny() any { return u.any }
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u responseInputItemUnionParamTools) GetReplace() []ToolUpdateEntryUnionParam {
+	switch vt := u.any.(type) {
+	case *ReplaceToolUpdateParam:
+		return vt.Replace
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u responseInputItemUnionParamTools) GetAdd() []ToolUpdateEntryUnionParam {
+	switch vt := u.any.(type) {
+	case *IncrementalToolUpdateParam:
+		return vt.Add
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u responseInputItemUnionParamTools) GetRemove() []ToolReferenceUnionParam {
+	switch vt := u.any.(type) {
+	case *IncrementalToolUpdateParam:
+		return vt.Remove
+	}
+	return nil
+}
 
 // Returns a subunion which exports methods to access subproperties
 //
@@ -20295,7 +20691,7 @@ type ResponseItemUnion struct {
 	Caller    ResponseItemUnionCaller `json:"caller"`
 	Namespace string                  `json:"namespace"`
 	Execution string                  `json:"execution"`
-	// This field is a union of [[]ToolUnion], [[]ToolUnion],
+	// This field is a union of [[]ToolUnion], [[]ToolUnion], [ToolUpdateUnion],
 	// [[]ResponseItemMcpListToolsTool]
 	Tools ResponseItemUnionTools `json:"tools"`
 	// This field is from variant [ResponseConfigurationUpdateItem].
@@ -21058,9 +21454,18 @@ type ResponseItemUnionTools struct {
 	// This field will be present if the value is a [[]ResponseItemMcpListToolsTool]
 	// instead of an object.
 	OfResponseItemMcpListToolsTools []ResponseItemMcpListToolsTool `json:",inline"`
-	JSON                            struct {
+	// This field is from variant [ToolUpdateUnion].
+	Replace []ToolUpdateEntryUnion `json:"replace"`
+	// This field is from variant [ToolUpdateUnion].
+	Add []ToolUpdateEntryUnion `json:"add"`
+	// This field is from variant [ToolUpdateUnion].
+	Remove []ToolReferenceUnion `json:"remove"`
+	JSON   struct {
 		OfToolArray                     respjson.Field
 		OfResponseItemMcpListToolsTools respjson.Field
+		Replace                         respjson.Field
+		Add                             respjson.Field
+		Remove                          respjson.Field
 		raw                             string
 	} `json:"-"`
 }
@@ -22006,7 +22411,7 @@ const (
 // [ResponseOutputItemMcpApprovalResponse], [ResponseCustomToolCall],
 // [ResponseCustomToolCallOutputItem], [ResponseVideoMetadataCall],
 // [ResponseVideoMetadataCallOutput], [ResponseVideoReadCall],
-// [ResponseVideoReadCallOutput].
+// [ResponseVideoReadCallOutput], [ResponseConfigurationUpdateItem].
 //
 // Use the [ResponseOutputItemUnion.AsAny] method to switch on the variant.
 //
@@ -22028,7 +22433,7 @@ type ResponseOutputItemUnion struct {
 	// "apply_patch_call_output", "mcp_call", "mcp_list_tools", "mcp_approval_request",
 	// "mcp_approval_response", "custom_tool_call", "custom_tool_call_output",
 	// "video_metadata_call", "video_metadata_call_output", "video_read_call",
-	// "video_read_call_output".
+	// "video_read_call_output", "configuration_update".
 	Type string `json:"type"`
 	// This field is from variant [ResponseOutputMessage].
 	Phase ResponseOutputMessagePhase `json:"phase"`
@@ -22082,7 +22487,7 @@ type ResponseOutputItemUnion struct {
 	Result      string `json:"result"`
 	Execution   string `json:"execution"`
 	// This field is a union of [[]ToolUnion], [[]ToolUnion],
-	// [[]ResponseOutputItemMcpListToolsTool]
+	// [[]ResponseOutputItemMcpListToolsTool], [ToolUpdateUnion]
 	Tools ResponseOutputItemUnionTools `json:"tools"`
 	// This field is from variant [ResponseOutputItemImageGenerationCall].
 	Background string `json:"background"`
@@ -22126,7 +22531,11 @@ type ResponseOutputItemUnion struct {
 	Modalities []string `json:"modalities"`
 	// This field is from variant [ResponseVideoReadCall].
 	StartSeconds float64 `json:"start_seconds"`
-	JSON         struct {
+	// This field is from variant [ResponseConfigurationUpdateItem].
+	Reasoning ResponseConfigurationUpdateItemReasoning `json:"reasoning"`
+	// This field is from variant [ResponseConfigurationUpdateItem].
+	Text ResponseConfigurationUpdateItemText `json:"text"`
+	JSON struct {
 		ID                       respjson.Field
 		Content                  respjson.Field
 		Role                     respjson.Field
@@ -22180,6 +22589,8 @@ type ResponseOutputItemUnion struct {
 		Frames                   respjson.Field
 		Modalities               respjson.Field
 		StartSeconds             respjson.Field
+		Reasoning                respjson.Field
+		Text                     respjson.Field
 		raw                      string
 	} `json:"-"`
 }
@@ -22227,6 +22638,7 @@ func (ResponseVideoMetadataCall) implResponseOutputItemUnion()              {}
 func (ResponseVideoMetadataCallOutput) implResponseOutputItemUnion()        {}
 func (ResponseVideoReadCall) implResponseOutputItemUnion()                  {}
 func (ResponseVideoReadCallOutput) implResponseOutputItemUnion()            {}
+func (ResponseConfigurationUpdateItem) implResponseOutputItemUnion()        {}
 
 // Use the following switch statement to find the correct variant
 //
@@ -22267,6 +22679,7 @@ func (ResponseVideoReadCallOutput) implResponseOutputItemUnion()            {}
 //	case responses.ResponseVideoMetadataCallOutput:
 //	case responses.ResponseVideoReadCall:
 //	case responses.ResponseVideoReadCallOutput:
+//	case responses.ResponseConfigurationUpdateItem:
 //	default:
 //	  fmt.Errorf("no variant present")
 //	}
@@ -22344,6 +22757,8 @@ func (u ResponseOutputItemUnion) AsAny() anyResponseOutputItem {
 		return u.AsVideoReadCall()
 	case "video_read_call_output":
 		return u.AsVideoReadCallOutput()
+	case "configuration_update":
+		return u.AsConfigurationUpdate()
 	}
 	return nil
 }
@@ -22524,6 +22939,11 @@ func (u ResponseOutputItemUnion) AsVideoReadCall() (v ResponseVideoReadCall) {
 }
 
 func (u ResponseOutputItemUnion) AsVideoReadCallOutput() (v ResponseVideoReadCallOutput) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ResponseOutputItemUnion) AsConfigurationUpdate() (v ResponseConfigurationUpdateItem) {
 	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -22774,9 +23194,18 @@ type ResponseOutputItemUnionTools struct {
 	// This field will be present if the value is a
 	// [[]ResponseOutputItemMcpListToolsTool] instead of an object.
 	OfResponseOutputItemMcpListToolsTools []ResponseOutputItemMcpListToolsTool `json:",inline"`
-	JSON                                  struct {
+	// This field is from variant [ToolUpdateUnion].
+	Replace []ToolUpdateEntryUnion `json:"replace"`
+	// This field is from variant [ToolUpdateUnion].
+	Add []ToolUpdateEntryUnion `json:"add"`
+	// This field is from variant [ToolUpdateUnion].
+	Remove []ToolReferenceUnion `json:"remove"`
+	JSON   struct {
 		OfToolArray                           respjson.Field
 		OfResponseOutputItemMcpListToolsTools respjson.Field
+		Replace                               respjson.Field
+		Add                                   respjson.Field
+		Remove                                respjson.Field
 		raw                                   string
 	} `json:"-"`
 }
@@ -40424,6 +40853,2554 @@ func (r *ToolChoiceTypesParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// ToolDefinitionUnion contains all possible properties and values from
+// [ToolDefinitionFunction], [FileSearchTool], [ComputerTool],
+// [ComputerUsePreviewTool], [WebSearchTool], [ToolDefinitionMcp],
+// [ToolDefinitionCodeInterpreter], [ClockTool],
+// [ToolDefinitionProgrammaticToolCalling], [ToolDefinitionImageGeneration],
+// [FunctionShellTool], [CustomTool], [NamespaceTool], [ToolSearchTool],
+// [WebSearchPreviewTool], [ApplyPatchTool], [ResponseVideoReadTool].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type ToolDefinitionUnion struct {
+	Name string `json:"name"`
+	// Any of "function", "file_search", "computer", "computer_use_preview", nil,
+	// "mcp", "code_interpreter", "clock", "programmatic_tool_calling",
+	// "image_generation", "shell", "custom", "namespace", "tool_search", nil,
+	// "apply_patch", "video_read".
+	Type           string   `json:"type"`
+	AllowedCallers []string `json:"allowed_callers"`
+	Async          bool     `json:"async"`
+	DeferLoading   bool     `json:"defer_loading"`
+	Description    string   `json:"description"`
+	// This field is from variant [ToolDefinitionFunction].
+	OutputSchema map[string]any `json:"output_schema"`
+	Parameters   any            `json:"parameters"`
+	// This field is from variant [ToolDefinitionFunction].
+	Strict bool `json:"strict"`
+	// This field is from variant [FileSearchTool].
+	VectorStoreIDs []string `json:"vector_store_ids"`
+	// This field is a union of [FileSearchToolFiltersUnion], [WebSearchToolFilters]
+	Filters ToolDefinitionUnionFilters `json:"filters"`
+	// This field is from variant [FileSearchTool].
+	MaxNumResults int64 `json:"max_num_results"`
+	// This field is from variant [FileSearchTool].
+	RankingOptions FileSearchToolRankingOptions `json:"ranking_options"`
+	// This field is from variant [ComputerUsePreviewTool].
+	DisplayHeight int64 `json:"display_height"`
+	// This field is from variant [ComputerUsePreviewTool].
+	DisplayWidth int64 `json:"display_width"`
+	// This field is a union of [ComputerUsePreviewToolEnvironment],
+	// [FunctionShellToolEnvironmentUnion]
+	Environment ToolDefinitionUnionEnvironment `json:"environment"`
+	// This field is from variant [WebSearchTool].
+	ExternalWebAccess bool   `json:"external_web_access"`
+	SearchContextSize string `json:"search_context_size"`
+	// This field is a union of [WebSearchToolUserLocation],
+	// [WebSearchPreviewToolUserLocation]
+	UserLocation ToolDefinitionUnionUserLocation `json:"user_location"`
+	// This field is from variant [ToolDefinitionMcp].
+	ServerLabel string `json:"server_label"`
+	// This field is from variant [ToolDefinitionMcp].
+	AllowedTools ToolDefinitionMcpAllowedToolsUnion `json:"allowed_tools"`
+	// This field is from variant [ToolDefinitionMcp].
+	Authorization string `json:"authorization"`
+	// This field is from variant [ToolDefinitionMcp].
+	ConnectorID string `json:"connector_id"`
+	// This field is from variant [ToolDefinitionMcp].
+	Headers map[string]string `json:"headers"`
+	// This field is from variant [ToolDefinitionMcp].
+	RequireApproval ToolDefinitionMcpRequireApprovalUnion `json:"require_approval"`
+	// This field is from variant [ToolDefinitionMcp].
+	ServerDescription string `json:"server_description"`
+	// This field is from variant [ToolDefinitionMcp].
+	ServerURL string `json:"server_url"`
+	// This field is from variant [ToolDefinitionMcp].
+	TunnelID string `json:"tunnel_id"`
+	// This field is from variant [ToolDefinitionCodeInterpreter].
+	Container ToolDefinitionCodeInterpreterContainerUnion `json:"container"`
+	// This field is from variant [ToolDefinitionImageGeneration].
+	Action string `json:"action"`
+	// This field is from variant [ToolDefinitionImageGeneration].
+	Background string `json:"background"`
+	// This field is from variant [ToolDefinitionImageGeneration].
+	Complexity string `json:"complexity"`
+	// This field is from variant [ToolDefinitionImageGeneration].
+	FrameCount int64 `json:"frame_count"`
+	// This field is from variant [ToolDefinitionImageGeneration].
+	FrameDurationMs int64 `json:"frame_duration_ms"`
+	// This field is from variant [ToolDefinitionImageGeneration].
+	InputFidelity string `json:"input_fidelity"`
+	// This field is from variant [ToolDefinitionImageGeneration].
+	InputImageMask ToolDefinitionImageGenerationInputImageMask `json:"input_image_mask"`
+	// This field is from variant [ToolDefinitionImageGeneration].
+	Model string `json:"model"`
+	// This field is from variant [ToolDefinitionImageGeneration].
+	Moderation string `json:"moderation"`
+	// This field is from variant [ToolDefinitionImageGeneration].
+	OutputCompression int64 `json:"output_compression"`
+	// This field is from variant [ToolDefinitionImageGeneration].
+	OutputFormat string `json:"output_format"`
+	// This field is from variant [ToolDefinitionImageGeneration].
+	PartialImages int64 `json:"partial_images"`
+	// This field is from variant [ToolDefinitionImageGeneration].
+	Quality string `json:"quality"`
+	// This field is from variant [ToolDefinitionImageGeneration].
+	Size string `json:"size"`
+	// This field is from variant [ToolDefinitionImageGeneration].
+	Svg ToolDefinitionImageGenerationSvg `json:"svg"`
+	// This field is from variant [CustomTool].
+	Format shared.CustomToolInputFormatUnion `json:"format"`
+	// This field is from variant [NamespaceTool].
+	Tools     []NamespaceToolToolUnion `json:"tools"`
+	Execution string                   `json:"execution"`
+	// This field is from variant [WebSearchPreviewTool].
+	SearchContentTypes []string `json:"search_content_types"`
+	JSON               struct {
+		Name               respjson.Field
+		Type               respjson.Field
+		AllowedCallers     respjson.Field
+		Async              respjson.Field
+		DeferLoading       respjson.Field
+		Description        respjson.Field
+		OutputSchema       respjson.Field
+		Parameters         respjson.Field
+		Strict             respjson.Field
+		VectorStoreIDs     respjson.Field
+		Filters            respjson.Field
+		MaxNumResults      respjson.Field
+		RankingOptions     respjson.Field
+		DisplayHeight      respjson.Field
+		DisplayWidth       respjson.Field
+		Environment        respjson.Field
+		ExternalWebAccess  respjson.Field
+		SearchContextSize  respjson.Field
+		UserLocation       respjson.Field
+		ServerLabel        respjson.Field
+		AllowedTools       respjson.Field
+		Authorization      respjson.Field
+		ConnectorID        respjson.Field
+		Headers            respjson.Field
+		RequireApproval    respjson.Field
+		ServerDescription  respjson.Field
+		ServerURL          respjson.Field
+		TunnelID           respjson.Field
+		Container          respjson.Field
+		Action             respjson.Field
+		Background         respjson.Field
+		Complexity         respjson.Field
+		FrameCount         respjson.Field
+		FrameDurationMs    respjson.Field
+		InputFidelity      respjson.Field
+		InputImageMask     respjson.Field
+		Model              respjson.Field
+		Moderation         respjson.Field
+		OutputCompression  respjson.Field
+		OutputFormat       respjson.Field
+		PartialImages      respjson.Field
+		Quality            respjson.Field
+		Size               respjson.Field
+		Svg                respjson.Field
+		Format             respjson.Field
+		Tools              respjson.Field
+		Execution          respjson.Field
+		SearchContentTypes respjson.Field
+		raw                string
+	} `json:"-"`
+}
+
+func (u ToolDefinitionUnion) AsFunction() (v ToolDefinitionFunction) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ToolDefinitionUnion) AsFileSearch() (v FileSearchTool) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ToolDefinitionUnion) AsComputer() (v ComputerTool) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ToolDefinitionUnion) AsComputerUsePreview() (v ComputerUsePreviewTool) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ToolDefinitionUnion) AsWebSearch() (v WebSearchTool) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ToolDefinitionUnion) AsMcp() (v ToolDefinitionMcp) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ToolDefinitionUnion) AsCodeInterpreter() (v ToolDefinitionCodeInterpreter) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ToolDefinitionUnion) AsClock() (v ClockTool) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ToolDefinitionUnion) AsProgrammaticToolCalling() (v ToolDefinitionProgrammaticToolCalling) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ToolDefinitionUnion) AsImageGeneration() (v ToolDefinitionImageGeneration) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ToolDefinitionUnion) AsShell() (v FunctionShellTool) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ToolDefinitionUnion) AsCustomTool() (v CustomTool) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ToolDefinitionUnion) AsNamespace() (v NamespaceTool) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ToolDefinitionUnion) AsToolSearchTool() (v ToolSearchTool) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ToolDefinitionUnion) AsWebSearchPreview() (v WebSearchPreviewTool) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ToolDefinitionUnion) AsApplyPatchTool() (v ApplyPatchTool) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ToolDefinitionUnion) AsVideoRead() (v ResponseVideoReadTool) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ToolDefinitionUnion) RawJSON() string { return u.JSON.raw }
+
+func (r *ToolDefinitionUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToolDefinitionUnionFilters is an implicit subunion of [ToolDefinitionUnion].
+// ToolDefinitionUnionFilters provides convenient access to the sub-properties of
+// the union.
+//
+// For type safety it is recommended to directly use a variant of the
+// [ToolDefinitionUnion].
+type ToolDefinitionUnionFilters struct {
+	// This field is from variant [FileSearchToolFiltersUnion].
+	Key  string `json:"key"`
+	Type string `json:"type"`
+	// This field is from variant [FileSearchToolFiltersUnion].
+	Value shared.ComparisonFilterValueUnion `json:"value"`
+	// This field is from variant [FileSearchToolFiltersUnion].
+	Filters []shared.CompoundFilterFilterUnion `json:"filters"`
+	// This field is from variant [WebSearchToolFilters].
+	AllowedDomains []string `json:"allowed_domains"`
+	JSON           struct {
+		Key            respjson.Field
+		Type           respjson.Field
+		Value          respjson.Field
+		Filters        respjson.Field
+		AllowedDomains respjson.Field
+		raw            string
+	} `json:"-"`
+}
+
+func (r *ToolDefinitionUnionFilters) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToolDefinitionUnionEnvironment is an implicit subunion of [ToolDefinitionUnion].
+// ToolDefinitionUnionEnvironment provides convenient access to the sub-properties
+// of the union.
+//
+// For type safety it is recommended to directly use a variant of the
+// [ToolDefinitionUnion].
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfComputerUsePreviewToolEnvironment]
+type ToolDefinitionUnionEnvironment struct {
+	// This field will be present if the value is a [ComputerUsePreviewToolEnvironment]
+	// instead of an object.
+	OfComputerUsePreviewToolEnvironment ComputerUsePreviewToolEnvironment `json:",inline"`
+	Type                                string                            `json:"type"`
+	// This field is from variant [FunctionShellToolEnvironmentUnion].
+	FileIDs []string `json:"file_ids"`
+	// This field is from variant [FunctionShellToolEnvironmentUnion].
+	MemoryLimit ContainerAutoMemoryLimit `json:"memory_limit"`
+	// This field is from variant [FunctionShellToolEnvironmentUnion].
+	NetworkPolicy ContainerAutoNetworkPolicyUnion `json:"network_policy"`
+	// This field is a union of [[]ContainerAutoSkillUnion], [[]LocalSkill]
+	Skills ToolDefinitionUnionEnvironmentSkills `json:"skills"`
+	// This field is from variant [FunctionShellToolEnvironmentUnion].
+	ContainerID string `json:"container_id"`
+	JSON        struct {
+		OfComputerUsePreviewToolEnvironment respjson.Field
+		Type                                respjson.Field
+		FileIDs                             respjson.Field
+		MemoryLimit                         respjson.Field
+		NetworkPolicy                       respjson.Field
+		Skills                              respjson.Field
+		ContainerID                         respjson.Field
+		raw                                 string
+	} `json:"-"`
+}
+
+func (r *ToolDefinitionUnionEnvironment) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToolDefinitionUnionEnvironmentSkills is an implicit subunion of
+// [ToolDefinitionUnion]. ToolDefinitionUnionEnvironmentSkills provides convenient
+// access to the sub-properties of the union.
+//
+// For type safety it is recommended to directly use a variant of the
+// [ToolDefinitionUnion].
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfContainerAutoSkills OfLocalSkillArray]
+type ToolDefinitionUnionEnvironmentSkills struct {
+	// This field will be present if the value is a [[]ContainerAutoSkillUnion] instead
+	// of an object.
+	OfContainerAutoSkills []ContainerAutoSkillUnion `json:",inline"`
+	// This field will be present if the value is a [[]LocalSkill] instead of an
+	// object.
+	OfLocalSkillArray []LocalSkill `json:",inline"`
+	JSON              struct {
+		OfContainerAutoSkills respjson.Field
+		OfLocalSkillArray     respjson.Field
+		raw                   string
+	} `json:"-"`
+}
+
+func (r *ToolDefinitionUnionEnvironmentSkills) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToolDefinitionUnionUserLocation is an implicit subunion of
+// [ToolDefinitionUnion]. ToolDefinitionUnionUserLocation provides convenient
+// access to the sub-properties of the union.
+//
+// For type safety it is recommended to directly use a variant of the
+// [ToolDefinitionUnion].
+type ToolDefinitionUnionUserLocation struct {
+	City     string `json:"city"`
+	Country  string `json:"country"`
+	Region   string `json:"region"`
+	Timezone string `json:"timezone"`
+	Type     string `json:"type"`
+	JSON     struct {
+		City     respjson.Field
+		Country  respjson.Field
+		Region   respjson.Field
+		Timezone respjson.Field
+		Type     respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (r *ToolDefinitionUnionUserLocation) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this ToolDefinitionUnion to a ToolDefinitionUnionParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// ToolDefinitionUnionParam.Overrides()
+func (r ToolDefinitionUnion) ToParam() ToolDefinitionUnionParam {
+	return param.Override[ToolDefinitionUnionParam](json.RawMessage(r.RawJSON()))
+}
+
+type ToolDefinitionFunction struct {
+	Name string            `json:"name" api:"required"`
+	Type constant.Function `json:"type" default:"function"`
+	// The tool invocation context(s).
+	//
+	// Any of "direct", "programmatic".
+	AllowedCallers []string `json:"allowed_callers" api:"nullable"`
+	// Whether the tool response can be returned asynchronously versus immediately
+	// returned on next response creation.
+	Async bool `json:"async"`
+	// Whether this function should be deferred and discovered via tool search.
+	DeferLoading bool   `json:"defer_loading"`
+	Description  string `json:"description" api:"nullable"`
+	// A JSON Schema describing the JSON value encoded in string outputs for this
+	// function tool. This does not describe content-array outputs.
+	OutputSchema map[string]any `json:"output_schema" api:"nullable"`
+	Parameters   any            `json:"parameters" api:"nullable"`
+	// Whether to enforce strict parameter validation. If omitted, Responses attempts
+	// to use strict validation when the schema is compatible, and falls back to
+	// non-strict validation otherwise.
+	Strict bool `json:"strict" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Name           respjson.Field
+		Type           respjson.Field
+		AllowedCallers respjson.Field
+		Async          respjson.Field
+		DeferLoading   respjson.Field
+		Description    respjson.Field
+		OutputSchema   respjson.Field
+		Parameters     respjson.Field
+		Strict         respjson.Field
+		ExtraFields    map[string]respjson.Field
+		raw            string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ToolDefinitionFunction) RawJSON() string { return r.JSON.raw }
+func (r *ToolDefinitionFunction) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Give the model access to additional tools via remote Model Context Protocol
+// (MCP) servers.
+// [Learn more about MCP](https://developers.openai.com/api/docs/guides/tools-connectors-mcp).
+type ToolDefinitionMcp struct {
+	// A label for this MCP server, used to identify it in tool calls.
+	ServerLabel string `json:"server_label" api:"required"`
+	// The type of the MCP tool. Always `mcp`.
+	Type constant.Mcp `json:"type" default:"mcp"`
+	// The tool invocation context(s).
+	//
+	// Any of "direct", "programmatic".
+	AllowedCallers []string `json:"allowed_callers" api:"nullable"`
+	// List of allowed tool names or a filter object.
+	AllowedTools ToolDefinitionMcpAllowedToolsUnion `json:"allowed_tools" api:"nullable"`
+	// An OAuth access token that can be used with a remote MCP server, either with a
+	// custom MCP server URL or a service connector. Your application must handle the
+	// OAuth authorization flow and provide the token here.
+	Authorization string `json:"authorization"`
+	// Identifier for service connectors, like those available in ChatGPT. One of
+	// `server_url`, `connector_id`, or `tunnel_id` must be provided. Learn more about
+	// service connectors
+	// [here](https://developers.openai.com/api/docs/guides/tools-connectors-mcp#connectors).
+	//
+	// This field is deprecated for models released after September 1, 2026. Use
+	// `server_url` to connect to a remote MCP server, or `tunnel_id` to connect
+	// through a Secure MCP Tunnel.
+	//
+	// Currently supported `connector_id` values are:
+	//
+	// - Dropbox: `connector_dropbox`
+	// - Gmail: `connector_gmail`
+	// - Google Calendar: `connector_googlecalendar`
+	// - Google Drive: `connector_googledrive`
+	// - Microsoft Teams: `connector_microsoftteams`
+	// - Outlook Calendar: `connector_outlookcalendar`
+	// - Outlook Email: `connector_outlookemail`
+	// - SharePoint: `connector_sharepoint`
+	//
+	// Any of "connector_dropbox", "connector_gmail", "connector_googlecalendar",
+	// "connector_googledrive", "connector_microsoftteams",
+	// "connector_outlookcalendar", "connector_outlookemail", "connector_sharepoint".
+	//
+	// Deprecated: deprecated
+	ConnectorID string `json:"connector_id"`
+	// Whether this MCP tool is deferred and discovered via tool search.
+	DeferLoading bool `json:"defer_loading"`
+	// Optional HTTP headers to send to the MCP server. Use for authentication or other
+	// purposes.
+	Headers map[string]string `json:"headers" api:"nullable"`
+	// Specify which of the MCP server's tools require approval.
+	RequireApproval ToolDefinitionMcpRequireApprovalUnion `json:"require_approval" api:"nullable"`
+	// Optional description of the MCP server, used to provide more context.
+	ServerDescription string `json:"server_description"`
+	// The URL for the MCP server. One of `server_url`, `connector_id`, or `tunnel_id`
+	// must be provided.
+	ServerURL string `json:"server_url" format:"uri"`
+	// The Secure MCP Tunnel ID to use instead of a direct server URL. One of
+	// `server_url`, `connector_id`, or `tunnel_id` must be provided.
+	TunnelID string `json:"tunnel_id"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ServerLabel       respjson.Field
+		Type              respjson.Field
+		AllowedCallers    respjson.Field
+		AllowedTools      respjson.Field
+		Authorization     respjson.Field
+		ConnectorID       respjson.Field
+		DeferLoading      respjson.Field
+		Headers           respjson.Field
+		RequireApproval   respjson.Field
+		ServerDescription respjson.Field
+		ServerURL         respjson.Field
+		TunnelID          respjson.Field
+		ExtraFields       map[string]respjson.Field
+		raw               string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ToolDefinitionMcp) RawJSON() string { return r.JSON.raw }
+func (r *ToolDefinitionMcp) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToolDefinitionMcpAllowedToolsUnion contains all possible properties and values
+// from [[]string], [ToolDefinitionMcpAllowedToolsMcpToolFilter].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfMcpAllowedTools]
+type ToolDefinitionMcpAllowedToolsUnion struct {
+	// This field will be present if the value is a [[]string] instead of an object.
+	OfMcpAllowedTools []string `json:",inline"`
+	// This field is from variant [ToolDefinitionMcpAllowedToolsMcpToolFilter].
+	ReadOnly bool `json:"read_only"`
+	// This field is from variant [ToolDefinitionMcpAllowedToolsMcpToolFilter].
+	ToolNames []string `json:"tool_names"`
+	JSON      struct {
+		OfMcpAllowedTools respjson.Field
+		ReadOnly          respjson.Field
+		ToolNames         respjson.Field
+		raw               string
+	} `json:"-"`
+}
+
+func (u ToolDefinitionMcpAllowedToolsUnion) AsMcpAllowedTools() (v []string) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ToolDefinitionMcpAllowedToolsUnion) AsMcpToolFilter() (v ToolDefinitionMcpAllowedToolsMcpToolFilter) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ToolDefinitionMcpAllowedToolsUnion) RawJSON() string { return u.JSON.raw }
+
+func (r *ToolDefinitionMcpAllowedToolsUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A filter object to specify which tools are allowed.
+type ToolDefinitionMcpAllowedToolsMcpToolFilter struct {
+	// Indicates whether or not a tool modifies data or is read-only. If an MCP server
+	// is
+	// [annotated with `readOnlyHint`](https://modelcontextprotocol.io/specification/2025-06-18/schema#toolannotations-readonlyhint),
+	// it will match this filter.
+	ReadOnly bool `json:"read_only"`
+	// List of allowed tool names.
+	ToolNames []string `json:"tool_names"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ReadOnly    respjson.Field
+		ToolNames   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ToolDefinitionMcpAllowedToolsMcpToolFilter) RawJSON() string { return r.JSON.raw }
+func (r *ToolDefinitionMcpAllowedToolsMcpToolFilter) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToolDefinitionMcpRequireApprovalUnion contains all possible properties and
+// values from [ToolDefinitionMcpRequireApprovalMcpToolApprovalFilter], [string].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfMcpToolApprovalSetting]
+type ToolDefinitionMcpRequireApprovalUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfMcpToolApprovalSetting string `json:",inline"`
+	// This field is from variant
+	// [ToolDefinitionMcpRequireApprovalMcpToolApprovalFilter].
+	Always ToolDefinitionMcpRequireApprovalMcpToolApprovalFilterAlways `json:"always"`
+	// This field is from variant
+	// [ToolDefinitionMcpRequireApprovalMcpToolApprovalFilter].
+	Never ToolDefinitionMcpRequireApprovalMcpToolApprovalFilterNever `json:"never"`
+	JSON  struct {
+		OfMcpToolApprovalSetting respjson.Field
+		Always                   respjson.Field
+		Never                    respjson.Field
+		raw                      string
+	} `json:"-"`
+}
+
+func (u ToolDefinitionMcpRequireApprovalUnion) AsMcpToolApprovalFilter() (v ToolDefinitionMcpRequireApprovalMcpToolApprovalFilter) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ToolDefinitionMcpRequireApprovalUnion) AsMcpToolApprovalSetting() (v string) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ToolDefinitionMcpRequireApprovalUnion) RawJSON() string { return u.JSON.raw }
+
+func (r *ToolDefinitionMcpRequireApprovalUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Specify which of the MCP server's tools require approval. Can be `always`,
+// `never`, or a filter object associated with tools that require approval.
+type ToolDefinitionMcpRequireApprovalMcpToolApprovalFilter struct {
+	// A filter object to specify which tools are allowed.
+	Always ToolDefinitionMcpRequireApprovalMcpToolApprovalFilterAlways `json:"always"`
+	// A filter object to specify which tools are allowed.
+	Never ToolDefinitionMcpRequireApprovalMcpToolApprovalFilterNever `json:"never"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Always      respjson.Field
+		Never       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ToolDefinitionMcpRequireApprovalMcpToolApprovalFilter) RawJSON() string { return r.JSON.raw }
+func (r *ToolDefinitionMcpRequireApprovalMcpToolApprovalFilter) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A filter object to specify which tools are allowed.
+type ToolDefinitionMcpRequireApprovalMcpToolApprovalFilterAlways struct {
+	// Indicates whether or not a tool modifies data or is read-only. If an MCP server
+	// is
+	// [annotated with `readOnlyHint`](https://modelcontextprotocol.io/specification/2025-06-18/schema#toolannotations-readonlyhint),
+	// it will match this filter.
+	ReadOnly bool `json:"read_only"`
+	// List of allowed tool names.
+	ToolNames []string `json:"tool_names"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ReadOnly    respjson.Field
+		ToolNames   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ToolDefinitionMcpRequireApprovalMcpToolApprovalFilterAlways) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ToolDefinitionMcpRequireApprovalMcpToolApprovalFilterAlways) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A filter object to specify which tools are allowed.
+type ToolDefinitionMcpRequireApprovalMcpToolApprovalFilterNever struct {
+	// Indicates whether or not a tool modifies data or is read-only. If an MCP server
+	// is
+	// [annotated with `readOnlyHint`](https://modelcontextprotocol.io/specification/2025-06-18/schema#toolannotations-readonlyhint),
+	// it will match this filter.
+	ReadOnly bool `json:"read_only"`
+	// List of allowed tool names.
+	ToolNames []string `json:"tool_names"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ReadOnly    respjson.Field
+		ToolNames   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ToolDefinitionMcpRequireApprovalMcpToolApprovalFilterNever) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *ToolDefinitionMcpRequireApprovalMcpToolApprovalFilterNever) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Specify a single approval policy for all tools. One of `always` or `never`. When
+// set to `always`, all tools will require approval. When set to `never`, all tools
+// will not require approval.
+type ToolDefinitionMcpRequireApprovalMcpToolApprovalSetting string
+
+const (
+	ToolDefinitionMcpRequireApprovalMcpToolApprovalSettingAlways ToolDefinitionMcpRequireApprovalMcpToolApprovalSetting = "always"
+	ToolDefinitionMcpRequireApprovalMcpToolApprovalSettingNever  ToolDefinitionMcpRequireApprovalMcpToolApprovalSetting = "never"
+)
+
+// A tool that runs Python code to help generate a response to a prompt.
+type ToolDefinitionCodeInterpreter struct {
+	// The code interpreter container. Can be a container ID or an object that
+	// specifies uploaded file IDs to make available to your code, along with an
+	// optional `memory_limit` setting.
+	Container ToolDefinitionCodeInterpreterContainerUnion `json:"container" api:"required"`
+	// The type of the code interpreter tool. Always `code_interpreter`.
+	Type constant.CodeInterpreter `json:"type" default:"code_interpreter"`
+	// The tool invocation context(s).
+	//
+	// Any of "direct", "programmatic".
+	AllowedCallers []string `json:"allowed_callers" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Container      respjson.Field
+		Type           respjson.Field
+		AllowedCallers respjson.Field
+		ExtraFields    map[string]respjson.Field
+		raw            string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ToolDefinitionCodeInterpreter) RawJSON() string { return r.JSON.raw }
+func (r *ToolDefinitionCodeInterpreter) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToolDefinitionCodeInterpreterContainerUnion contains all possible properties and
+// values from [string],
+// [ToolCodeInterpreterContainerCodeInterpreterContainerAuto].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString]
+type ToolDefinitionCodeInterpreterContainerUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field is from variant
+	// [ToolCodeInterpreterContainerCodeInterpreterContainerAuto].
+	Type constant.Auto `json:"type"`
+	// This field is from variant
+	// [ToolCodeInterpreterContainerCodeInterpreterContainerAuto].
+	FileIDs []string `json:"file_ids"`
+	// This field is from variant
+	// [ToolCodeInterpreterContainerCodeInterpreterContainerAuto].
+	MemoryLimit string `json:"memory_limit"`
+	// This field is from variant
+	// [ToolCodeInterpreterContainerCodeInterpreterContainerAuto].
+	NetworkPolicy ToolDefinitionCodeInterpreterContainerCodeInterpreterToolAutoNetworkPolicyUnion `json:"network_policy"`
+	JSON          struct {
+		OfString      respjson.Field
+		Type          respjson.Field
+		FileIDs       respjson.Field
+		MemoryLimit   respjson.Field
+		NetworkPolicy respjson.Field
+		raw           string
+	} `json:"-"`
+}
+
+func (u ToolDefinitionCodeInterpreterContainerUnion) AsString() (v string) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ToolDefinitionCodeInterpreterContainerUnion) AsCodeInterpreterToolAuto() (v ToolCodeInterpreterContainerCodeInterpreterContainerAuto) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ToolDefinitionCodeInterpreterContainerUnion) RawJSON() string { return u.JSON.raw }
+
+func (r *ToolDefinitionCodeInterpreterContainerUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ToolDefinitionProgrammaticToolCalling struct {
+	// The type of the tool. Always `programmatic_tool_calling`.
+	Type constant.ProgrammaticToolCalling `json:"type" default:"programmatic_tool_calling"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ToolDefinitionProgrammaticToolCalling) RawJSON() string { return r.JSON.raw }
+func (r *ToolDefinitionProgrammaticToolCalling) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A tool that generates images using the GPT image models.
+type ToolDefinitionImageGeneration struct {
+	// The type of the image generation tool. Always `image_generation`.
+	Type constant.ImageGeneration `json:"type" default:"image_generation"`
+	// Whether to generate a new image or edit an existing image. Default: `auto`.
+	//
+	// Any of "generate", "edit", "auto".
+	Action string `json:"action"`
+	// Allows to set transparency for the background of the generated image(s). Must be
+	// one of `transparent`, `opaque`, or `auto` (default value). When `auto` is used,
+	// the model will automatically determine the best background for the image.
+	//
+	// `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`, including their `2026-09-08`
+	// snapshots, support `opaque` and `transparent` backgrounds. Transparent
+	// backgrounds are available for supported GPT Image models. For `gpt-image-2` and
+	// `gpt-image-2-2026-04-21`, this support is in preview. When using `transparent`,
+	// set the output format to `png` or `webp`.
+	//
+	// Any of "transparent", "opaque", "auto".
+	Background string `json:"background"`
+	// Computation spent planning the image, independently of rendering quality.
+	// Overrides the outer response's `reasoning.effort` for image generation. When
+	// omitted, inherits a supported outer reasoning effort or uses the image model's
+	// configured default. For SVG output, controls the reference image, not the SVG
+	// author's reasoning.
+	//
+	// Any of "low", "medium", "high".
+	Complexity string `json:"complexity"`
+	// Number of GIF frames. Requires `output_format` to be `gif`. Default: 9.
+	FrameCount int64 `json:"frame_count"`
+	// Duration of each GIF frame in milliseconds, rounded to 10 ms. Requires
+	// `output_format` to be `gif`. Default: 200.
+	FrameDurationMs int64 `json:"frame_duration_ms"`
+	// Legacy control for matching the style and features of input images. Omit this
+	// parameter for GPT Image 2 and later.
+	//
+	// Any of "high", "low".
+	InputFidelity string `json:"input_fidelity" api:"nullable"`
+	// Optional mask for inpainting. Contains `image_url` (string, optional) and
+	// `file_id` (string, optional).
+	InputImageMask ToolDefinitionImageGenerationInputImageMask `json:"input_image_mask"`
+	// Use `gpt-image-2.6-flare` for quick iterations or `gpt-image-2.6-sunburst` for
+	// fine detail. The default is `gpt-image-2.6-sunburst`.
+	Model string `json:"model"`
+	// Moderation level for the generated image. Default: `auto`.
+	//
+	// Any of "auto", "low".
+	Moderation string `json:"moderation"`
+	// Compression level for the output image. Default: 100.
+	OutputCompression int64 `json:"output_compression"`
+	// The output format of the generated image. One of `png`, `webp`, `jpeg`, `gif`,
+	// or `svg`. Default: `png`. GIF and SVG output require a model that supports the
+	// selected format. GIF output does not support partial image streaming
+	// (`partial_images` greater than `0`), `input_image_mask`, or custom
+	// `output_compression`. Responses lifecycle events can still be streamed for GIF
+	// output.
+	//
+	// Any of "png", "webp", "jpeg", "gif", "svg".
+	OutputFormat string `json:"output_format"`
+	// Number of partial images to generate in streaming mode, from 0 (default value)
+	// to 3.
+	PartialImages int64 `json:"partial_images"`
+	// Output quality defaults to `auto`. Choose `low`, `medium`, or `high`. GPT Image
+	// 2.6 and 2.5 Sunburst and Flare also support `xhigh` and `max`.
+	//
+	// Any of "low", "medium", "high", "xhigh", "max", "auto".
+	Quality string `json:"quality"`
+	// Use `auto` (default) or a standard size such as `1024x1024`, `1536x1024` or
+	// `1024x1536`. Sunburst and Flare also support custom `WIDTHxHEIGHT` sizes such as
+	// `1536x864`. The deprecated `gpt-image-2` and `gpt-image-2-2026-04-21` models
+	// support custom sizes until their scheduled shutdown on February 10, 2027. Both
+	// edges must be multiples of 16 and at most 3840 pixels. The aspect ratio must be
+	// between 1:3 and 3:1, with 655,360 to 8,294,400 pixels in total. For GPT Image
+	// 2.5, resolutions above `2560x1440` are experimental.
+	Size string `json:"size"`
+	// SVG author model settings. Requires `output_format` to be `svg`. When SVG model
+	// selection is enabled, omitting this object uses the outer response model.
+	// Otherwise, the default SVG author is used and explicit model overrides are
+	// unavailable.
+	Svg ToolDefinitionImageGenerationSvg `json:"svg"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Type              respjson.Field
+		Action            respjson.Field
+		Background        respjson.Field
+		Complexity        respjson.Field
+		FrameCount        respjson.Field
+		FrameDurationMs   respjson.Field
+		InputFidelity     respjson.Field
+		InputImageMask    respjson.Field
+		Model             respjson.Field
+		Moderation        respjson.Field
+		OutputCompression respjson.Field
+		OutputFormat      respjson.Field
+		PartialImages     respjson.Field
+		Quality           respjson.Field
+		Size              respjson.Field
+		Svg               respjson.Field
+		ExtraFields       map[string]respjson.Field
+		raw               string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ToolDefinitionImageGeneration) RawJSON() string { return r.JSON.raw }
+func (r *ToolDefinitionImageGeneration) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Optional mask for inpainting. Contains `image_url` (string, optional) and
+// `file_id` (string, optional).
+type ToolDefinitionImageGenerationInputImageMask struct {
+	// File ID for the mask image.
+	FileID string `json:"file_id"`
+	// Base64-encoded mask image.
+	ImageURL string `json:"image_url"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		FileID      respjson.Field
+		ImageURL    respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ToolDefinitionImageGenerationInputImageMask) RawJSON() string { return r.JSON.raw }
+func (r *ToolDefinitionImageGenerationInputImageMask) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// SVG author model settings. Requires `output_format` to be `svg`. When SVG model
+// selection is enabled, omitting this object uses the outer response model.
+// Otherwise, the default SVG author is used and explicit model overrides are
+// unavailable.
+type ToolDefinitionImageGenerationSvg struct {
+	Model string `json:"model"`
+	// Reasoning effort for SVG authoring. When omitted, uses the author model's
+	// default in both Images and Responses.
+	Reasoning ToolDefinitionImageGenerationSvgReasoning `json:"reasoning" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Model       respjson.Field
+		Reasoning   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ToolDefinitionImageGenerationSvg) RawJSON() string { return r.JSON.raw }
+func (r *ToolDefinitionImageGenerationSvg) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Reasoning effort for SVG authoring. When omitted, uses the author model's
+// default in both Images and Responses.
+type ToolDefinitionImageGenerationSvgReasoning struct {
+	// Controls how much effort the model should spend on reasoning for this request.
+	//
+	// Any of "none", "minimal", "low", "medium", "high", "xhigh", "max".
+	Effort string `json:"effort"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Effort      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ToolDefinitionImageGenerationSvgReasoning) RawJSON() string { return r.JSON.raw }
+func (r *ToolDefinitionImageGenerationSvgReasoning) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func ToolDefinitionParamOfFunction(name string) ToolDefinitionUnionParam {
+	var function ToolDefinitionFunctionParam
+	function.Name = name
+	return ToolDefinitionUnionParam{OfFunction: &function}
+}
+
+func ToolDefinitionParamOfFileSearch(vectorStoreIDs []string) ToolDefinitionUnionParam {
+	var fileSearch FileSearchToolParam
+	fileSearch.VectorStoreIDs = vectorStoreIDs
+	return ToolDefinitionUnionParam{OfFileSearch: &fileSearch}
+}
+
+func ToolDefinitionParamOfComputerUsePreview(displayHeight int64, displayWidth int64, environment ComputerUsePreviewToolEnvironment) ToolDefinitionUnionParam {
+	var computerUsePreview ComputerUsePreviewToolParam
+	computerUsePreview.DisplayHeight = displayHeight
+	computerUsePreview.DisplayWidth = displayWidth
+	computerUsePreview.Environment = environment
+	return ToolDefinitionUnionParam{OfComputerUsePreview: &computerUsePreview}
+}
+
+func ToolDefinitionParamOfWebSearchTool(type_ WebSearchToolType) ToolDefinitionUnionParam {
+	var variant WebSearchToolParam
+	variant.Type = type_
+	return ToolDefinitionUnionParam{OfWebSearchTool: &variant}
+}
+
+func ToolDefinitionParamOfMcp(serverLabel string) ToolDefinitionUnionParam {
+	var mcp ToolDefinitionMcpParam
+	mcp.ServerLabel = serverLabel
+	return ToolDefinitionUnionParam{OfMcp: &mcp}
+}
+
+func ToolDefinitionParamOfCodeInterpreter[
+	T string | ToolCodeInterpreterContainerCodeInterpreterContainerAutoParam,
+](container T) ToolDefinitionUnionParam {
+	var codeInterpreter ToolDefinitionCodeInterpreterParam
+	switch v := any(container).(type) {
+	case string:
+		codeInterpreter.Container.OfString = param.NewOpt(v)
+	case ToolCodeInterpreterContainerCodeInterpreterContainerAutoParam:
+		codeInterpreter.Container.OfCodeInterpreterToolAuto = &v
+	}
+	return ToolDefinitionUnionParam{OfCodeInterpreter: &codeInterpreter}
+}
+
+func ToolDefinitionParamOfCustomTool(name string) ToolDefinitionUnionParam {
+	var custom CustomToolParam
+	custom.Name = name
+	return ToolDefinitionUnionParam{OfCustomTool: &custom}
+}
+
+func ToolDefinitionParamOfNamespace(description string, name string, tools []NamespaceToolToolUnionParam) ToolDefinitionUnionParam {
+	var namespace NamespaceToolParam
+	namespace.Description = description
+	namespace.Name = name
+	namespace.Tools = tools
+	return ToolDefinitionUnionParam{OfNamespace: &namespace}
+}
+
+func ToolDefinitionParamOfWebSearchPreviewTool(type_ WebSearchPreviewToolType) ToolDefinitionUnionParam {
+	var variant WebSearchPreviewToolParam
+	variant.Type = type_
+	return ToolDefinitionUnionParam{OfWebSearchPreviewTool: &variant}
+}
+
+func ToolDefinitionParamOfVideoRead(execution ResponseVideoReadToolExecution) ToolDefinitionUnionParam {
+	var videoRead ResponseVideoReadToolParam
+	videoRead.Execution = execution
+	return ToolDefinitionUnionParam{OfVideoRead: &videoRead}
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type ToolDefinitionUnionParam struct {
+	OfFunction                *ToolDefinitionFunctionParam                `json:",omitzero,inline"`
+	OfFileSearch              *FileSearchToolParam                        `json:",omitzero,inline"`
+	OfComputer                *ComputerToolParam                          `json:",omitzero,inline"`
+	OfComputerUsePreview      *ComputerUsePreviewToolParam                `json:",omitzero,inline"`
+	OfWebSearchTool           *WebSearchToolParam                         `json:",omitzero,inline"`
+	OfMcp                     *ToolDefinitionMcpParam                     `json:",omitzero,inline"`
+	OfCodeInterpreter         *ToolDefinitionCodeInterpreterParam         `json:",omitzero,inline"`
+	OfClock                   *ClockToolParam                             `json:",omitzero,inline"`
+	OfProgrammaticToolCalling *ToolDefinitionProgrammaticToolCallingParam `json:",omitzero,inline"`
+	OfImageGeneration         *ToolDefinitionImageGenerationParam         `json:",omitzero,inline"`
+	OfShellTool               *FunctionShellToolParam                     `json:",omitzero,inline"`
+	OfCustomTool              *CustomToolParam                            `json:",omitzero,inline"`
+	OfNamespace               *NamespaceToolParam                         `json:",omitzero,inline"`
+	OfToolSearchTool          *ToolSearchToolParam                        `json:",omitzero,inline"`
+	OfWebSearchPreviewTool    *WebSearchPreviewToolParam                  `json:",omitzero,inline"`
+	OfApplyPatchTool          *ApplyPatchToolParam                        `json:",omitzero,inline"`
+	OfVideoRead               *ResponseVideoReadToolParam                 `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u ToolDefinitionUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfFunction,
+		u.OfFileSearch,
+		u.OfComputer,
+		u.OfComputerUsePreview,
+		u.OfWebSearchTool,
+		u.OfMcp,
+		u.OfCodeInterpreter,
+		u.OfClock,
+		u.OfProgrammaticToolCalling,
+		u.OfImageGeneration,
+		u.OfShellTool,
+		u.OfCustomTool,
+		u.OfNamespace,
+		u.OfToolSearchTool,
+		u.OfWebSearchPreviewTool,
+		u.OfApplyPatchTool,
+		u.OfVideoRead)
+}
+func (u *ToolDefinitionUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetOutputSchema() map[string]any {
+	if vt := u.OfFunction; vt != nil {
+		return vt.OutputSchema
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetStrict() *bool {
+	if vt := u.OfFunction; vt != nil && vt.Strict.Valid() {
+		return &vt.Strict.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetVectorStoreIDs() []string {
+	if vt := u.OfFileSearch; vt != nil {
+		return vt.VectorStoreIDs
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetMaxNumResults() *int64 {
+	if vt := u.OfFileSearch; vt != nil && vt.MaxNumResults.Valid() {
+		return &vt.MaxNumResults.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetRankingOptions() *FileSearchToolRankingOptionsParam {
+	if vt := u.OfFileSearch; vt != nil {
+		return &vt.RankingOptions
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetDisplayHeight() *int64 {
+	if vt := u.OfComputerUsePreview; vt != nil {
+		return &vt.DisplayHeight
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetDisplayWidth() *int64 {
+	if vt := u.OfComputerUsePreview; vt != nil {
+		return &vt.DisplayWidth
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetExternalWebAccess() *bool {
+	if vt := u.OfWebSearchTool; vt != nil && vt.ExternalWebAccess.Valid() {
+		return &vt.ExternalWebAccess.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetServerLabel() *string {
+	if vt := u.OfMcp; vt != nil {
+		return &vt.ServerLabel
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetAllowedTools() *ToolDefinitionMcpAllowedToolsUnionParam {
+	if vt := u.OfMcp; vt != nil {
+		return &vt.AllowedTools
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetAuthorization() *string {
+	if vt := u.OfMcp; vt != nil && vt.Authorization.Valid() {
+		return &vt.Authorization.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetConnectorID() *string {
+	if vt := u.OfMcp; vt != nil {
+		return &vt.ConnectorID
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetHeaders() map[string]string {
+	if vt := u.OfMcp; vt != nil {
+		return vt.Headers
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetRequireApproval() *ToolDefinitionMcpRequireApprovalUnionParam {
+	if vt := u.OfMcp; vt != nil {
+		return &vt.RequireApproval
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetServerDescription() *string {
+	if vt := u.OfMcp; vt != nil && vt.ServerDescription.Valid() {
+		return &vt.ServerDescription.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetServerURL() *string {
+	if vt := u.OfMcp; vt != nil && vt.ServerURL.Valid() {
+		return &vt.ServerURL.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetTunnelID() *string {
+	if vt := u.OfMcp; vt != nil && vt.TunnelID.Valid() {
+		return &vt.TunnelID.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetContainer() *ToolDefinitionCodeInterpreterContainerUnionParam {
+	if vt := u.OfCodeInterpreter; vt != nil {
+		return &vt.Container
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetAction() *string {
+	if vt := u.OfImageGeneration; vt != nil {
+		return &vt.Action
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetBackground() *string {
+	if vt := u.OfImageGeneration; vt != nil {
+		return &vt.Background
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetComplexity() *string {
+	if vt := u.OfImageGeneration; vt != nil {
+		return &vt.Complexity
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetFrameCount() *int64 {
+	if vt := u.OfImageGeneration; vt != nil && vt.FrameCount.Valid() {
+		return &vt.FrameCount.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetFrameDurationMs() *int64 {
+	if vt := u.OfImageGeneration; vt != nil && vt.FrameDurationMs.Valid() {
+		return &vt.FrameDurationMs.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetInputFidelity() *string {
+	if vt := u.OfImageGeneration; vt != nil {
+		return &vt.InputFidelity
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetInputImageMask() *ToolDefinitionImageGenerationInputImageMaskParam {
+	if vt := u.OfImageGeneration; vt != nil {
+		return &vt.InputImageMask
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetModel() *string {
+	if vt := u.OfImageGeneration; vt != nil {
+		return &vt.Model
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetModeration() *string {
+	if vt := u.OfImageGeneration; vt != nil {
+		return &vt.Moderation
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetOutputCompression() *int64 {
+	if vt := u.OfImageGeneration; vt != nil && vt.OutputCompression.Valid() {
+		return &vt.OutputCompression.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetOutputFormat() *string {
+	if vt := u.OfImageGeneration; vt != nil {
+		return &vt.OutputFormat
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetPartialImages() *int64 {
+	if vt := u.OfImageGeneration; vt != nil && vt.PartialImages.Valid() {
+		return &vt.PartialImages.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetQuality() *string {
+	if vt := u.OfImageGeneration; vt != nil {
+		return &vt.Quality
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetSize() *string {
+	if vt := u.OfImageGeneration; vt != nil {
+		return &vt.Size
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetSvg() *ToolDefinitionImageGenerationSvgParam {
+	if vt := u.OfImageGeneration; vt != nil {
+		return &vt.Svg
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetFormat() *shared.CustomToolInputFormatUnionParam {
+	if vt := u.OfCustomTool; vt != nil {
+		return &vt.Format
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetTools() []NamespaceToolToolUnionParam {
+	if vt := u.OfNamespace; vt != nil {
+		return vt.Tools
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetSearchContentTypes() []string {
+	if vt := u.OfWebSearchPreviewTool; vt != nil {
+		return vt.SearchContentTypes
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetName() *string {
+	if vt := u.OfFunction; vt != nil {
+		return (*string)(&vt.Name)
+	} else if vt := u.OfCustomTool; vt != nil {
+		return (*string)(&vt.Name)
+	} else if vt := u.OfNamespace; vt != nil {
+		return (*string)(&vt.Name)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetType() *string {
+	if vt := u.OfFunction; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfFileSearch; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfComputer; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfComputerUsePreview; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfWebSearchTool; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfMcp; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfCodeInterpreter; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfClock; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfProgrammaticToolCalling; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfImageGeneration; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfShellTool; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfCustomTool; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfNamespace; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfToolSearchTool; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfWebSearchPreviewTool; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfApplyPatchTool; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfVideoRead; vt != nil {
+		return (*string)(&vt.Type)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetAsync() *bool {
+	if vt := u.OfFunction; vt != nil && vt.Async.Valid() {
+		return &vt.Async.Value
+	} else if vt := u.OfCustomTool; vt != nil && vt.Async.Valid() {
+		return &vt.Async.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetDeferLoading() *bool {
+	if vt := u.OfFunction; vt != nil && vt.DeferLoading.Valid() {
+		return &vt.DeferLoading.Value
+	} else if vt := u.OfMcp; vt != nil && vt.DeferLoading.Valid() {
+		return &vt.DeferLoading.Value
+	} else if vt := u.OfCustomTool; vt != nil && vt.DeferLoading.Valid() {
+		return &vt.DeferLoading.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetDescription() *string {
+	if vt := u.OfFunction; vt != nil && vt.Description.Valid() {
+		return &vt.Description.Value
+	} else if vt := u.OfCustomTool; vt != nil && vt.Description.Valid() {
+		return &vt.Description.Value
+	} else if vt := u.OfNamespace; vt != nil {
+		return (*string)(&vt.Description)
+	} else if vt := u.OfToolSearchTool; vt != nil && vt.Description.Valid() {
+		return &vt.Description.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetSearchContextSize() *string {
+	if vt := u.OfWebSearchTool; vt != nil {
+		return (*string)(&vt.SearchContextSize)
+	} else if vt := u.OfWebSearchPreviewTool; vt != nil {
+		return (*string)(&vt.SearchContextSize)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolDefinitionUnionParam) GetExecution() *string {
+	if vt := u.OfToolSearchTool; vt != nil {
+		return (*string)(&vt.Execution)
+	} else if vt := u.OfVideoRead; vt != nil {
+		return (*string)(&vt.Execution)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's Parameters property, if present.
+func (u ToolDefinitionUnionParam) GetParameters() *any {
+	if vt := u.OfFunction; vt != nil {
+		return &vt.Parameters
+	} else if vt := u.OfToolSearchTool; vt != nil {
+		return &vt.Parameters
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's AllowedCallers property, if
+// present.
+func (u ToolDefinitionUnionParam) GetAllowedCallers() []string {
+	if vt := u.OfFunction; vt != nil {
+		return vt.AllowedCallers
+	} else if vt := u.OfMcp; vt != nil {
+		return vt.AllowedCallers
+	} else if vt := u.OfCodeInterpreter; vt != nil {
+		return vt.AllowedCallers
+	} else if vt := u.OfShellTool; vt != nil {
+		return vt.AllowedCallers
+	} else if vt := u.OfCustomTool; vt != nil {
+		return vt.AllowedCallers
+	} else if vt := u.OfApplyPatchTool; vt != nil {
+		return vt.AllowedCallers
+	}
+	return nil
+}
+
+// Returns a subunion which exports methods to access subproperties
+//
+// Or use AsAny() to get the underlying value
+func (u ToolDefinitionUnionParam) GetFilters() (res toolDefinitionUnionParamFilters) {
+	if vt := u.OfFileSearch; vt != nil {
+		res.any = vt.Filters.asAny()
+	} else if vt := u.OfWebSearchTool; vt != nil {
+		res.any = &vt.Filters
+	}
+	return
+}
+
+// Can have the runtime types [*shared.ComparisonFilterParam],
+// [*shared.CompoundFilterParam], [*WebSearchToolFiltersParam]
+type toolDefinitionUnionParamFilters struct{ any }
+
+// Use the following switch statement to get the type of the union:
+//
+//	switch u.AsAny().(type) {
+//	case *shared.ComparisonFilterParam:
+//	case *shared.CompoundFilterParam:
+//	case *responses.WebSearchToolFiltersParam:
+//	default:
+//	    fmt.Errorf("not present")
+//	}
+func (u toolDefinitionUnionParamFilters) AsAny() any { return u.any }
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u toolDefinitionUnionParamFilters) GetKey() *string {
+	switch vt := u.any.(type) {
+	case *shared.ComparisonFilterParam:
+		return &vt.Key
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u toolDefinitionUnionParamFilters) GetValue() *shared.ComparisonFilterValueUnionParam {
+	switch vt := u.any.(type) {
+	case *shared.ComparisonFilterParam:
+		return &vt.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u toolDefinitionUnionParamFilters) GetFilters() []shared.CompoundFilterFilterUnionParam {
+	switch vt := u.any.(type) {
+	case *shared.CompoundFilterParam:
+		return vt.Filters
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u toolDefinitionUnionParamFilters) GetAllowedDomains() []string {
+	switch vt := u.any.(type) {
+	case *WebSearchToolFiltersParam:
+		return vt.AllowedDomains
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u toolDefinitionUnionParamFilters) GetType() *string {
+	switch vt := u.any.(type) {
+	case *shared.ComparisonFilterParam:
+		return (*string)(&vt.Type)
+	case *shared.CompoundFilterParam:
+		return (*string)(&vt.Type)
+	}
+	return nil
+}
+
+// Returns a subunion which exports methods to access subproperties
+//
+// Or use AsAny() to get the underlying value
+func (u ToolDefinitionUnionParam) GetEnvironment() (res toolDefinitionUnionParamEnvironment) {
+	if vt := u.OfComputerUsePreview; vt != nil {
+		res.any = (*string)(&vt.Environment)
+	} else if vt := u.OfShellTool; vt != nil {
+		res.any = vt.Environment.asAny()
+	}
+	return
+}
+
+// Can have the runtime types [*string], [*ContainerAutoParam],
+// [*LocalEnvironmentParam], [*ContainerReferenceParam]
+type toolDefinitionUnionParamEnvironment struct{ any }
+
+// Use the following switch statement to get the type of the union:
+//
+//	switch u.AsAny().(type) {
+//	case *string:
+//	case *responses.ContainerAutoParam:
+//	case *responses.LocalEnvironmentParam:
+//	case *responses.ContainerReferenceParam:
+//	default:
+//	    fmt.Errorf("not present")
+//	}
+func (u toolDefinitionUnionParamEnvironment) AsAny() any { return u.any }
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u toolDefinitionUnionParamEnvironment) GetFileIDs() []string {
+	switch vt := u.any.(type) {
+	case *ContainerAutoParam:
+		return vt.FileIDs
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u toolDefinitionUnionParamEnvironment) GetMemoryLimit() *string {
+	switch vt := u.any.(type) {
+	case *ContainerAutoParam:
+		return (*string)(&vt.MemoryLimit)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u toolDefinitionUnionParamEnvironment) GetNetworkPolicy() *ContainerAutoNetworkPolicyUnionParam {
+	switch vt := u.any.(type) {
+	case *ContainerAutoParam:
+		return &vt.NetworkPolicy
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u toolDefinitionUnionParamEnvironment) GetContainerID() *string {
+	switch vt := u.any.(type) {
+	case *ContainerReferenceParam:
+		return &vt.ContainerID
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u toolDefinitionUnionParamEnvironment) GetType() *string {
+	switch vt := u.any.(type) {
+	case *ContainerAutoParam:
+		return (*string)(&vt.Type)
+	case *LocalEnvironmentParam:
+		return (*string)(&vt.Type)
+	case *ContainerReferenceParam:
+		return (*string)(&vt.Type)
+	}
+	return nil
+}
+
+// Returns a subunion which exports methods to access subproperties
+//
+// Or use AsAny() to get the underlying value
+func (u toolDefinitionUnionParamEnvironment) GetSkills() (res toolDefinitionUnionParamEnvironmentSkills) {
+	switch vt := u.any.(type) {
+	case *ContainerAutoParam:
+		res.any = &vt.Skills
+	case *LocalEnvironmentParam:
+		res.any = &vt.Skills
+	}
+	return res
+}
+
+// Can have the runtime types [_[]ContainerAutoSkillUnionParam],
+// [_[]LocalSkillParam]
+type toolDefinitionUnionParamEnvironmentSkills struct{ any }
+
+// Use the following switch statement to get the type of the union:
+//
+//	switch u.AsAny().(type) {
+//	case *[]responses.ContainerAutoSkillUnionParam:
+//	case *[]responses.LocalSkillParam:
+//	default:
+//	    fmt.Errorf("not present")
+//	}
+func (u toolDefinitionUnionParamEnvironmentSkills) AsAny() any { return u.any }
+
+// Returns a subunion which exports methods to access subproperties
+//
+// Or use AsAny() to get the underlying value
+func (u ToolDefinitionUnionParam) GetUserLocation() (res toolDefinitionUnionParamUserLocation) {
+	if vt := u.OfWebSearchTool; vt != nil {
+		res.any = &vt.UserLocation
+	} else if vt := u.OfWebSearchPreviewTool; vt != nil {
+		res.any = &vt.UserLocation
+	}
+	return
+}
+
+// Can have the runtime types [*WebSearchToolUserLocationParam],
+// [*WebSearchPreviewToolUserLocationParam]
+type toolDefinitionUnionParamUserLocation struct{ any }
+
+// Use the following switch statement to get the type of the union:
+//
+//	switch u.AsAny().(type) {
+//	case *responses.WebSearchToolUserLocationParam:
+//	case *responses.WebSearchPreviewToolUserLocationParam:
+//	default:
+//	    fmt.Errorf("not present")
+//	}
+func (u toolDefinitionUnionParamUserLocation) AsAny() any { return u.any }
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u toolDefinitionUnionParamUserLocation) GetCity() *string {
+	switch vt := u.any.(type) {
+	case *WebSearchToolUserLocationParam:
+		if vt.City.Valid() {
+			return &vt.City.Value
+		}
+	case *WebSearchPreviewToolUserLocationParam:
+		if vt.City.Valid() {
+			return &vt.City.Value
+		}
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u toolDefinitionUnionParamUserLocation) GetCountry() *string {
+	switch vt := u.any.(type) {
+	case *WebSearchToolUserLocationParam:
+		if vt.Country.Valid() {
+			return &vt.Country.Value
+		}
+	case *WebSearchPreviewToolUserLocationParam:
+		if vt.Country.Valid() {
+			return &vt.Country.Value
+		}
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u toolDefinitionUnionParamUserLocation) GetRegion() *string {
+	switch vt := u.any.(type) {
+	case *WebSearchToolUserLocationParam:
+		if vt.Region.Valid() {
+			return &vt.Region.Value
+		}
+	case *WebSearchPreviewToolUserLocationParam:
+		if vt.Region.Valid() {
+			return &vt.Region.Value
+		}
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u toolDefinitionUnionParamUserLocation) GetTimezone() *string {
+	switch vt := u.any.(type) {
+	case *WebSearchToolUserLocationParam:
+		if vt.Timezone.Valid() {
+			return &vt.Timezone.Value
+		}
+	case *WebSearchPreviewToolUserLocationParam:
+		if vt.Timezone.Valid() {
+			return &vt.Timezone.Value
+		}
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u toolDefinitionUnionParamUserLocation) GetType() *string {
+	switch vt := u.any.(type) {
+	case *WebSearchToolUserLocationParam:
+		return (*string)(&vt.Type)
+	case *WebSearchPreviewToolUserLocationParam:
+		return (*string)(&vt.Type)
+	}
+	return nil
+}
+
+func init() {
+	apijson.RegisterUnion[ToolDefinitionUnionParam](
+		"type",
+		apijson.Discriminator[ToolDefinitionFunctionParam]("function"),
+		apijson.Discriminator[FileSearchToolParam]("file_search"),
+		apijson.Discriminator[ComputerToolParam]("computer"),
+		apijson.Discriminator[ComputerUsePreviewToolParam]("computer_use_preview"),
+		apijson.Discriminator[WebSearchToolParam]("web_search"),
+		apijson.Discriminator[WebSearchToolParam]("web_search_2025_08_26"),
+		apijson.Discriminator[ToolDefinitionMcpParam]("mcp"),
+		apijson.Discriminator[ToolDefinitionCodeInterpreterParam]("code_interpreter"),
+		apijson.Discriminator[ClockToolParam]("clock"),
+		apijson.Discriminator[ToolDefinitionProgrammaticToolCallingParam]("programmatic_tool_calling"),
+		apijson.Discriminator[ToolDefinitionImageGenerationParam]("image_generation"),
+		apijson.Discriminator[FunctionShellToolParam]("shell"),
+		apijson.Discriminator[CustomToolParam]("custom"),
+		apijson.Discriminator[NamespaceToolParam]("namespace"),
+		apijson.Discriminator[ToolSearchToolParam]("tool_search"),
+		apijson.Discriminator[WebSearchPreviewToolParam]("web_search_preview"),
+		apijson.Discriminator[WebSearchPreviewToolParam]("web_search_preview_2025_03_11"),
+		apijson.Discriminator[ApplyPatchToolParam]("apply_patch"),
+		apijson.Discriminator[ResponseVideoReadToolParam]("video_read"),
+	)
+}
+
+// The properties Name, Type are required.
+type ToolDefinitionFunctionParam struct {
+	Name        string            `json:"name" api:"required"`
+	Description param.Opt[string] `json:"description,omitzero"`
+	// Whether to enforce strict parameter validation. If omitted, Responses attempts
+	// to use strict validation when the schema is compatible, and falls back to
+	// non-strict validation otherwise.
+	Strict param.Opt[bool] `json:"strict,omitzero"`
+	// Whether the tool response can be returned asynchronously versus immediately
+	// returned on next response creation.
+	Async param.Opt[bool] `json:"async,omitzero"`
+	// Whether this function should be deferred and discovered via tool search.
+	DeferLoading param.Opt[bool] `json:"defer_loading,omitzero"`
+	// The tool invocation context(s).
+	//
+	// Any of "direct", "programmatic".
+	AllowedCallers []string `json:"allowed_callers,omitzero"`
+	// A JSON Schema describing the JSON value encoded in string outputs for this
+	// function tool. This does not describe content-array outputs.
+	OutputSchema map[string]any `json:"output_schema,omitzero"`
+	Parameters   any            `json:"parameters,omitzero"`
+	// This field can be elided, and will marshal its zero value as "function".
+	Type constant.Function `json:"type" default:"function"`
+	paramObj
+}
+
+func (r ToolDefinitionFunctionParam) MarshalJSON() (data []byte, err error) {
+	type shadow ToolDefinitionFunctionParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *ToolDefinitionFunctionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Give the model access to additional tools via remote Model Context Protocol
+// (MCP) servers.
+// [Learn more about MCP](https://developers.openai.com/api/docs/guides/tools-connectors-mcp).
+//
+// The properties ServerLabel, Type are required.
+type ToolDefinitionMcpParam struct {
+	// A label for this MCP server, used to identify it in tool calls.
+	ServerLabel string `json:"server_label" api:"required"`
+	// An OAuth access token that can be used with a remote MCP server, either with a
+	// custom MCP server URL or a service connector. Your application must handle the
+	// OAuth authorization flow and provide the token here.
+	Authorization param.Opt[string] `json:"authorization,omitzero"`
+	// Whether this MCP tool is deferred and discovered via tool search.
+	DeferLoading param.Opt[bool] `json:"defer_loading,omitzero"`
+	// Optional description of the MCP server, used to provide more context.
+	ServerDescription param.Opt[string] `json:"server_description,omitzero"`
+	// The URL for the MCP server. One of `server_url`, `connector_id`, or `tunnel_id`
+	// must be provided.
+	ServerURL param.Opt[string] `json:"server_url,omitzero" format:"uri"`
+	// The Secure MCP Tunnel ID to use instead of a direct server URL. One of
+	// `server_url`, `connector_id`, or `tunnel_id` must be provided.
+	TunnelID param.Opt[string] `json:"tunnel_id,omitzero"`
+	// The tool invocation context(s).
+	//
+	// Any of "direct", "programmatic".
+	AllowedCallers []string `json:"allowed_callers,omitzero"`
+	// List of allowed tool names or a filter object.
+	AllowedTools ToolDefinitionMcpAllowedToolsUnionParam `json:"allowed_tools,omitzero"`
+	// Optional HTTP headers to send to the MCP server. Use for authentication or other
+	// purposes.
+	Headers map[string]string `json:"headers,omitzero"`
+	// Specify which of the MCP server's tools require approval.
+	RequireApproval ToolDefinitionMcpRequireApprovalUnionParam `json:"require_approval,omitzero"`
+	// Identifier for service connectors, like those available in ChatGPT. One of
+	// `server_url`, `connector_id`, or `tunnel_id` must be provided. Learn more about
+	// service connectors
+	// [here](https://developers.openai.com/api/docs/guides/tools-connectors-mcp#connectors).
+	//
+	// This field is deprecated for models released after September 1, 2026. Use
+	// `server_url` to connect to a remote MCP server, or `tunnel_id` to connect
+	// through a Secure MCP Tunnel.
+	//
+	// Currently supported `connector_id` values are:
+	//
+	// - Dropbox: `connector_dropbox`
+	// - Gmail: `connector_gmail`
+	// - Google Calendar: `connector_googlecalendar`
+	// - Google Drive: `connector_googledrive`
+	// - Microsoft Teams: `connector_microsoftteams`
+	// - Outlook Calendar: `connector_outlookcalendar`
+	// - Outlook Email: `connector_outlookemail`
+	// - SharePoint: `connector_sharepoint`
+	//
+	// Any of "connector_dropbox", "connector_gmail", "connector_googlecalendar",
+	// "connector_googledrive", "connector_microsoftteams",
+	// "connector_outlookcalendar", "connector_outlookemail", "connector_sharepoint".
+	//
+	// Deprecated: deprecated
+	ConnectorID string `json:"connector_id,omitzero"`
+	// The type of the MCP tool. Always `mcp`.
+	//
+	// This field can be elided, and will marshal its zero value as "mcp".
+	Type constant.Mcp `json:"type" default:"mcp"`
+	paramObj
+}
+
+func (r ToolDefinitionMcpParam) MarshalJSON() (data []byte, err error) {
+	type shadow ToolDefinitionMcpParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *ToolDefinitionMcpParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[ToolDefinitionMcpParam](
+		"connector_id", "connector_dropbox", "connector_gmail", "connector_googlecalendar", "connector_googledrive", "connector_microsoftteams", "connector_outlookcalendar", "connector_outlookemail", "connector_sharepoint",
+	)
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type ToolDefinitionMcpAllowedToolsUnionParam struct {
+	OfMcpAllowedTools []string                                         `json:",omitzero,inline"`
+	OfMcpToolFilter   *ToolDefinitionMcpAllowedToolsMcpToolFilterParam `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u ToolDefinitionMcpAllowedToolsUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfMcpAllowedTools, u.OfMcpToolFilter)
+}
+func (u *ToolDefinitionMcpAllowedToolsUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// A filter object to specify which tools are allowed.
+type ToolDefinitionMcpAllowedToolsMcpToolFilterParam struct {
+	// Indicates whether or not a tool modifies data or is read-only. If an MCP server
+	// is
+	// [annotated with `readOnlyHint`](https://modelcontextprotocol.io/specification/2025-06-18/schema#toolannotations-readonlyhint),
+	// it will match this filter.
+	ReadOnly param.Opt[bool] `json:"read_only,omitzero"`
+	// List of allowed tool names.
+	ToolNames []string `json:"tool_names,omitzero"`
+	paramObj
+}
+
+func (r ToolDefinitionMcpAllowedToolsMcpToolFilterParam) MarshalJSON() (data []byte, err error) {
+	type shadow ToolDefinitionMcpAllowedToolsMcpToolFilterParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *ToolDefinitionMcpAllowedToolsMcpToolFilterParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type ToolDefinitionMcpRequireApprovalUnionParam struct {
+	OfMcpToolApprovalFilter *ToolDefinitionMcpRequireApprovalMcpToolApprovalFilterParam `json:",omitzero,inline"`
+	// Check if union is this variant with
+	// !param.IsOmitted(union.OfMcpToolApprovalSetting)
+	OfMcpToolApprovalSetting param.Opt[string] `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u ToolDefinitionMcpRequireApprovalUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfMcpToolApprovalFilter, u.OfMcpToolApprovalSetting)
+}
+func (u *ToolDefinitionMcpRequireApprovalUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// Specify which of the MCP server's tools require approval. Can be `always`,
+// `never`, or a filter object associated with tools that require approval.
+type ToolDefinitionMcpRequireApprovalMcpToolApprovalFilterParam struct {
+	// A filter object to specify which tools are allowed.
+	Always ToolDefinitionMcpRequireApprovalMcpToolApprovalFilterAlwaysParam `json:"always,omitzero"`
+	// A filter object to specify which tools are allowed.
+	Never ToolDefinitionMcpRequireApprovalMcpToolApprovalFilterNeverParam `json:"never,omitzero"`
+	paramObj
+}
+
+func (r ToolDefinitionMcpRequireApprovalMcpToolApprovalFilterParam) MarshalJSON() (data []byte, err error) {
+	type shadow ToolDefinitionMcpRequireApprovalMcpToolApprovalFilterParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *ToolDefinitionMcpRequireApprovalMcpToolApprovalFilterParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A filter object to specify which tools are allowed.
+type ToolDefinitionMcpRequireApprovalMcpToolApprovalFilterAlwaysParam struct {
+	// Indicates whether or not a tool modifies data or is read-only. If an MCP server
+	// is
+	// [annotated with `readOnlyHint`](https://modelcontextprotocol.io/specification/2025-06-18/schema#toolannotations-readonlyhint),
+	// it will match this filter.
+	ReadOnly param.Opt[bool] `json:"read_only,omitzero"`
+	// List of allowed tool names.
+	ToolNames []string `json:"tool_names,omitzero"`
+	paramObj
+}
+
+func (r ToolDefinitionMcpRequireApprovalMcpToolApprovalFilterAlwaysParam) MarshalJSON() (data []byte, err error) {
+	type shadow ToolDefinitionMcpRequireApprovalMcpToolApprovalFilterAlwaysParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *ToolDefinitionMcpRequireApprovalMcpToolApprovalFilterAlwaysParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A filter object to specify which tools are allowed.
+type ToolDefinitionMcpRequireApprovalMcpToolApprovalFilterNeverParam struct {
+	// Indicates whether or not a tool modifies data or is read-only. If an MCP server
+	// is
+	// [annotated with `readOnlyHint`](https://modelcontextprotocol.io/specification/2025-06-18/schema#toolannotations-readonlyhint),
+	// it will match this filter.
+	ReadOnly param.Opt[bool] `json:"read_only,omitzero"`
+	// List of allowed tool names.
+	ToolNames []string `json:"tool_names,omitzero"`
+	paramObj
+}
+
+func (r ToolDefinitionMcpRequireApprovalMcpToolApprovalFilterNeverParam) MarshalJSON() (data []byte, err error) {
+	type shadow ToolDefinitionMcpRequireApprovalMcpToolApprovalFilterNeverParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *ToolDefinitionMcpRequireApprovalMcpToolApprovalFilterNeverParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A tool that runs Python code to help generate a response to a prompt.
+//
+// The properties Container, Type are required.
+type ToolDefinitionCodeInterpreterParam struct {
+	// The code interpreter container. Can be a container ID or an object that
+	// specifies uploaded file IDs to make available to your code, along with an
+	// optional `memory_limit` setting.
+	Container ToolDefinitionCodeInterpreterContainerUnionParam `json:"container,omitzero" api:"required"`
+	// The tool invocation context(s).
+	//
+	// Any of "direct", "programmatic".
+	AllowedCallers []string `json:"allowed_callers,omitzero"`
+	// The type of the code interpreter tool. Always `code_interpreter`.
+	//
+	// This field can be elided, and will marshal its zero value as "code_interpreter".
+	Type constant.CodeInterpreter `json:"type" default:"code_interpreter"`
+	paramObj
+}
+
+func (r ToolDefinitionCodeInterpreterParam) MarshalJSON() (data []byte, err error) {
+	type shadow ToolDefinitionCodeInterpreterParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *ToolDefinitionCodeInterpreterParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type ToolDefinitionCodeInterpreterContainerUnionParam struct {
+	OfString                  param.Opt[string]                                              `json:",omitzero,inline"`
+	OfCodeInterpreterToolAuto *ToolCodeInterpreterContainerCodeInterpreterContainerAutoParam `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u ToolDefinitionCodeInterpreterContainerUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfString, u.OfCodeInterpreterToolAuto)
+}
+func (u *ToolDefinitionCodeInterpreterContainerUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+func NewToolDefinitionProgrammaticToolCallingParam() ToolDefinitionProgrammaticToolCallingParam {
+	return ToolDefinitionProgrammaticToolCallingParam{
+		Type: "programmatic_tool_calling",
+	}
+}
+
+// This struct has a constant value, construct it with
+// [NewToolDefinitionProgrammaticToolCallingParam].
+type ToolDefinitionProgrammaticToolCallingParam struct {
+	// The type of the tool. Always `programmatic_tool_calling`.
+	Type constant.ProgrammaticToolCalling `json:"type" default:"programmatic_tool_calling"`
+	paramObj
+}
+
+func (r ToolDefinitionProgrammaticToolCallingParam) MarshalJSON() (data []byte, err error) {
+	type shadow ToolDefinitionProgrammaticToolCallingParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *ToolDefinitionProgrammaticToolCallingParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A tool that generates images using the GPT image models.
+//
+// The property Type is required.
+type ToolDefinitionImageGenerationParam struct {
+	// Number of GIF frames. Requires `output_format` to be `gif`. Default: 9.
+	FrameCount param.Opt[int64] `json:"frame_count,omitzero"`
+	// Duration of each GIF frame in milliseconds, rounded to 10 ms. Requires
+	// `output_format` to be `gif`. Default: 200.
+	FrameDurationMs param.Opt[int64] `json:"frame_duration_ms,omitzero"`
+	// Compression level for the output image. Default: 100.
+	OutputCompression param.Opt[int64] `json:"output_compression,omitzero"`
+	// Number of partial images to generate in streaming mode, from 0 (default value)
+	// to 3.
+	PartialImages param.Opt[int64] `json:"partial_images,omitzero"`
+	// Legacy control for matching the style and features of input images. Omit this
+	// parameter for GPT Image 2 and later.
+	//
+	// Any of "high", "low".
+	InputFidelity string `json:"input_fidelity,omitzero"`
+	// Whether to generate a new image or edit an existing image. Default: `auto`.
+	//
+	// Any of "generate", "edit", "auto".
+	Action string `json:"action,omitzero"`
+	// Allows to set transparency for the background of the generated image(s). Must be
+	// one of `transparent`, `opaque`, or `auto` (default value). When `auto` is used,
+	// the model will automatically determine the best background for the image.
+	//
+	// `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`, including their `2026-09-08`
+	// snapshots, support `opaque` and `transparent` backgrounds. Transparent
+	// backgrounds are available for supported GPT Image models. For `gpt-image-2` and
+	// `gpt-image-2-2026-04-21`, this support is in preview. When using `transparent`,
+	// set the output format to `png` or `webp`.
+	//
+	// Any of "transparent", "opaque", "auto".
+	Background string `json:"background,omitzero"`
+	// Computation spent planning the image, independently of rendering quality.
+	// Overrides the outer response's `reasoning.effort` for image generation. When
+	// omitted, inherits a supported outer reasoning effort or uses the image model's
+	// configured default. For SVG output, controls the reference image, not the SVG
+	// author's reasoning.
+	//
+	// Any of "low", "medium", "high".
+	Complexity string `json:"complexity,omitzero"`
+	// Optional mask for inpainting. Contains `image_url` (string, optional) and
+	// `file_id` (string, optional).
+	InputImageMask ToolDefinitionImageGenerationInputImageMaskParam `json:"input_image_mask,omitzero"`
+	// Use `gpt-image-2.6-flare` for quick iterations or `gpt-image-2.6-sunburst` for
+	// fine detail. The default is `gpt-image-2.6-sunburst`.
+	Model string `json:"model,omitzero"`
+	// Moderation level for the generated image. Default: `auto`.
+	//
+	// Any of "auto", "low".
+	Moderation string `json:"moderation,omitzero"`
+	// The output format of the generated image. One of `png`, `webp`, `jpeg`, `gif`,
+	// or `svg`. Default: `png`. GIF and SVG output require a model that supports the
+	// selected format. GIF output does not support partial image streaming
+	// (`partial_images` greater than `0`), `input_image_mask`, or custom
+	// `output_compression`. Responses lifecycle events can still be streamed for GIF
+	// output.
+	//
+	// Any of "png", "webp", "jpeg", "gif", "svg".
+	OutputFormat string `json:"output_format,omitzero"`
+	// Output quality defaults to `auto`. Choose `low`, `medium`, or `high`. GPT Image
+	// 2.6 and 2.5 Sunburst and Flare also support `xhigh` and `max`.
+	//
+	// Any of "low", "medium", "high", "xhigh", "max", "auto".
+	Quality string `json:"quality,omitzero"`
+	// Use `auto` (default) or a standard size such as `1024x1024`, `1536x1024` or
+	// `1024x1536`. Sunburst and Flare also support custom `WIDTHxHEIGHT` sizes such as
+	// `1536x864`. The deprecated `gpt-image-2` and `gpt-image-2-2026-04-21` models
+	// support custom sizes until their scheduled shutdown on February 10, 2027. Both
+	// edges must be multiples of 16 and at most 3840 pixels. The aspect ratio must be
+	// between 1:3 and 3:1, with 655,360 to 8,294,400 pixels in total. For GPT Image
+	// 2.5, resolutions above `2560x1440` are experimental.
+	Size string `json:"size,omitzero"`
+	// SVG author model settings. Requires `output_format` to be `svg`. When SVG model
+	// selection is enabled, omitting this object uses the outer response model.
+	// Otherwise, the default SVG author is used and explicit model overrides are
+	// unavailable.
+	Svg ToolDefinitionImageGenerationSvgParam `json:"svg,omitzero"`
+	// The type of the image generation tool. Always `image_generation`.
+	//
+	// This field can be elided, and will marshal its zero value as "image_generation".
+	Type constant.ImageGeneration `json:"type" default:"image_generation"`
+	paramObj
+}
+
+func (r ToolDefinitionImageGenerationParam) MarshalJSON() (data []byte, err error) {
+	type shadow ToolDefinitionImageGenerationParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *ToolDefinitionImageGenerationParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[ToolDefinitionImageGenerationParam](
+		"action", "generate", "edit", "auto",
+	)
+	apijson.RegisterFieldValidator[ToolDefinitionImageGenerationParam](
+		"background", "transparent", "opaque", "auto",
+	)
+	apijson.RegisterFieldValidator[ToolDefinitionImageGenerationParam](
+		"complexity", "low", "medium", "high",
+	)
+	apijson.RegisterFieldValidator[ToolDefinitionImageGenerationParam](
+		"input_fidelity", "high", "low",
+	)
+	apijson.RegisterFieldValidator[ToolDefinitionImageGenerationParam](
+		"moderation", "auto", "low",
+	)
+	apijson.RegisterFieldValidator[ToolDefinitionImageGenerationParam](
+		"output_format", "png", "webp", "jpeg", "gif", "svg",
+	)
+	apijson.RegisterFieldValidator[ToolDefinitionImageGenerationParam](
+		"quality", "low", "medium", "high", "xhigh", "max", "auto",
+	)
+}
+
+// Optional mask for inpainting. Contains `image_url` (string, optional) and
+// `file_id` (string, optional).
+type ToolDefinitionImageGenerationInputImageMaskParam struct {
+	// File ID for the mask image.
+	FileID param.Opt[string] `json:"file_id,omitzero"`
+	// Base64-encoded mask image.
+	ImageURL param.Opt[string] `json:"image_url,omitzero"`
+	paramObj
+}
+
+func (r ToolDefinitionImageGenerationInputImageMaskParam) MarshalJSON() (data []byte, err error) {
+	type shadow ToolDefinitionImageGenerationInputImageMaskParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *ToolDefinitionImageGenerationInputImageMaskParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// SVG author model settings. Requires `output_format` to be `svg`. When SVG model
+// selection is enabled, omitting this object uses the outer response model.
+// Otherwise, the default SVG author is used and explicit model overrides are
+// unavailable.
+type ToolDefinitionImageGenerationSvgParam struct {
+	Model param.Opt[string] `json:"model,omitzero"`
+	// Reasoning effort for SVG authoring. When omitted, uses the author model's
+	// default in both Images and Responses.
+	Reasoning ToolDefinitionImageGenerationSvgReasoningParam `json:"reasoning,omitzero"`
+	paramObj
+}
+
+func (r ToolDefinitionImageGenerationSvgParam) MarshalJSON() (data []byte, err error) {
+	type shadow ToolDefinitionImageGenerationSvgParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *ToolDefinitionImageGenerationSvgParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Reasoning effort for SVG authoring. When omitted, uses the author model's
+// default in both Images and Responses.
+type ToolDefinitionImageGenerationSvgReasoningParam struct {
+	// Controls how much effort the model should spend on reasoning for this request.
+	//
+	// Any of "none", "minimal", "low", "medium", "high", "xhigh", "max".
+	Effort string `json:"effort,omitzero"`
+	paramObj
+}
+
+func (r ToolDefinitionImageGenerationSvgReasoningParam) MarshalJSON() (data []byte, err error) {
+	type shadow ToolDefinitionImageGenerationSvgReasoningParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *ToolDefinitionImageGenerationSvgReasoningParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[ToolDefinitionImageGenerationSvgReasoningParam](
+		"effort", "none", "minimal", "low", "medium", "high", "xhigh", "max",
+	)
+}
+
+type ToolDefinitionEntry struct {
+	// A tool that can be used to generate a response.
+	Definition ToolDefinitionUnion `json:"definition" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Definition  respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ToolDefinitionEntry) RawJSON() string { return r.JSON.raw }
+func (r *ToolDefinitionEntry) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this ToolDefinitionEntry to a ToolDefinitionEntryParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// ToolDefinitionEntryParam.Overrides()
+func (r ToolDefinitionEntry) ToParam() ToolDefinitionEntryParam {
+	return param.Override[ToolDefinitionEntryParam](json.RawMessage(r.RawJSON()))
+}
+
+// The property Definition is required.
+type ToolDefinitionEntryParam struct {
+	// A tool that can be used to generate a response.
+	Definition ToolDefinitionUnionParam `json:"definition,omitzero" api:"required"`
+	paramObj
+}
+
+func (r ToolDefinitionEntryParam) MarshalJSON() (data []byte, err error) {
+	type shadow ToolDefinitionEntryParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *ToolDefinitionEntryParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToolReferenceUnion contains all possible properties and values from
+// [FunctionToolReference], [CustomToolReference], [NamespaceToolReference],
+// [McpToolReference], [HostedToolReference].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type ToolReferenceUnion struct {
+	Name string `json:"name"`
+	// Any of "function", "custom", "namespace", "mcp", nil.
+	Type      string `json:"type"`
+	Namespace string `json:"namespace"`
+	// This field is from variant [McpToolReference].
+	ServerLabel string `json:"server_label"`
+	JSON        struct {
+		Name        respjson.Field
+		Type        respjson.Field
+		Namespace   respjson.Field
+		ServerLabel respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+func (u ToolReferenceUnion) AsFunction() (v FunctionToolReference) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ToolReferenceUnion) AsCustom() (v CustomToolReference) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ToolReferenceUnion) AsNamespace() (v NamespaceToolReference) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ToolReferenceUnion) AsMcp() (v McpToolReference) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ToolReferenceUnion) AsHostedToolReference() (v HostedToolReference) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ToolReferenceUnion) RawJSON() string { return u.JSON.raw }
+
+func (r *ToolReferenceUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this ToolReferenceUnion to a ToolReferenceUnionParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// ToolReferenceUnionParam.Overrides()
+func (r ToolReferenceUnion) ToParam() ToolReferenceUnionParam {
+	return param.Override[ToolReferenceUnionParam](json.RawMessage(r.RawJSON()))
+}
+
+func ToolReferenceParamOfFunction(name string) ToolReferenceUnionParam {
+	var function FunctionToolReferenceParam
+	function.Name = name
+	return ToolReferenceUnionParam{OfFunction: &function}
+}
+
+func ToolReferenceParamOfCustom(name string) ToolReferenceUnionParam {
+	var custom CustomToolReferenceParam
+	custom.Name = name
+	return ToolReferenceUnionParam{OfCustom: &custom}
+}
+
+func ToolReferenceParamOfNamespace(name string) ToolReferenceUnionParam {
+	var namespace NamespaceToolReferenceParam
+	namespace.Name = name
+	return ToolReferenceUnionParam{OfNamespace: &namespace}
+}
+
+func ToolReferenceParamOfMcp(serverLabel string) ToolReferenceUnionParam {
+	var mcp McpToolReferenceParam
+	mcp.ServerLabel = serverLabel
+	return ToolReferenceUnionParam{OfMcp: &mcp}
+}
+
+func ToolReferenceParamOfHosted(type_ HostedToolReferenceType) ToolReferenceUnionParam {
+	var variant HostedToolReferenceParam
+	variant.Type = type_
+	return ToolReferenceUnionParam{OfHosted: &variant}
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type ToolReferenceUnionParam struct {
+	OfFunction  *FunctionToolReferenceParam  `json:",omitzero,inline"`
+	OfCustom    *CustomToolReferenceParam    `json:",omitzero,inline"`
+	OfNamespace *NamespaceToolReferenceParam `json:",omitzero,inline"`
+	OfMcp       *McpToolReferenceParam       `json:",omitzero,inline"`
+	OfHosted    *HostedToolReferenceParam    `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u ToolReferenceUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfFunction,
+		u.OfCustom,
+		u.OfNamespace,
+		u.OfMcp,
+		u.OfHosted)
+}
+func (u *ToolReferenceUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolReferenceUnionParam) GetServerLabel() *string {
+	if vt := u.OfMcp; vt != nil {
+		return &vt.ServerLabel
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolReferenceUnionParam) GetName() *string {
+	if vt := u.OfFunction; vt != nil {
+		return (*string)(&vt.Name)
+	} else if vt := u.OfCustom; vt != nil {
+		return (*string)(&vt.Name)
+	} else if vt := u.OfNamespace; vt != nil {
+		return (*string)(&vt.Name)
+	} else if vt := u.OfMcp; vt != nil && vt.Name.Valid() {
+		return &vt.Name.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolReferenceUnionParam) GetType() *string {
+	if vt := u.OfFunction; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfCustom; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfNamespace; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfMcp; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfHosted; vt != nil {
+		return (*string)(&vt.Type)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolReferenceUnionParam) GetNamespace() *string {
+	if vt := u.OfFunction; vt != nil && vt.Namespace.Valid() {
+		return &vt.Namespace.Value
+	} else if vt := u.OfCustom; vt != nil && vt.Namespace.Valid() {
+		return &vt.Namespace.Value
+	}
+	return nil
+}
+
+func init() {
+	apijson.RegisterUnion[ToolReferenceUnionParam](
+		"type",
+		apijson.Discriminator[FunctionToolReferenceParam]("function"),
+		apijson.Discriminator[CustomToolReferenceParam]("custom"),
+		apijson.Discriminator[NamespaceToolReferenceParam]("namespace"),
+		apijson.Discriminator[McpToolReferenceParam]("mcp"),
+		apijson.Discriminator[HostedToolReferenceParam]("code_interpreter"),
+		apijson.Discriminator[HostedToolReferenceParam]("programmatic_tool_calling"),
+		apijson.Discriminator[HostedToolReferenceParam]("clock"),
+		apijson.Discriminator[HostedToolReferenceParam]("tool_search"),
+		apijson.Discriminator[HostedToolReferenceParam]("file_search"),
+		apijson.Discriminator[HostedToolReferenceParam]("web_search"),
+		apijson.Discriminator[HostedToolReferenceParam]("web_search_preview"),
+		apijson.Discriminator[HostedToolReferenceParam]("web_search_preview_2025_03_11"),
+		apijson.Discriminator[HostedToolReferenceParam]("web_search_2025_08_26"),
+		apijson.Discriminator[HostedToolReferenceParam]("image_generation"),
+		apijson.Discriminator[HostedToolReferenceParam]("computer"),
+		apijson.Discriminator[HostedToolReferenceParam]("computer_use_preview"),
+		apijson.Discriminator[HostedToolReferenceParam]("shell"),
+		apijson.Discriminator[HostedToolReferenceParam]("apply_patch"),
+	)
+}
+
+type ToolReferenceEntry struct {
+	Reference ToolReferenceUnion `json:"reference" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Reference   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ToolReferenceEntry) RawJSON() string { return r.JSON.raw }
+func (r *ToolReferenceEntry) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this ToolReferenceEntry to a ToolReferenceEntryParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// ToolReferenceEntryParam.Overrides()
+func (r ToolReferenceEntry) ToParam() ToolReferenceEntryParam {
+	return param.Override[ToolReferenceEntryParam](json.RawMessage(r.RawJSON()))
+}
+
+// The property Reference is required.
+type ToolReferenceEntryParam struct {
+	Reference ToolReferenceUnionParam `json:"reference,omitzero" api:"required"`
+	paramObj
+}
+
+func (r ToolReferenceEntryParam) MarshalJSON() (data []byte, err error) {
+	type shadow ToolReferenceEntryParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *ToolReferenceEntryParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // Groups function/custom tools under a shared namespace.
 type ToolSearchOutputNamespaceTool struct {
 	// A description of the namespace shown to the model.
@@ -40836,6 +43813,226 @@ func (r ToolSearchToolParam) MarshalJSON() (data []byte, err error) {
 }
 func (r *ToolSearchToolParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToolUpdateUnion contains all possible properties and values from
+// [ReplaceToolUpdate], [IncrementalToolUpdate].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type ToolUpdateUnion struct {
+	// This field is from variant [ReplaceToolUpdate].
+	Replace []ToolUpdateEntryUnion `json:"replace"`
+	// This field is from variant [IncrementalToolUpdate].
+	Add []ToolUpdateEntryUnion `json:"add"`
+	// This field is from variant [IncrementalToolUpdate].
+	Remove []ToolReferenceUnion `json:"remove"`
+	JSON   struct {
+		Replace respjson.Field
+		Add     respjson.Field
+		Remove  respjson.Field
+		raw     string
+	} `json:"-"`
+}
+
+func (u ToolUpdateUnion) AsReplaceToolUpdate() (v ReplaceToolUpdate) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ToolUpdateUnion) AsIncrementalToolUpdate() (v IncrementalToolUpdate) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ToolUpdateUnion) RawJSON() string { return u.JSON.raw }
+
+func (r *ToolUpdateUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this ToolUpdateUnion to a ToolUpdateUnionParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// ToolUpdateUnionParam.Overrides()
+func (r ToolUpdateUnion) ToParam() ToolUpdateUnionParam {
+	return param.Override[ToolUpdateUnionParam](json.RawMessage(r.RawJSON()))
+}
+
+func ToolUpdateParamOfReplaceToolUpdate(replace []ToolUpdateEntryUnionParam) ToolUpdateUnionParam {
+	var replaceToolUpdate ReplaceToolUpdateParam
+	replaceToolUpdate.Replace = replace
+	return ToolUpdateUnionParam{OfReplaceToolUpdate: &replaceToolUpdate}
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type ToolUpdateUnionParam struct {
+	OfReplaceToolUpdate     *ReplaceToolUpdateParam     `json:",omitzero,inline"`
+	OfIncrementalToolUpdate *IncrementalToolUpdateParam `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u ToolUpdateUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfReplaceToolUpdate, u.OfIncrementalToolUpdate)
+}
+func (u *ToolUpdateUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+func (u *ToolUpdateUnionParam) asAny() any {
+	if !param.IsOmitted(u.OfReplaceToolUpdate) {
+		return u.OfReplaceToolUpdate
+	} else if !param.IsOmitted(u.OfIncrementalToolUpdate) {
+		return u.OfIncrementalToolUpdate
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolUpdateUnionParam) GetReplace() []ToolUpdateEntryUnionParam {
+	if vt := u.OfReplaceToolUpdate; vt != nil {
+		return vt.Replace
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolUpdateUnionParam) GetAdd() []ToolUpdateEntryUnionParam {
+	if vt := u.OfIncrementalToolUpdate; vt != nil {
+		return vt.Add
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ToolUpdateUnionParam) GetRemove() []ToolReferenceUnionParam {
+	if vt := u.OfIncrementalToolUpdate; vt != nil {
+		return vt.Remove
+	}
+	return nil
+}
+
+// ToolUpdateEntryUnion contains all possible properties and values from
+// [ToolDefinitionEntry], [ToolReferenceEntry].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type ToolUpdateEntryUnion struct {
+	// This field is from variant [ToolDefinitionEntry].
+	Definition ToolDefinitionUnion `json:"definition"`
+	// This field is from variant [ToolReferenceEntry].
+	Reference ToolReferenceUnion `json:"reference"`
+	JSON      struct {
+		Definition respjson.Field
+		Reference  respjson.Field
+		raw        string
+	} `json:"-"`
+}
+
+func (u ToolUpdateEntryUnion) AsToolDefinitionEntry() (v ToolDefinitionEntry) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u ToolUpdateEntryUnion) AsToolReferenceEntry() (v ToolReferenceEntry) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u ToolUpdateEntryUnion) RawJSON() string { return u.JSON.raw }
+
+func (r *ToolUpdateEntryUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this ToolUpdateEntryUnion to a ToolUpdateEntryUnionParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// ToolUpdateEntryUnionParam.Overrides()
+func (r ToolUpdateEntryUnion) ToParam() ToolUpdateEntryUnionParam {
+	return param.Override[ToolUpdateEntryUnionParam](json.RawMessage(r.RawJSON()))
+}
+
+func ToolUpdateEntryParamOfToolDefinitionEntry[
+	T ToolDefinitionFunctionParam | FileSearchToolParam | ComputerToolParam | ComputerUsePreviewToolParam | WebSearchToolParam | ToolDefinitionMcpParam | ToolDefinitionCodeInterpreterParam | ClockToolParam | ToolDefinitionProgrammaticToolCallingParam | ToolDefinitionImageGenerationParam | FunctionShellToolParam | CustomToolParam | NamespaceToolParam | ToolSearchToolParam | WebSearchPreviewToolParam | ApplyPatchToolParam | ResponseVideoReadToolParam,
+](definition T) ToolUpdateEntryUnionParam {
+	var toolDefinitionEntry ToolDefinitionEntryParam
+	switch v := any(definition).(type) {
+	case ToolDefinitionFunctionParam:
+		toolDefinitionEntry.Definition.OfFunction = &v
+	case FileSearchToolParam:
+		toolDefinitionEntry.Definition.OfFileSearch = &v
+	case ComputerToolParam:
+		toolDefinitionEntry.Definition.OfComputer = &v
+	case ComputerUsePreviewToolParam:
+		toolDefinitionEntry.Definition.OfComputerUsePreview = &v
+	case WebSearchToolParam:
+		toolDefinitionEntry.Definition.OfWebSearchTool = &v
+	case ToolDefinitionMcpParam:
+		toolDefinitionEntry.Definition.OfMcp = &v
+	case ToolDefinitionCodeInterpreterParam:
+		toolDefinitionEntry.Definition.OfCodeInterpreter = &v
+	case ClockToolParam:
+		toolDefinitionEntry.Definition.OfClock = &v
+	case ToolDefinitionProgrammaticToolCallingParam:
+		toolDefinitionEntry.Definition.OfProgrammaticToolCalling = &v
+	case ToolDefinitionImageGenerationParam:
+		toolDefinitionEntry.Definition.OfImageGeneration = &v
+	case FunctionShellToolParam:
+		toolDefinitionEntry.Definition.OfShellTool = &v
+	case CustomToolParam:
+		toolDefinitionEntry.Definition.OfCustomTool = &v
+	case NamespaceToolParam:
+		toolDefinitionEntry.Definition.OfNamespace = &v
+	case ToolSearchToolParam:
+		toolDefinitionEntry.Definition.OfToolSearchTool = &v
+	case WebSearchPreviewToolParam:
+		toolDefinitionEntry.Definition.OfWebSearchPreviewTool = &v
+	case ApplyPatchToolParam:
+		toolDefinitionEntry.Definition.OfApplyPatchTool = &v
+	case ResponseVideoReadToolParam:
+		toolDefinitionEntry.Definition.OfVideoRead = &v
+	}
+	return ToolUpdateEntryUnionParam{OfToolDefinitionEntry: &toolDefinitionEntry}
+}
+
+func ToolUpdateEntryParamOfToolReferenceEntry[
+	T FunctionToolReferenceParam | CustomToolReferenceParam | NamespaceToolReferenceParam | McpToolReferenceParam | HostedToolReferenceParam,
+](reference T) ToolUpdateEntryUnionParam {
+	var toolReferenceEntry ToolReferenceEntryParam
+	switch v := any(reference).(type) {
+	case FunctionToolReferenceParam:
+		toolReferenceEntry.Reference.OfFunction = &v
+	case CustomToolReferenceParam:
+		toolReferenceEntry.Reference.OfCustom = &v
+	case NamespaceToolReferenceParam:
+		toolReferenceEntry.Reference.OfNamespace = &v
+	case McpToolReferenceParam:
+		toolReferenceEntry.Reference.OfMcp = &v
+	case HostedToolReferenceParam:
+		toolReferenceEntry.Reference.OfHosted = &v
+	}
+	return ToolUpdateEntryUnionParam{OfToolReferenceEntry: &toolReferenceEntry}
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type ToolUpdateEntryUnionParam struct {
+	OfToolDefinitionEntry *ToolDefinitionEntryParam `json:",omitzero,inline"`
+	OfToolReferenceEntry  *ToolReferenceEntryParam  `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u ToolUpdateEntryUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfToolDefinitionEntry, u.OfToolReferenceEntry)
+}
+func (u *ToolUpdateEntryUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
 }
 
 // This tool searches the web for relevant results to use in a response. Learn more

@@ -214,7 +214,7 @@ type ConversationItemUnion struct {
 	AcknowledgedSafetyChecks []responses.ResponseComputerToolCallOutputItemAcknowledgedSafetyCheck `json:"acknowledged_safety_checks"`
 	Execution                string                                                                `json:"execution"`
 	// This field is a union of [[]responses.ToolUnion], [[]responses.ToolUnion],
-	// [[]ConversationItemMcpListToolsTool]
+	// [responses.ToolUpdateUnion], [[]ConversationItemMcpListToolsTool]
 	Tools ConversationItemUnionTools `json:"tools"`
 	// This field is from variant [responses.ResponseConfigurationUpdateItem].
 	Reasoning responses.ResponseConfigurationUpdateItemReasoning `json:"reasoning"`
@@ -809,9 +809,18 @@ type ConversationItemUnionTools struct {
 	// This field will be present if the value is a
 	// [[]ConversationItemMcpListToolsTool] instead of an object.
 	OfConversationItemMcpListToolsTools []ConversationItemMcpListToolsTool `json:",inline"`
-	JSON                                struct {
+	// This field is from variant [responses.ToolUpdateUnion].
+	Replace []responses.ToolUpdateEntryUnion `json:"replace"`
+	// This field is from variant [responses.ToolUpdateUnion].
+	Add []responses.ToolUpdateEntryUnion `json:"add"`
+	// This field is from variant [responses.ToolUpdateUnion].
+	Remove []responses.ToolReferenceUnion `json:"remove"`
+	JSON   struct {
 		OfToolArray                         respjson.Field
 		OfConversationItemMcpListToolsTools respjson.Field
+		Replace                             respjson.Field
+		Add                                 respjson.Field
+		Remove                              respjson.Field
 		raw                                 string
 	} `json:"-"`
 }
