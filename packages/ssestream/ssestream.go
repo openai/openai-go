@@ -13,6 +13,7 @@ import (
 	"sync/atomic"
 
 	shimjson "github.com/openai/openai-go/v4/internal/encoding/json"
+	"github.com/openai/openai-go/v4/internal/streamdecode"
 	"github.com/tidwall/gjson"
 )
 
@@ -194,6 +195,8 @@ type Stream[T any] struct {
 	accumulator         BetaAccumulator[T]
 	decoder             Decoder
 	cur                 T
+	scratch             *T
+	reuse               bool
 	err                 error
 	closeErr            error
 	closeOnce           sync.Once
@@ -205,6 +208,7 @@ type Stream[T any] struct {
 func NewStream[T any](decoder Decoder, err error) *Stream[T] {
 	return &Stream[T]{
 		decoder: decoder,
+		reuse:   streamdecode.CanReuse[T](),
 		err:     err,
 	}
 }
@@ -290,7 +294,6 @@ func (s *Stream[T]) Next() bool {
 			})
 		}
 	}
-	var nxt T
 	data := event.Data
 	if s.synthesizeEventData || (!s.eventsMode && strings.HasPrefix(event.Type, "thread.")) {
 		synthesized := map[string]any{
@@ -303,17 +306,30 @@ func (s *Stream[T]) Next() bool {
 			return s.finish(err)
 		}
 	}
-	if err := json.Unmarshal(data, &nxt); err != nil {
+	// Custom unmarshalers can retain the receiver. Only explicitly registered
+	// SDK values may reuse a destination, and only after a successful decode.
+	nxt := s.scratch
+	if nxt == nil {
+		nxt = new(T)
+	}
+	if err := json.Unmarshal(data, nxt); err != nil {
 		return s.finish(err)
 	}
 	if s.accumulator != nil {
-		s.accumulator.Accumulate(nxt)
+		s.accumulator.Accumulate(*nxt)
 	}
-	s.cur = nxt
+	s.cur = *nxt
+	if s.reuse {
+		// Drop all references without modifying storage held by earlier events.
+		var zero T
+		*nxt = zero
+		s.scratch = nxt
+	}
 	return true
 }
 
 func (s *Stream[T]) finish(err error) bool {
+	s.scratch = nil
 	s.err = err
 	_ = s.Close()
 	return false
