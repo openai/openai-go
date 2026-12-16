@@ -1,45 +1,29 @@
 package apijson
 
 import (
-	"github.com/openai/openai-go/v4/packages/respjson"
 	"reflect"
+
+	"github.com/openai/openai-go/v4/packages/respjson"
 )
 
-func getSubField(root reflect.Value, index []int, name string) reflect.Value {
-	strct := root.FieldByIndex(index[:len(index)-1])
-	if !strct.IsValid() {
-		panic("couldn't find encapsulating struct for field " + name)
-	}
-	meta := strct.FieldByName("JSON")
-	if !meta.IsValid() {
-		return reflect.Value{}
-	}
-	field := meta.FieldByName(name)
-	if !field.IsValid() {
-		return reflect.Value{}
-	}
-	return field
-}
-
-func setMetadataSubField(root reflect.Value, index []int, name string, meta Field) {
-	target := getSubField(root, index, name)
-	if !target.IsValid() {
+func setMetadataSubField(metadata reflect.Value, index []int, meta Field) {
+	if index == nil {
 		return
 	}
-
-	if target.Type() == reflect.TypeOf(meta) {
-		target.Set(reflect.ValueOf(meta))
-	} else if respMeta := meta.toRespField(); target.Type() == reflect.TypeOf(respMeta) {
-		target.Set(reflect.ValueOf(respMeta))
+	target := metadata.FieldByIndex(index)
+	if !target.CanSet() {
+		return
+	}
+	// Assign through the address to avoid boxing a new field value on every write.
+	switch dst := target.Addr().Interface().(type) {
+	case *Field:
+		*dst = meta
+	case *respjson.Field:
+		*dst = meta.toRespField()
 	}
 }
 
-func setMetadataExtraFields(root reflect.Value, index []int, name string, metaExtras map[string]Field) {
-	target := getSubField(root, index, name)
-	if !target.IsValid() {
-		return
-	}
-
+func setMetadataExtraFields(target reflect.Value, metaExtras map[string]Field) {
 	if target.Type() == reflect.TypeOf(metaExtras) {
 		target.Set(reflect.ValueOf(metaExtras))
 		return

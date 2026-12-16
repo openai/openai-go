@@ -102,10 +102,10 @@ type unionListScore [exact]int
 type decoderFunc func(node gjson.Result, value reflect.Value, state *decoderState) error
 
 type decoderField struct {
-	tag    parsedStructTag
-	fn     decoderFunc
-	idx    []int
-	goname string
+	tag     parsedStructTag
+	fn      decoderFunc
+	idx     []int
+	metaIdx []int
 }
 
 type decoderEntry struct {
@@ -487,6 +487,18 @@ func (d *decoderBuilder) newStructTypeDecoder(t reflect.Type, isRoot bool) decod
 	extraDecoder := (*decoderField)(nil)
 	var inlineDecoders []decoderField
 
+	// Resolve metadata paths once per decoder. Keep the indices relative to
+	// JSON so decoding never caches a reflect.Value from a caller's object.
+	jsonField, hasJSON := t.FieldByName("JSON")
+	metaIndex := func(name string) []int {
+		if !hasJSON || jsonField.Type.Kind() != reflect.Struct {
+			return nil
+		}
+		sub, _ := jsonField.Type.FieldByName(name)
+		return sub.Index
+	}
+	rawIdx, extraIdx := metaIndex("raw"), metaIndex("ExtraFields")
+
 	validationEntries := validationRegistry[t]
 	paramRoot := isRoot && t.Implements(reflect.TypeFor[param.ParamStruct]())
 
@@ -523,11 +535,11 @@ func (d *decoderBuilder) newStructTypeDecoder(t reflect.Type, isRoot bool) decod
 		// We only want to support unexported fields if they're tagged with
 		// `extras` because that field shouldn't be part of the public API.
 		if ptag.extras {
-			extraDecoder = &decoderField{ptag, d.typeDecoder(field.Type.Elem()), idx, field.Name}
+			extraDecoder = &decoderField{ptag, d.typeDecoder(field.Type.Elem()), idx, nil}
 			continue
 		}
 		if ptag.inline {
-			df := decoderField{ptag, d.typeDecoder(field.Type), idx, field.Name}
+			df := decoderField{ptag, d.typeDecoder(field.Type), idx, metaIndex(field.Name)}
 			inlineDecoders = append(inlineDecoders, df)
 			continue
 		}
@@ -549,7 +561,7 @@ func (d *decoderBuilder) newStructTypeDecoder(t reflect.Type, isRoot bool) decod
 		decoderFields[ptag.name] = decoderField{
 			ptag,
 			d.validatedTypeDecoder(field.Type, validator),
-			idx, field.Name,
+			idx, metaIndex(field.Name),
 		}
 
 		d.dateFormat = oldFormat
@@ -571,9 +583,11 @@ func (d *decoderBuilder) newStructTypeDecoder(t reflect.Type, isRoot bool) decod
 			}
 		}
 
-		if field := value.FieldByName("JSON"); field.IsValid() {
-			if raw := field.FieldByName("raw"); raw.IsValid() {
-				setUnexportedField(raw, node.Raw)
+		var metadata reflect.Value
+		if hasJSON {
+			metadata = value.FieldByIndex(jsonField.Index)
+			if rawIdx != nil {
+				setUnexportedField(metadata.FieldByIndex(rawIdx), node.Raw)
 			}
 		}
 
@@ -588,7 +602,7 @@ func (d *decoderBuilder) newStructTypeDecoder(t reflect.Type, isRoot bool) decod
 			dest := value.FieldByIndex(inlineDecoder.idx)
 			if selectedInline >= 0 && selectedInline != i {
 				dest.SetZero()
-				setMetadataSubField(value, inlineDecoder.idx, inlineDecoder.goname, Field{})
+				setMetadataSubField(metadata, inlineDecoder.metaIdx, Field{})
 				continue
 			}
 			isValid := false
@@ -617,7 +631,7 @@ func (d *decoderBuilder) newStructTypeDecoder(t reflect.Type, isRoot bool) decod
 					status: valid,
 				}
 			}
-			setMetadataSubField(value, inlineDecoder.idx, inlineDecoder.goname, meta)
+			setMetadataSubField(metadata, inlineDecoder.metaIdx, meta)
 		}
 
 		typedExtraType := reflect.Type(nil)
@@ -626,7 +640,7 @@ func (d *decoderBuilder) newStructTypeDecoder(t reflect.Type, isRoot bool) decod
 			typedExtraType = value.FieldByIndex(extraDecoder.idx).Type()
 			typedExtraFields = reflect.MakeMap(typedExtraType)
 		}
-		untypedExtraFields := map[string]Field{}
+		var untypedExtraFields map[string]Field
 
 		fields := node.Map()
 		if paramRoot && state.checkRequiredFields {
@@ -710,9 +724,12 @@ func (d *decoderBuilder) newStructTypeDecoder(t reflect.Type, isRoot bool) decod
 			}
 
 			if explicit {
-				setMetadataSubField(value, df.idx, df.goname, meta)
+				setMetadataSubField(metadata, df.metaIdx, meta)
 			}
 			if !explicit {
+				if untypedExtraFields == nil {
+					untypedExtraFields = make(map[string]Field)
+				}
 				untypedExtraFields[fieldName] = meta
 			}
 			if !explicit && extraDecoder != nil {
@@ -728,7 +745,9 @@ func (d *decoderBuilder) newStructTypeDecoder(t reflect.Type, isRoot bool) decod
 		if len(untypedExtraFields) > 0 {
 			state.exactness = min(state.exactness, extras)
 			state.unmatchedFields += len(untypedExtraFields)
-			setMetadataExtraFields(value, []int{-1}, "ExtraFields", untypedExtraFields)
+			if extraIdx != nil {
+				setMetadataExtraFields(metadata.FieldByIndex(extraIdx), untypedExtraFields)
+			}
 		}
 		return nil
 	}
