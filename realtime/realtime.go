@@ -64,10 +64,11 @@ type AudioTranscription struct {
 	// This model does not support voice activity detection (VAD). To update a
 	// transcription session over WebSocket, send `session.update` with `session.type`
 	// set to `transcription`. Set `session.audio.input.transcription` to the model and
-	// language configuration and `session.audio.input.turn_detection` to `null`.
-	// Omitting `turn_detection` leaves the previous setting in place. Use
-	// `gpt-transcribe` for committed audio over WebSocket. The legacy Whisper 1 and
-	// GPT-4o transcription models are scheduled to shut down on February 26, 2027.
+	// language configuration and `session.audio.input.turn_detection` to `null`. If
+	// you omit `turn_detection`, models that support VAD keep the current setting.
+	// Switching to `gpt-live-transcribe` disables VAD even when you omit the field.
+	// Use `gpt-transcribe` for committed audio over WebSocket. The legacy Whisper 1
+	// and GPT-4o transcription models are scheduled to shut down on February 26, 2027.
 	Model AudioTranscriptionModel `json:"model"`
 	// Provide context about the recording, such as its topic or setting, for
 	// `gpt-live-transcribe` or `gpt-transcribe`. Use `keywords` for specific terms.
@@ -121,10 +122,11 @@ const (
 // This model does not support voice activity detection (VAD). To update a
 // transcription session over WebSocket, send `session.update` with `session.type`
 // set to `transcription`. Set `session.audio.input.transcription` to the model and
-// language configuration and `session.audio.input.turn_detection` to `null`.
-// Omitting `turn_detection` leaves the previous setting in place. Use
-// `gpt-transcribe` for committed audio over WebSocket. The legacy Whisper 1 and
-// GPT-4o transcription models are scheduled to shut down on February 26, 2027.
+// language configuration and `session.audio.input.turn_detection` to `null`. If
+// you omit `turn_detection`, models that support VAD keep the current setting.
+// Switching to `gpt-live-transcribe` disables VAD even when you omit the field.
+// Use `gpt-transcribe` for committed audio over WebSocket. The legacy Whisper 1
+// and GPT-4o transcription models are scheduled to shut down on February 26, 2027.
 type AudioTranscriptionModel string
 
 const (
@@ -182,10 +184,11 @@ type AudioTranscriptionParam struct {
 	// This model does not support voice activity detection (VAD). To update a
 	// transcription session over WebSocket, send `session.update` with `session.type`
 	// set to `transcription`. Set `session.audio.input.transcription` to the model and
-	// language configuration and `session.audio.input.turn_detection` to `null`.
-	// Omitting `turn_detection` leaves the previous setting in place. Use
-	// `gpt-transcribe` for committed audio over WebSocket. The legacy Whisper 1 and
-	// GPT-4o transcription models are scheduled to shut down on February 26, 2027.
+	// language configuration and `session.audio.input.turn_detection` to `null`. If
+	// you omit `turn_detection`, models that support VAD keep the current setting.
+	// Switching to `gpt-live-transcribe` disables VAD even when you omit the field.
+	// Use `gpt-transcribe` for committed audio over WebSocket. The legacy Whisper 1
+	// and GPT-4o transcription models are scheduled to shut down on February 26, 2027.
 	Model AudioTranscriptionModel `json:"model,omitzero"`
 	paramObj
 }
@@ -10277,10 +10280,12 @@ func (r *SessionCreatedEventSessionUnion) UnmarshalJSON(data []byte) error {
 // can be updated only if there have been no other audio outputs yet.
 //
 // When the server receives a `session.update`, it will respond with a
-// `session.updated` event showing the full, effective configuration. Only the
-// fields that are present in the `session.update` are updated. To clear a field
-// like `instructions`, pass an empty string. To clear a field like `tools`, pass
-// an empty array. To clear a field like `turn_detection`, pass `null`.
+// `session.updated` event showing the full, effective configuration. Omitted
+// fields generally keep their current values. Switching a transcription session to
+// `gpt-live-transcribe` disables voice activity detection even if you omit
+// `audio.input.turn_detection`. To clear a field like `instructions`, pass an
+// empty string. To clear a field like `tools`, pass an empty array. To clear a
+// field like `turn_detection`, pass `null`.
 //
 // To turn off input audio noise reduction, send this Realtime event:
 //
