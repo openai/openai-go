@@ -1268,7 +1268,15 @@ client := openai.NewClient(
 
 The SDK generates a local `CallID` and never sends it to the API. `RequestID`
 comes from the current response's `x-request-id` header when available.
-Treat it as server-supplied data when exporting telemetry.
+For metrics, copy only the fields you need. Omit both IDs. A server can
+include private data in `RequestID`.
+
+The SDK passes events by value. Copies of a retry event share its
+`ServerDelay` pointer. To keep the hint, check for `nil` and copy the
+value of `*e.ServerDelay`. All delays use `time.Duration`. To report
+seconds, use `e.PlannedDelay.Seconds()` in the retry callback and
+`e.TotalWait.Seconds()` in the completion callback.
+
 `ServerDelay` is nil for local backoff. An explicit zero delay still produces a
 notification. A server delay above the configured limit stops retries with
 `retry_delay_exceeded` and produces no wait notification.
