@@ -117,6 +117,7 @@ func TestOrganizationSettingsPreservePublishedServiceFields(t *testing.T) {
 		"ExternalKeys",
 		"Health",
 		"TextWatermarking",
+		"APIKeyExpiryPolicy",
 		"Webhooks",
 	}
 	if service.NumField() != len(fields) {

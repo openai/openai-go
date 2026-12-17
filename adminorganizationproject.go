@@ -42,6 +42,7 @@ type AdminOrganizationProjectService struct {
 	Certificates          AdminOrganizationProjectCertificateService
 	Health                AdminOrganizationProjectHealthService
 	TextWatermarking      AdminOrganizationProjectTextWatermarkingService
+	APIKeyExpiryPolicy    AdminOrganizationProjectAPIKeyExpiryPolicyService
 }
 
 // NewAdminOrganizationProjectService generates a new service that applies the
@@ -65,6 +66,7 @@ func NewAdminOrganizationProjectService(opts ...option.RequestOption) (r AdminOr
 	r.Certificates = NewAdminOrganizationProjectCertificateService(opts...)
 	r.Health = NewAdminOrganizationProjectHealthService(opts...)
 	r.TextWatermarking = NewAdminOrganizationProjectTextWatermarkingService(opts...)
+	r.APIKeyExpiryPolicy = NewAdminOrganizationProjectAPIKeyExpiryPolicyService(opts...)
 	return
 }
 

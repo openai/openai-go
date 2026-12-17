@@ -346,6 +346,7 @@ type OpenAIHosted string                                      // Always "openai_
 type Organization string                                      // Always "organization"
 type OrganizationAdminAPIKey string                           // Always "organization.admin_api_key"
 type OrganizationAdminAPIKeyDeleted string                    // Always "organization.admin_api_key.deleted"
+type OrganizationAPIKeyExpiryPolicy string                    // Always "organization.api_key_expiry_policy"
 type OrganizationAPIKeySettings string                        // Always "organization.api_key_settings"
 type OrganizationCertificate string                           // Always "organization.certificate"
 type OrganizationCertificateActivation string                 // Always "organization.certificate.activation"
@@ -404,6 +405,7 @@ type Predicate string                                         // Always "predica
 type Program string                                           // Always "program"
 type ProgramOutput string                                     // Always "program_output"
 type ProgrammaticToolCalling string                           // Always "programmatic_tool_calling"
+type ProjectAPIKeyExpiryPolicy string                         // Always "project.api_key_expiry_policy"
 type ProjectDataRetention string                              // Always "project.data_retention"
 type ProjectGroup string                                      // Always "project.group"
 type ProjectGroupDeleted string                               // Always "project.group.deleted"
@@ -1133,6 +1135,9 @@ func (c OrganizationAdminAPIKey) Default() OrganizationAdminAPIKey {
 func (c OrganizationAdminAPIKeyDeleted) Default() OrganizationAdminAPIKeyDeleted {
 	return "organization.admin_api_key.deleted"
 }
+func (c OrganizationAPIKeyExpiryPolicy) Default() OrganizationAPIKeyExpiryPolicy {
+	return "organization.api_key_expiry_policy"
+}
 func (c OrganizationAPIKeySettings) Default() OrganizationAPIKeySettings {
 	return "organization.api_key_settings"
 }
@@ -1274,6 +1279,9 @@ func (c Program) Default() Program                 { return "program" }
 func (c ProgramOutput) Default() ProgramOutput     { return "program_output" }
 func (c ProgrammaticToolCalling) Default() ProgrammaticToolCalling {
 	return "programmatic_tool_calling"
+}
+func (c ProjectAPIKeyExpiryPolicy) Default() ProjectAPIKeyExpiryPolicy {
+	return "project.api_key_expiry_policy"
 }
 func (c ProjectDataRetention) Default() ProjectDataRetention { return "project.data_retention" }
 func (c ProjectGroup) Default() ProjectGroup                 { return "project.group" }
@@ -2024,6 +2032,7 @@ func (c OpenAIHosted) MarshalJSON() ([]byte, error)                        { ret
 func (c Organization) MarshalJSON() ([]byte, error)                        { return marshalString(c) }
 func (c OrganizationAdminAPIKey) MarshalJSON() ([]byte, error)             { return marshalString(c) }
 func (c OrganizationAdminAPIKeyDeleted) MarshalJSON() ([]byte, error)      { return marshalString(c) }
+func (c OrganizationAPIKeyExpiryPolicy) MarshalJSON() ([]byte, error)      { return marshalString(c) }
 func (c OrganizationAPIKeySettings) MarshalJSON() ([]byte, error)          { return marshalString(c) }
 func (c OrganizationCertificate) MarshalJSON() ([]byte, error)             { return marshalString(c) }
 func (c OrganizationCertificateActivation) MarshalJSON() ([]byte, error)   { return marshalString(c) }
@@ -2100,6 +2109,7 @@ func (c Predicate) MarshalJSON() ([]byte, error)                             { r
 func (c Program) MarshalJSON() ([]byte, error)                               { return marshalString(c) }
 func (c ProgramOutput) MarshalJSON() ([]byte, error)                         { return marshalString(c) }
 func (c ProgrammaticToolCalling) MarshalJSON() ([]byte, error)               { return marshalString(c) }
+func (c ProjectAPIKeyExpiryPolicy) MarshalJSON() ([]byte, error)             { return marshalString(c) }
 func (c ProjectDataRetention) MarshalJSON() ([]byte, error)                  { return marshalString(c) }
 func (c ProjectGroup) MarshalJSON() ([]byte, error)                          { return marshalString(c) }
 func (c ProjectGroupDeleted) MarshalJSON() ([]byte, error)                   { return marshalString(c) }
