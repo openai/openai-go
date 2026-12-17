@@ -339,7 +339,8 @@ func (d *decoderBuilder) newMapDecoder(t reflect.Type) decoderFunc {
 			return fmt.Errorf("apijson: could not deserialize to an object")
 		}
 
-		mapValue := reflect.MakeMapWithSize(t, len(node.Map()))
+		// Counting with node.Map would materialize a second map before ForEach.
+		mapValue := reflect.MakeMap(t)
 
 		node.ForEach(func(key, value gjson.Result) bool {
 			// It's fine for us to just use `ValueOf` here because the key types will

@@ -56,6 +56,10 @@ release window and upgrade guidance.
 
 The full API of this library can be found in [api.md](api.md).
 
+Reuse a client for requests that share credentials and transport settings so the
+HTTP transport can reuse connections. Pass per-request options to the service
+method instead of changing a shared client's options.
+
 The primary API for interacting with OpenAI models is the [Responses API](https://platform.openai.com/docs/api-reference/responses). You can generate text from the model with the code below.
 
 ```go
@@ -188,7 +192,9 @@ defer func() { _ = stream.Close() }()
 
 for stream.Next() {
 	event := stream.Current()
-	print(event.Delta)
+	if event.Type == "response.output_text.delta" {
+		print(event.Delta)
+	}
 }
 
 if stream.Err() != nil {
@@ -817,6 +823,16 @@ func main() {
 In responses, unions are represented by a flattened struct containing all possible fields from each of the
 object variants.
 To convert it to a variant use the `.AsFooVariant()` method or the `.AsAny()` method if present.
+
+If you only need a field that the SDK already decoded, read it directly after
+checking the variant. For example, when `event.Type == "response.output_text.delta"`,
+read `event.Delta`. Calling `AsResponseOutputTextDelta()` would decode the
+event's raw JSON again.
+
+For an embedding value `v := result.Data[i].Embedding`, check
+`v.JSON.OfFloatArray.Valid()` before reading `v.OfFloatArray`. This slice
+shares storage with the response. Use `slices.Clone(v.OfFloatArray)` if you
+need to edit it independently, or `v.AsFloatArray()` to convert the raw JSON.
 
 If a response value union contains primitive values, primitive fields will be alongside
 the properties but prefixed with `Of` and feature the tag `json:"...,inline"`.
