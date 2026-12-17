@@ -44,6 +44,7 @@ type AdminOrganizationService struct {
 	ExternalKeys              AdminOrganizationExternalKeyService
 	Health                    AdminOrganizationHealthService
 	TextWatermarking          AdminOrganizationTextWatermarkingService
+	APIKeyExpiryPolicy        AdminOrganizationAPIKeyExpiryPolicyService
 	Webhooks                  AdminOrganizationWebhookService
 }
 
@@ -70,6 +71,7 @@ func NewAdminOrganizationService(opts ...option.RequestOption) (r AdminOrganizat
 	r.ExternalKeys = NewAdminOrganizationExternalKeyService(opts...)
 	r.Health = NewAdminOrganizationHealthService(opts...)
 	r.TextWatermarking = NewAdminOrganizationTextWatermarkingService(opts...)
+	r.APIKeyExpiryPolicy = NewAdminOrganizationAPIKeyExpiryPolicyService(opts...)
 	r.Webhooks = NewAdminOrganizationWebhookService(opts...)
 	return
 }

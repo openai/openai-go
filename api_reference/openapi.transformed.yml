@@ -27046,6 +27046,71 @@ paths:
       x-oaiMeta:
         group: live
         returns: The stored session recording as binary stereo WAV audio.
+  /organization/api_key_expiry_policy:
+    get:
+      summary: Retrieve organization API key expiry policy
+      description: Retrieve the organization's API key expiry policy. A null maximum means the organization does not require expiration. Individual projects can set a stricter limit.
+      operationId: GetOrganizationApiKeyExpiryPolicy
+      parameters: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizationApiKeyExpiryPolicyResource'
+      x-oaiMeta:
+        group: administration
+        examples:
+          request:
+            curl: |
+              curl https://api.openai.com/v1/organization/api_key_expiry_policy \
+                -H "Authorization: Bearer $OPENAI_ADMIN_KEY"
+          response: |
+            {
+              "object": "organization.api_key_expiry_policy",
+              "max_expiry_seconds": 604800
+            }
+      security:
+      - AdminApiKeyAuth: []
+  /organization/projects/{project_id}/api_key_expiry_policy:
+    get:
+      summary: Retrieve project API key expiry policy
+      description: Retrieve the project's saved API key expiry limit and the effective limit. The shorter limit applies. If only one limit is set, it applies. When the limits are equal, `effective_max_expiry_seconds.source` is `project`. If `effective_max_expiry_seconds` is null, expiration is optional.
+      operationId: GetProjectApiKeyExpiryPolicy
+      parameters:
+      - name: project_id
+        in: path
+        description: The ID of the project
+        required: true
+        schema:
+          description: The ID of the project
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectApiKeyExpiryPolicyResource'
+      x-oaiMeta:
+        group: administration
+        examples:
+          request:
+            curl: |
+              curl https://api.openai.com/v1/organization/projects/proj_abc/api_key_expiry_policy \
+                -H "Authorization: Bearer $OPENAI_ADMIN_KEY"
+          response: |
+            {
+              "object": "project.api_key_expiry_policy",
+              "max_expiry_seconds": 864000,
+              "effective_max_expiry_seconds": {
+                "value": 604800,
+                "source": "organization"
+              }
+            }
+      security:
+      - AdminApiKeyAuth: []
   /organization/text_watermarking:
     get:
       summary: Get organization text watermarking settings
@@ -83477,6 +83542,66 @@ components:
       type: object
       required:
       - status
+    ApiKeyExpiryPolicySource:
+      type: string
+      enum:
+      - organization
+      - project
+    EffectiveApiKeyExpiryLimit:
+      properties:
+        value:
+          type: integer
+          minimum: 1
+          description: A key must expire within this many seconds of creation or its latest expiration update. Changing the limit leaves existing expiration dates unchanged.
+        source:
+          $ref: '#/components/schemas/ApiKeyExpiryPolicySource'
+          description: The scope that sets the effective limit. If the limits are equal, the source is `project`.
+      type: object
+      required:
+      - value
+      - source
+    OrganizationApiKeyExpiryPolicyResource:
+      properties:
+        object:
+          type: string
+          enum:
+          - organization.api_key_expiry_policy
+          default: organization.api_key_expiry_policy
+          x-stainless-const: true
+        max_expiry_seconds:
+          anyOf:
+          - type: integer
+            minimum: 1
+            description: When you create a key or update its expiration, the key must expire within this many seconds. If null, this policy does not require expiration. Changing the limit does not change existing expiration dates.
+          - type: 'null'
+      type: object
+      required:
+      - object
+      - max_expiry_seconds
+    ProjectApiKeyExpiryPolicyResource:
+      properties:
+        object:
+          type: string
+          enum:
+          - project.api_key_expiry_policy
+          default: project.api_key_expiry_policy
+          x-stainless-const: true
+        max_expiry_seconds:
+          anyOf:
+          - type: integer
+            minimum: 1
+            description: The project's saved limit in seconds, even if the organization sets a shorter limit. This value is null if the project has no limit or expiry policies are disabled.
+          - type: 'null'
+        effective_max_expiry_seconds:
+          anyOf:
+          - $ref: '#/components/schemas/EffectiveApiKeyExpiryLimit'
+            description: The shortest configured limit and its source. Null when expiration is optional.
+          - type: 'null'
+      type: object
+      required:
+      - object
+      - max_expiry_seconds
+      - effective_max_expiry_seconds
     OrganizationTextWatermarkingResource:
       properties:
         object:
