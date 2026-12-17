@@ -19,6 +19,11 @@ func TestResponseOutputTextAggregation(t *testing.T) {
 		{"empty output", []responses.ResponseOutputItemUnion{}, ""},
 		{"nil and empty content", []responses.ResponseOutputItemUnion{{}, {Content: []responses.ResponseOutputMessageContentUnion{}}}, ""},
 		{
+			"single refusal with text",
+			[]responses.ResponseOutputItemUnion{{Content: []responses.ResponseOutputMessageContentUnion{{Type: "refusal", Text: "ignored"}}}},
+			"",
+		},
+		{
 			"only output text in item and content order",
 			[]responses.ResponseOutputItemUnion{
 				{Type: "message", Content: []responses.ResponseOutputMessageContentUnion{

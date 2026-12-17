@@ -155,36 +155,39 @@ func marshalExtraFields[R any](underlying any, extras map[string]R) ([]byte, err
 //
 // Stability for the API of MarshalUnion is not guaranteed.
 func MarshalUnion[T ParamStruct](metadata T, variants ...any) ([]byte, error) {
+	if data, err, present := marshalPresentVariant(reflect.TypeFor[T](), variants); present {
+		return data, err
+	}
+	if metadata.null() {
+		return []byte("null"), nil
+	}
+	if ovr, ok := metadata.Overrides(); ok {
+		return shimjson.Marshal(ovr)
+	}
+	return []byte("null"), nil
+}
+
+// Share variant selection and encoding across union types. Keeping metadata in
+// the typed caller avoids boxing the entire union on every marshal.
+func marshalPresentVariant(typ reflect.Type, variants []any) ([]byte, error, bool) {
 	nPresent := 0
-	presentIdx := -1
+	var presentIdx int
 	for i, variant := range variants {
 		if !IsOmitted(variant) {
 			nPresent++
 			presentIdx = i
 		}
 	}
-	if nPresent == 0 || presentIdx == -1 {
-		if metadata.null() {
-			return []byte("null"), nil
-		}
-		if ovr, ok := metadata.Overrides(); ok {
-			return shimjson.Marshal(ovr)
-		}
-		return []byte(`null`), nil
-	} else if nPresent > 1 {
+	switch nPresent {
+	case 0:
+		return nil, nil, false
+	case 1:
+		data, err := shimjson.Marshal(variants[presentIdx], shimjson.WithSkipCompaction(true))
+		return data, err, true
+	default:
 		return nil, &json.MarshalerError{
-			Type: typeFor[T](),
+			Type: typ,
 			Err:  fmt.Errorf("expected union to have only one present variant, got %d", nPresent),
-		}
+		}, true
 	}
-	return shimjson.Marshal(variants[presentIdx], shimjson.WithSkipCompaction(true))
-}
-
-// typeFor is shimmed from Go 1.23 "reflect" package
-func typeFor[T any]() reflect.Type {
-	var v T
-	if t := reflect.TypeOf(v); t != nil {
-		return t // optimize for T being a non-interface kind
-	}
-	return reflect.TypeOf((*T)(nil)).Elem() // only for an interface kind
 }

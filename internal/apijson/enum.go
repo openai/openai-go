@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"reflect"
 	"slices"
+	"strings"
 
 	"github.com/tidwall/gjson"
 )
@@ -25,13 +26,11 @@ type validationEntry struct {
 var validationRegistry = map[reflect.Type][]validationEntry{}
 
 func RegisterFieldValidator[T any, V string | bool | int | float64](fieldName string, values ...V) {
-	var t T
-	parentType := reflect.TypeOf(t)
+	registerFieldValidator(reflect.TypeFor[T](), fieldName, values)
+}
 
-	if _, ok := validationRegistry[parentType]; !ok {
-		validationRegistry[parentType] = []validationEntry{}
-	}
-
+// Share the reflection and registry work across all generated parameter types.
+func registerFieldValidator(parentType reflect.Type, fieldName string, values any) {
 	// The following checks run at initialization time,
 	// it is impossible for them to panic if any tests pass.
 	if parentType.Kind() != reflect.Struct {
@@ -41,9 +40,12 @@ func RegisterFieldValidator[T any, V string | bool | int | float64](fieldName st
 	var field reflect.StructField
 	found := false
 	for i := 0; i < parentType.NumField(); i++ {
-		ptag, ok := parseJSONStructTag(parentType.Field(i))
-		if ok && ptag.name == fieldName {
-			field = parentType.Field(i)
+		// Only the name is needed here. The decoder parses the options later.
+		candidate := parentType.Field(i)
+		raw, ok := candidate.Tag.Lookup(jsonStructTag)
+		name, _, _ := strings.Cut(raw, ",")
+		if ok && name == fieldName {
+			field = candidate
 			found = true
 			break
 		}
@@ -56,7 +58,7 @@ func RegisterFieldValidator[T any, V string | bool | int | float64](fieldName st
 	newEntry := validationEntry{field: field}
 	newEntry.legalValues.bools = -1 // default to either
 
-	switch values := any(values).(type) {
+	switch values := values.(type) {
 	case []string:
 		newEntry.legalValues.strings = values
 	case []int:
@@ -78,8 +80,6 @@ func RegisterFieldValidator[T any, V string | bool | int | float64](fieldName st
 		}
 	}
 
-	// Store the information necessary to create a validator, so that we can use it
-	// lazily create the validator function when did.
 	validationRegistry[parentType] = append(validationRegistry[parentType], newEntry)
 }
 
