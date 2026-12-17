@@ -878,39 +878,40 @@ See the [full list of request options](https://pkg.go.dev/github.com/openai/open
 
 ### Pagination
 
-This library provides some conveniences for working with paginated list endpoints.
-
-You can use `.ListAutoPaging()` methods to iterate through items across all pages:
+Use `.ListAutoPaging()` to iterate over all files in your project. The SDK
+fetches more pages as needed. `Limit` sets the page size. Both examples
+assume the enclosing function returns an error.
 
 ```go
-iter := client.FineTuning.Jobs.ListAutoPaging(context.TODO(), openai.FineTuningJobListParams{
+iter := client.Files.ListAutoPaging(context.TODO(), openai.FileListParams{
 	Limit: openai.Int(20),
 })
-// Automatically fetches more pages as needed.
 for iter.Next() {
-	fineTuningJob := iter.Current()
-	fmt.Printf("%+v\n", fineTuningJob)
+	fmt.Println(iter.Current().ID)
 }
 if err := iter.Err(); err != nil {
-	panic(err.Error())
+	return err
 }
 ```
 
-Or you can use simple `.List()` methods to fetch a single page and receive a standard response object
-with additional helper methods like `.GetNextPage()`, e.g.:
+To fetch one page at a time, call `.List()` and then `.GetNextPage()`.
+After the last page, `.GetNextPage()` returns `nil, nil`.
 
 ```go
-page, err := client.FineTuning.Jobs.List(context.TODO(), openai.FineTuningJobListParams{
+page, err := client.Files.List(context.TODO(), openai.FileListParams{
 	Limit: openai.Int(20),
 })
+if err != nil {
+	return err
+}
 for page != nil {
-	for _, job := range page.Data {
-		fmt.Printf("%+v\n", job)
+	for _, file := range page.Data {
+		fmt.Println(file.ID)
 	}
 	page, err = page.GetNextPage()
-}
-if err != nil {
-	panic(err.Error())
+	if err != nil {
+		return err
+	}
 }
 ```
 
