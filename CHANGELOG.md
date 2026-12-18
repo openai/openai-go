@@ -1,5 +1,23 @@
 # Changelog
 
+## [4.13.0](https://github.com/openai/openai-go/compare/v4.12.0...v4.13.0) (2026-12-18)
+
+
+### Features
+
+* **api:** read organization and project API key expiry policies ([#1432](https://github.com/openai/openai-go/issues/1432)) ([346a04f](https://github.com/openai/openai-go/commit/346a04f4108f07b3539079c60bff7a8654f4f769))
+* **api:** support audio in Responses tool results ([#1431](https://github.com/openai/openai-go/issues/1431)) ([3038e63](https://github.com/openai/openai-go/commit/3038e630a33ce0d62f00ac1789da7461fc033cee))
+
+
+### Performance Improvements
+
+* reduce SDK startup work, binary size and response allocations ([#1430](https://github.com/openai/openai-go/issues/1430)) ([a205e14](https://github.com/openai/openai-go/commit/a205e145c0f0f62394d36c764fd1e240e0c1f3ab))
+
+
+### Documentation
+
+* demonstrate pagination with the Files API ([#1428](https://github.com/openai/openai-go/issues/1428)) ([e13a53e](https://github.com/openai/openai-go/commit/e13a53e0fddbfcd82b7bf496f438db3c19d8f40c))
+
 ## [4.12.0](https://github.com/openai/openai-go/compare/v4.11.0...v4.12.0) (2026-12-16)
 
 
