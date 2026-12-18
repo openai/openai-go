@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.14.0](https://github.com/openai/openai-go/compare/v4.13.0...v4.14.0) (2026-12-18)
+
+
+### Features
+
+* **api:** add Live speech eagerness, audio delegation and WebRTC video ([#1434](https://github.com/openai/openai-go/issues/1434)) ([db11b11](https://github.com/openai/openai-go/commit/db11b1114297bc386d976e5caa3afbe017b1bc09))
+
 ## [4.13.0](https://github.com/openai/openai-go/compare/v4.12.0...v4.13.0) (2026-12-18)
 
 
