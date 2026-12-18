@@ -32,6 +32,9 @@ func TestBetaAgentNewWithOptionalParams(t *testing.T) {
 		Compaction: openai.BetaAgentNewParamsCompaction{
 			Async: openai.Bool(true),
 		},
+		DefaultEnvironment: openai.BetaAgentNewParamsDefaultEnvironmentUnion{
+			OfNone: &openai.BetaAgentNewParamsDefaultEnvironmentNone{},
+		},
 		Experimental: openai.BetaAgentNewParamsExperimental{
 			TimeAwareness: openai.Bool(true),
 		},
@@ -120,6 +123,9 @@ func TestBetaAgentUpdateWithOptionalParams(t *testing.T) {
 		openai.BetaAgentUpdateParams{
 			Compaction: openai.BetaAgentUpdateParamsCompaction{
 				Async: openai.Bool(true),
+			},
+			DefaultEnvironment: openai.BetaAgentUpdateParamsDefaultEnvironmentUnion{
+				OfNone: &openai.BetaAgentUpdateParamsDefaultEnvironmentNone{},
 			},
 			Experimental: openai.BetaAgentUpdateParamsExperimental{
 				TimeAwareness: openai.Bool(true),

@@ -21,6 +21,7 @@
 
 # Shared Response Types
 
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/shared">shared</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/shared#AgentDefaultEnvironmentUnion">AgentDefaultEnvironmentUnion</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/shared">shared</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/shared#ChatModel">ChatModel</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/shared">shared</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/shared#ComparisonFilter">ComparisonFilter</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/shared">shared</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/shared#CompoundFilter">CompoundFilter</a>

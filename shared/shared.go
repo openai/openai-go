@@ -17,6 +17,252 @@ type paramUnion = param.APIUnion
 // aliased to make [param.APIObject] private when embedding
 type paramObj = param.APIObject
 
+// AgentDefaultEnvironmentUnion contains all possible properties and values from
+// [AgentDefaultEnvironmentNone], [AgentDefaultEnvironmentOpenAIHosted].
+//
+// Use the [AgentDefaultEnvironmentUnion.AsAny] method to switch on the variant.
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type AgentDefaultEnvironmentUnion struct {
+	// Any of "none", "openai_hosted".
+	Type string `json:"type"`
+	// This field is from variant [AgentDefaultEnvironmentOpenAIHosted].
+	ContainerSize string `json:"container_size"`
+	// This field is from variant [AgentDefaultEnvironmentOpenAIHosted].
+	Desktop AgentDefaultEnvironmentOpenAIHostedDesktop `json:"desktop"`
+	// This field is from variant [AgentDefaultEnvironmentOpenAIHosted].
+	Network AgentDefaultEnvironmentOpenAIHostedNetwork `json:"network"`
+	// This field is from variant [AgentDefaultEnvironmentOpenAIHosted].
+	Packages AgentDefaultEnvironmentOpenAIHostedPackages `json:"packages"`
+	// This field is from variant [AgentDefaultEnvironmentOpenAIHosted].
+	SetupCommands []AgentDefaultEnvironmentOpenAIHostedSetupCommand `json:"setup_commands"`
+	// This field is from variant [AgentDefaultEnvironmentOpenAIHosted].
+	Skills []AgentDefaultEnvironmentOpenAIHostedSkill `json:"skills"`
+	JSON   struct {
+		Type          respjson.Field
+		ContainerSize respjson.Field
+		Desktop       respjson.Field
+		Network       respjson.Field
+		Packages      respjson.Field
+		SetupCommands respjson.Field
+		Skills        respjson.Field
+		raw           string
+	} `json:"-"`
+}
+
+// anyAgentDefaultEnvironment is implemented by each variant of
+// [AgentDefaultEnvironmentUnion] to add type safety for the return type of
+// [AgentDefaultEnvironmentUnion.AsAny]
+type anyAgentDefaultEnvironment interface {
+	implAgentDefaultEnvironmentUnion()
+}
+
+// Use the following switch statement to find the correct variant
+//
+//	switch variant := AgentDefaultEnvironmentUnion.AsAny().(type) {
+//	case shared.AgentDefaultEnvironmentNone:
+//	case shared.AgentDefaultEnvironmentOpenAIHosted:
+//	default:
+//	  fmt.Errorf("no variant present")
+//	}
+func (u AgentDefaultEnvironmentUnion) AsAny() anyAgentDefaultEnvironment {
+	switch u.Type {
+	case "none":
+		return u.AsNone()
+	case "openai_hosted":
+		return u.AsOpenAIHosted()
+	}
+	return nil
+}
+
+func (u AgentDefaultEnvironmentUnion) AsNone() (v AgentDefaultEnvironmentNone) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u AgentDefaultEnvironmentUnion) AsOpenAIHosted() (v AgentDefaultEnvironmentOpenAIHosted) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u AgentDefaultEnvironmentUnion) RawJSON() string { return u.JSON.raw }
+
+func (r *AgentDefaultEnvironmentUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Sessions run without a sandbox.
+type AgentDefaultEnvironmentNone struct {
+	// The type of the object. Always `none`.
+	Type constant.None `json:"type" default:"none"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentDefaultEnvironmentNone) RawJSON() string { return r.JSON.raw }
+func (r *AgentDefaultEnvironmentNone) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (AgentDefaultEnvironmentNone) implAgentDefaultEnvironmentUnion() {}
+
+// Sessions start in a fresh OpenAI-hosted sandbox.
+type AgentDefaultEnvironmentOpenAIHosted struct {
+	// The CPU and memory tier, or null to use the project default.
+	//
+	// Any of "small", "medium", "large".
+	ContainerSize string `json:"container_size" api:"required"`
+	// Desktop provisioning, when configured.
+	Desktop AgentDefaultEnvironmentOpenAIHostedDesktop `json:"desktop" api:"required"`
+	// Network access after setup, or null to use the session default.
+	Network AgentDefaultEnvironmentOpenAIHostedNetwork `json:"network" api:"required"`
+	// Packages installed before setup commands run.
+	Packages AgentDefaultEnvironmentOpenAIHostedPackages `json:"packages" api:"required"`
+	// All setup commands for an agent published by OpenAI, or null for a project
+	// agent.
+	SetupCommands []AgentDefaultEnvironmentOpenAIHostedSetupCommand `json:"setup_commands" api:"required"`
+	// The type of the object. Always `openai_hosted`.
+	Type constant.OpenAIHosted `json:"type" default:"openai_hosted"`
+	// Skill references in order, or null if any skill uses a private inline archive.
+	Skills []AgentDefaultEnvironmentOpenAIHostedSkill `json:"skills"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ContainerSize respjson.Field
+		Desktop       respjson.Field
+		Network       respjson.Field
+		Packages      respjson.Field
+		SetupCommands respjson.Field
+		Type          respjson.Field
+		Skills        respjson.Field
+		ExtraFields   map[string]respjson.Field
+		raw           string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentDefaultEnvironmentOpenAIHosted) RawJSON() string { return r.JSON.raw }
+func (r *AgentDefaultEnvironmentOpenAIHosted) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (AgentDefaultEnvironmentOpenAIHosted) implAgentDefaultEnvironmentUnion() {}
+
+// Desktop provisioning, when configured.
+type AgentDefaultEnvironmentOpenAIHostedDesktop struct {
+	// Whether the environment provisions a desktop and browser proxy.
+	Enabled bool `json:"enabled" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Enabled     respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentDefaultEnvironmentOpenAIHostedDesktop) RawJSON() string { return r.JSON.raw }
+func (r *AgentDefaultEnvironmentOpenAIHostedDesktop) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Network access after setup, or null to use the session default.
+type AgentDefaultEnvironmentOpenAIHostedNetwork struct {
+	// The environment's network access mode.
+	//
+	// Any of "enabled", "disabled", "restricted".
+	Access string `json:"access" api:"required"`
+	// Domains the environment may access when network access is restricted.
+	AllowedDomains []string `json:"allowed_domains" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Access         respjson.Field
+		AllowedDomains respjson.Field
+		ExtraFields    map[string]respjson.Field
+		raw            string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentDefaultEnvironmentOpenAIHostedNetwork) RawJSON() string { return r.JSON.raw }
+func (r *AgentDefaultEnvironmentOpenAIHostedNetwork) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Packages installed before setup commands run.
+type AgentDefaultEnvironmentOpenAIHostedPackages struct {
+	// npm packages installed globally in the environment.
+	Npm []string `json:"npm" api:"required"`
+	// Python packages installed in the environment.
+	Python []string `json:"python" api:"required"`
+	// System packages installed in the environment.
+	System []string `json:"system" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Npm         respjson.Field
+		Python      respjson.Field
+		System      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentDefaultEnvironmentOpenAIHostedPackages) RawJSON() string { return r.JSON.raw }
+func (r *AgentDefaultEnvironmentOpenAIHostedPackages) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A setup command published by OpenAI.
+type AgentDefaultEnvironmentOpenAIHostedSetupCommand struct {
+	// The shell command to execute.
+	Command string `json:"command" api:"required"`
+	// The working directory, or null to use the default of `/workspace`.
+	Cwd string `json:"cwd" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Command     respjson.Field
+		Cwd         respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentDefaultEnvironmentOpenAIHostedSetupCommand) RawJSON() string { return r.JSON.raw }
+func (r *AgentDefaultEnvironmentOpenAIHostedSetupCommand) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A project skill or a skill published by OpenAI.
+type AgentDefaultEnvironmentOpenAIHostedSkill struct {
+	// The referenced skill ID.
+	SkillID string `json:"skill_id" api:"required"`
+	// The type of the object. Always `skill_reference`.
+	Type constant.SkillReference `json:"type" default:"skill_reference"`
+	// A version number, `latest`, or null to use the default version.
+	Version string `json:"version" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		SkillID     respjson.Field
+		Type        respjson.Field
+		Version     respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentDefaultEnvironmentOpenAIHostedSkill) RawJSON() string { return r.JSON.raw }
+func (r *AgentDefaultEnvironmentOpenAIHostedSkill) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // AllModels also accepts any [string] or [ChatModel]
 type AllModels = string
 
