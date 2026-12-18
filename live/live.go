@@ -46,6 +46,12 @@ func NewLiveService(opts ...option.RequestOption) (r LiveService) {
 
 // Create a Live WebRTC session. Start with the
 // [Live prompting guide](https://developers.openai.com/api/docs/guides/live-prompting).
+//
+// For video input on supported models, add a video track alongside audio on the
+// same WebRTC peer connection before calling `createOffer()`. Keep H.264 enabled
+// and pass the offer in `transport.sdp`. To start video later, negotiate a
+// `sendonly` video transceiver in the initial offer and attach the track with
+// `replaceTrack()`.
 func (r *LiveService) New(ctx context.Context, body LiveNewParams, opts ...option.RequestOption) (res *LiveNewResponse, err error) {
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
@@ -883,6 +889,15 @@ func (u clientEventUnionParamSession) GetSafetyIdentifier() *string {
 		if vt.SafetyIdentifier.Valid() {
 			return &vt.SafetyIdentifier.Value
 		}
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u clientEventUnionParamSession) GetSpeechEagerness() *string {
+	switch vt := u.any.(type) {
+	case *SessionConfigParam:
+		return (*string)(&vt.SpeechEagerness)
 	}
 	return nil
 }
@@ -7100,6 +7115,13 @@ type MediaSessionConfigParam struct {
 	// assistant messages with one text part each; at most 128 messages and a
 	// configured rendered-token limit (8,192 by default).
 	Input []InitialItemUnionParam `json:"input,omitzero"`
+	// How readily the model starts speaking during a pause. Defaults to `medium`. With
+	// `low`, the model gives the caller more time to continue speaking. With `high`,
+	// the model may reply sooner or interrupt a caller who pauses to think. Immutable
+	// after startup.
+	//
+	// Any of "low", "medium", "high".
+	SpeechEagerness SpeechEagerness `json:"speech_eagerness,omitzero"`
 	// At most one Decisions trigger per transcript event type. Triggers run
 	// independently of delegation. On update, omit triggers to keep the current
 	// configuration, send a list to replace it, or send an empty list to disable
@@ -7128,6 +7150,7 @@ const (
 	// replacements.
 	MediaSessionConfigModelGPTLive1   MediaSessionConfigModel = "gpt-live-1"
 	MediaSessionConfigModelGPTLive1_1 MediaSessionConfigModel = "gpt-live-1.1"
+	MediaSessionConfigModelGPTLive1_2 MediaSessionConfigModel = "gpt-live-1.2"
 )
 
 // Startup audio configuration. WebRTC and SIP negotiate their audio format on the
@@ -9446,6 +9469,10 @@ type ResponsesDelegationConfigParam struct {
 	// Whether the delegated Responses model may request multiple tool calls in a
 	// single response.
 	ParallelToolCalls param.Opt[bool] `json:"parallel_tool_calls,omitzero"`
+	// Whether to include audio from the most recent user turn alongside the transcript
+	// in each delegated request. Requires a Responses model that supports audio input.
+	// Set only at session creation. Defaults to false.
+	IncludeInputAudio param.Opt[bool] `json:"include_input_audio,omitzero"`
 	// Reasoning settings passed to each delegated Responses request.
 	Reasoning ResponsesDelegationConfigReasoningParam `json:"reasoning,omitzero"`
 	// Service tier for delegated Responses requests.
@@ -13949,6 +13976,13 @@ type SessionConfigParam struct {
 	// assistant messages with one text part each; at most 128 messages and a
 	// configured rendered-token limit (8,192 by default).
 	Input []InitialItemUnionParam `json:"input,omitzero"`
+	// How readily the model starts speaking during a pause. Defaults to `medium`. With
+	// `low`, the model gives the caller more time to continue speaking. With `high`,
+	// the model may reply sooner or interrupt a caller who pauses to think. Immutable
+	// after startup.
+	//
+	// Any of "low", "medium", "high".
+	SpeechEagerness SpeechEagerness `json:"speech_eagerness,omitzero"`
 	// At most one Decisions trigger per transcript event type. Triggers run
 	// independently of delegation. On update, omit triggers to keep the current
 	// configuration, send a list to replace it, or send an empty list to disable
@@ -13975,6 +14009,7 @@ const (
 	// replacements.
 	SessionConfigModelGPTLive1   SessionConfigModel = "gpt-live-1"
 	SessionConfigModelGPTLive1_1 SessionConfigModel = "gpt-live-1.1"
+	SessionConfigModelGPTLive1_2 SessionConfigModel = "gpt-live-1.2"
 )
 
 // Startup audio configuration. Only primary WebSockets accept audio.format; WebRTC
@@ -14242,6 +14277,7 @@ const (
 	// replacements.
 	SessionResourceModelGPTLive1   SessionResourceModel = "gpt-live-1"
 	SessionResourceModelGPTLive1_1 SessionResourceModel = "gpt-live-1.1"
+	SessionResourceModelGPTLive1_2 SessionResourceModel = "gpt-live-1.2"
 )
 
 // Startup audio configuration. Only primary WebSockets accept audio.format; WebRTC
@@ -14815,6 +14851,14 @@ func (r *SessionUsageUpdatedEventContextWindow) UnmarshalJSON(data []byte) error
 	return apijson.UnmarshalRoot(data, r)
 }
 
+type SpeechEagerness string
+
+const (
+	SpeechEagernessLow    SpeechEagerness = "low"
+	SpeechEagernessMedium SpeechEagerness = "medium"
+	SpeechEagernessHigh   SpeechEagerness = "high"
+)
+
 // Provide silent reasoning or progress context to the Live model, optionally for
 // an existing client delegation. Rejected while an audio fixture is active.
 //
@@ -14928,7 +14972,9 @@ func (r *LiveNewResponseSession) UnmarshalJSON(data []byte) error {
 
 // WebRTC transport with the SDP answer.
 type LiveNewResponseTransport struct {
-	// Session Description Protocol message for the WebRTC connection.
+	// SDP offer in the request or SDP answer in the response. The offer must include
+	// audio. For video input, include a video media section with H.264 enabled in the
+	// initial offer.
 	Sdp string `json:"sdp" api:"required"`
 	// The transport used for the Live session. Always `webrtc`.
 	Type constant.Webrtc `json:"type" default:"webrtc"`
@@ -14967,7 +15013,9 @@ func (r *LiveNewParams) UnmarshalJSON(data []byte) error {
 //
 // The properties Sdp, Type are required.
 type LiveNewParamsTransport struct {
-	// Session Description Protocol message for the WebRTC connection.
+	// SDP offer in the request or SDP answer in the response. The offer must include
+	// audio. For video input, include a video media section with H.264 enabled in the
+	// initial offer.
 	Sdp string `json:"sdp" api:"required"`
 	// The transport used for the Live session. Always `webrtc`.
 	//

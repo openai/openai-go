@@ -34,6 +34,7 @@ Params Types:
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/live">live</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/live#ServerEventSelectorParam">ServerEventSelectorParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/live">live</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/live#SessionConfigParam">SessionConfigParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/live">live</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/live#SessionUpdateConfigParam">SessionUpdateConfigParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/live">live</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/live#SpeechEagerness">SpeechEagerness</a>
 
 Response Types:
 
@@ -65,6 +66,7 @@ Response Types:
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/live">live</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/live#ServerEventSelector">ServerEventSelector</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/live">live</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/live#SessionResource">SessionResource</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/live">live</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/live#SessionUsage">SessionUsage</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/live">live</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/live#SpeechEagerness">SpeechEagerness</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/live">live</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/live#LiveNewResponse">LiveNewResponse</a>
 
 Methods:
