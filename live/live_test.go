@@ -31,7 +31,7 @@ func TestLiveNewWithOptionalParams(t *testing.T) {
 	)
 	_, err := client.Live.New(context.TODO(), live.LiveNewParams{
 		Session: live.MediaSessionConfigParam{
-			Model: live.MediaSessionConfigModelGPTLive1_1,
+			Model: live.MediaSessionConfigModelGPTLive1_2,
 			Audio: live.MediaSessionConfigAudioParam{
 				Output: live.MediaSessionConfigAudioOutputParam{
 					Voice: live.MediaSessionConfigAudioOutputVoiceUnionParam{
@@ -68,6 +68,7 @@ func TestLiveNewWithOptionalParams(t *testing.T) {
 			}},
 			Instructions:     openai.String("instructions"),
 			SafetyIdentifier: openai.String("safety_identifier"),
+			SpeechEagerness:  live.SpeechEagernessLow,
 			Store:            openai.Bool(true),
 			Triggers: []live.DecisionTriggerParam{{
 				Decisions: live.DecisionTriggerDecisionsParam{

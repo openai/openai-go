@@ -170,7 +170,9 @@ func (r *SessionForkResponseSession) UnmarshalJSON(data []byte) error {
 
 // WebRTC transport with the SDP answer.
 type SessionForkResponseTransport struct {
-	// Session Description Protocol message for the WebRTC connection.
+	// SDP offer in the request or SDP answer in the response. The offer must include
+	// audio. For video input, include a video media section with H.264 enabled in the
+	// initial offer.
 	Sdp string `json:"sdp" api:"required"`
 	// The transport used for the Live session. Always `webrtc`.
 	Type constant.Webrtc `json:"type" default:"webrtc"`
@@ -237,6 +239,13 @@ type SessionAcceptParamsSession struct {
 	// assistant messages with one text part each; at most 128 messages and a
 	// configured rendered-token limit (8,192 by default).
 	Input []InitialItemUnionParam `json:"input,omitzero"`
+	// How readily the model starts speaking during a pause. Defaults to `medium`. With
+	// `low`, the model gives the caller more time to continue speaking. With `high`,
+	// the model may reply sooner or interrupt a caller who pauses to think. Immutable
+	// after startup.
+	//
+	// Any of "low", "medium", "high".
+	SpeechEagerness SpeechEagerness `json:"speech_eagerness,omitzero"`
 	// At most one Decisions trigger per transcript event type. Triggers run
 	// independently of delegation. On update, omit triggers to keep the current
 	// configuration, send a list to replace it, or send an empty list to disable
@@ -265,6 +274,7 @@ const (
 	// replacements.
 	SessionAcceptParamsSessionModelGPTLive1   SessionAcceptParamsSessionModel = "gpt-live-1"
 	SessionAcceptParamsSessionModelGPTLive1_1 SessionAcceptParamsSessionModel = "gpt-live-1.1"
+	SessionAcceptParamsSessionModelGPTLive1_2 SessionAcceptParamsSessionModel = "gpt-live-1.2"
 )
 
 // Startup audio output configuration. SIP negotiates the media format;
@@ -458,7 +468,9 @@ func (r *SessionForkParams) UnmarshalJSON(data []byte) error {
 //
 // The properties Sdp, Type are required.
 type SessionForkParamsTransport struct {
-	// Session Description Protocol message for the WebRTC connection.
+	// SDP offer in the request or SDP answer in the response. The offer must include
+	// audio. For video input, include a video media section with H.264 enabled in the
+	// initial offer.
 	Sdp string `json:"sdp" api:"required"`
 	// The transport used for the Live session. Always `webrtc`.
 	//
