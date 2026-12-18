@@ -135,7 +135,7 @@ func (r *BetaAgentService) Delete(ctx context.Context, agentID string, opts ...o
 	return res, err
 }
 
-// A reusable agent scoped to the caller's project.
+// A reusable agent saved in your project or published by OpenAI.
 type Agent struct {
 	// The ID of the reusable agent.
 	ID string `json:"id" api:"required"`
@@ -8744,11 +8744,12 @@ func init() {
 	)
 }
 
-// References a skill uploaded through the Skills API.
+// References a skill by ID.
 //
 // The properties SkillID, Type are required.
 type HostedSkillParamSkillReference struct {
-	// The ID of the skill created through `/v1/skills`.
+	// A project skill ID from `/v1/skills`. Beta agent environments also accept OpenAI
+	// skills by ID, such as `openai/diagnose-ci-jobs`.
 	SkillID string `json:"skill_id" api:"required"`
 	// The skill version, a positive integer or `latest`; omission selects the default.
 	Version param.Opt[string] `json:"version,omitzero"`
@@ -8792,7 +8793,7 @@ func (r *HostedSkillParamInline) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// A skill installed from the Skills API.
+// A skill installed by reference.
 type HostedSkillReference struct {
 	// The installed skill description.
 	Description string `json:"description" api:"required"`
@@ -11311,6 +11312,9 @@ type BetaAgentNewParams struct {
 	Name param.Opt[string] `json:"name,omitzero"`
 	// Context compaction settings.
 	Compaction BetaAgentNewParamsCompaction `json:"compaction,omitzero"`
+	// The default environment for new sessions. Omit it to choose an environment at
+	// session creation.
+	DefaultEnvironment BetaAgentNewParamsDefaultEnvironmentUnion `json:"default_environment,omitzero"`
 	// Up to 16 string key-value pairs, with keys up to 64 and values up to 512
 	// characters. Omission or null defaults to an empty map.
 	Metadata map[string]string `json:"metadata,omitzero"`
@@ -11357,6 +11361,265 @@ func (r *BetaAgentNewParamsCompaction) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type BetaAgentNewParamsDefaultEnvironmentUnion struct {
+	OfNone         *BetaAgentNewParamsDefaultEnvironmentNone         `json:",omitzero,inline"`
+	OfOpenAIHosted *BetaAgentNewParamsDefaultEnvironmentOpenAIHosted `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u BetaAgentNewParamsDefaultEnvironmentUnion) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfNone, u.OfOpenAIHosted)
+}
+func (u *BetaAgentNewParamsDefaultEnvironmentUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaAgentNewParamsDefaultEnvironmentUnion) GetCapabilityDirectories() []string {
+	if vt := u.OfOpenAIHosted; vt != nil {
+		return vt.CapabilityDirectories
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaAgentNewParamsDefaultEnvironmentUnion) GetContainerSize() *string {
+	if vt := u.OfOpenAIHosted; vt != nil {
+		return &vt.ContainerSize
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaAgentNewParamsDefaultEnvironmentUnion) GetDesktop() *BetaAgentNewParamsDefaultEnvironmentOpenAIHostedDesktop {
+	if vt := u.OfOpenAIHosted; vt != nil {
+		return &vt.Desktop
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaAgentNewParamsDefaultEnvironmentUnion) GetEnv() map[string]string {
+	if vt := u.OfOpenAIHosted; vt != nil {
+		return vt.Env
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaAgentNewParamsDefaultEnvironmentUnion) GetFiles() []HostedEnvironmentFileParamUnion {
+	if vt := u.OfOpenAIHosted; vt != nil {
+		return vt.Files
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaAgentNewParamsDefaultEnvironmentUnion) GetNetwork() *BetaAgentNewParamsDefaultEnvironmentOpenAIHostedNetwork {
+	if vt := u.OfOpenAIHosted; vt != nil {
+		return &vt.Network
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaAgentNewParamsDefaultEnvironmentUnion) GetPackages() *BetaAgentNewParamsDefaultEnvironmentOpenAIHostedPackages {
+	if vt := u.OfOpenAIHosted; vt != nil {
+		return &vt.Packages
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaAgentNewParamsDefaultEnvironmentUnion) GetPlugins() []HostedPluginParam {
+	if vt := u.OfOpenAIHosted; vt != nil {
+		return vt.Plugins
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaAgentNewParamsDefaultEnvironmentUnion) GetSetupCommands() []SetupCommandParam {
+	if vt := u.OfOpenAIHosted; vt != nil {
+		return vt.SetupCommands
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaAgentNewParamsDefaultEnvironmentUnion) GetSkills() []HostedSkillParamUnion {
+	if vt := u.OfOpenAIHosted; vt != nil {
+		return vt.Skills
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaAgentNewParamsDefaultEnvironmentUnion) GetType() *string {
+	if vt := u.OfNone; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfOpenAIHosted; vt != nil {
+		return (*string)(&vt.Type)
+	}
+	return nil
+}
+
+func init() {
+	apijson.RegisterUnion[BetaAgentNewParamsDefaultEnvironmentUnion](
+		"type",
+		apijson.Discriminator[BetaAgentNewParamsDefaultEnvironmentNone]("none"),
+		apijson.Discriminator[BetaAgentNewParamsDefaultEnvironmentOpenAIHosted]("openai_hosted"),
+	)
+}
+
+func NewBetaAgentNewParamsDefaultEnvironmentNone() BetaAgentNewParamsDefaultEnvironmentNone {
+	return BetaAgentNewParamsDefaultEnvironmentNone{
+		Type: "none",
+	}
+}
+
+// Run without a sandbox.
+//
+// This struct has a constant value, construct it with
+// [NewBetaAgentNewParamsDefaultEnvironmentNone].
+type BetaAgentNewParamsDefaultEnvironmentNone struct {
+	// The type of the object. Always `none`.
+	Type constant.None `json:"type" default:"none"`
+	paramObj
+}
+
+func (r BetaAgentNewParamsDefaultEnvironmentNone) MarshalJSON() (data []byte, err error) {
+	type shadow BetaAgentNewParamsDefaultEnvironmentNone
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *BetaAgentNewParamsDefaultEnvironmentNone) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Provision a new OpenAI-hosted sandbox for each session.
+//
+// The property Type is required.
+type BetaAgentNewParamsDefaultEnvironmentOpenAIHosted struct {
+	// Directories that contain capabilities exposed to the agent. Defaults to an empty
+	// list.
+	CapabilityDirectories []string `json:"capability_directories,omitzero"`
+	// The container size. Omit or pass null to inherit the saved size or use the
+	// project default.
+	//
+	// Any of "small", "medium", "large".
+	ContainerSize string `json:"container_size,omitzero"`
+	// Desktop provisioning. Omission or null inherits the template setting, or
+	// defaults to disabled.
+	Desktop BetaAgentNewParamsDefaultEnvironmentOpenAIHostedDesktop `json:"desktop,omitzero"`
+	// Environment variables made available to the agent.
+	Env map[string]string `json:"env,omitzero"`
+	// Files available before the agent starts. Defaults to an empty list.
+	Files []HostedEnvironmentFileParamUnion `json:"files,omitzero"`
+	// Network access policy for the environment. If omitted, the API version
+	// determines whether network access is enabled or disabled.
+	Network BetaAgentNewParamsDefaultEnvironmentOpenAIHostedNetwork `json:"network,omitzero"`
+	// Packages to install in the environment. Defaults to empty package lists.
+	Packages BetaAgentNewParamsDefaultEnvironmentOpenAIHostedPackages `json:"packages,omitzero"`
+	// Plugins provided as inline ZIP archives. Defaults to an empty list.
+	Plugins []HostedPluginParam `json:"plugins,omitzero"`
+	// Ordered, confidential setup commands. Command bodies are never returned.
+	SetupCommands []SetupCommandParam `json:"setup_commands,omitzero"`
+	// Skills referenced by ID or provided as inline ZIP archives. Defaults to an empty
+	// list.
+	Skills []HostedSkillParamUnion `json:"skills,omitzero"`
+	// The type of the object. Always `openai_hosted`.
+	//
+	// This field can be elided, and will marshal its zero value as "openai_hosted".
+	Type constant.OpenAIHosted `json:"type" default:"openai_hosted"`
+	paramObj
+}
+
+func (r BetaAgentNewParamsDefaultEnvironmentOpenAIHosted) MarshalJSON() (data []byte, err error) {
+	type shadow BetaAgentNewParamsDefaultEnvironmentOpenAIHosted
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *BetaAgentNewParamsDefaultEnvironmentOpenAIHosted) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaAgentNewParamsDefaultEnvironmentOpenAIHosted](
+		"container_size", "small", "medium", "large",
+	)
+}
+
+// Desktop provisioning. Omission or null inherits the template setting, or
+// defaults to disabled.
+//
+// The property Enabled is required.
+type BetaAgentNewParamsDefaultEnvironmentOpenAIHostedDesktop struct {
+	// Whether to provision the desktop and its browser proxy.
+	Enabled param.Opt[bool] `json:"enabled,omitzero" api:"required"`
+	paramObj
+}
+
+func (r BetaAgentNewParamsDefaultEnvironmentOpenAIHostedDesktop) MarshalJSON() (data []byte, err error) {
+	type shadow BetaAgentNewParamsDefaultEnvironmentOpenAIHostedDesktop
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *BetaAgentNewParamsDefaultEnvironmentOpenAIHostedDesktop) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Network access policy for the environment. If omitted, the API version
+// determines whether network access is enabled or disabled.
+//
+// The property Access is required.
+type BetaAgentNewParamsDefaultEnvironmentOpenAIHostedNetwork struct {
+	// The environment's network access mode.
+	//
+	// Any of "enabled", "disabled", "restricted".
+	Access string `json:"access,omitzero" api:"required"`
+	// Domains the environment may access when network access is restricted.
+	AllowedDomains []string `json:"allowed_domains,omitzero"`
+	// Domains blocked for both executor and browser when access is restricted. A
+	// nonempty list requires `access: restricted` and cannot be combined with nonempty
+	// `allowed_domains`. Wildcard domains are not supported.
+	BlockedDomains []string `json:"blocked_domains,omitzero"`
+	paramObj
+}
+
+func (r BetaAgentNewParamsDefaultEnvironmentOpenAIHostedNetwork) MarshalJSON() (data []byte, err error) {
+	type shadow BetaAgentNewParamsDefaultEnvironmentOpenAIHostedNetwork
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *BetaAgentNewParamsDefaultEnvironmentOpenAIHostedNetwork) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaAgentNewParamsDefaultEnvironmentOpenAIHostedNetwork](
+		"access", "enabled", "disabled", "restricted",
+	)
+}
+
+// Packages to install in the environment. Defaults to empty package lists.
+type BetaAgentNewParamsDefaultEnvironmentOpenAIHostedPackages struct {
+	// npm packages to install globally. Defaults to an empty list.
+	Npm []string `json:"npm,omitzero"`
+	// Python packages to install. Defaults to an empty list.
+	Python []string `json:"python,omitzero"`
+	// System packages to install. Defaults to an empty list.
+	System []string `json:"system,omitzero"`
+	paramObj
+}
+
+func (r BetaAgentNewParamsDefaultEnvironmentOpenAIHostedPackages) MarshalJSON() (data []byte, err error) {
+	type shadow BetaAgentNewParamsDefaultEnvironmentOpenAIHostedPackages
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *BetaAgentNewParamsDefaultEnvironmentOpenAIHostedPackages) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // Experimental agent settings. All experimental features default to disabled.
 type BetaAgentNewParamsExperimental struct {
 	// Whether to give the model periodic current-time reminders. Defaults to false.
@@ -11394,6 +11657,12 @@ type BetaAgentUpdateParams struct {
 	Model param.Opt[string] `json:"model,omitzero"`
 	// Context compaction settings.
 	Compaction BetaAgentUpdateParamsCompaction `json:"compaction,omitzero"`
+	// Change the default environment for future sessions. Omit to keep it or pass null
+	// to remove it. With the same environment type, omitted or null fields keep their
+	// saved values. Each supplied value replaces the whole field. Supplying `env`
+	// replaces even the variables hidden by GET. Changing the type replaces the whole
+	// environment.
+	DefaultEnvironment BetaAgentUpdateParamsDefaultEnvironmentUnion `json:"default_environment,omitzero"`
 	// Replaces all metadata. Omit to leave unchanged, or pass null or {} to clear it.
 	// Up to 16 string key-value pairs, with keys up to 64 and values up to 512
 	// characters.
@@ -11438,6 +11707,265 @@ func (r BetaAgentUpdateParamsCompaction) MarshalJSON() (data []byte, err error) 
 	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaAgentUpdateParamsCompaction) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type BetaAgentUpdateParamsDefaultEnvironmentUnion struct {
+	OfNone         *BetaAgentUpdateParamsDefaultEnvironmentNone         `json:",omitzero,inline"`
+	OfOpenAIHosted *BetaAgentUpdateParamsDefaultEnvironmentOpenAIHosted `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u BetaAgentUpdateParamsDefaultEnvironmentUnion) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfNone, u.OfOpenAIHosted)
+}
+func (u *BetaAgentUpdateParamsDefaultEnvironmentUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaAgentUpdateParamsDefaultEnvironmentUnion) GetCapabilityDirectories() []string {
+	if vt := u.OfOpenAIHosted; vt != nil {
+		return vt.CapabilityDirectories
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaAgentUpdateParamsDefaultEnvironmentUnion) GetContainerSize() *string {
+	if vt := u.OfOpenAIHosted; vt != nil {
+		return &vt.ContainerSize
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaAgentUpdateParamsDefaultEnvironmentUnion) GetDesktop() *BetaAgentUpdateParamsDefaultEnvironmentOpenAIHostedDesktop {
+	if vt := u.OfOpenAIHosted; vt != nil {
+		return &vt.Desktop
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaAgentUpdateParamsDefaultEnvironmentUnion) GetEnv() map[string]string {
+	if vt := u.OfOpenAIHosted; vt != nil {
+		return vt.Env
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaAgentUpdateParamsDefaultEnvironmentUnion) GetFiles() []HostedEnvironmentFileParamUnion {
+	if vt := u.OfOpenAIHosted; vt != nil {
+		return vt.Files
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaAgentUpdateParamsDefaultEnvironmentUnion) GetNetwork() *BetaAgentUpdateParamsDefaultEnvironmentOpenAIHostedNetwork {
+	if vt := u.OfOpenAIHosted; vt != nil {
+		return &vt.Network
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaAgentUpdateParamsDefaultEnvironmentUnion) GetPackages() *BetaAgentUpdateParamsDefaultEnvironmentOpenAIHostedPackages {
+	if vt := u.OfOpenAIHosted; vt != nil {
+		return &vt.Packages
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaAgentUpdateParamsDefaultEnvironmentUnion) GetPlugins() []HostedPluginParam {
+	if vt := u.OfOpenAIHosted; vt != nil {
+		return vt.Plugins
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaAgentUpdateParamsDefaultEnvironmentUnion) GetSetupCommands() []SetupCommandParam {
+	if vt := u.OfOpenAIHosted; vt != nil {
+		return vt.SetupCommands
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaAgentUpdateParamsDefaultEnvironmentUnion) GetSkills() []HostedSkillParamUnion {
+	if vt := u.OfOpenAIHosted; vt != nil {
+		return vt.Skills
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaAgentUpdateParamsDefaultEnvironmentUnion) GetType() *string {
+	if vt := u.OfNone; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfOpenAIHosted; vt != nil {
+		return (*string)(&vt.Type)
+	}
+	return nil
+}
+
+func init() {
+	apijson.RegisterUnion[BetaAgentUpdateParamsDefaultEnvironmentUnion](
+		"type",
+		apijson.Discriminator[BetaAgentUpdateParamsDefaultEnvironmentNone]("none"),
+		apijson.Discriminator[BetaAgentUpdateParamsDefaultEnvironmentOpenAIHosted]("openai_hosted"),
+	)
+}
+
+func NewBetaAgentUpdateParamsDefaultEnvironmentNone() BetaAgentUpdateParamsDefaultEnvironmentNone {
+	return BetaAgentUpdateParamsDefaultEnvironmentNone{
+		Type: "none",
+	}
+}
+
+// Run without a sandbox.
+//
+// This struct has a constant value, construct it with
+// [NewBetaAgentUpdateParamsDefaultEnvironmentNone].
+type BetaAgentUpdateParamsDefaultEnvironmentNone struct {
+	// The type of the object. Always `none`.
+	Type constant.None `json:"type" default:"none"`
+	paramObj
+}
+
+func (r BetaAgentUpdateParamsDefaultEnvironmentNone) MarshalJSON() (data []byte, err error) {
+	type shadow BetaAgentUpdateParamsDefaultEnvironmentNone
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *BetaAgentUpdateParamsDefaultEnvironmentNone) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Provision a new OpenAI-hosted sandbox for each session.
+//
+// The property Type is required.
+type BetaAgentUpdateParamsDefaultEnvironmentOpenAIHosted struct {
+	// Directories that contain capabilities exposed to the agent. Defaults to an empty
+	// list.
+	CapabilityDirectories []string `json:"capability_directories,omitzero"`
+	// The container size. Omit or pass null to inherit the saved size or use the
+	// project default.
+	//
+	// Any of "small", "medium", "large".
+	ContainerSize string `json:"container_size,omitzero"`
+	// Desktop provisioning. Omission or null inherits the template setting, or
+	// defaults to disabled.
+	Desktop BetaAgentUpdateParamsDefaultEnvironmentOpenAIHostedDesktop `json:"desktop,omitzero"`
+	// Environment variables made available to the agent.
+	Env map[string]string `json:"env,omitzero"`
+	// Files available before the agent starts. Defaults to an empty list.
+	Files []HostedEnvironmentFileParamUnion `json:"files,omitzero"`
+	// Network access policy for the environment. If omitted, the API version
+	// determines whether network access is enabled or disabled.
+	Network BetaAgentUpdateParamsDefaultEnvironmentOpenAIHostedNetwork `json:"network,omitzero"`
+	// Packages to install in the environment. Defaults to empty package lists.
+	Packages BetaAgentUpdateParamsDefaultEnvironmentOpenAIHostedPackages `json:"packages,omitzero"`
+	// Plugins provided as inline ZIP archives. Defaults to an empty list.
+	Plugins []HostedPluginParam `json:"plugins,omitzero"`
+	// Ordered, confidential setup commands. Command bodies are never returned.
+	SetupCommands []SetupCommandParam `json:"setup_commands,omitzero"`
+	// Skills referenced by ID or provided as inline ZIP archives. Defaults to an empty
+	// list.
+	Skills []HostedSkillParamUnion `json:"skills,omitzero"`
+	// The type of the object. Always `openai_hosted`.
+	//
+	// This field can be elided, and will marshal its zero value as "openai_hosted".
+	Type constant.OpenAIHosted `json:"type" default:"openai_hosted"`
+	paramObj
+}
+
+func (r BetaAgentUpdateParamsDefaultEnvironmentOpenAIHosted) MarshalJSON() (data []byte, err error) {
+	type shadow BetaAgentUpdateParamsDefaultEnvironmentOpenAIHosted
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *BetaAgentUpdateParamsDefaultEnvironmentOpenAIHosted) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaAgentUpdateParamsDefaultEnvironmentOpenAIHosted](
+		"container_size", "small", "medium", "large",
+	)
+}
+
+// Desktop provisioning. Omission or null inherits the template setting, or
+// defaults to disabled.
+//
+// The property Enabled is required.
+type BetaAgentUpdateParamsDefaultEnvironmentOpenAIHostedDesktop struct {
+	// Whether to provision the desktop and its browser proxy.
+	Enabled param.Opt[bool] `json:"enabled,omitzero" api:"required"`
+	paramObj
+}
+
+func (r BetaAgentUpdateParamsDefaultEnvironmentOpenAIHostedDesktop) MarshalJSON() (data []byte, err error) {
+	type shadow BetaAgentUpdateParamsDefaultEnvironmentOpenAIHostedDesktop
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *BetaAgentUpdateParamsDefaultEnvironmentOpenAIHostedDesktop) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Network access policy for the environment. If omitted, the API version
+// determines whether network access is enabled or disabled.
+//
+// The property Access is required.
+type BetaAgentUpdateParamsDefaultEnvironmentOpenAIHostedNetwork struct {
+	// The environment's network access mode.
+	//
+	// Any of "enabled", "disabled", "restricted".
+	Access string `json:"access,omitzero" api:"required"`
+	// Domains the environment may access when network access is restricted.
+	AllowedDomains []string `json:"allowed_domains,omitzero"`
+	// Domains blocked for both executor and browser when access is restricted. A
+	// nonempty list requires `access: restricted` and cannot be combined with nonempty
+	// `allowed_domains`. Wildcard domains are not supported.
+	BlockedDomains []string `json:"blocked_domains,omitzero"`
+	paramObj
+}
+
+func (r BetaAgentUpdateParamsDefaultEnvironmentOpenAIHostedNetwork) MarshalJSON() (data []byte, err error) {
+	type shadow BetaAgentUpdateParamsDefaultEnvironmentOpenAIHostedNetwork
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *BetaAgentUpdateParamsDefaultEnvironmentOpenAIHostedNetwork) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaAgentUpdateParamsDefaultEnvironmentOpenAIHostedNetwork](
+		"access", "enabled", "disabled", "restricted",
+	)
+}
+
+// Packages to install in the environment. Defaults to empty package lists.
+type BetaAgentUpdateParamsDefaultEnvironmentOpenAIHostedPackages struct {
+	// npm packages to install globally. Defaults to an empty list.
+	Npm []string `json:"npm,omitzero"`
+	// Python packages to install. Defaults to an empty list.
+	Python []string `json:"python,omitzero"`
+	// System packages to install. Defaults to an empty list.
+	System []string `json:"system,omitzero"`
+	paramObj
+}
+
+func (r BetaAgentUpdateParamsDefaultEnvironmentOpenAIHostedPackages) MarshalJSON() (data []byte, err error) {
+	type shadow BetaAgentUpdateParamsDefaultEnvironmentOpenAIHostedPackages
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *BetaAgentUpdateParamsDefaultEnvironmentOpenAIHostedPackages) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 

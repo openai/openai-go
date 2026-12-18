@@ -13,6 +13,47 @@ type paramObj = param.APIObject
 
 type Error = apierror.Error
 
+// The agent's default environment, without private setup commands, variables or
+// file contents.
+//
+// This is an alias to an internal type.
+type AgentDefaultEnvironmentUnion = shared.AgentDefaultEnvironmentUnion
+
+// Sessions run without a sandbox.
+//
+// This is an alias to an internal type.
+type AgentDefaultEnvironmentNone = shared.AgentDefaultEnvironmentNone
+
+// Sessions start in a fresh OpenAI-hosted sandbox.
+//
+// This is an alias to an internal type.
+type AgentDefaultEnvironmentOpenAIHosted = shared.AgentDefaultEnvironmentOpenAIHosted
+
+// Desktop provisioning, when configured.
+//
+// This is an alias to an internal type.
+type AgentDefaultEnvironmentOpenAIHostedDesktop = shared.AgentDefaultEnvironmentOpenAIHostedDesktop
+
+// Network access after setup, or null to use the session default.
+//
+// This is an alias to an internal type.
+type AgentDefaultEnvironmentOpenAIHostedNetwork = shared.AgentDefaultEnvironmentOpenAIHostedNetwork
+
+// Packages installed before setup commands run.
+//
+// This is an alias to an internal type.
+type AgentDefaultEnvironmentOpenAIHostedPackages = shared.AgentDefaultEnvironmentOpenAIHostedPackages
+
+// A setup command published by OpenAI.
+//
+// This is an alias to an internal type.
+type AgentDefaultEnvironmentOpenAIHostedSetupCommand = shared.AgentDefaultEnvironmentOpenAIHostedSetupCommand
+
+// A project skill or a skill published by OpenAI.
+//
+// This is an alias to an internal type.
+type AgentDefaultEnvironmentOpenAIHostedSkill = shared.AgentDefaultEnvironmentOpenAIHostedSkill
+
 // This is an alias to an internal type.
 type AllModels = shared.AllModels
 

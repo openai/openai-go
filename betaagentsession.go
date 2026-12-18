@@ -182,10 +182,8 @@ type BetaAgentSessionNewParams struct {
 	// helper option is never sent to the API. Use NewStreaming, not New, with handlers.
 	ToolHandlers map[string]AgentToolHandler `json:"-"`
 
-	// An inline execution environment or a reference to an environment template.
-	Environment EnvironmentParamUnion `json:"environment,omitzero" api:"required"`
-	// The ID of a saved reusable agent. Omit `agent` to use its configuration
-	// unchanged.
+	// The ID of an agent saved in your project or published by OpenAI. Omit `agent` to
+	// use its settings unchanged.
 	AgentID param.Opt[string] `json:"agent_id,omitzero"`
 	// Initial events may contain a set_outcome command, a message, or both in that
 	// order. Supply a message in either input or events, never both.
@@ -209,9 +207,15 @@ type BetaAgentSessionNewParams struct {
 	// Cyber access program for all turns in this session. Omit to use the model
 	// default.
 	AccessPrograms BetaAgentSessionNewParamsAccessPrograms `json:"access_programs,omitzero"`
-	// Agent configuration. With `agent_id`, supplied fields override the saved agent
-	// for this session. Without `agent_id`, `model` is required.
+	// Pass an inline agent with a model, overrides alongside `agent_id`, or an edited
+	// agent returned by GET. Changes apply only to this session.
 	Agent BetaAgentSessionNewParamsAgent `json:"agent,omitzero"`
+	// An execution environment or template for this session. Omit to use the agent's
+	// default environment. When overriding that default inline with the same type,
+	// omitted or null fields keep their saved values. Each supplied value replaces the
+	// whole field. Supply at most one of `environment` and
+	// `agent.default_environment`.
+	Environment EnvironmentParamUnion `json:"environment,omitzero"`
 	// Inactivity timeout. Send null to disable expiration. If session expiration is
 	// unavailable, omit this field. Even null is rejected.
 	ExpiresAfter AgentSessionExpirationParam `json:"expires_after,omitzero"`
@@ -257,8 +261,8 @@ func init() {
 	)
 }
 
-// Agent configuration. With `agent_id`, supplied fields override the saved agent
-// for this session. Without `agent_id`, `model` is required.
+// Pass an inline agent with a model, overrides alongside `agent_id`, or an edited
+// agent returned by GET. Changes apply only to this session.
 type BetaAgentSessionNewParamsAgent struct {
 	// Additional instructions appended to the agent's default base instructions. Omit
 	// to leave unchanged.
