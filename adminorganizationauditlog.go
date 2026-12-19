@@ -1761,7 +1761,10 @@ func (r *AdminOrganizationAuditLogListResponseProjectDeleted) UnmarshalJSON(data
 type AdminOrganizationAuditLogListResponseProjectUpdated struct {
 	// The project ID.
 	ID string `json:"id"`
-	// The payload used to update the project.
+	// The payload used to update the project. For Daybreak access changes made in the
+	// dashboard, `daybreak_blue_enabled` and `daybreak_red_enabled` are the new
+	// boolean settings. Enabling Daybreak Red also enables Daybreak Blue. Compare each
+	// value with the same field in the event's `previous` object to see what changed.
 	ChangesRequested AdminOrganizationAuditLogListResponseProjectUpdatedChangesRequested `json:"changes_requested"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -1778,7 +1781,10 @@ func (r *AdminOrganizationAuditLogListResponseProjectUpdated) UnmarshalJSON(data
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// The payload used to update the project.
+// The payload used to update the project. For Daybreak access changes made in the
+// dashboard, `daybreak_blue_enabled` and `daybreak_red_enabled` are the new
+// boolean settings. Enabling Daybreak Red also enables Daybreak Blue. Compare each
+// value with the same field in the event's `previous` object to see what changed.
 type AdminOrganizationAuditLogListResponseProjectUpdatedChangesRequested struct {
 	// The title of the project as seen on the dashboard.
 	Title string `json:"title"`

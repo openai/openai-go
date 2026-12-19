@@ -15,6 +15,7 @@ import (
 	"github.com/openai/openai-go/v4"
 	"github.com/openai/openai-go/v4/internal/testutil"
 	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/param"
 	"github.com/openai/openai-go/v4/realtime"
 	"github.com/openai/openai-go/v4/responses"
 	"github.com/openai/openai-go/v4/shared/constant"
@@ -54,20 +55,11 @@ func TestCallNewWithOptionalParams(t *testing.T) {
 						Delay:     realtime.AudioTranscriptionDelayMinimal,
 						Keywords:  []string{"string"},
 						Language:  openai.String("language"),
-						Languages: []string{"string"},
+						Languages: []string{"en"},
 						Model:     realtime.AudioTranscriptionModelGPTLiveTranscribe,
 						Prompt:    openai.String("prompt"),
 					},
-					TurnDetection: realtime.RealtimeAudioInputTurnDetectionUnionParam{
-						OfServerVad: &realtime.RealtimeAudioInputTurnDetectionServerVadParam{
-							CreateResponse:    openai.Bool(true),
-							IdleTimeoutMs:     openai.Int(5000),
-							InterruptResponse: openai.Bool(true),
-							PrefixPaddingMs:   openai.Int(0),
-							SilenceDurationMs: openai.Int(0),
-							Threshold:         openai.Float(0),
-						},
-					},
+					TurnDetection: param.NullStruct[realtime.RealtimeAudioInputTurnDetectionUnionParam](),
 				},
 				Output: realtime.RealtimeAudioConfigOutputParam{
 					Format: realtime.RealtimeAudioFormatsUnionParam{
@@ -182,20 +174,11 @@ func TestCallAcceptWithOptionalParams(t *testing.T) {
 							Delay:     realtime.AudioTranscriptionDelayMinimal,
 							Keywords:  []string{"string"},
 							Language:  openai.String("language"),
-							Languages: []string{"string"},
+							Languages: []string{"en"},
 							Model:     realtime.AudioTranscriptionModelGPTLiveTranscribe,
 							Prompt:    openai.String("prompt"),
 						},
-						TurnDetection: realtime.RealtimeAudioInputTurnDetectionUnionParam{
-							OfServerVad: &realtime.RealtimeAudioInputTurnDetectionServerVadParam{
-								CreateResponse:    openai.Bool(true),
-								IdleTimeoutMs:     openai.Int(5000),
-								InterruptResponse: openai.Bool(true),
-								PrefixPaddingMs:   openai.Int(0),
-								SilenceDurationMs: openai.Int(0),
-								Threshold:         openai.Float(0),
-							},
-						},
+						TurnDetection: param.NullStruct[realtime.RealtimeAudioInputTurnDetectionUnionParam](),
 					},
 					Output: realtime.RealtimeAudioConfigOutputParam{
 						Format: realtime.RealtimeAudioFormatsUnionParam{

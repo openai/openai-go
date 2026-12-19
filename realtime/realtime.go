@@ -1809,11 +1809,9 @@ func (r *RateLimitsUpdatedEventRateLimit) UnmarshalJSON(data []byte) error {
 
 // Configuration for input and output audio.
 type RealtimeAudioConfig struct {
-	// Leave turn detection at its default for automatic replies. For manual turns with
-	// gpt-live-transcribe, set TurnDetection to
-	// param.NullStruct[realtime.RealtimeAudioInputTurnDetectionUnionParam](). Send
-	// input_audio_buffer.commit after each turn, then response.create to trigger a
-	// reply.
+	// Leave turn detection at its default for automatic replies. The example uses
+	// manual turns for live transcription. Send `input_audio_buffer.commit` after each
+	// turn, then `response.create` to trigger a reply.
 	Input  RealtimeAudioConfigInput  `json:"input"`
 	Output RealtimeAudioConfigOutput `json:"output"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -1842,11 +1840,9 @@ func (r RealtimeAudioConfig) ToParam() RealtimeAudioConfigParam {
 
 // Configuration for input and output audio.
 type RealtimeAudioConfigParam struct {
-	// Leave turn detection at its default for automatic replies. For manual turns with
-	// gpt-live-transcribe, set TurnDetection to
-	// param.NullStruct[realtime.RealtimeAudioInputTurnDetectionUnionParam](). Send
-	// input_audio_buffer.commit after each turn, then response.create to trigger a
-	// reply.
+	// Leave turn detection at its default for automatic replies. The example uses
+	// manual turns for live transcription. Send `input_audio_buffer.commit` after each
+	// turn, then `response.create` to trigger a reply.
 	Input  RealtimeAudioConfigInputParam  `json:"input,omitzero"`
 	Output RealtimeAudioConfigOutputParam `json:"output,omitzero"`
 	paramObj
@@ -1860,11 +1856,9 @@ func (r *RealtimeAudioConfigParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Leave turn detection at its default for automatic replies. For manual turns with
-// gpt-live-transcribe, set TurnDetection to
-// param.NullStruct[realtime.RealtimeAudioInputTurnDetectionUnionParam](). Send
-// input_audio_buffer.commit after each turn, then response.create to trigger a
-// reply.
+// Leave turn detection at its default for automatic replies. The example uses
+// manual turns for live transcription. Send `input_audio_buffer.commit` after each
+// turn, then `response.create` to trigger a reply.
 type RealtimeAudioConfigInput struct {
 	// The format of the input audio.
 	Format RealtimeAudioFormatsUnion `json:"format"`
@@ -1957,11 +1951,9 @@ func (r *RealtimeAudioConfigInputNoiseReduction) UnmarshalJSON(data []byte) erro
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Leave turn detection at its default for automatic replies. For manual turns with
-// gpt-live-transcribe, set TurnDetection to
-// param.NullStruct[realtime.RealtimeAudioInputTurnDetectionUnionParam](). Send
-// input_audio_buffer.commit after each turn, then response.create to trigger a
-// reply.
+// Leave turn detection at its default for automatic replies. The example uses
+// manual turns for live transcription. Send `input_audio_buffer.commit` after each
+// turn, then `response.create` to trigger a reply.
 type RealtimeAudioConfigInputParam struct {
 	// When you supply a `noise_reduction` object, you must set `type` to `near_field`
 	// or `far_field`. Set `noise_reduction` to `null` to turn off input audio noise
