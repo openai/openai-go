@@ -30,10 +30,10 @@ type BetaAgentSessionService struct {
 	Subagents          BetaAgentSessionSubagentService
 	Artifacts          BetaAgentSessionArtifactService
 	Items              BetaAgentSessionItemService
+	OutcomeEvaluations BetaAgentSessionOutcomeEvaluationService
 	Events             BetaAgentSessionEventService
 	Traces             BetaAgentSessionTraceService
 	Turns              BetaAgentSessionTurnService
-	OutcomeEvaluations BetaAgentSessionOutcomeEvaluationService
 }
 
 // NewBetaAgentSessionService generates a new service that applies the given
@@ -45,10 +45,10 @@ func NewBetaAgentSessionService(opts ...option.RequestOption) (r BetaAgentSessio
 	r.Subagents = NewBetaAgentSessionSubagentService(opts...)
 	r.Artifacts = NewBetaAgentSessionArtifactService(opts...)
 	r.Items = NewBetaAgentSessionItemService(opts...)
+	r.OutcomeEvaluations = NewBetaAgentSessionOutcomeEvaluationService(opts...)
 	r.Events = NewBetaAgentSessionEventService(opts...)
 	r.Traces = NewBetaAgentSessionTraceService(opts...)
 	r.Turns = NewBetaAgentSessionTurnService(opts...)
-	r.OutcomeEvaluations = NewBetaAgentSessionOutcomeEvaluationService(opts...)
 	return
 }
 

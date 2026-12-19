@@ -1492,10 +1492,13 @@ type LiveTransportConnectedWebhookEventData struct {
 	//
 	// Any of "webrtc".
 	Type string `json:"type" api:"required"`
+	// Opaque application data supplied on the activated Instant Connect ticket.
+	App map[string]any `json:"app"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		SessionID   respjson.Field
 		Type        respjson.Field
+		App         respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -2532,6 +2535,8 @@ type UnwrapWebhookEventUnionData struct {
 	// [[]RealtimeCallIncomingWebhookEventDataSipHeader]
 	SipHeaders       UnwrapWebhookEventUnionDataSipHeaders `json:"sip_headers"`
 	SipMediaSecurity string                                `json:"sip_media_security"`
+	// This field is from variant [LiveTransportConnectedWebhookEventData].
+	App map[string]any `json:"app"`
 	// This field is from variant [LiveTransportIncomingWebhookEventData].
 	// Check JSON.Type.Valid() for projected presence. Excluded variants retain the
 	// wire value for JSON encoding.
@@ -2547,6 +2552,7 @@ type UnwrapWebhookEventUnionData struct {
 		SessionID        respjson.Field
 		SipHeaders       respjson.Field
 		SipMediaSecurity respjson.Field
+		App              respjson.Field
 		Type             respjson.Field
 		CallID           respjson.Field
 		raw              string
@@ -2764,9 +2770,9 @@ type WebhookNewParams struct {
 	// "fine_tuning.job.cancelled", "realtime.call.incoming", "video.completed",
 	// "video.failed", "agent.environment.ready", "agent.environment.failed",
 	// "agent.environment.suspended", "agent.environment.expired",
-	// "agent.session.created", "agent.session.action_required",
-	// "agent.session.in_progress", "agent.session.idle", "agent.session.failed",
-	// "safety.alert.created".
+	// "agent.fleet.finished", "agent.session.created",
+	// "agent.session.action_required", "agent.session.in_progress",
+	// "agent.session.idle", "agent.session.failed", "safety.alert.created".
 	EventTypes []string `json:"event_types,omitzero" api:"required"`
 	// A human-readable name for the webhook endpoint.
 	Name string `json:"name" api:"required"`
@@ -2798,9 +2804,9 @@ type WebhookUpdateParams struct {
 	// "fine_tuning.job.cancelled", "realtime.call.incoming", "video.completed",
 	// "video.failed", "agent.environment.ready", "agent.environment.failed",
 	// "agent.environment.suspended", "agent.environment.expired",
-	// "agent.session.created", "agent.session.action_required",
-	// "agent.session.in_progress", "agent.session.idle", "agent.session.failed",
-	// "safety.alert.created".
+	// "agent.fleet.finished", "agent.session.created",
+	// "agent.session.action_required", "agent.session.in_progress",
+	// "agent.session.idle", "agent.session.failed", "safety.alert.created".
 	EventTypes []string `json:"event_types,omitzero"`
 	paramObj
 }
@@ -2855,9 +2861,9 @@ type WebhookTestParams struct {
 	// "fine_tuning.job.cancelled", "realtime.call.incoming", "video.completed",
 	// "video.failed", "agent.environment.ready", "agent.environment.failed",
 	// "agent.environment.suspended", "agent.environment.expired",
-	// "agent.session.created", "agent.session.action_required",
-	// "agent.session.in_progress", "agent.session.idle", "agent.session.failed",
-	// "safety.alert.created".
+	// "agent.fleet.finished", "agent.session.created",
+	// "agent.session.action_required", "agent.session.in_progress",
+	// "agent.session.idle", "agent.session.failed", "safety.alert.created".
 	EventType WebhookTestParamsEventType `json:"event_type,omitzero" api:"required"`
 	paramObj
 }
@@ -2897,6 +2903,7 @@ const (
 	WebhookTestParamsEventTypeAgentEnvironmentFailed     WebhookTestParamsEventType = "agent.environment.failed"
 	WebhookTestParamsEventTypeAgentEnvironmentSuspended  WebhookTestParamsEventType = "agent.environment.suspended"
 	WebhookTestParamsEventTypeAgentEnvironmentExpired    WebhookTestParamsEventType = "agent.environment.expired"
+	WebhookTestParamsEventTypeAgentFleetFinished         WebhookTestParamsEventType = "agent.fleet.finished"
 	WebhookTestParamsEventTypeAgentSessionCreated        WebhookTestParamsEventType = "agent.session.created"
 	WebhookTestParamsEventTypeAgentSessionActionRequired WebhookTestParamsEventType = "agent.session.action_required"
 	WebhookTestParamsEventTypeAgentSessionInProgress     WebhookTestParamsEventType = "agent.session.in_progress"

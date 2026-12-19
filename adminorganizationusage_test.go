@@ -132,6 +132,7 @@ func TestAdminOrganizationUsageCompletionsWithOptionalParams(t *testing.T) {
 	_, err := client.Admin.Organization.Usage.Completions(context.TODO(), openai.AdminOrganizationUsageCompletionsParams{
 		StartTime:   0,
 		APIKeyIDs:   []string{"string"},
+		APISource:   openai.AdminOrganizationUsageCompletionsParamsAPISourceAgentsAPI,
 		Batch:       openai.Bool(true),
 		BucketWidth: openai.AdminOrganizationUsageCompletionsParamsBucketWidth1m,
 		EndTime:     openai.Int(0),
@@ -166,15 +167,17 @@ func TestAdminOrganizationUsageCostsWithOptionalParams(t *testing.T) {
 		option.WithAdminAPIKey("My Admin API Key"),
 	)
 	_, err := client.Admin.Organization.Usage.Costs(context.TODO(), openai.AdminOrganizationUsageCostsParams{
-		StartTime:   1796256000,
-		APIKeyIDs:   []string{"string"},
-		BucketWidth: openai.AdminOrganizationUsageCostsParamsBucketWidth1d,
-		EndTime:     openai.Int(1796342400),
-		GroupBy:     []string{"project_id"},
-		Limit:       openai.Int(0),
-		LineItems:   []string{"string"},
-		Page:        openai.String("page"),
-		ProjectIDs:  []string{"string"},
+		StartTime:     1796256000,
+		APIKeyIDs:     []string{"string"},
+		APISource:     openai.AdminOrganizationUsageCostsParamsAPISourceAgentsAPI,
+		BucketWidth:   openai.AdminOrganizationUsageCostsParamsBucketWidth1d,
+		EndTime:       openai.Int(1796342400),
+		GroupBy:       []string{"project_id"},
+		Limit:         openai.Int(0),
+		LineItems:     []string{"string"},
+		ModelFamilies: []openai.CostModelFamily{openai.CostModelFamilyGPT5_5},
+		Page:          openai.String("page"),
+		ProjectIDs:    []string{"string"},
 	})
 	if err != nil {
 		var apierr *openai.Error

@@ -3469,6 +3469,7 @@ paths:
             }
   /completions:
     post:
+      deprecated: true
       operationId: createCompletion
       tags:
       - Completions
@@ -3761,7 +3762,6 @@ paths:
               "model": "gpt-3.5-turbo-instruct",
               "system_fingerprint": "fp_44709d6fcb"
             }
-      deprecated: true
   /containers:
     get:
       summary: List containers
@@ -7228,6 +7228,7 @@ paths:
               main();
   /fine_tuning/alpha/graders/run:
     post:
+      deprecated: true
       operationId: runGrader
       tags:
       - Fine-tuning
@@ -7474,9 +7475,9 @@ paths:
                   },
                   "model_sample": "Please deliver the package on Tuesday"
                 }'
-      deprecated: true
   /fine_tuning/alpha/graders/validate:
     post:
+      deprecated: true
       operationId: validateGrader
       tags:
       - Fine-tuning
@@ -7541,9 +7542,9 @@ paths:
                 "operation": "eq"
               }
             }
-      deprecated: true
   /fine_tuning/checkpoints/{fine_tuned_model_checkpoint}/permissions:
     get:
+      deprecated: true
       operationId: listFineTuningCheckpointPermissions
       tags:
       - Fine-tuning
@@ -7642,8 +7643,8 @@ paths:
               "last_id": "cp_enQCFmOTGj3syEpYVhBRLTSy",
               "has_more": false
             }
-      deprecated: true
     post:
+      deprecated: true
       operationId: createFineTuningCheckpointPermission
       tags:
       - Fine-tuning
@@ -7720,9 +7721,9 @@ paths:
               "last_id": "cp_zc4Q7MP6XxulcVzj4MZdwsAB",
               "has_more": false
             }
-      deprecated: true
   /fine_tuning/checkpoints/{fine_tuned_model_checkpoint}/permissions/{permission_id}:
     delete:
+      deprecated: true
       operationId: deleteFineTuningCheckpointPermission
       tags:
       - Fine-tuning
@@ -7791,9 +7792,9 @@ paths:
               "id": "cp_zc4Q7MP6XxulcVzj4MZdwsAB",
               "deleted": true
             }
-      deprecated: true
   /fine_tuning/jobs:
     post:
+      deprecated: true
       operationId: createFineTuningJob
       tags:
       - Fine-tuning
@@ -8077,8 +8078,8 @@ paths:
                     }
                   ]
                 }'
-      deprecated: true
     get:
+      deprecated: true
       operationId: listPaginatedFineTuningJobs
       tags:
       - Fine-tuning
@@ -8204,9 +8205,9 @@ paths:
               ],
               "has_more": false
             }
-      deprecated: true
   /fine_tuning/jobs/{fine_tuning_job_id}:
     get:
+      deprecated: true
       operationId: retrieveFineTuningJob
       tags:
       - Fine-tuning
@@ -8272,9 +8273,9 @@ paths:
               }
 
               main();
-      deprecated: true
   /fine_tuning/jobs/{fine_tuning_job_id}/cancel:
     post:
+      deprecated: true
       operationId: cancelFineTuningJob
       tags:
       - Fine-tuning
@@ -8343,9 +8344,9 @@ paths:
                 console.log(fineTune);
               }
               main();
-      deprecated: true
   /fine_tuning/jobs/{fine_tuning_job_id}/checkpoints:
     get:
+      deprecated: true
       operationId: listFineTuningJobCheckpoints
       tags:
       - Fine-tuning
@@ -8444,9 +8445,9 @@ paths:
               "last_id": "ftckpt_enQCFmOTGj3syEpYVhBRLTSy",
               "has_more": true
             }
-      deprecated: true
   /fine_tuning/jobs/{fine_tuning_job_id}/events:
     get:
+      deprecated: true
       operationId: listFineTuningEvents
       tags:
       - Fine-tuning
@@ -8559,9 +8560,9 @@ paths:
               ],
               "has_more": true
             }
-      deprecated: true
   /fine_tuning/jobs/{fine_tuning_job_id}/pause:
     post:
+      deprecated: true
       operationId: pauseFineTuningJob
       tags:
       - Fine-tuning
@@ -8630,9 +8631,9 @@ paths:
                 console.log(fineTune);
               }
               main();
-      deprecated: true
   /fine_tuning/jobs/{fine_tuning_job_id}/resume:
     post:
+      deprecated: true
       operationId: resumeFineTuningJob
       tags:
       - Fine-tuning
@@ -8701,7 +8702,6 @@ paths:
                 console.log(fineTune);
               }
               main();
-      deprecated: true
   /images/edits:
     post:
       operationId: createImageEdit
@@ -11044,7 +11044,7 @@ paths:
             type: string
       - name: group_by
         in: query
-        description: Group the costs by the specified fields. Supported fields include `project_id`, `user_id`, `line_item`, `api_key_id`, `api_source`, and `completion_window`. Support for combining `user_id` with `project_id` grouping or the `project_ids` filter depends on the organization and requested time range. Unsupported combinations return HTTP 400. When grouped by `api_source`, results use `agents_api` for attributed Agents API activity and `unlabeled` for all other activity. Without source grouping, `api_source` is null. When grouped by `completion_window`, results use `2h`, `8h`, or `unlabeled` when no known or applicable window is available. Without window grouping, `completion_window` is null. Unlabeled does not imply Standard traffic. The field may be omitted when completion-window reporting is unavailable. Batch's 24h window and legacy Flex scheduling are not included. Existing line item names and exact-name filters are unchanged. Keep the same grouping and filters when following `next_page`.
+        description: Group the costs by the specified fields. Supported fields include `project_id`, `user_id`, `line_item`, `api_key_id`, `model_family`, `api_source`, and `completion_window`. Support for combining `user_id` with `project_id` grouping or the `project_ids` filter depends on the organization and requested time range. Unsupported combinations return HTTP 400. When grouped by `api_source`, results use `agents_api` for attributed Agents API activity and `unlabeled` for all other activity. Without source grouping, `api_source` is null. When grouped by `model_family`, results include the billing reporting-family label. Charges without a mapping remain in the null family group so totals still reconcile. Without family grouping, `model_family` is null, including when a family filter is used. Family names may be added over time; clients should accept names they do not recognize. When grouped by `completion_window`, results use `2h`, `8h`, or `unlabeled` when no known or applicable window is available. Without window grouping, `completion_window` is null. Unlabeled does not imply Standard traffic. The field may be omitted when completion-window reporting is unavailable. Batch's 24h window and legacy Flex scheduling are not included. Existing line item names and exact-name filters are unchanged. Keep the same grouping and filters when following `next_page`.
         required: false
         schema:
           type: array
@@ -11055,8 +11055,11 @@ paths:
             - user_id
             - line_item
             - api_key_id
+            - model_family
             - api_source
             - completion_window
+      - $ref: '#/components/parameters/7'
+      - $ref: '#/components/parameters/0'
       - name: limit
         in: query
         description: |
@@ -11092,6 +11095,8 @@ paths:
                     line_item: null
                     model: null
                     token_type: null
+                    model_family: null
+                    api_source: null
                     completion_window: null
                     project_id: null
                 has_more: false
@@ -16985,6 +16990,7 @@ paths:
         required: false
         schema:
           type: boolean
+      - $ref: '#/components/parameters/0'
       - name: group_by
         in: query
         description: Group the usage data by the specified fields. Supported fields include `project_id`, `user_id`, `api_key_id`, `model`, `batch`, `service_tier`, `api_source`, `completion_window` or any combination of them. When grouped by `api_source`, results use `agents_api` for attributed Agents API activity and `unlabeled` for all other activity. Without source grouping, `api_source` is null. When grouped by `completion_window`, results use `2h`, `8h`, or `unlabeled` when no known or applicable window is available. Without window grouping, `completion_window` is null. Unlabeled does not imply Standard traffic. The field may be omitted when completion-window reporting is unavailable. Completion window is separate from `service_tier`; Batch's 24h window and legacy Flex scheduling are not included. Keep the same grouping and filters when following `next_page`.
@@ -19684,11 +19690,6 @@ paths:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/RealtimeCallCreateRequest'
-            encoding:
-              sdp:
-                contentType: application/sdp
-              session:
-                contentType: application/json
             examples:
               voice:
                 summary: Voice with automatic replies
@@ -19712,6 +19713,11 @@ paths:
                           languages:
                           - en
                         turn_detection: null
+            encoding:
+              sdp:
+                contentType: application/sdp
+              session:
+                contentType: application/json
           application/sdp:
             schema:
               type: string
@@ -27358,15 +27364,11 @@ paths:
         schema:
           anyOf:
           - default: asc
-            x-stainless-const: true
             type: string
-            enum:
-            - asc
+            const: asc
           - default: desc
-            x-stainless-const: true
             type: string
-            enum:
-            - desc
+            const: desc
       - name: after
         in: query
         required: false
@@ -27624,15 +27626,11 @@ paths:
         schema:
           anyOf:
           - default: asc
-            x-stainless-const: true
             type: string
-            enum:
-            - asc
+            const: asc
           - default: desc
-            x-stainless-const: true
             type: string
-            enum:
-            - desc
+            const: desc
       - name: after
         in: query
         required: false
@@ -38819,6 +38817,7 @@ components:
       type: object
       properties:
         model:
+          example: gpt-live-transcribe
           description: |
             Use `gpt-live-transcribe` for [live transcription](https://developers.openai.com/api/docs/guides/realtime-transcription).
             This model does not support voice activity detection (VAD). To update a
@@ -38854,7 +38853,6 @@ components:
                 message: 'Announced shutdown date: 2027-02-26. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
               gpt-4o-transcribe-diarize:
                 message: 'Announced shutdown date: 2027-02-26. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-          example: gpt-live-transcribe
         language:
           type: string
           description: |
@@ -39340,7 +39338,7 @@ components:
               description: The project ID.
             changes_requested:
               type: object
-              description: The payload used to update the project.
+              description: The payload used to update the project. For Daybreak access changes made in the dashboard, `daybreak_blue_enabled` and `daybreak_red_enabled` are the new boolean settings. Enabling Daybreak Red also enables Daybreak Blue. Compare each value with the same field in the event's `previous` object to see what changed.
               properties:
                 title:
                   type: string
@@ -45532,6 +45530,7 @@ components:
       additionalProperties: false
       properties:
         model:
+          example: gpt-4o-mini-tts
           description: |
             All Speech API models are deprecated and scheduled to shut down on January 6, 2027.
             Use `gpt-4o-mini-tts` only for existing integrations. For new integrations,
@@ -45555,7 +45554,6 @@ components:
                 message: 'Announced shutdown date: 2027-01-06. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
             x-stainless-nominal: false
           x-oaiTypeLabel: string
-          example: gpt-4o-mini-tts
         input:
           type: string
           description: The text to generate audio for. The maximum length is 4096 characters.
@@ -47033,6 +47031,7 @@ components:
         complexity:
           $ref: '#/components/schemas/complexity'
         model:
+          example: gpt-image-2.6-flare
           anyOf:
           - type: string
           - type: string
@@ -47068,7 +47067,6 @@ components:
           description: |
             Use `gpt-image-2.6-flare` for quick iterations or `gpt-image-2.6-sunburst` for fine detail.
             The default is `gpt-image-2.6-sunburst`.
-          example: gpt-image-2.6-flare
         images:
           type: array
           minItems: 1
@@ -51220,9 +51218,7 @@ components:
           type: string
           description: |
             The type of the message input. Always set to `message`.
-          enum:
-          - message
-          x-stainless-const: true
+          const: message
         role:
           type: string
           description: |
@@ -53464,6 +53460,7 @@ components:
       - $ref: '#/components/schemas/ModelIdsShared'
       - $ref: '#/components/schemas/ModelIdsResponses'
     ModelIdsCompaction:
+      example: gpt-6.3-astra
       anyOf:
       - $ref: '#/components/schemas/ModelIdsResponses'
       - type: string
@@ -53472,7 +53469,6 @@ components:
         Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a wide range of models with different capabilities, performance characteristics, and price points. Refer to the [model guide](https://developers.openai.com/api/docs/models) to browse and compare available models.
 
         For [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an explicit model ID approved for your project.
-      example: gpt-6.3-astra
     ModelIdsLive:
       description: The Live model. Required in the session configuration for every transport; do not pass it as a URL query parameter.
       example: gpt-live-1.2
@@ -62894,6 +62890,21 @@ components:
           properties:
             input:
               type: object
+              description: |
+                Leave turn detection at its default for automatic replies. The example uses manual
+                turns for live transcription. Send `input_audio_buffer.commit` after each turn,
+                then `response.create` to trigger a reply.
+              example:
+                format:
+                  type: audio/pcm
+                  rate: 24000
+                noise_reduction:
+                  type: near_field
+                transcription:
+                  model: gpt-live-transcribe
+                  languages:
+                  - en
+                turn_detection: null
               properties:
                 format:
                   $ref: '#/components/schemas/RealtimeAudioFormats'
@@ -62921,14 +62932,6 @@ components:
                       $ref: '#/components/schemas/RealtimeNoiseReductionStrength'
                 turn_detection:
                   $ref: '#/components/schemas/RealtimeTurnDetection'
-              description: |
-                Leave turn detection at its default for automatic replies. For manual turns with gpt-live-transcribe, set TurnDetection to param.NullStruct[realtime.RealtimeAudioInputTurnDetectionUnionParam](). Send input_audio_buffer.commit after each turn, then response.create to trigger a reply.
-              example:
-                format:
-                  type: audio/pcm
-                  rate: 24000
-                noise_reduction:
-                  type: near_field
             output:
               type: object
               properties:
@@ -62959,6 +62962,7 @@ components:
                     also possible to prompt the model to speak faster or slower.
         include:
           type: array
+          example: []
           items:
             type: string
             enum:
@@ -62967,7 +62971,6 @@ components:
             Additional fields to include in server outputs.
 
             `item.input_audio_transcription.logprobs`: Include logprobs for input audio transcription on supported models. Omit this option with `gpt-live-transcribe`.
-          example: []
         tracing:
           title: Tracing Configuration
           default: null
@@ -63596,6 +63599,17 @@ components:
           properties:
             input:
               type: object
+              example:
+                format:
+                  type: audio/pcm
+                  rate: 24000
+                noise_reduction:
+                  type: near_field
+                transcription:
+                  model: gpt-live-transcribe
+                  languages:
+                  - en
+                turn_detection: null
               properties:
                 format:
                   $ref: '#/components/schemas/RealtimeAudioFormats'
@@ -63622,19 +63636,9 @@ components:
                       $ref: '#/components/schemas/RealtimeNoiseReductionStrength'
                 turn_detection:
                   $ref: '#/components/schemas/RealtimeTurnDetection'
-              example:
-                format:
-                  type: audio/pcm
-                  rate: 24000
-                noise_reduction:
-                  type: near_field
-                transcription:
-                  model: gpt-live-transcribe
-                  languages:
-                  - en
-                turn_detection: null
         include:
           type: array
+          example: []
           items:
             type: string
             enum:
@@ -63643,7 +63647,6 @@ components:
             Additional fields to include in server outputs.
 
             `item.input_audio_transcription.logprobs`: Include logprobs for input audio transcription on supported models. Omit this option with `gpt-live-transcribe`.
-          example: []
       required:
       - type
     RealtimeTranscriptionSessionCreateResponse:
@@ -67977,15 +67980,15 @@ components:
       - $ref: '#/components/schemas/ResponseSteerInputItemList'
     ResponseSteerInputItem:
       title: Response steer input item
+      description: |
+        `response.steer` currently accepts only user messages. The function output
+        variant is reserved for future use. Send tool results, including audio,
+        with `response.create`.
       anyOf:
       - $ref: '#/components/schemas/UserMessageItemParam'
       - $ref: '#/components/schemas/FunctionCallOutputItemParam'
       discriminator:
         propertyName: type
-      description: |
-        `response.steer` currently accepts only user messages. The function output
-        variant is reserved for future use. Send tool results, including audio,
-        with `response.create`.
     ResponseSteerInputItemList:
       type: array
       title: Response steer input item list
@@ -74935,6 +74938,8 @@ components:
             session_id:
               type: string
               description: The Live session ID to use with the sideband attach endpoint.
+            app:
+              $ref: '#/components/schemas/LiveConnectionApp'
       x-oaiMeta:
         name: live.transport.connected
         group: webhook-events
@@ -74944,7 +74949,7 @@ components:
             "object": "event",
             "created_at": 1793815201,
             "type": "live.transport.connected",
-            "data": {"session_id": "live_u0_abc123", "type": "webrtc"}
+            "data": {"session_id": "live_u0_abc123", "type": "webrtc", "app": {"ref": "example"}}
           }
     WebhookLiveTransportIncoming:
       type: object
@@ -79315,8 +79320,8 @@ components:
       - gif
       - svg
     model:
-      description: The model used to generate the image. The API may return a dated snapshot in place of the requested alias or the endpoint’s default model ID.
       type: string
+      description: The model used to generate the image. The API may return a dated snapshot in place of the requested alias or the endpoint’s default model ID.
     ImageGenOutputTokensDetails:
       properties:
         image_tokens:
@@ -79435,10 +79440,8 @@ components:
         type:
           description: The delegation owner. Always `client` for tasks handled by your application.
           default: client
-          x-stainless-const: true
           type: string
-          enum:
-          - client
+          const: client
       required:
       - type
       x-stainless-go-constant-constructor: true
@@ -79504,10 +79507,8 @@ components:
         type:
           description: The tool type. Always `function`.
           default: function
-          x-stainless-const: true
           type: string
-          enum:
-          - function
+          const: function
         name:
           description: The name the delegated Responses model uses when calling this function.
           type: string
@@ -79537,10 +79538,8 @@ components:
         type:
           description: The tool type. Always `web_search`.
           default: web_search
-          x-stainless-const: true
           type: string
-          enum:
-          - web_search
+          const: web_search
       required:
       - type
     LiveFileSearchToolInputParam:
@@ -79548,10 +79547,8 @@ components:
       properties:
         type:
           default: file_search
-          x-stainless-const: true
           type: string
-          enum:
-          - file_search
+          const: file_search
       required:
       - type
     LiveCodeInterpreterToolInputParam:
@@ -79559,10 +79556,8 @@ components:
       properties:
         type:
           default: code_interpreter
-          x-stainless-const: true
           type: string
-          enum:
-          - code_interpreter
+          const: code_interpreter
       required:
       - type
     LiveContainerMemoryLimit:
@@ -79578,10 +79573,8 @@ components:
         type:
           description: Disable outbound network access. Always `disabled`.
           default: disabled
-          x-stainless-const: true
           type: string
-          enum:
-          - disabled
+          const: disabled
       required:
       - type
     LiveHostedShellNetworkPolicyAllowlistParam:
@@ -79590,10 +79583,8 @@ components:
         type:
           description: Allow outbound network access only to specified domains. Always `allowlist`.
           default: allowlist
-          x-stainless-const: true
           type: string
-          enum:
-          - allowlist
+          const: allowlist
         allowed_domains:
           description: A list of allowed domains when type is `allowlist`.
           type: array
@@ -79609,10 +79600,8 @@ components:
         type:
           description: References a skill created with the /v1/skills endpoint.
           default: skill_reference
-          x-stainless-const: true
           type: string
-          enum:
-          - skill_reference
+          const: skill_reference
         skill_id:
           description: The ID of the referenced skill.
           type: string
@@ -79633,17 +79622,13 @@ components:
         type:
           description: The type of the inline skill source. Must be `base64`.
           default: base64
-          x-stainless-const: true
           type: string
-          enum:
-          - base64
+          const: base64
         media_type:
           description: The media type of the inline skill payload. Must be `application/zip`.
           default: application/zip
-          x-stainless-const: true
           type: string
-          enum:
-          - application/zip
+          const: application/zip
         data:
           description: Base64-encoded skill zip bundle.
           type: string
@@ -79659,10 +79644,8 @@ components:
         type:
           description: Defines an inline skill for this request.
           default: inline
-          x-stainless-const: true
           type: string
-          enum:
-          - inline
+          const: inline
         name:
           description: The name of the skill.
           type: string
@@ -79683,10 +79666,8 @@ components:
         type:
           description: Automatically creates a container for this request
           default: container_auto
-          x-stainless-const: true
           type: string
-          enum:
-          - container_auto
+          const: container_auto
         file_ids:
           anyOf:
           - description: An optional list of uploaded files to make available to your code.
@@ -79729,10 +79710,8 @@ components:
         type:
           description: References a container created with the /v1/containers endpoint
           default: container_reference
-          x-stainless-const: true
           type: string
-          enum:
-          - container_reference
+          const: container_reference
         container_id:
           description: The ID of the referenced container.
           type: string
@@ -79761,10 +79740,8 @@ components:
         type:
           description: Use a local computer environment.
           default: local
-          x-stainless-const: true
           type: string
-          enum:
-          - local
+          const: local
         skills:
           anyOf:
           - description: An optional list of skills.
@@ -79781,10 +79758,8 @@ components:
       properties:
         type:
           default: shell
-          x-stainless-const: true
           type: string
-          enum:
-          - shell
+          const: shell
         environment:
           anyOf:
           - discriminator:
@@ -79801,10 +79776,8 @@ components:
       properties:
         type:
           default: image_generation
-          x-stainless-const: true
           type: string
-          enum:
-          - image_generation
+          const: image_generation
       required:
       - type
     LiveMCPToolFilterParam:
@@ -79852,10 +79825,8 @@ components:
       properties:
         type:
           default: mcp
-          x-stainless-const: true
           type: string
-          enum:
-          - mcp
+          const: mcp
         server_label:
           description: A label used to identify the MCP server.
           type: string
@@ -79938,10 +79909,8 @@ components:
       properties:
         type:
           default: custom
-          x-stainless-const: true
           type: string
-          enum:
-          - custom
+          const: custom
       required:
       - type
     LiveNamespaceToolInputParam:
@@ -79949,10 +79918,8 @@ components:
       properties:
         type:
           default: namespace
-          x-stainless-const: true
           type: string
-          enum:
-          - namespace
+          const: namespace
       required:
       - type
     LiveToolSearchToolInputParam:
@@ -79960,10 +79927,8 @@ components:
       properties:
         type:
           default: tool_search
-          x-stainless-const: true
           type: string
-          enum:
-          - tool_search
+          const: tool_search
       required:
       - type
     LiveProgrammaticToolInputParam:
@@ -79971,10 +79936,8 @@ components:
       properties:
         type:
           default: programmatic_tool_calling
-          x-stainless-const: true
           type: string
-          enum:
-          - programmatic_tool_calling
+          const: programmatic_tool_calling
       required:
       - type
     LiveComputerToolInputParam:
@@ -79982,10 +79945,8 @@ components:
       properties:
         type:
           default: computer
-          x-stainless-const: true
           type: string
-          enum:
-          - computer
+          const: computer
       required:
       - type
     LiveApplyPatchToolInputParam:
@@ -79993,10 +79954,8 @@ components:
       properties:
         type:
           default: apply_patch
-          x-stainless-const: true
           type: string
-          enum:
-          - apply_patch
+          const: apply_patch
       required:
       - type
     LiveToolChoiceEnum:
@@ -80011,10 +79970,8 @@ components:
         type:
           description: The tool to call. Always `function`.
           default: function
-          x-stainless-const: true
           type: string
-          enum:
-          - function
+          const: function
         name:
           description: The name of the function tool to call.
           type: string
@@ -80027,10 +79984,8 @@ components:
         type:
           description: The tool to call. Always `mcp`.
           default: mcp
-          x-stainless-const: true
           type: string
-          enum:
-          - mcp
+          const: mcp
         server_label:
           description: The label of the MCP server to call.
           type: string
@@ -80048,10 +80003,8 @@ components:
         type:
           description: The tool to call. Always `file_search`.
           default: file_search
-          x-stainless-const: true
           type: string
-          enum:
-          - file_search
+          const: file_search
       required:
       - type
     LiveSpecificWebSearchParam:
@@ -80060,10 +80013,8 @@ components:
         type:
           description: The tool to call. Always `web_search`.
           default: web_search
-          x-stainless-const: true
           type: string
-          enum:
-          - web_search
+          const: web_search
       required:
       - type
     LiveSpecificWebSearchPreviewParam:
@@ -80072,10 +80023,8 @@ components:
         type:
           description: The tool to call. Always `web_search_preview`.
           default: web_search_preview
-          x-stainless-const: true
           type: string
-          enum:
-          - web_search_preview
+          const: web_search_preview
       required:
       - type
     LiveSpecificImageGenParam:
@@ -80084,10 +80033,8 @@ components:
         type:
           description: The tool to call. Always `image_generation`.
           default: image_generation
-          x-stainless-const: true
           type: string
-          enum:
-          - image_generation
+          const: image_generation
       required:
       - type
     LiveSpecificComputerParam:
@@ -80096,10 +80043,8 @@ components:
         type:
           description: The tool to call. Always `computer`.
           default: computer
-          x-stainless-const: true
           type: string
-          enum:
-          - computer
+          const: computer
       required:
       - type
     LiveSpecificCodeInterpreterParam:
@@ -80108,10 +80053,8 @@ components:
         type:
           description: The tool to call. Always `code_interpreter`.
           default: code_interpreter
-          x-stainless-const: true
           type: string
-          enum:
-          - code_interpreter
+          const: code_interpreter
       required:
       - type
     LiveSpecificProgrammaticToolCallingParam:
@@ -80120,10 +80063,8 @@ components:
         type:
           description: The tool to call. Always `programmatic_tool_calling`.
           default: programmatic_tool_calling
-          x-stainless-const: true
           type: string
-          enum:
-          - programmatic_tool_calling
+          const: programmatic_tool_calling
       required:
       - type
     LiveSpecificFunctionShellParam:
@@ -80134,10 +80075,8 @@ components:
         type:
           description: The tool to call. Always `shell`.
           default: shell
-          x-stainless-const: true
           type: string
-          enum:
-          - shell
+          const: shell
       required:
       - type
     LiveSpecificCustomToolParam:
@@ -80146,10 +80085,8 @@ components:
         type:
           description: The tool to call. Always `custom`.
           default: custom
-          x-stainless-const: true
           type: string
-          enum:
-          - custom
+          const: custom
         name:
           description: The name of the custom tool to call.
           type: string
@@ -80164,10 +80101,8 @@ components:
         type:
           description: The tool to call. Always `apply_patch`.
           default: apply_patch
-          x-stainless-const: true
           type: string
-          enum:
-          - apply_patch
+          const: apply_patch
       required:
       - type
     LiveToolChoiceValueEnum:
@@ -80182,10 +80117,8 @@ components:
         type:
           description: The tool choice type. Always `allowed_tools`.
           default: allowed_tools
-          x-stainless-const: true
           type: string
-          enum:
-          - allowed_tools
+          const: allowed_tools
         tools:
           description: The tools that the delegated Responses model may call.
           type: array
@@ -80312,10 +80245,8 @@ components:
         type:
           description: The delegation owner. Always `responses` for tasks handled by the Responses API.
           default: responses
-          x-stainless-const: true
           type: string
-          enum:
-          - responses
+          const: responses
         responses:
           description: Backend model, prompt, and tools used when the Live session delegates a task to Responses.
           $ref: '#/components/schemas/LiveResponsesDelegationSettingsInputParam'
@@ -80327,10 +80258,8 @@ components:
       properties:
         type:
           default: input_text
-          x-stainless-const: true
           type: string
-          enum:
-          - input_text
+          const: input_text
         text:
           description: The text input to the model.
           type: string
@@ -80350,10 +80279,8 @@ components:
       properties:
         type:
           default: input_image
-          x-stainless-const: true
           type: string
-          enum:
-          - input_image
+          const: input_image
         image_url:
           description: A base64-encoded image data URL or a publicly accessible HTTP(S) image URL.
           type: string
@@ -80376,10 +80303,8 @@ components:
       properties:
         type:
           default: input_json
-          x-stainless-const: true
           type: string
-          enum:
-          - input_json
+          const: input_json
         data:
           anyOf:
           - $ref: '#/components/schemas/LiveDecisionJsonObject'
@@ -80406,10 +80331,8 @@ components:
       properties:
         type:
           default: choice
-          x-stainless-const: true
           type: string
-          enum:
-          - choice
+          const: choice
         name:
           type: string
         instructions:
@@ -80432,10 +80355,8 @@ components:
       properties:
         type:
           default: predicate
-          x-stainless-const: true
           type: string
-          enum:
-          - predicate
+          const: predicate
         name:
           type: string
         instructions:
@@ -80457,10 +80378,8 @@ components:
       properties:
         type:
           default: score
-          x-stainless-const: true
           type: string
-          enum:
-          - score
+          const: score
         name:
           type: string
         instructions:
@@ -80508,10 +80427,8 @@ components:
           maximum: 800
         type:
           default: decisions
-          x-stainless-const: true
           type: string
-          enum:
-          - decisions
+          const: decisions
         decisions:
           $ref: '#/components/schemas/LiveDecisionsSettingsInputParam'
       required:
@@ -80545,10 +80462,8 @@ components:
       properties:
         type:
           default: decisions
-          x-stainless-const: true
           type: string
-          enum:
-          - decisions
+          const: decisions
         event_type:
           type: string
           enum:
@@ -80583,10 +80498,8 @@ components:
         type:
           description: The text content type. Always `input_text`.
           default: input_text
-          x-stainless-const: true
           type: string
-          enum:
-          - input_text
+          const: input_text
         text:
           description: The message text to include in the Live session’s initial conversation history.
           type: string
@@ -80604,10 +80517,8 @@ components:
         type:
           description: The history item type. Always `message`.
           default: message
-          x-stainless-const: true
           type: string
-          enum:
-          - message
+          const: message
         status:
           anyOf:
           - description: The supplied message’s status. Live uses its text as history and does not resume an incomplete message.
@@ -80616,10 +80527,8 @@ components:
         role:
           description: The author of this history message. Always `developer`.
           default: developer
-          x-stainless-const: true
           type: string
-          enum:
-          - developer
+          const: developer
         content:
           description: The message content. Supply exactly one text part for the initial Live conversation history.
           type: array
@@ -80642,10 +80551,8 @@ components:
         type:
           description: The history item type. Always `message`.
           default: message
-          x-stainless-const: true
           type: string
-          enum:
-          - message
+          const: message
         status:
           anyOf:
           - description: The supplied message’s status. Live uses its text as history and does not resume an incomplete message.
@@ -80654,10 +80561,8 @@ components:
         role:
           description: The author of this history message. Always `user`.
           default: user
-          x-stainless-const: true
           type: string
-          enum:
-          - user
+          const: user
         content:
           description: The message content. Supply exactly one text part for the initial Live conversation history.
           type: array
@@ -80675,10 +80580,8 @@ components:
         type:
           description: The text content type. Always `text`.
           default: text
-          x-stainless-const: true
           type: string
-          enum:
-          - text
+          const: text
         text:
           description: The message text to include in the Live session’s initial conversation history.
           type: string
@@ -80691,10 +80594,8 @@ components:
         type:
           description: The text content type. Always `output_text`.
           default: output_text
-          x-stainless-const: true
           type: string
-          enum:
-          - output_text
+          const: output_text
         text:
           description: The message text to include in the Live session’s initial conversation history.
           type: string
@@ -80822,10 +80723,8 @@ components:
         type:
           description: The wake policy type, always `speech`.
           default: speech
-          x-stainless-const: true
           type: string
-          enum:
-          - speech
+          const: speech
         vad_threshold:
           description: The speech detection threshold for the first wake and each later wake, from 0 to 1 inclusive. Defaults to 0.5. Higher values require stronger evidence of speech. This setting is independent of active turn detection.
           type: number
@@ -80972,10 +80871,8 @@ components:
         type:
           description: The delegation owner. Always `responses` for tasks handled by the Responses API.
           default: responses
-          x-stainless-const: true
           type: string
-          enum:
-          - responses
+          const: responses
         responses:
           description: Responses backend settings to update. Omitted settings keep their existing values.
           $ref: '#/components/schemas/LiveResponsesDelegationSettingsUpdateInputParam'
@@ -81087,10 +80984,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - aws
+          const: aws
           default: aws
-          x-stainless-const: true
         account_id:
           type: string
         region:
@@ -81113,10 +81008,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - azure
+          const: azure
           default: azure
-          x-stainless-const: true
         tenant_id:
           type: string
         subscription_id:
@@ -81142,10 +81035,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - gcp
+          const: gcp
           default: gcp
-          x-stainless-const: true
         bucket:
           type: string
         workload_identity_project_number:
@@ -81171,10 +81062,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - oci
+          const: oci
           default: oci
-          x-stainless-const: true
         tenancy_ocid:
           type: string
         region:
@@ -81217,39 +81106,46 @@ components:
         - images
         - characters
     PublicOrganizationCostResultModel:
-      type: object
       properties:
         completion_window:
           anyOf:
-          - description: The background completion window for this result. When group_by includes completion_window, the value is 2h, 8h, or unlabeled if the window is unknown or does not apply. Otherwise, the value is null.
-            $ref: '#/components/schemas/ReportedCompletionWindow'
+          - $ref: '#/components/schemas/ReportedCompletionWindow'
+            description: The background completion window for this result. When group_by includes completion_window, the value is 2h, 8h, or unlabeled if the window is unknown or does not apply. Otherwise, the value is null.
           - type: 'null'
         api_source:
           anyOf:
-          - description: API source (agents_api or unlabeled) when grouped by api_source; otherwise null. Unlabeled includes records without published source attribution.
-            type: string
+          - type: string
+            description: API source (agents_api or unlabeled) when grouped by api_source; otherwise null. Unlabeled includes records without published source attribution.
           - type: 'null'
         object:
-          default: organization.costs.result
-          x-stainless-const: true
           type: string
-          enum:
-          - organization.costs.result
+          const: organization.costs.result
+          default: organization.costs.result
         amount:
           $ref: '#/components/schemas/OrganizationCostAmountModel'
         line_item:
           anyOf:
           - type: string
           - type: 'null'
+        list_amount:
+          anyOf:
+          - $ref: '#/components/schemas/OrganizationCostAmountModel'
+            description: Cost at the list prices in effect when the usage occurred, before discounts and incentives. Includes signed adjustments. Null when the full list cost is unavailable.
+          - type: 'null'
         model:
           anyOf:
-          - description: The model associated with the billed product, including purchased capacity. This may differ from the model ID used in a request, including fine-tuned model IDs. Null when line_item is null or a model association is unavailable or not applicable.
-            type: string
+          - type: string
+            description: The model associated with the billed product, including purchased capacity. This may differ from the model ID used in a request, including fine-tuned model IDs. Null when line_item is null or a model association is unavailable or not applicable.
           - type: 'null'
         token_type:
           anyOf:
-          - description: 'The billed token category: `input`, `output`, `input_cached`, `input_cache_write_30m`, `input_cache_write_12h`, or `total`. For inference charges, `input` excludes separately billed cache reads and writes. For Scale Tier purchases, these categories describe purchased capacity. Null when line_item is null or when the category is unknown or inapplicable. Additional values may be introduced in the future.'
-            type: string
+          - type: string
+            description: 'The billed token category: `input`, `output`, `input_cached`, `input_cache_write_30m`, `input_cache_write_12h`, or `total`. For inference charges, `input` excludes separately billed cache reads and writes. For Scale Tier purchases, these categories describe purchased capacity. Null when line_item is null or when the category is unknown or inapplicable. Additional values may be introduced in the future.'
+          - type: 'null'
+        model_family:
+          anyOf:
+          - type: string
+            description: Billing reporting-family label when grouped by model_family. Null for charges without a mapping, or when not grouped by family, even if filtered. New labels may be added, and some labels describe non-model charges.
           - type: 'null'
         project_id:
           anyOf:
@@ -81271,6 +81167,7 @@ components:
           anyOf:
           - $ref: '#/components/schemas/OrganizationCostQuantityUnit'
           - type: 'null'
+      type: object
       required:
       - object
       - amount
@@ -81280,10 +81177,8 @@ components:
       properties:
         object:
           type: string
-          enum:
-          - bucket
+          const: bucket
           default: bucket
-          x-stainless-const: true
         start_time:
           type: integer
         end_time:
@@ -81302,10 +81197,8 @@ components:
       properties:
         object:
           type: string
-          enum:
-          - page
+          const: page
           default: page
-          x-stainless-const: true
         data:
           items:
             $ref: '#/components/schemas/PublicOrganizationCostBucketModel'
@@ -81366,18 +81259,14 @@ components:
           description: The monthly hard spend limit amount, in USD cents.
         currency:
           type: string
-          enum:
-          - USD
+          const: USD
           description: The currency for the threshold amount. Currently, only `USD` is supported.
           default: USD
-          x-stainless-const: true
         interval:
           type: string
-          enum:
-          - month
+          const: month
           description: The time interval for evaluating spend against the threshold. Currently, only `month` is supported.
           default: month
-          x-stainless-const: true
         enforcement:
           $ref: '#/components/schemas/ApiKeySpendLimitEnforcementBody'
           description: The current enforcement state of the hard spend limit.
@@ -81412,18 +81301,14 @@ components:
           description: The monthly hard spend limit amount, in USD cents.
         currency:
           type: string
-          enum:
-          - USD
+          const: USD
           description: The currency for the threshold amount. Currently, only `USD` is supported.
           default: USD
-          x-stainless-const: true
         interval:
           type: string
-          enum:
-          - month
+          const: month
           description: The time interval for evaluating spend against the threshold. Currently, only `month` is supported.
           default: month
-          x-stainless-const: true
       type: object
       required:
       - threshold_amount
@@ -81465,18 +81350,14 @@ components:
           description: The monthly hard spend limit amount, in USD cents.
         currency:
           type: string
-          enum:
-          - USD
+          const: USD
           description: The currency for the threshold amount. Currently, only `USD` is supported.
           default: USD
-          x-stainless-const: true
         interval:
           type: string
-          enum:
-          - month
+          const: month
           description: The time interval for evaluating spend against the threshold. Currently, only `month` is supported.
           default: month
-          x-stainless-const: true
       type: object
       required:
       - threshold_amount
@@ -81877,9 +81758,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - message
-          x-stainless-const: true
+          const: message
         role:
           type: string
           enum:
@@ -83605,10 +83484,8 @@ components:
       properties:
         object:
           type: string
-          enum:
-          - organization.api_key_expiry_policy
+          const: organization.api_key_expiry_policy
           default: organization.api_key_expiry_policy
-          x-stainless-const: true
         max_expiry_seconds:
           anyOf:
           - type: integer
@@ -83623,10 +83500,8 @@ components:
       properties:
         object:
           type: string
-          enum:
-          - project.api_key_expiry_policy
+          const: project.api_key_expiry_policy
           default: project.api_key_expiry_policy
-          x-stainless-const: true
         max_expiry_seconds:
           anyOf:
           - type: integer
@@ -83647,10 +83522,8 @@ components:
       properties:
         object:
           type: string
-          enum:
-          - organization.text_watermarking
+          const: organization.text_watermarking
           default: organization.text_watermarking
-          x-stainless-const: true
         enabled_model_ids:
           items:
             type: string
@@ -83679,10 +83552,8 @@ components:
       properties:
         object:
           type: string
-          enum:
-          - project.text_watermarking
+          const: project.text_watermarking
           default: project.text_watermarking
-          x-stainless-const: true
         source:
           $ref: '#/components/schemas/ProjectTextWatermarkingSource'
         enabled_model_ids:
@@ -83730,10 +83601,8 @@ components:
       properties:
         object:
           type: string
-          enum:
-          - organization
+          const: organization
           default: organization
-          x-stainless-const: true
         id:
           type: string
           description: The public organization ID.
@@ -83794,18 +83663,14 @@ components:
       properties:
         object:
           type: string
-          enum:
-          - organization.service_tier_settings
+          const: organization.service_tier_settings
           default: organization.service_tier_settings
-          x-stainless-const: true
         enabled_tiers:
           description: Additional service tiers that requests in this organization can use. Use `"all"` to allow current and future tiers, or `[]` to allow only Standard. Project settings and tier eligibility still apply.
           anyOf:
           - type: string
-            enum:
-            - all
+            const: all
             default: all
-            x-stainless-const: true
           - items:
               $ref: '#/components/schemas/ProjectOptionalServiceTier'
             type: array
@@ -83819,10 +83684,8 @@ components:
           description: Additional service tiers that requests in this organization can use. Use `"all"` to allow current and future tiers, or `[]` to allow only Standard. Project settings and tier eligibility still apply.
           anyOf:
           - type: string
-            enum:
-            - all
+            const: all
             default: all
-            x-stainless-const: true
           - items:
               $ref: '#/components/schemas/ProjectOptionalServiceTier'
             type: array
@@ -83851,10 +83714,8 @@ components:
       properties:
         object:
           type: string
-          enum:
-          - organization.api_key_settings
+          const: organization.api_key_settings
           default: organization.api_key_settings
-          x-stainless-const: true
         creation:
           anyOf:
           - $ref: '#/components/schemas/ApiKeyCreationSettings'
@@ -83897,10 +83758,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - discovery
+          const: discovery
           default: discovery
-          x-stainless-const: true
         discovery_url:
           anyOf:
           - type: string
@@ -83913,10 +83772,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - uploaded_jwks
+          const: uploaded_jwks
           default: uploaded_jwks
-          x-stainless-const: true
         jwks:
           additionalProperties: {}
           type: object
@@ -83939,18 +83796,14 @@ components:
       properties:
         object:
           type: string
-          enum:
-          - organization.workload_identity_provider
+          const: organization.workload_identity_provider
           default: organization.workload_identity_provider
-          x-stainless-const: true
         id:
           type: string
         type:
           type: string
-          enum:
-          - oidc
+          const: oidc
           default: oidc
-          x-stainless-const: true
         name:
           type: string
         issuer:
@@ -83995,10 +83848,8 @@ components:
       properties:
         object:
           type: string
-          enum:
-          - list
+          const: list
           default: list
-          x-stainless-const: true
         data:
           items:
             $ref: '#/components/schemas/PlatformProvider'
@@ -84024,10 +83875,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - discovery
+          const: discovery
           default: discovery
-          x-stainless-const: true
         discovery_url:
           anyOf:
           - type: string
@@ -84040,10 +83889,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - uploaded_jwks
+          const: uploaded_jwks
           default: uploaded_jwks
-          x-stainless-const: true
         jwks:
           additionalProperties: {}
           type: object
@@ -84073,10 +83920,8 @@ components:
           minLength: 1
         type:
           type: string
-          enum:
-          - oidc
+          const: oidc
           default: oidc
-          x-stainless-const: true
         issuer:
           type: string
           minLength: 1
@@ -84136,10 +83981,8 @@ components:
       properties:
         object:
           type: string
-          enum:
-          - organization.workload_identity_provider.deleted
+          const: organization.workload_identity_provider.deleted
           default: organization.workload_identity_provider.deleted
-          x-stainless-const: true
         id:
           type: string
         deleted:
@@ -84153,10 +83996,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - service_account_default
+          const: service_account_default
           default: service_account_default
-          x-stainless-const: true
       type: object
       required:
       - type
@@ -84164,10 +84005,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - restricted
+          const: restricted
           default: restricted
-          x-stainless-const: true
         scopes:
           items:
             type: string
@@ -84180,10 +84019,8 @@ components:
       properties:
         object:
           type: string
-          enum:
-          - organization.workload_identity_federation_rule
+          const: organization.workload_identity_federation_rule
           default: organization.workload_identity_federation_rule
-          x-stainless-const: true
         id:
           type: string
         workload_identity_provider_id:
@@ -84240,10 +84077,8 @@ components:
       properties:
         object:
           type: string
-          enum:
-          - list
+          const: list
           default: list
-          x-stainless-const: true
         data:
           items:
             $ref: '#/components/schemas/PlatformFederationRule'
@@ -84269,10 +84104,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - service_account_default
+          const: service_account_default
           default: service_account_default
-          x-stainless-const: true
       type: object
       required:
       - type
@@ -84280,10 +84113,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - restricted
+          const: restricted
           default: restricted
-          x-stainless-const: true
         scopes:
           items:
             type: string
@@ -84360,10 +84191,8 @@ components:
       properties:
         object:
           type: string
-          enum:
-          - organization.workload_identity_federation_rule.deleted
+          const: organization.workload_identity_federation_rule.deleted
           default: organization.workload_identity_federation_rule.deleted
-          x-stainless-const: true
         id:
           type: string
         deleted:
@@ -84403,10 +84232,8 @@ components:
           - type: 'null'
         object:
           type: string
-          enum:
-          - organization.usage.decisions.result
+          const: organization.usage.decisions.result
           default: organization.usage.decisions.result
-          x-stainless-const: true
         input_tokens:
           type: integer
           description: The aggregated number of input tokens used, including cached and cache-write tokens. This includes text, audio, and image tokens. For customers subscribed to Scale Tier, this includes Scale Tier tokens.
@@ -84527,10 +84354,8 @@ components:
       properties:
         object:
           type: string
-          enum:
-          - bucket
+          const: bucket
           default: bucket
-          x-stainless-const: true
         start_time:
           type: integer
         end_time:
@@ -84549,10 +84374,8 @@ components:
       properties:
         object:
           type: string
-          enum:
-          - page
+          const: page
           default: page
-          x-stainless-const: true
         has_more:
           type: boolean
         next_page:
@@ -84616,10 +84439,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - custom_endpoint
+          const: custom_endpoint
           default: custom_endpoint
-          x-stainless-const: true
         endpoint_url:
           type: string
         signing_secret_hint:
@@ -84644,10 +84465,8 @@ components:
       properties:
         object:
           type: string
-          enum:
-          - organization.external_storage
+          const: organization.external_storage
           default: organization.external_storage
-          x-stainless-const: true
         id:
           type: string
         project_id:
@@ -84681,10 +84500,8 @@ components:
       properties:
         object:
           type: string
-          enum:
-          - list
+          const: list
           default: list
-          x-stainless-const: true
         data:
           items:
             $ref: '#/components/schemas/ExternalStorageResponse'
@@ -84710,10 +84527,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - aws
+          const: aws
           default: aws
-          x-stainless-const: true
         bucket:
           type: string
         role_arn:
@@ -84727,10 +84542,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - azure
+          const: azure
           default: azure
-          x-stainless-const: true
         tenant_id:
           type: string
         subscription_id:
@@ -84753,10 +84566,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - gcp
+          const: gcp
           default: gcp
-          x-stainless-const: true
         bucket:
           type: string
         workload_identity_project_number:
@@ -84776,10 +84587,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - oci
+          const: oci
           default: oci
-          x-stainless-const: true
         tenancy_ocid:
           type: string
         region:
@@ -84796,10 +84605,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - custom_endpoint
+          const: custom_endpoint
           default: custom_endpoint
-          x-stainless-const: true
         endpoint_url:
           type: string
           maxLength: 2048
@@ -84833,10 +84640,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - custom_endpoint
+          const: custom_endpoint
           default: custom_endpoint
-          x-stainless-const: true
         endpoint_url:
           type: string
         signing_secret_hint:
@@ -84855,10 +84660,8 @@ components:
       properties:
         object:
           type: string
-          enum:
-          - organization.external_storage
+          const: organization.external_storage
           default: organization.external_storage
-          x-stainless-const: true
         id:
           type: string
         project_id:
@@ -84892,10 +84695,8 @@ components:
       properties:
         object:
           type: string
-          enum:
-          - organization.external_storage.deleted
+          const: organization.external_storage.deleted
           default: organization.external_storage.deleted
-          x-stainless-const: true
         id:
           type: string
         deleted:
@@ -84937,10 +84738,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - email
+          const: email
           default: email
-          x-stainless-const: true
         recipients:
           items:
             type: string
@@ -84957,11 +84756,9 @@ components:
       properties:
         object:
           type: string
-          enum:
-          - organization.spend_limit
+          const: organization.spend_limit
           description: The object type, which is always `organization.spend_limit`.
           default: organization.spend_limit
-          x-stainless-const: true
         threshold_amount:
           type: integer
           description: The hard spend limit amount, in cents.
@@ -84986,10 +84783,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - email
+          const: email
           default: email
-          x-stainless-const: true
         recipients:
           items:
             type: string
@@ -85036,11 +84831,9 @@ components:
       properties:
         object:
           type: string
-          enum:
-          - organization.spend_limit.deleted
+          const: organization.spend_limit.deleted
           description: The object type, which is always `organization.spend_limit.deleted`.
           default: organization.spend_limit.deleted
-          x-stainless-const: true
         deleted:
           type: boolean
           description: Whether the hard spend limit was deleted.
@@ -85053,11 +84846,9 @@ components:
       properties:
         object:
           type: string
-          enum:
-          - project.spend_limit
+          const: project.spend_limit
           description: The object type, which is always `project.spend_limit`.
           default: project.spend_limit
-          x-stainless-const: true
         threshold_amount:
           type: integer
           description: The hard spend limit amount, in cents.
@@ -85109,11 +84900,9 @@ components:
       properties:
         object:
           type: string
-          enum:
-          - project.spend_limit.deleted
+          const: project.spend_limit.deleted
           description: The object type, which is always `project.spend_limit.deleted`.
           default: project.spend_limit.deleted
-          x-stainless-const: true
         deleted:
           type: boolean
           description: Whether the hard spend limit was deleted.
@@ -85132,10 +84921,8 @@ components:
       properties:
         object:
           type: string
-          enum:
-          - project.service_tier_settings
+          const: project.service_tier_settings
           default: project.service_tier_settings
-          x-stainless-const: true
         default:
           $ref: '#/components/schemas/ProjectDefaultServiceTier'
           description: Default tier for requests that omit service_tier or use auto.
@@ -85143,10 +84930,8 @@ components:
           description: Additional service tiers enabled for this project. "all" includes future tiers. An empty array allows only Standard. Organization policy and eligibility still apply.
           anyOf:
           - type: string
-            enum:
-            - all
+            const: all
             default: all
-            x-stainless-const: true
           - items:
               $ref: '#/components/schemas/ProjectOptionalServiceTier'
             type: array
@@ -85169,10 +84954,8 @@ components:
           description: Additional service tiers enabled for this project. "all" includes future tiers. An empty array allows only Standard. Organization policy and eligibility still apply.
           anyOf:
           - type: string
-            enum:
-            - all
+            const: all
             default: all
-            x-stainless-const: true
           - items:
               $ref: '#/components/schemas/ProjectOptionalServiceTier'
             type: array
@@ -85211,11 +84994,9 @@ components:
           description: The identifier of the API key.
         object:
           type: string
-          enum:
-          - organization.project.service_account.api_key
+          const: organization.project.service_account.api_key
           description: The object type, which is always `organization.project.service_account.api_key`
           default: organization.project.service_account.api_key
-          x-stainless-const: true
         value:
           type: string
           description: The unredacted API key value.
@@ -85289,10 +85070,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - error_rate
+          const: error_rate
           default: error_rate
-          x-stainless-const: true
         value:
           type: number
         threshold:
@@ -85314,10 +85093,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - prompt_cache_hit_rate
+          const: prompt_cache_hit_rate
           default: prompt_cache_hit_rate
-          x-stainless-const: true
         value:
           type: number
         threshold:
@@ -85342,10 +85119,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - rate_limit_utilization
+          const: rate_limit_utilization
           default: rate_limit_utilization
-          x-stainless-const: true
         value:
           type: number
           description: Peak utilization of the enforced bucket in the evaluated minute.
@@ -85375,10 +85150,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - service_tier_fallback_rate
+          const: service_tier_fallback_rate
           default: service_tier_fallback_rate
-          x-stainless-const: true
         value:
           type: number
           description: Fallback count divided by eligible attempt count.
@@ -85462,10 +85235,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - error_rate
+          const: error_rate
           default: error_rate
-          x-stainless-const: true
         threshold:
           type: number
         window_seconds:
@@ -85489,10 +85260,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - prompt_cache_hit_rate
+          const: prompt_cache_hit_rate
           default: prompt_cache_hit_rate
-          x-stainless-const: true
         threshold:
           type: number
       type: object
@@ -85508,10 +85277,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - rate_limit_utilization
+          const: rate_limit_utilization
           default: rate_limit_utilization
-          x-stainless-const: true
         threshold:
           type: number
         metric:
@@ -85532,10 +85299,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - service_tier_fallback_rate
+          const: service_tier_fallback_rate
           default: service_tier_fallback_rate
-          x-stainless-const: true
         threshold:
           type: number
         source_tier:
@@ -85617,10 +85382,8 @@ components:
           type: string
         object:
           type: string
-          enum:
-          - health.alert_rule
+          const: health.alert_rule
           default: health.alert_rule
-          x-stainless-const: true
         organization_id:
           type: string
         name:
@@ -85662,10 +85425,8 @@ components:
       properties:
         object:
           type: string
-          enum:
-          - page
+          const: page
           default: page
-          x-stainless-const: true
         data:
           items:
             $ref: '#/components/schemas/HealthAlertRuleResource'
@@ -85686,10 +85447,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - error_rate
+          const: error_rate
           default: error_rate
-          x-stainless-const: true
         threshold:
           type: number
           maximum: 1
@@ -85720,10 +85479,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - prompt_cache_hit_rate
+          const: prompt_cache_hit_rate
           default: prompt_cache_hit_rate
-          x-stainless-const: true
         threshold:
           type: number
           maximum: 1
@@ -85736,10 +85493,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - rate_limit_utilization
+          const: rate_limit_utilization
           default: rate_limit_utilization
-          x-stainless-const: true
         metric:
           $ref: '#/components/schemas/RateLimitMetric1'
         threshold:
@@ -85762,10 +85517,8 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - service_tier_fallback_rate
+          const: service_tier_fallback_rate
           default: service_tier_fallback_rate
-          x-stainless-const: true
         threshold:
           type: number
           maximum: 1
@@ -85940,10 +85693,8 @@ components:
           type: string
         object:
           type: string
-          enum:
-          - health.alert_rule.deleted
+          const: health.alert_rule.deleted
           default: health.alert_rule.deleted
-          x-stainless-const: true
         deleted:
           type: boolean
       type: object
@@ -93180,7 +92931,7 @@ components:
           description: Default prompt cache lifetime for turns in this session, when configured.
         review:
           $ref: '#/components/schemas/SessionReviewResource'
-          description: Review applied to eligible actions in this session. Omitted when review is none and automatic review is not enabled. Omission means none.
+          description: Review applied to eligible actions in this session. Omission means none.
         spend_control:
           $ref: '#/components/schemas/SessionBudgetControlResource'
           description: Spending limit and best-effort consumption, in USD cents. The limit is null for an unlimited session. Consumption is null when unavailable.
@@ -98727,6 +98478,13 @@ components:
       discriminator:
         propertyName: type
         mapping:
+          agent.session.outcome.set: '#/components/schemas/SessionEventAgentSessionOutcomeSet'
+          agent.session.outcome.cleared: '#/components/schemas/SessionEventAgentSessionOutcomeCleared'
+          agent.session.outcome.evaluation.started: '#/components/schemas/SessionEventAgentSessionOutcomeEvaluationStarted'
+          agent.session.outcome.evaluation.heartbeat: '#/components/schemas/SessionEventAgentSessionOutcomeEvaluationHeartbeat'
+          agent.session.outcome.evaluation.completed: '#/components/schemas/SessionEventAgentSessionOutcomeEvaluationCompleted'
+          agent.session.outcome.evaluation.failed: '#/components/schemas/SessionEventAgentSessionOutcomeEvaluationFailed'
+          agent.session.outcome.evaluation.interrupted: '#/components/schemas/SessionEventAgentSessionOutcomeEvaluationInterrupted'
           agent.session.turn.reasoning_summary_text.delta: '#/components/schemas/SessionEventAgentSessionTurnReasoningSummaryTextDelta'
           agent.session.turn.reasoning_summary_part.done: '#/components/schemas/SessionEventAgentSessionTurnReasoningSummaryPartDone'
           agent.session.turn.reasoning_summary_text.done: '#/components/schemas/SessionEventAgentSessionTurnReasoningSummaryTextDone'
@@ -98763,14 +98521,14 @@ components:
           agent.session.turn.output_text.delta: '#/components/schemas/SessionEventAgentSessionTurnOutputTextDelta'
           agent.session.turn.output_text.done: '#/components/schemas/SessionEventAgentSessionTurnOutputTextDone'
           agent.session.turn.reasoning_summary_part.added: '#/components/schemas/SessionEventAgentSessionTurnReasoningSummaryPartAdded'
-          agent.session.outcome.set: '#/components/schemas/SessionEventAgentSessionOutcomeSet'
-          agent.session.outcome.cleared: '#/components/schemas/SessionEventAgentSessionOutcomeCleared'
-          agent.session.outcome.evaluation.started: '#/components/schemas/SessionEventAgentSessionOutcomeEvaluationStarted'
-          agent.session.outcome.evaluation.heartbeat: '#/components/schemas/SessionEventAgentSessionOutcomeEvaluationHeartbeat'
-          agent.session.outcome.evaluation.completed: '#/components/schemas/SessionEventAgentSessionOutcomeEvaluationCompleted'
-          agent.session.outcome.evaluation.failed: '#/components/schemas/SessionEventAgentSessionOutcomeEvaluationFailed'
-          agent.session.outcome.evaluation.interrupted: '#/components/schemas/SessionEventAgentSessionOutcomeEvaluationInterrupted'
       x-oai-discriminator-values:
+      - agent.session.outcome.set
+      - agent.session.outcome.cleared
+      - agent.session.outcome.evaluation.started
+      - agent.session.outcome.evaluation.heartbeat
+      - agent.session.outcome.evaluation.completed
+      - agent.session.outcome.evaluation.failed
+      - agent.session.outcome.evaluation.interrupted
       - error
       - agent.session.budget_consumed_percentage
       - agent.session.environment.ready
@@ -98807,14 +98565,14 @@ components:
       - agent.session.turn.reasoning_summary_part.done
       - agent.session.turn.reasoning_summary_text.delta
       - agent.session.turn.reasoning_summary_text.done
-      - agent.session.outcome.set
-      - agent.session.outcome.cleared
-      - agent.session.outcome.evaluation.started
-      - agent.session.outcome.evaluation.heartbeat
-      - agent.session.outcome.evaluation.completed
-      - agent.session.outcome.evaluation.failed
-      - agent.session.outcome.evaluation.interrupted
       anyOf:
+      - $ref: '#/components/schemas/SessionEventAgentSessionOutcomeSet'
+      - $ref: '#/components/schemas/SessionEventAgentSessionOutcomeCleared'
+      - $ref: '#/components/schemas/SessionEventAgentSessionOutcomeEvaluationStarted'
+      - $ref: '#/components/schemas/SessionEventAgentSessionOutcomeEvaluationHeartbeat'
+      - $ref: '#/components/schemas/SessionEventAgentSessionOutcomeEvaluationCompleted'
+      - $ref: '#/components/schemas/SessionEventAgentSessionOutcomeEvaluationFailed'
+      - $ref: '#/components/schemas/SessionEventAgentSessionOutcomeEvaluationInterrupted'
       - $ref: '#/components/schemas/SessionEventError'
       - $ref: '#/components/schemas/SessionEventAgentSessionBudgetConsumedPercentage'
       - $ref: '#/components/schemas/SessionEventAgentSessionEnvironmentReady'
@@ -98851,13 +98609,6 @@ components:
       - $ref: '#/components/schemas/SessionEventAgentSessionTurnReasoningSummaryPartDone'
       - $ref: '#/components/schemas/SessionEventAgentSessionTurnReasoningSummaryTextDelta'
       - $ref: '#/components/schemas/SessionEventAgentSessionTurnReasoningSummaryTextDone'
-      - $ref: '#/components/schemas/SessionEventAgentSessionOutcomeSet'
-      - $ref: '#/components/schemas/SessionEventAgentSessionOutcomeCleared'
-      - $ref: '#/components/schemas/SessionEventAgentSessionOutcomeEvaluationStarted'
-      - $ref: '#/components/schemas/SessionEventAgentSessionOutcomeEvaluationHeartbeat'
-      - $ref: '#/components/schemas/SessionEventAgentSessionOutcomeEvaluationCompleted'
-      - $ref: '#/components/schemas/SessionEventAgentSessionOutcomeEvaluationFailed'
-      - $ref: '#/components/schemas/SessionEventAgentSessionOutcomeEvaluationInterrupted'
     OutcomeInputResource:
       description: The evaluation criteria, optionally accompanied by reference images.
       anyOf:
@@ -101002,6 +100753,7 @@ components:
       - agent.environment.failed
       - agent.environment.suspended
       - agent.environment.expired
+      - agent.fleet.finished
       - agent.session.created
       - agent.session.action_required
       - agent.session.in_progress
@@ -101287,10 +101039,8 @@ components:
         type:
           description: The audio encoding. Always `audio/pcm`.
           default: audio/pcm
-          x-stainless-const: true
           type: string
-          enum:
-          - audio/pcm
+          const: audio/pcm
         rate:
           description: Audio sample rate in hertz. Live WebSocket PCM audio supports 16000 or 24000 Hz.
           type: integer
@@ -101309,10 +101059,8 @@ components:
         type:
           description: The audio encoding. Always `audio/pcmu`.
           default: audio/pcmu
-          x-stainless-const: true
           type: string
-          enum:
-          - audio/pcmu
+          const: audio/pcmu
         rate:
           description: Audio sample rate in hertz. G.711 audio uses 8000 Hz.
           type: integer
@@ -101328,10 +101076,8 @@ components:
         type:
           description: The audio encoding. Always `audio/pcma`.
           default: audio/pcma
-          x-stainless-const: true
           type: string
-          enum:
-          - audio/pcma
+          const: audio/pcma
         rate:
           description: Audio sample rate in hertz. G.711 audio uses 8000 Hz.
           type: integer
@@ -101441,10 +101187,8 @@ components:
         type:
           description: The Live client event type. Always `session.start`.
           default: session.start
-          x-stainless-const: true
           type: string
-          enum:
-          - session.start
+          const: session.start
         session:
           description: Initial configuration for a primary WebSocket. Send session.start first and wait for session.started before application commands. WebRTC creation already starts the session; do not send this event again on its data channel.
           $ref: '#/components/schemas/LiveSessionCreateParams'
@@ -101490,10 +101234,8 @@ components:
           maximum: 800
         type:
           default: decisions
-          x-stainless-const: true
           type: string
-          enum:
-          - decisions
+          const: decisions
         decisions:
           $ref: '#/components/schemas/LiveDecisionsSettingsUpdateParam'
       required:
@@ -101537,10 +101279,8 @@ components:
         type:
           description: The Live client event type. Always `session.update`.
           default: session.update
-          x-stainless-const: true
           type: string
-          enum:
-          - session.update
+          const: session.update
         session:
           description: Sparse delegation and trigger updates. Omitted settings retain their values. The delegation type cannot change. Model, frontend instructions, audio, and startup input are immutable.
           $ref: '#/components/schemas/LiveSessionUpdateParams'
@@ -101573,10 +101313,8 @@ components:
         type:
           description: The Live client event type. Always `session.input_audio.append`.
           default: session.input_audio.append
-          x-stainless-const: true
           type: string
-          enum:
-          - session.input_audio.append
+          const: session.input_audio.append
         audio:
           description: Base64-encoded raw audio in the startup-selected format, without a WAV or other container header. Primary WebSocket only; media transports use their audio track. Audio appends have no acknowledgment. Reflected sideband server events reuse this event type and audio key, with no timestamps or event_id; their audio is always mono PCM16LE at 24 kHz.
           type: string
@@ -101604,10 +101342,8 @@ components:
         type:
           description: The Live client event type. Always `session.input_audio.mute`.
           default: session.input_audio.mute
-          x-stainless-const: true
           type: string
-          enum:
-          - session.input_audio.mute
+          const: session.input_audio.mute
       required:
       - type
       x-oaiMeta:
@@ -101630,10 +101366,8 @@ components:
         type:
           description: The Live client event type. Always `session.input_audio.unmute`.
           default: session.input_audio.unmute
-          x-stainless-const: true
           type: string
-          enum:
-          - session.input_audio.unmute
+          const: session.input_audio.unmute
       required:
       - type
       x-oaiMeta:
@@ -101656,10 +101390,8 @@ components:
           - type: 'null'
         type:
           default: session.output_audio.fixture.play
-          x-stainless-const: true
           type: string
-          enum:
-          - session.output_audio.fixture.play
+          const: session.output_audio.fixture.play
         audio:
           description: Base64-encoded raw mono PCM16 audio, little-endian, at 24 kHz. Do not include a WAV or other container header.
           type: string
@@ -101691,10 +101423,8 @@ components:
         type:
           description: The Live client event type. Always `session.instructions.append`.
           default: session.instructions.append
-          x-stainless-const: true
           type: string
-          enum:
-          - session.instructions.append
+          const: session.instructions.append
         delegation_id:
           anyOf:
           - description: Required, nullable. Set null for general session context, or use the ID from session.delegation.created for an existing client delegation. Non-null IDs are not accepted with Responses delegation.
@@ -101732,10 +101462,8 @@ components:
         type:
           description: The Live client event type. Always `session.thinking.append`.
           default: session.thinking.append
-          x-stainless-const: true
           type: string
-          enum:
-          - session.thinking.append
+          const: session.thinking.append
         delegation_id:
           anyOf:
           - description: Required, nullable. Set null for general session context, or use the ID from session.delegation.created for an existing client delegation. Non-null IDs are not accepted with Responses delegation.
@@ -101773,10 +101501,8 @@ components:
         type:
           description: The Live client event type. Always `session.commentary.append`.
           default: session.commentary.append
-          x-stainless-const: true
           type: string
-          enum:
-          - session.commentary.append
+          const: session.commentary.append
         delegation_id:
           anyOf:
           - description: Required, nullable. Set null for general session context, or use the ID from session.delegation.created for an existing client delegation. Non-null IDs are not accepted with Responses delegation.
@@ -101809,10 +101535,8 @@ components:
           maxLength: 256
         type:
           default: decision.create
-          x-stainless-const: true
           type: string
-          enum:
-          - decision.create
+          const: decision.create
       required:
       - event_id
       - type
@@ -101825,10 +101549,8 @@ components:
       properties:
         type:
           default: input_text
-          x-stainless-const: true
           type: string
-          enum:
-          - input_text
+          const: input_text
         text:
           description: The text input to the model.
           type: string
@@ -101841,10 +101563,8 @@ components:
       properties:
         type:
           default: input_image
-          x-stainless-const: true
           type: string
-          enum:
-          - input_image
+          const: input_image
         image_url:
           description: A base64-encoded image data URL or a publicly accessible HTTP(S) image URL.
           type: string
@@ -101868,17 +101588,13 @@ components:
           - type: 'null'
         type:
           default: message
-          x-stainless-const: true
           type: string
-          enum:
-          - message
+          const: message
         role:
           description: The message role. Always `user`.
           default: user
-          x-stainless-const: true
           type: string
-          enum:
-          - user
+          const: user
         content:
           anyOf:
           - description: The text input to the model.
@@ -101910,16 +101626,12 @@ components:
           - type: 'null'
         type:
           default: message
-          x-stainless-const: true
           type: string
-          enum:
-          - message
+          const: message
         role:
           default: developer
-          x-stainless-const: true
           type: string
-          enum:
-          - developer
+          const: developer
         content:
           anyOf:
           - description: The text input to the model.
@@ -101943,16 +101655,12 @@ components:
           - type: 'null'
         type:
           default: message
-          x-stainless-const: true
           type: string
-          enum:
-          - message
+          const: message
         role:
           default: system
-          x-stainless-const: true
           type: string
-          enum:
-          - system
+          const: system
         content:
           anyOf:
           - description: The text input to the model.
@@ -101971,10 +101679,8 @@ components:
       properties:
         type:
           default: output_text
-          x-stainless-const: true
           type: string
-          enum:
-          - output_text
+          const: output_text
         text:
           description: The text content.
           type: string
@@ -101987,10 +101693,8 @@ components:
       properties:
         type:
           default: refusal
-          x-stainless-const: true
           type: string
-          enum:
-          - refusal
+          const: refusal
         refusal:
           description: The refusal text.
           type: string
@@ -102013,16 +101717,12 @@ components:
           - type: 'null'
         type:
           default: message
-          x-stainless-const: true
           type: string
-          enum:
-          - message
+          const: message
         role:
           default: assistant
-          x-stainless-const: true
           type: string
-          enum:
-          - assistant
+          const: assistant
         content:
           anyOf:
           - description: The text input to the model.
@@ -102071,10 +101771,8 @@ components:
         type:
           description: The item type. Always `function_call`.
           default: function_call
-          x-stainless-const: true
           type: string
-          enum:
-          - function_call
+          const: function_call
         name:
           type: string
           minLength: 1
@@ -102116,10 +101814,8 @@ components:
         type:
           description: The type of the function tool call output. Always `function_call_output`.
           default: function_call_output
-          x-stainless-const: true
           type: string
-          enum:
-          - function_call_output
+          const: function_call_output
         output:
           anyOf:
           - description: The text input to the model.
@@ -102157,10 +101853,8 @@ components:
         type:
           description: The item type. Always `custom_tool_call`.
           default: custom_tool_call
-          x-stainless-const: true
           type: string
-          enum:
-          - custom_tool_call
+          const: custom_tool_call
         name:
           description: The name of the custom tool to call.
           type: string
@@ -102202,10 +101896,8 @@ components:
           - type: 'null'
         type:
           default: custom_tool_call_output
-          x-stainless-const: true
           type: string
-          enum:
-          - custom_tool_call_output
+          const: custom_tool_call_output
         output:
           anyOf:
           - description: The text input to the model.
@@ -102265,10 +101957,8 @@ components:
           - type: 'null'
         type:
           default: decision.item.create
-          x-stainless-const: true
           type: string
-          enum:
-          - decision.item.create
+          const: decision.item.create
         item:
           $ref: '#/components/schemas/LiveDecisionInputItemParam'
           x-openai-go-skip-union-projection: true
@@ -102301,10 +101991,8 @@ components:
           - type: 'null'
         type:
           default: decision.item.delete
-          x-stainless-const: true
           type: string
-          enum:
-          - decision.item.delete
+          const: decision.item.delete
         item_id:
           type: string
           minLength: 1
@@ -102338,10 +102026,8 @@ components:
         type:
           description: The Live client event type. Always `response.item.create`.
           default: response.item.create
-          x-stainless-const: true
           type: string
-          enum:
-          - response.item.create
+          const: response.item.create
         item:
           description: An input item to append to the Responses backend conversation, such as a user message or a function tool result.
           $ref: '#/components/schemas/InputItem'
@@ -102374,10 +102060,8 @@ components:
         type:
           description: The Live client event type. Always `response.create`.
           default: response.create
-          x-stainless-const: true
           type: string
-          enum:
-          - response.create
+          const: response.create
       required:
       - type
       x-oaiMeta:
@@ -102400,10 +102084,8 @@ components:
         type:
           description: The Live client event type. Always `session.close`.
           default: session.close
-          x-stainless-const: true
           type: string
-          enum:
-          - session.close
+          const: session.close
       required:
       - type
       x-oaiMeta:
@@ -102451,10 +102133,8 @@ components:
         type:
           description: The Live client event type. Always `session.start`.
           default: session.start
-          x-stainless-const: true
           type: string
-          enum:
-          - session.start
+          const: session.start
         session:
           description: Overrides for a stored session after connecting to the fork WebSocket. An empty object inherits the stored configuration; do not supply a new model. audio.format applies only to the new WebSocket connection. client overrides are only supported for WebRTC forks.
           $ref: '#/components/schemas/LiveForkSessionConfigParam'
@@ -102554,10 +102234,8 @@ components:
         type:
           description: The event type, always `session.started`.
           default: session.started
-          x-stainless-const: true
           type: string
-          enum:
-          - session.started
+          const: session.started
         event_id:
           description: The unique ID of the Live server event.
           type: string
@@ -102623,10 +102301,8 @@ components:
         type:
           description: The event type, always `session.updated`.
           default: session.updated
-          x-stainless-const: true
           type: string
-          enum:
-          - session.updated
+          const: session.updated
         event_id:
           description: The unique ID of the Live server event.
           type: string
@@ -102680,10 +102356,8 @@ components:
           type: string
         type:
           default: session.resumed
-          x-stainless-const: true
           type: string
-          enum:
-          - session.resumed
+          const: session.resumed
       required:
       - event_id
       - type
@@ -102706,10 +102380,8 @@ components:
           type: string
         type:
           default: session.paused
-          x-stainless-const: true
           type: string
-          enum:
-          - session.paused
+          const: session.paused
       required:
       - event_id
       - type
@@ -102734,10 +102406,8 @@ components:
         type:
           description: The event type, always `session.input_audio.muted`.
           default: session.input_audio.muted
-          x-stainless-const: true
           type: string
-          enum:
-          - session.input_audio.muted
+          const: session.input_audio.muted
       required:
       - event_id
       - type
@@ -102763,10 +102433,8 @@ components:
         type:
           description: The event type, always `session.input_audio.unmuted`.
           default: session.input_audio.unmuted
-          x-stainless-const: true
           type: string
-          enum:
-          - session.input_audio.unmuted
+          const: session.input_audio.unmuted
       required:
       - event_id
       - type
@@ -102791,10 +102459,8 @@ components:
           type: string
         type:
           default: session.output_audio.fixture.playing
-          x-stainless-const: true
           type: string
-          enum:
-          - session.output_audio.fixture.playing
+          const: session.output_audio.fixture.playing
       required:
       - event_id
       - type
@@ -102819,10 +102485,8 @@ components:
           type: string
         type:
           default: session.output_audio.fixture.played
-          x-stainless-const: true
           type: string
-          enum:
-          - session.output_audio.fixture.played
+          const: session.output_audio.fixture.played
       required:
       - event_id
       - type
@@ -102856,10 +102520,8 @@ components:
         type:
           description: The event type, always `session.instructions.appended`.
           default: session.instructions.appended
-          x-stainless-const: true
           type: string
-          enum:
-          - session.instructions.appended
+          const: session.instructions.appended
       required:
       - event_id
       - start_ms
@@ -102897,10 +102559,8 @@ components:
         type:
           description: The event type, always `session.thinking.appended`.
           default: session.thinking.appended
-          x-stainless-const: true
           type: string
-          enum:
-          - session.thinking.appended
+          const: session.thinking.appended
       required:
       - event_id
       - start_ms
@@ -102938,10 +102598,8 @@ components:
         type:
           description: The event type, always `session.commentary.appended`.
           default: session.commentary.appended
-          x-stainless-const: true
           type: string
-          enum:
-          - session.commentary.appended
+          const: session.commentary.appended
       required:
       - event_id
       - start_ms
@@ -102964,10 +102622,8 @@ components:
         type:
           description: The event type, always `session.input_audio.append`.
           default: session.input_audio.append
-          x-stainless-const: true
           type: string
-          enum:
-          - session.input_audio.append
+          const: session.input_audio.append
         audio:
           description: Base64-encoded raw mono PCM16LE at 24 kHz received from the primary transport, reflected to the sideband before model-input muting. This server event uses the same audio key as the client command, but is not an acknowledgment of it.
           type: string
@@ -102990,10 +102646,8 @@ components:
         type:
           description: The event type, always `session.output_audio.delta`.
           default: session.output_audio.delta
-          x-stainless-const: true
           type: string
-          enum:
-          - session.output_audio.delta
+          const: session.output_audio.delta
         delta:
           description: Base64-encoded raw audio. Primary WebSocket events use the session's configured format; reflected sideband events use mono PCM16LE at 24 kHz.
           type: string
@@ -103040,10 +102694,8 @@ components:
         type:
           description: The event type, always `session.input_transcript.delta`.
           default: session.input_transcript.delta
-          x-stainless-const: true
           type: string
-          enum:
-          - session.input_transcript.delta
+          const: session.input_transcript.delta
       required:
       - event_id
       - start_ms
@@ -103085,10 +102737,8 @@ components:
         type:
           description: The event type, always `session.output_transcript.delta`.
           default: session.output_transcript.delta
-          x-stainless-const: true
           type: string
-          enum:
-          - session.output_transcript.delta
+          const: session.output_transcript.delta
       required:
       - event_id
       - start_ms
@@ -103154,10 +102804,8 @@ components:
         type:
           description: The event type, always `session.delegation.created`.
           default: session.delegation.created
-          x-stainless-const: true
           type: string
-          enum:
-          - session.delegation.created
+          const: session.delegation.created
         offset_ms:
           description: The position on the Live session timeline where the delegation was created, in milliseconds from the beginning of the session.
           type: integer
@@ -103183,10 +102831,8 @@ components:
       properties:
         type:
           default: decision.completed
-          x-stainless-const: true
           type: string
-          enum:
-          - decision.completed
+          const: decision.completed
         decision:
           description: The native Decision API response, including its model, ordered answers, and token usage.
           $ref: '#/components/schemas/DecisionResponse'
@@ -103223,10 +102869,8 @@ components:
       properties:
         type:
           default: decision.event
-          x-stainless-const: true
           type: string
-          enum:
-          - decision.event
+          const: decision.event
         event_id:
           description: The unique ID of this Live server event.
           type: string
@@ -103244,15 +102888,11 @@ components:
           anyOf:
           - anyOf:
             - default: session.input_transcript.delta
-              x-stainless-const: true
               type: string
-              enum:
-              - session.input_transcript.delta
+              const: session.input_transcript.delta
             - default: session.output_transcript.delta
-              x-stainless-const: true
               type: string
-              enum:
-              - session.output_transcript.delta
+              const: session.output_transcript.delta
           - type: 'null'
         source_event_id:
           anyOf:
@@ -103305,10 +102945,8 @@ components:
         role:
           description: The message role. Always `user`.
           default: user
-          x-stainless-const: true
           type: string
-          enum:
-          - user
+          const: user
         content:
           anyOf:
           - description: The text input to the model.
@@ -103341,10 +102979,8 @@ components:
           const: message
         role:
           default: developer
-          x-stainless-const: true
           type: string
-          enum:
-          - developer
+          const: developer
         content:
           anyOf:
           - description: The text input to the model.
@@ -103369,10 +103005,8 @@ components:
           const: message
         role:
           default: system
-          x-stainless-const: true
           type: string
-          enum:
-          - system
+          const: system
         content:
           anyOf:
           - description: The text input to the model.
@@ -103397,10 +103031,8 @@ components:
           const: message
         role:
           default: assistant
-          x-stainless-const: true
           type: string
-          enum:
-          - assistant
+          const: assistant
         content:
           anyOf:
           - description: The text input to the model.
@@ -103441,10 +103073,8 @@ components:
         type:
           description: The item type. Always `function_call`.
           default: function_call
-          x-stainless-const: true
           type: string
-          enum:
-          - function_call
+          const: function_call
         name:
           type: string
           minLength: 1
@@ -103484,10 +103114,8 @@ components:
         type:
           description: The type of the function tool call output. Always `function_call_output`.
           default: function_call_output
-          x-stainless-const: true
           type: string
-          enum:
-          - function_call_output
+          const: function_call_output
         output:
           anyOf:
           - description: The text input to the model.
@@ -103523,10 +103151,8 @@ components:
         type:
           description: The item type. Always `custom_tool_call`.
           default: custom_tool_call
-          x-stainless-const: true
           type: string
-          enum:
-          - custom_tool_call
+          const: custom_tool_call
         name:
           description: The name of the custom tool to call.
           type: string
@@ -103566,10 +103192,8 @@ components:
           - type: 'null'
         type:
           default: custom_tool_call_output
-          x-stainless-const: true
           type: string
-          enum:
-          - custom_tool_call_output
+          const: custom_tool_call_output
         output:
           anyOf:
           - description: The text input to the model.
@@ -103632,10 +103256,8 @@ components:
           type: string
         type:
           default: decision.item.created
-          x-stainless-const: true
           type: string
-          enum:
-          - decision.item.created
+          const: decision.item.created
         item:
           $ref: '#/components/schemas/LiveDecisionStoredInputItemParam'
       required:
@@ -103671,10 +103293,8 @@ components:
           type: string
         type:
           default: decision.item.deleted
-          x-stainless-const: true
           type: string
-          enum:
-          - decision.item.deleted
+          const: decision.item.deleted
         item_id:
           type: string
       required:
@@ -103712,10 +103332,8 @@ components:
         type:
           description: The event type, always `response.event`.
           default: response.event
-          x-stainless-const: true
           type: string
-          enum:
-          - response.event
+          const: response.event
         delegation_id:
           anyOf:
           - description: The Live delegation associated with the nested Responses event. May be null or omitted when the event cannot be correlated with a delegation.
@@ -103786,10 +103404,8 @@ components:
         type:
           description: The event type, always `session.usage.updated`.
           default: session.usage.updated
-          x-stainless-const: true
           type: string
-          enum:
-          - session.usage.updated
+          const: session.usage.updated
         usage:
           description: The cumulative Live audio usage so far.
           $ref: '#/components/schemas/LiveSessionUsage'
@@ -103947,10 +103563,8 @@ components:
         type:
           description: The event type, always `error`.
           default: error
-          x-stainless-const: true
           type: string
-          enum:
-          - error
+          const: error
         error:
           description: Details of the Live error and the client command that caused it, when known.
           $ref: '#/components/schemas/LiveLiveError'
@@ -103986,10 +103600,8 @@ components:
         type:
           description: The event type, always `info`.
           default: info
-          x-stainless-const: true
           type: string
-          enum:
-          - info
+          const: info
         code:
           description: A machine-readable code for the notice, such as `data_channel_permissions`.
           type: string
@@ -104017,10 +103629,8 @@ components:
       properties:
         type:
           default: transport.dtmf.received
-          x-stainless-const: true
           type: string
-          enum:
-          - transport.dtmf.received
+          const: transport.dtmf.received
         event_id:
           type: string
         event:
@@ -104083,10 +103693,8 @@ components:
           type: string
         type:
           default: transport.ringing
-          x-stainless-const: true
           type: string
-          enum:
-          - transport.ringing
+          const: transport.ringing
       required:
       - event_id
       - session_id
@@ -104111,10 +103719,8 @@ components:
           type: string
         type:
           default: transport.answered
-          x-stainless-const: true
           type: string
-          enum:
-          - transport.answered
+          const: transport.answered
       required:
       - event_id
       - session_id
@@ -104129,10 +103735,8 @@ components:
       properties:
         type:
           default: call_error
-          x-stainless-const: true
           type: string
-          enum:
-          - call_error
+          const: call_error
         code:
           description: The call setup failure code.
           type: string
@@ -104165,10 +103769,8 @@ components:
           type: string
         type:
           default: transport.failed
-          x-stainless-const: true
           type: string
-          enum:
-          - transport.failed
+          const: transport.failed
         error:
           $ref: '#/components/schemas/LiveTransportCallError'
       required:
@@ -104235,10 +103837,8 @@ components:
           - type: 'null'
         type:
           default: transport.dtmf.send
-          x-stainless-const: true
           type: string
-          enum:
-          - transport.dtmf.send
+          const: transport.dtmf.send
         event:
           description: 'The DTMF key to send: one of `0`–`9`, `A`–`D`, `*`, or `#`.'
           type: string
@@ -104295,9 +103895,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - content_part_buffer_reference
-          x-stainless-const: true
+          const: content_part_buffer_reference
         buffer_id:
           type: string
           maxLength: 32
@@ -104319,9 +103917,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - message
-          x-stainless-const: true
+          const: message
         role:
           type: string
           enum:
@@ -104354,9 +103950,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - input_audio
-          x-stainless-const: true
+          const: input_audio
         format:
           $ref: '#/components/schemas/InputAudioFormat'
       additionalProperties: false
@@ -104373,9 +103967,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - content_part_buffer.create
-          x-stainless-const: true
+          const: content_part_buffer.create
         buffer_id:
           type: string
           maxLength: 32
@@ -104407,9 +103999,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - content_part_buffer.append
-          x-stainless-const: true
+          const: content_part_buffer.append
         buffer_id:
           type: string
           maxLength: 32
@@ -104445,9 +104035,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - content_part_buffer.delete
-          x-stainless-const: true
+          const: content_part_buffer.delete
         buffer_id:
           type: string
           maxLength: 32
@@ -104559,9 +104147,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - content_part_buffer.created
-          x-stainless-const: true
+          const: content_part_buffer.created
         buffer_id:
           type: string
           maxLength: 32
@@ -104587,9 +104173,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - content_part_buffer.appended
-          x-stainless-const: true
+          const: content_part_buffer.appended
         buffer_id:
           type: string
           maxLength: 32
@@ -104612,9 +104196,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - content_part_buffer.deleted
-          x-stainless-const: true
+          const: content_part_buffer.deleted
         buffer_id:
           type: string
           maxLength: 32
@@ -110983,9 +110565,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - message
-          x-stainless-const: true
+          const: message
         role:
           type: string
           enum:
@@ -111239,6 +110819,7 @@ components:
       title: Input audio
       description: Audio in a user message or tool result, supplied as a base64 data URL. The complete clip must be at most 20 minutes and its data URL at most 50 MiB, including the prefix and base64 payload. Remote URLs are not supported. Container formats may omit `format`; raw PCM requires it.
     BetaModelIdsCompaction:
+      example: gpt-6.3-astra
       anyOf:
       - $ref: '#/components/schemas/BetaModelIdsResponses'
       - type: string
@@ -111247,7 +110828,6 @@ components:
         Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI offers a wide range of models with different capabilities, performance characteristics, and price points. Refer to the [model guide](https://developers.openai.com/api/docs/models) to browse and compare available models.
 
         For [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an explicit model ID approved for your project.
-      example: gpt-6.3-astra
     BetaModelIdsResponses:
       example: gpt-6.3-astra
       anyOf:
@@ -112904,9 +112484,7 @@ components:
           type: string
           description: |
             The type of the message input. Always set to `message`.
-          enum:
-          - message
-          x-stainless-const: true
+          const: message
         role:
           type: string
           description: |
@@ -117086,15 +116664,15 @@ components:
         $ref: '#/components/schemas/BetaResponseSteerInputItem'
     BetaResponseSteerInputItem:
       title: Response steer input item
+      description: |
+        `response.steer` currently accepts only user messages. The function output
+        variant is reserved for future use. Send tool results, including audio,
+        with `response.create`.
       anyOf:
       - $ref: '#/components/schemas/BetaUserMessageItemParam'
       - $ref: '#/components/schemas/BetaFunctionCallOutputItemParam'
       discriminator:
         propertyName: type
-      description: |
-        `response.steer` currently accepts only user messages. The function output
-        variant is reserved for future use. Send tool results, including audio,
-        with `response.create`.
     BetaUserMessageItemParam:
       properties:
         agent:
@@ -117483,9 +117061,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - message
-          x-stainless-const: true
+          const: message
         role:
           type: string
           enum:
@@ -117523,9 +117099,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - content_part_buffer_reference
-          x-stainless-const: true
+          const: content_part_buffer_reference
         buffer_id:
           type: string
           maxLength: 32
@@ -117558,9 +117132,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - content_part_buffer.deleted
-          x-stainless-const: true
+          const: content_part_buffer.deleted
         buffer_id:
           type: string
           maxLength: 32
@@ -117579,9 +117151,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - content_part_buffer.appended
-          x-stainless-const: true
+          const: content_part_buffer.appended
         buffer_id:
           type: string
           maxLength: 32
@@ -117604,9 +117174,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - content_part_buffer.created
-          x-stainless-const: true
+          const: content_part_buffer.created
         buffer_id:
           type: string
           maxLength: 32
@@ -117632,9 +117200,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - input_audio
-          x-stainless-const: true
+          const: input_audio
         format:
           $ref: '#/components/schemas/BetaInputAudioFormat'
       additionalProperties: false
@@ -117651,9 +117217,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - content_part_buffer.delete
-          x-stainless-const: true
+          const: content_part_buffer.delete
         buffer_id:
           type: string
           maxLength: 32
@@ -117676,9 +117240,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - content_part_buffer.append
-          x-stainless-const: true
+          const: content_part_buffer.append
         buffer_id:
           type: string
           maxLength: 32
@@ -117714,9 +117276,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - content_part_buffer.create
-          x-stainless-const: true
+          const: content_part_buffer.create
         buffer_id:
           type: string
           maxLength: 32
@@ -119362,6 +118922,7 @@ components:
         url:
           type: string
           description: The HTTPS URL that receives webhook deliveries.
+          x-openai-python-repr: false
         event_types:
           items:
             type: string
@@ -119465,6 +119026,7 @@ components:
         url:
           type: string
           description: The HTTPS URL that receives webhook deliveries.
+          x-openai-python-repr: false
         event_types:
           items:
             type: string
@@ -120196,18 +119758,23 @@ components:
           $ref: '#/components/schemas/CostsResult/properties/quantity_unit'
         model:
           anyOf:
-          - description: The model associated with the billed product, including purchased capacity. This may differ from the model ID used in a request, including fine-tuned model IDs. Null when line_item is null or a model association is unavailable or not applicable.
-            type: string
+          - type: string
+            description: The model associated with the billed product, including purchased capacity. This may differ from the model ID used in a request, including fine-tuned model IDs. Null when line_item is null or a model association is unavailable or not applicable.
           - type: 'null'
         token_type:
           anyOf:
-          - description: 'The billed token category: `input`, `output`, `input_cached`, `input_cache_write_30m`, `input_cache_write_12h`, or `total`. For inference charges, `input` excludes separately billed cache reads and writes. For Scale Tier purchases, these categories describe purchased capacity. Null when line_item is null or when the category is unknown or inapplicable. Additional values may be introduced in the future.'
-            type: string
+          - type: string
+            description: 'The billed token category: `input`, `output`, `input_cached`, `input_cache_write_30m`, `input_cache_write_12h`, or `total`. For inference charges, `input` excludes separately billed cache reads and writes. For Scale Tier purchases, these categories describe purchased capacity. Null when line_item is null or when the category is unknown or inapplicable. Additional values may be introduced in the future.'
+          - type: 'null'
+        model_family:
+          anyOf:
+          - type: string
+            description: Billing reporting-family label when grouped by model_family. Null for charges without a mapping, or when not grouped by family, even if filtered. New labels may be added, and some labels describe non-model charges.
           - type: 'null'
         completion_window:
           anyOf:
-          - description: The background completion window for this result. When group_by includes completion_window, the value is 2h, 8h, or unlabeled if the window is unknown or does not apply. Otherwise, the value is null.
-            $ref: '#/components/schemas/ReportedCompletionWindow'
+          - $ref: '#/components/schemas/ReportedCompletionWindow'
+            description: The background completion window for this result. When group_by includes completion_window, the value is 2h, 8h, or unlabeled if the window is unknown or does not apply. Otherwise, the value is null.
           - type: 'null'
       required:
       - object
@@ -120707,6 +120274,96 @@ components:
         x-stainless-naming:
           java:
             variant_constructor: Parts
+    CostModelFamily:
+      anyOf:
+      - type: string
+        minLength: 1
+      - type: string
+        enum:
+        - gpt-5.5
+        - gpt-5.4
+        - gpt-5.2
+        - gpt-5.1
+        - gpt-5
+        - gpt-4.1
+        - gpt-4o
+        - o3
+        - o4-mini
+    PublicUsageApiSource:
+      type: string
+      enum:
+      - agents_api
+      - unlabeled
+    LiveConnectionApp:
+      description: Opaque application data supplied on the activated Instant Connect ticket.
+      type: object
+      additionalProperties: true
+    LiveDelegationVideoDelta:
+      description: A chunk of a camera frame for client-owned work. Follows session.delegation.created. Concatenate the deltas for each frame in chunk order and decode as base64.
+      example:
+        type: session.delegation.video.delta
+        event_id: evt_video_001
+        delegation_id: del_abc123
+        frame_index: 0
+        offset_ms: 3400
+        mime_type: image/jpeg
+        chunk_index: 0
+        chunk_count: 1
+        delta: /9j/2Q==
+      type: object
+      properties:
+        event_id:
+          description: The unique ID of the Live server event.
+          type: string
+        client_event_id:
+          description: The event_id of the client command associated with this server event, when supplied.
+          type: string
+        type:
+          default: session.delegation.video.delta
+          type: string
+          const: session.delegation.video.delta
+        delegation_id:
+          description: The client delegation ID.
+          type: string
+        frame_index:
+          description: Zero-based frame index in this delegation.
+          type: integer
+        offset_ms:
+          description: Frame time in milliseconds on the media timeline.
+          type: integer
+        mime_type:
+          description: Image media type, image/jpeg or image/png.
+          type: string
+        chunk_index:
+          description: Zero-based chunk index within this frame.
+          type: integer
+        chunk_count:
+          description: Total chunks in this frame.
+          type: integer
+        delta:
+          description: Chunk of the base64-encoded image.
+          type: string
+      required:
+      - event_id
+      - type
+      - delegation_id
+      - frame_index
+      - offset_ms
+      - mime_type
+      - chunk_index
+      - chunk_count
+      - delta
+      x-oaiMeta:
+        example:
+          type: session.delegation.video.delta
+          event_id: evt_video_001
+          delegation_id: del_abc123
+          frame_index: 0
+          offset_ms: 3400
+          mime_type: image/jpeg
+          chunk_index: 0
+          chunk_count: 1
+          delta: /9j/2Q==
   responses:
     TooManyRequests:
       description: The request was rejected because a rate limit was exceeded.
@@ -120769,6 +120426,24 @@ components:
     AdminApiKeyAuth:
       type: http
       scheme: bearer
+  parameters:
+    '0':
+      name: api_source
+      in: query
+      description: Filter by product attribution. agents_api selects activity attributed to Agents; unlabeled selects all other activity this endpoint reports, including missing or unknown attribution. Unlabeled does not necessarily mean Direct API usage. Omit to include all eligible sources.
+      required: false
+      schema:
+        $ref: '#/components/schemas/PublicUsageApiSource'
+    '7':
+      name: model_families
+      in: query
+      description: Filter by exact billing reporting-family names. Pass one name or repeat model_families[] for multiple names; any listed name may match, and other filters still apply. Unknown nonempty names match no records. Omit for all families. Empty strings, empty arrays, and empty array entries are invalid. Wildcards, aliases, and a selector for the null family are not supported.
+      required: false
+      schema:
+        type: array
+        items:
+          $ref: '#/components/schemas/CostModelFamily'
+        minItems: 1
 x-oaiMeta:
   navigationGroups:
   - id: responses
