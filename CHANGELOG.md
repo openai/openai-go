@@ -1,5 +1,22 @@
 # Changelog
 
+## [4.15.0](https://github.com/openai/openai-go/compare/v4.14.0...v4.15.0) (2026-12-20)
+
+
+### Features
+
+* **api:** add usage, image edit, and agent webhook support ([#1439](https://github.com/openai/openai-go/issues/1439)) ([4c44a8a](https://github.com/openai/openai-go/commit/4c44a8a62c321c2cb0d2fa6ed4197197fb774b5e))
+
+
+### Bug Fixes
+
+* **api:** correct the list of supported project webhook events ([#1440](https://github.com/openai/openai-go/issues/1440)) ([ae3bcdb](https://github.com/openai/openai-go/commit/ae3bcdbe925bf2556a270c6522de588ad3474bf8))
+
+
+### Chores
+
+* **api:** correct audio and image reference examples ([#1436](https://github.com/openai/openai-go/issues/1436)) ([5e0c426](https://github.com/openai/openai-go/commit/5e0c4261051bcb5eb1877f83d72b9edf8d99af26))
+
 ## [4.14.0](https://github.com/openai/openai-go/compare/v4.13.0...v4.14.0) (2026-12-18)
 
 
