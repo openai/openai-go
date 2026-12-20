@@ -100793,7 +100793,6 @@ components:
       - agent.environment.failed
       - agent.environment.suspended
       - agent.environment.expired
-      - agent.fleet.finished
       - agent.session.created
       - agent.session.action_required
       - agent.session.async_action_requested

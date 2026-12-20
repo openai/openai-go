@@ -1207,7 +1207,7 @@
     },
     "webhooks/webhook.go": {
       "mode": "100644",
-      "sha256": "5abf0a49befa588fe64436dedb10365d842365929a76a7e3c1c1b491b66a7c77"
+      "sha256": "1fa6801b84b7de4353c56cafd2c1d462799f80bd8188f8756792e19b7b85656c"
     }
   }
 }
