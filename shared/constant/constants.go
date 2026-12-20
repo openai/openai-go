@@ -40,6 +40,7 @@ type AgentSession string                                      // Always "agent.s
 type AgentSessionActionRequired string                        // Always "agent.session.action_required"
 type AgentSessionArtifact string                              // Always "agent.session.artifact"
 type AgentSessionArtifactDeleted string                       // Always "agent.session.artifact.deleted"
+type AgentSessionAsyncActionRequested string                  // Always "agent.session.async_action_requested"
 type AgentSessionBudgetConsumedPercentage string              // Always "agent.session.budget_consumed_percentage"
 type AgentSessionBudgetReached string                         // Always "agent.session.budget_reached"
 type AgentSessionCreated string                               // Always "agent.session.created"
@@ -680,6 +681,9 @@ func (c AgentSessionActionRequired) Default() AgentSessionActionRequired {
 func (c AgentSessionArtifact) Default() AgentSessionArtifact { return "agent.session.artifact" }
 func (c AgentSessionArtifactDeleted) Default() AgentSessionArtifactDeleted {
 	return "agent.session.artifact.deleted"
+}
+func (c AgentSessionAsyncActionRequested) Default() AgentSessionAsyncActionRequested {
+	return "agent.session.async_action_requested"
 }
 func (c AgentSessionBudgetConsumedPercentage) Default() AgentSessionBudgetConsumedPercentage {
 	return "agent.session.budget_consumed_percentage"
@@ -1700,6 +1704,7 @@ func (c AgentSession) MarshalJSON() ([]byte, error)                         { re
 func (c AgentSessionActionRequired) MarshalJSON() ([]byte, error)           { return marshalString(c) }
 func (c AgentSessionArtifact) MarshalJSON() ([]byte, error)                 { return marshalString(c) }
 func (c AgentSessionArtifactDeleted) MarshalJSON() ([]byte, error)          { return marshalString(c) }
+func (c AgentSessionAsyncActionRequested) MarshalJSON() ([]byte, error)     { return marshalString(c) }
 func (c AgentSessionBudgetConsumedPercentage) MarshalJSON() ([]byte, error) { return marshalString(c) }
 func (c AgentSessionBudgetReached) MarshalJSON() ([]byte, error)            { return marshalString(c) }
 func (c AgentSessionCreated) MarshalJSON() ([]byte, error)                  { return marshalString(c) }

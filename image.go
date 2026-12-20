@@ -121,6 +121,9 @@ type Image struct {
 	// image models, or when `response_format` is set to `b64_json` for models that
 	// support that parameter.
 	B64JSON string `json:"b64_json"`
+	// Eligible generations and edits can return encrypted edit state. To continue
+	// editing, send the image and its edit state unchanged to `POST /v1/images/edits`.
+	EncryptedEditState string `json:"encrypted_edit_state"`
 	// The revised prompt used to generate the image, for models that support prompt
 	// revision. Not returned by GPT image models.
 	RevisedPrompt string `json:"revised_prompt"`
@@ -129,11 +132,12 @@ type Image struct {
 	URL string `json:"url" format:"uri"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		B64JSON       respjson.Field
-		RevisedPrompt respjson.Field
-		URL           respjson.Field
-		ExtraFields   map[string]respjson.Field
-		raw           string
+		B64JSON            respjson.Field
+		EncryptedEditState respjson.Field
+		RevisedPrompt      respjson.Field
+		URL                respjson.Field
+		ExtraFields        map[string]respjson.Field
+		raw                string
 	} `json:"-"`
 }
 
@@ -1114,6 +1118,9 @@ type ImageEditParams struct {
 	// when available.
 	// [Learn more](https://developers.openai.com/api/docs/guides/safety-best-practices#implement-safety-identifiers).
 	SafetyIdentifier param.Opt[string] `json:"safety_identifier,omitzero"`
+	// To help preserve details, send the latest image and its edit state unchanged.
+	// Put that image first.
+	EncryptedEditState param.Opt[string] `json:"encrypted_edit_state,omitzero"`
 	// Deprecated: use `safety_identifier` instead. This parameter remains accepted for
 	// backward compatibility and is used when `safety_identifier` is omitted, null, or
 	// empty.

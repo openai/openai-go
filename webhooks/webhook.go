@@ -444,6 +444,81 @@ func (r *AgentSessionActionRequiredWebhookEventDataRequiredAction) UnmarshalJSON
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// Sent when an agent requests an asynchronous action. The session continues
+// running. For a function call, use the turn and call IDs in
+// `data.requested_action` to retrieve the function name and arguments.
+type AgentSessionAsyncActionRequestedWebhookEvent struct {
+	// The unique ID of the event.
+	ID string `json:"id" api:"required"`
+	// The Unix timestamp, in seconds, when the event was created.
+	CreatedAt int64                                            `json:"created_at" api:"required" format:"unixtime"`
+	Data      AgentSessionAsyncActionRequestedWebhookEventData `json:"data" api:"required"`
+	// The object type. Always `event`.
+	Object constant.Event `json:"object" default:"event"`
+	// The event type. Always `agent.session.async_action_requested`.
+	Type constant.AgentSessionAsyncActionRequested `json:"type" default:"agent.session.async_action_requested"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID          respjson.Field
+		CreatedAt   respjson.Field
+		Data        respjson.Field
+		Object      respjson.Field
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentSessionAsyncActionRequestedWebhookEvent) RawJSON() string { return r.JSON.raw }
+func (r *AgentSessionAsyncActionRequestedWebhookEvent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type AgentSessionAsyncActionRequestedWebhookEventData struct {
+	// The ID of the session.
+	ID              string                                                          `json:"id" api:"required"`
+	RequestedAction AgentSessionAsyncActionRequestedWebhookEventDataRequestedAction `json:"requested_action" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID              respjson.Field
+		RequestedAction respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentSessionAsyncActionRequestedWebhookEventData) RawJSON() string { return r.JSON.raw }
+func (r *AgentSessionAsyncActionRequestedWebhookEventData) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type AgentSessionAsyncActionRequestedWebhookEventDataRequestedAction struct {
+	// The ID of the async function call. Match it against the function calls in the
+	// turn items.
+	CallID string `json:"call_id" api:"required"`
+	// The ID of the turn that issued the async function call.
+	TurnID string                `json:"turn_id" api:"required"`
+	Type   constant.FunctionCall `json:"type" default:"function_call"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		CallID      respjson.Field
+		TurnID      respjson.Field
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentSessionAsyncActionRequestedWebhookEventDataRequestedAction) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *AgentSessionAsyncActionRequestedWebhookEventDataRequestedAction) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // Sent when an agent session is created.
 type AgentSessionCreatedWebhookEvent struct {
 	// The unique ID of the event.
@@ -1492,10 +1567,13 @@ type LiveTransportConnectedWebhookEventData struct {
 	//
 	// Any of "webrtc".
 	Type string `json:"type" api:"required"`
+	// Opaque application data supplied on the activated Instant Connect ticket.
+	App map[string]any `json:"app"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		SessionID   respjson.Field
 		Type        respjson.Field
+		App         respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -2110,21 +2188,22 @@ func (r *SafetyWarningIssuedWebhookEventData) UnmarshalJSON(data []byte) error {
 // UnwrapWebhookEventUnion contains all possible properties and values from
 // [AgentEnvironmentExpiredWebhookEvent], [AgentEnvironmentFailedWebhookEvent],
 // [AgentEnvironmentReadyWebhookEvent], [AgentEnvironmentSuspendedWebhookEvent],
-// [AgentSessionActionRequiredWebhookEvent], [AgentSessionCreatedWebhookEvent],
-// [AgentSessionFailedWebhookEvent], [AgentSessionIdleWebhookEvent],
-// [AgentSessionInProgressWebhookEvent], [BatchCancelledWebhookEvent],
-// [BatchCompletedWebhookEvent], [BatchExpiredWebhookEvent],
-// [BatchFailedWebhookEvent], [EvalRunCanceledWebhookEvent],
-// [EvalRunFailedWebhookEvent], [EvalRunSucceededWebhookEvent],
-// [FineTuningJobCancelledWebhookEvent], [FineTuningJobFailedWebhookEvent],
-// [FineTuningJobSucceededWebhookEvent], [HealthAlertResolvedWebhookEvent],
-// [HealthAlertTriggeredWebhookEvent], [LiveCallIncomingWebhookEvent],
-// [LiveTransportConnectedWebhookEvent], [LiveTransportIncomingWebhookEvent],
-// [RealtimeCallIncomingWebhookEvent], [ResponseCancelledWebhookEvent],
-// [ResponseCompletedWebhookEvent], [ResponseFailedWebhookEvent],
-// [ResponseIncompleteWebhookEvent], [SafetyAlertCreatedWebhookEvent],
-// [SafetyDeactivationIssuedWebhookEvent], [SafetyOrgAlertCreatedWebhookEvent],
-// [SafetyWarningIssuedWebhookEvent].
+// [AgentSessionActionRequiredWebhookEvent],
+// [AgentSessionAsyncActionRequestedWebhookEvent],
+// [AgentSessionCreatedWebhookEvent], [AgentSessionFailedWebhookEvent],
+// [AgentSessionIdleWebhookEvent], [AgentSessionInProgressWebhookEvent],
+// [BatchCancelledWebhookEvent], [BatchCompletedWebhookEvent],
+// [BatchExpiredWebhookEvent], [BatchFailedWebhookEvent],
+// [EvalRunCanceledWebhookEvent], [EvalRunFailedWebhookEvent],
+// [EvalRunSucceededWebhookEvent], [FineTuningJobCancelledWebhookEvent],
+// [FineTuningJobFailedWebhookEvent], [FineTuningJobSucceededWebhookEvent],
+// [HealthAlertResolvedWebhookEvent], [HealthAlertTriggeredWebhookEvent],
+// [LiveCallIncomingWebhookEvent], [LiveTransportConnectedWebhookEvent],
+// [LiveTransportIncomingWebhookEvent], [RealtimeCallIncomingWebhookEvent],
+// [ResponseCancelledWebhookEvent], [ResponseCompletedWebhookEvent],
+// [ResponseFailedWebhookEvent], [ResponseIncompleteWebhookEvent],
+// [SafetyAlertCreatedWebhookEvent], [SafetyDeactivationIssuedWebhookEvent],
+// [SafetyOrgAlertCreatedWebhookEvent], [SafetyWarningIssuedWebhookEvent].
 //
 // Use the [UnwrapWebhookEventUnion.AsAny] method to switch on the variant.
 //
@@ -2137,6 +2216,7 @@ type UnwrapWebhookEventUnion struct {
 	// [AgentEnvironmentReadyWebhookEventData],
 	// [AgentEnvironmentSuspendedWebhookEventData],
 	// [AgentSessionActionRequiredWebhookEventData],
+	// [AgentSessionAsyncActionRequestedWebhookEventData],
 	// [AgentSessionCreatedWebhookEventData], [AgentSessionFailedWebhookEventData],
 	// [AgentSessionIdleWebhookEventData], [AgentSessionInProgressWebhookEventData],
 	// [BatchCancelledWebhookEventData], [BatchCompletedWebhookEventData],
@@ -2155,11 +2235,11 @@ type UnwrapWebhookEventUnion struct {
 	Data UnwrapWebhookEventUnionData `json:"data"`
 	// Any of "agent.environment.expired", "agent.environment.failed",
 	// "agent.environment.ready", "agent.environment.suspended",
-	// "agent.session.action_required", "agent.session.created",
-	// "agent.session.failed", "agent.session.idle", "agent.session.in_progress",
-	// "batch.cancelled", "batch.completed", "batch.expired", "batch.failed",
-	// "eval.run.canceled", "eval.run.failed", "eval.run.succeeded",
-	// "fine_tuning.job.cancelled", "fine_tuning.job.failed",
+	// "agent.session.action_required", "agent.session.async_action_requested",
+	// "agent.session.created", "agent.session.failed", "agent.session.idle",
+	// "agent.session.in_progress", "batch.cancelled", "batch.completed",
+	// "batch.expired", "batch.failed", "eval.run.canceled", "eval.run.failed",
+	// "eval.run.succeeded", "fine_tuning.job.cancelled", "fine_tuning.job.failed",
 	// "fine_tuning.job.succeeded", "health.alert.resolved", "health.alert.triggered",
 	// "live.call.incoming", "live.transport.connected", "live.transport.incoming",
 	// "realtime.call.incoming", "response.cancelled", "response.completed",
@@ -2185,39 +2265,40 @@ type anyUnwrapWebhookEvent interface {
 	implUnwrapWebhookEventUnion()
 }
 
-func (AgentEnvironmentExpiredWebhookEvent) implUnwrapWebhookEventUnion()    {}
-func (AgentEnvironmentFailedWebhookEvent) implUnwrapWebhookEventUnion()     {}
-func (AgentEnvironmentReadyWebhookEvent) implUnwrapWebhookEventUnion()      {}
-func (AgentEnvironmentSuspendedWebhookEvent) implUnwrapWebhookEventUnion()  {}
-func (AgentSessionActionRequiredWebhookEvent) implUnwrapWebhookEventUnion() {}
-func (AgentSessionCreatedWebhookEvent) implUnwrapWebhookEventUnion()        {}
-func (AgentSessionFailedWebhookEvent) implUnwrapWebhookEventUnion()         {}
-func (AgentSessionIdleWebhookEvent) implUnwrapWebhookEventUnion()           {}
-func (AgentSessionInProgressWebhookEvent) implUnwrapWebhookEventUnion()     {}
-func (BatchCancelledWebhookEvent) implUnwrapWebhookEventUnion()             {}
-func (BatchCompletedWebhookEvent) implUnwrapWebhookEventUnion()             {}
-func (BatchExpiredWebhookEvent) implUnwrapWebhookEventUnion()               {}
-func (BatchFailedWebhookEvent) implUnwrapWebhookEventUnion()                {}
-func (EvalRunCanceledWebhookEvent) implUnwrapWebhookEventUnion()            {}
-func (EvalRunFailedWebhookEvent) implUnwrapWebhookEventUnion()              {}
-func (EvalRunSucceededWebhookEvent) implUnwrapWebhookEventUnion()           {}
-func (FineTuningJobCancelledWebhookEvent) implUnwrapWebhookEventUnion()     {}
-func (FineTuningJobFailedWebhookEvent) implUnwrapWebhookEventUnion()        {}
-func (FineTuningJobSucceededWebhookEvent) implUnwrapWebhookEventUnion()     {}
-func (HealthAlertResolvedWebhookEvent) implUnwrapWebhookEventUnion()        {}
-func (HealthAlertTriggeredWebhookEvent) implUnwrapWebhookEventUnion()       {}
-func (LiveCallIncomingWebhookEvent) implUnwrapWebhookEventUnion()           {}
-func (LiveTransportConnectedWebhookEvent) implUnwrapWebhookEventUnion()     {}
-func (LiveTransportIncomingWebhookEvent) implUnwrapWebhookEventUnion()      {}
-func (RealtimeCallIncomingWebhookEvent) implUnwrapWebhookEventUnion()       {}
-func (ResponseCancelledWebhookEvent) implUnwrapWebhookEventUnion()          {}
-func (ResponseCompletedWebhookEvent) implUnwrapWebhookEventUnion()          {}
-func (ResponseFailedWebhookEvent) implUnwrapWebhookEventUnion()             {}
-func (ResponseIncompleteWebhookEvent) implUnwrapWebhookEventUnion()         {}
-func (SafetyAlertCreatedWebhookEvent) implUnwrapWebhookEventUnion()         {}
-func (SafetyDeactivationIssuedWebhookEvent) implUnwrapWebhookEventUnion()   {}
-func (SafetyOrgAlertCreatedWebhookEvent) implUnwrapWebhookEventUnion()      {}
-func (SafetyWarningIssuedWebhookEvent) implUnwrapWebhookEventUnion()        {}
+func (AgentEnvironmentExpiredWebhookEvent) implUnwrapWebhookEventUnion()          {}
+func (AgentEnvironmentFailedWebhookEvent) implUnwrapWebhookEventUnion()           {}
+func (AgentEnvironmentReadyWebhookEvent) implUnwrapWebhookEventUnion()            {}
+func (AgentEnvironmentSuspendedWebhookEvent) implUnwrapWebhookEventUnion()        {}
+func (AgentSessionActionRequiredWebhookEvent) implUnwrapWebhookEventUnion()       {}
+func (AgentSessionAsyncActionRequestedWebhookEvent) implUnwrapWebhookEventUnion() {}
+func (AgentSessionCreatedWebhookEvent) implUnwrapWebhookEventUnion()              {}
+func (AgentSessionFailedWebhookEvent) implUnwrapWebhookEventUnion()               {}
+func (AgentSessionIdleWebhookEvent) implUnwrapWebhookEventUnion()                 {}
+func (AgentSessionInProgressWebhookEvent) implUnwrapWebhookEventUnion()           {}
+func (BatchCancelledWebhookEvent) implUnwrapWebhookEventUnion()                   {}
+func (BatchCompletedWebhookEvent) implUnwrapWebhookEventUnion()                   {}
+func (BatchExpiredWebhookEvent) implUnwrapWebhookEventUnion()                     {}
+func (BatchFailedWebhookEvent) implUnwrapWebhookEventUnion()                      {}
+func (EvalRunCanceledWebhookEvent) implUnwrapWebhookEventUnion()                  {}
+func (EvalRunFailedWebhookEvent) implUnwrapWebhookEventUnion()                    {}
+func (EvalRunSucceededWebhookEvent) implUnwrapWebhookEventUnion()                 {}
+func (FineTuningJobCancelledWebhookEvent) implUnwrapWebhookEventUnion()           {}
+func (FineTuningJobFailedWebhookEvent) implUnwrapWebhookEventUnion()              {}
+func (FineTuningJobSucceededWebhookEvent) implUnwrapWebhookEventUnion()           {}
+func (HealthAlertResolvedWebhookEvent) implUnwrapWebhookEventUnion()              {}
+func (HealthAlertTriggeredWebhookEvent) implUnwrapWebhookEventUnion()             {}
+func (LiveCallIncomingWebhookEvent) implUnwrapWebhookEventUnion()                 {}
+func (LiveTransportConnectedWebhookEvent) implUnwrapWebhookEventUnion()           {}
+func (LiveTransportIncomingWebhookEvent) implUnwrapWebhookEventUnion()            {}
+func (RealtimeCallIncomingWebhookEvent) implUnwrapWebhookEventUnion()             {}
+func (ResponseCancelledWebhookEvent) implUnwrapWebhookEventUnion()                {}
+func (ResponseCompletedWebhookEvent) implUnwrapWebhookEventUnion()                {}
+func (ResponseFailedWebhookEvent) implUnwrapWebhookEventUnion()                   {}
+func (ResponseIncompleteWebhookEvent) implUnwrapWebhookEventUnion()               {}
+func (SafetyAlertCreatedWebhookEvent) implUnwrapWebhookEventUnion()               {}
+func (SafetyDeactivationIssuedWebhookEvent) implUnwrapWebhookEventUnion()         {}
+func (SafetyOrgAlertCreatedWebhookEvent) implUnwrapWebhookEventUnion()            {}
+func (SafetyWarningIssuedWebhookEvent) implUnwrapWebhookEventUnion()              {}
 
 // Use the following switch statement to find the correct variant
 //
@@ -2227,6 +2308,7 @@ func (SafetyWarningIssuedWebhookEvent) implUnwrapWebhookEventUnion()        {}
 //	case webhooks.AgentEnvironmentReadyWebhookEvent:
 //	case webhooks.AgentEnvironmentSuspendedWebhookEvent:
 //	case webhooks.AgentSessionActionRequiredWebhookEvent:
+//	case webhooks.AgentSessionAsyncActionRequestedWebhookEvent:
 //	case webhooks.AgentSessionCreatedWebhookEvent:
 //	case webhooks.AgentSessionFailedWebhookEvent:
 //	case webhooks.AgentSessionIdleWebhookEvent:
@@ -2270,6 +2352,8 @@ func (u UnwrapWebhookEventUnion) AsAny() anyUnwrapWebhookEvent {
 		return u.AsAgentEnvironmentSuspended()
 	case "agent.session.action_required":
 		return u.AsAgentSessionActionRequired()
+	case "agent.session.async_action_requested":
+		return u.AsAgentSessionAsyncActionRequested()
 	case "agent.session.created":
 		return u.AsAgentSessionCreated()
 	case "agent.session.failed":
@@ -2351,6 +2435,11 @@ func (u UnwrapWebhookEventUnion) AsAgentEnvironmentSuspended() (v AgentEnvironme
 }
 
 func (u UnwrapWebhookEventUnion) AsAgentSessionActionRequired() (v AgentSessionActionRequiredWebhookEvent) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u UnwrapWebhookEventUnion) AsAgentSessionAsyncActionRequested() (v AgentSessionAsyncActionRequestedWebhookEvent) {
 	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -2521,8 +2610,10 @@ func (r *UnwrapWebhookEventUnion) UnmarshalJSON(data []byte) error {
 type UnwrapWebhookEventUnionData struct {
 	ID string `json:"id"`
 	// This field is from variant [AgentSessionActionRequiredWebhookEventData].
-	RequiredAction  AgentSessionActionRequiredWebhookEventDataRequiredAction `json:"required_action"`
-	EnvironmentType string                                                   `json:"environment_type"`
+	RequiredAction AgentSessionActionRequiredWebhookEventDataRequiredAction `json:"required_action"`
+	// This field is from variant [AgentSessionAsyncActionRequestedWebhookEventData].
+	RequestedAction AgentSessionAsyncActionRequestedWebhookEventDataRequestedAction `json:"requested_action"`
+	EnvironmentType string                                                          `json:"environment_type"`
 	// This field is from variant [AgentSessionCreatedWebhookEventData].
 	Connect       AgentSessionCreatedWebhookEventDataConnect `json:"connect"`
 	EnvironmentID string                                     `json:"environment_id"`
@@ -2532,6 +2623,8 @@ type UnwrapWebhookEventUnionData struct {
 	// [[]RealtimeCallIncomingWebhookEventDataSipHeader]
 	SipHeaders       UnwrapWebhookEventUnionDataSipHeaders `json:"sip_headers"`
 	SipMediaSecurity string                                `json:"sip_media_security"`
+	// This field is from variant [LiveTransportConnectedWebhookEventData].
+	App map[string]any `json:"app"`
 	// This field is from variant [LiveTransportIncomingWebhookEventData].
 	// Check JSON.Type.Valid() for projected presence. Excluded variants retain the
 	// wire value for JSON encoding.
@@ -2541,12 +2634,14 @@ type UnwrapWebhookEventUnionData struct {
 	JSON   struct {
 		ID               respjson.Field
 		RequiredAction   respjson.Field
+		RequestedAction  respjson.Field
 		EnvironmentType  respjson.Field
 		Connect          respjson.Field
 		EnvironmentID    respjson.Field
 		SessionID        respjson.Field
 		SipHeaders       respjson.Field
 		SipMediaSecurity respjson.Field
+		App              respjson.Field
 		Type             respjson.Field
 		CallID           respjson.Field
 		raw              string
@@ -2764,7 +2859,8 @@ type WebhookNewParams struct {
 	// "fine_tuning.job.cancelled", "realtime.call.incoming", "video.completed",
 	// "video.failed", "agent.environment.ready", "agent.environment.failed",
 	// "agent.environment.suspended", "agent.environment.expired",
-	// "agent.session.created", "agent.session.action_required",
+	// "agent.fleet.finished", "agent.session.created",
+	// "agent.session.action_required", "agent.session.async_action_requested",
 	// "agent.session.in_progress", "agent.session.idle", "agent.session.failed",
 	// "safety.alert.created".
 	EventTypes []string `json:"event_types,omitzero" api:"required"`
@@ -2798,7 +2894,8 @@ type WebhookUpdateParams struct {
 	// "fine_tuning.job.cancelled", "realtime.call.incoming", "video.completed",
 	// "video.failed", "agent.environment.ready", "agent.environment.failed",
 	// "agent.environment.suspended", "agent.environment.expired",
-	// "agent.session.created", "agent.session.action_required",
+	// "agent.fleet.finished", "agent.session.created",
+	// "agent.session.action_required", "agent.session.async_action_requested",
 	// "agent.session.in_progress", "agent.session.idle", "agent.session.failed",
 	// "safety.alert.created".
 	EventTypes []string `json:"event_types,omitzero"`
@@ -2855,7 +2952,8 @@ type WebhookTestParams struct {
 	// "fine_tuning.job.cancelled", "realtime.call.incoming", "video.completed",
 	// "video.failed", "agent.environment.ready", "agent.environment.failed",
 	// "agent.environment.suspended", "agent.environment.expired",
-	// "agent.session.created", "agent.session.action_required",
+	// "agent.fleet.finished", "agent.session.created",
+	// "agent.session.action_required", "agent.session.async_action_requested",
 	// "agent.session.in_progress", "agent.session.idle", "agent.session.failed",
 	// "safety.alert.created".
 	EventType WebhookTestParamsEventType `json:"event_type,omitzero" api:"required"`
@@ -2874,33 +2972,35 @@ func (r *WebhookTestParams) UnmarshalJSON(data []byte) error {
 type WebhookTestParamsEventType string
 
 const (
-	WebhookTestParamsEventTypeHealthAlertTriggered       WebhookTestParamsEventType = "health.alert.triggered"
-	WebhookTestParamsEventTypeHealthAlertResolved        WebhookTestParamsEventType = "health.alert.resolved"
-	WebhookTestParamsEventTypeBatchCompleted             WebhookTestParamsEventType = "batch.completed"
-	WebhookTestParamsEventTypeBatchFailed                WebhookTestParamsEventType = "batch.failed"
-	WebhookTestParamsEventTypeBatchExpired               WebhookTestParamsEventType = "batch.expired"
-	WebhookTestParamsEventTypeBatchCancelled             WebhookTestParamsEventType = "batch.cancelled"
-	WebhookTestParamsEventTypeResponseCompleted          WebhookTestParamsEventType = "response.completed"
-	WebhookTestParamsEventTypeResponseFailed             WebhookTestParamsEventType = "response.failed"
-	WebhookTestParamsEventTypeResponseCancelled          WebhookTestParamsEventType = "response.cancelled"
-	WebhookTestParamsEventTypeResponseIncomplete         WebhookTestParamsEventType = "response.incomplete"
-	WebhookTestParamsEventTypeEvalRunSucceeded           WebhookTestParamsEventType = "eval.run.succeeded"
-	WebhookTestParamsEventTypeEvalRunFailed              WebhookTestParamsEventType = "eval.run.failed"
-	WebhookTestParamsEventTypeEvalRunCanceled            WebhookTestParamsEventType = "eval.run.canceled"
-	WebhookTestParamsEventTypeFineTuningJobSucceeded     WebhookTestParamsEventType = "fine_tuning.job.succeeded"
-	WebhookTestParamsEventTypeFineTuningJobFailed        WebhookTestParamsEventType = "fine_tuning.job.failed"
-	WebhookTestParamsEventTypeFineTuningJobCancelled     WebhookTestParamsEventType = "fine_tuning.job.cancelled"
-	WebhookTestParamsEventTypeRealtimeCallIncoming       WebhookTestParamsEventType = "realtime.call.incoming"
-	WebhookTestParamsEventTypeVideoCompleted             WebhookTestParamsEventType = "video.completed"
-	WebhookTestParamsEventTypeVideoFailed                WebhookTestParamsEventType = "video.failed"
-	WebhookTestParamsEventTypeAgentEnvironmentReady      WebhookTestParamsEventType = "agent.environment.ready"
-	WebhookTestParamsEventTypeAgentEnvironmentFailed     WebhookTestParamsEventType = "agent.environment.failed"
-	WebhookTestParamsEventTypeAgentEnvironmentSuspended  WebhookTestParamsEventType = "agent.environment.suspended"
-	WebhookTestParamsEventTypeAgentEnvironmentExpired    WebhookTestParamsEventType = "agent.environment.expired"
-	WebhookTestParamsEventTypeAgentSessionCreated        WebhookTestParamsEventType = "agent.session.created"
-	WebhookTestParamsEventTypeAgentSessionActionRequired WebhookTestParamsEventType = "agent.session.action_required"
-	WebhookTestParamsEventTypeAgentSessionInProgress     WebhookTestParamsEventType = "agent.session.in_progress"
-	WebhookTestParamsEventTypeAgentSessionIdle           WebhookTestParamsEventType = "agent.session.idle"
-	WebhookTestParamsEventTypeAgentSessionFailed         WebhookTestParamsEventType = "agent.session.failed"
-	WebhookTestParamsEventTypeSafetyAlertCreated         WebhookTestParamsEventType = "safety.alert.created"
+	WebhookTestParamsEventTypeHealthAlertTriggered             WebhookTestParamsEventType = "health.alert.triggered"
+	WebhookTestParamsEventTypeHealthAlertResolved              WebhookTestParamsEventType = "health.alert.resolved"
+	WebhookTestParamsEventTypeBatchCompleted                   WebhookTestParamsEventType = "batch.completed"
+	WebhookTestParamsEventTypeBatchFailed                      WebhookTestParamsEventType = "batch.failed"
+	WebhookTestParamsEventTypeBatchExpired                     WebhookTestParamsEventType = "batch.expired"
+	WebhookTestParamsEventTypeBatchCancelled                   WebhookTestParamsEventType = "batch.cancelled"
+	WebhookTestParamsEventTypeResponseCompleted                WebhookTestParamsEventType = "response.completed"
+	WebhookTestParamsEventTypeResponseFailed                   WebhookTestParamsEventType = "response.failed"
+	WebhookTestParamsEventTypeResponseCancelled                WebhookTestParamsEventType = "response.cancelled"
+	WebhookTestParamsEventTypeResponseIncomplete               WebhookTestParamsEventType = "response.incomplete"
+	WebhookTestParamsEventTypeEvalRunSucceeded                 WebhookTestParamsEventType = "eval.run.succeeded"
+	WebhookTestParamsEventTypeEvalRunFailed                    WebhookTestParamsEventType = "eval.run.failed"
+	WebhookTestParamsEventTypeEvalRunCanceled                  WebhookTestParamsEventType = "eval.run.canceled"
+	WebhookTestParamsEventTypeFineTuningJobSucceeded           WebhookTestParamsEventType = "fine_tuning.job.succeeded"
+	WebhookTestParamsEventTypeFineTuningJobFailed              WebhookTestParamsEventType = "fine_tuning.job.failed"
+	WebhookTestParamsEventTypeFineTuningJobCancelled           WebhookTestParamsEventType = "fine_tuning.job.cancelled"
+	WebhookTestParamsEventTypeRealtimeCallIncoming             WebhookTestParamsEventType = "realtime.call.incoming"
+	WebhookTestParamsEventTypeVideoCompleted                   WebhookTestParamsEventType = "video.completed"
+	WebhookTestParamsEventTypeVideoFailed                      WebhookTestParamsEventType = "video.failed"
+	WebhookTestParamsEventTypeAgentEnvironmentReady            WebhookTestParamsEventType = "agent.environment.ready"
+	WebhookTestParamsEventTypeAgentEnvironmentFailed           WebhookTestParamsEventType = "agent.environment.failed"
+	WebhookTestParamsEventTypeAgentEnvironmentSuspended        WebhookTestParamsEventType = "agent.environment.suspended"
+	WebhookTestParamsEventTypeAgentEnvironmentExpired          WebhookTestParamsEventType = "agent.environment.expired"
+	WebhookTestParamsEventTypeAgentFleetFinished               WebhookTestParamsEventType = "agent.fleet.finished"
+	WebhookTestParamsEventTypeAgentSessionCreated              WebhookTestParamsEventType = "agent.session.created"
+	WebhookTestParamsEventTypeAgentSessionActionRequired       WebhookTestParamsEventType = "agent.session.action_required"
+	WebhookTestParamsEventTypeAgentSessionAsyncActionRequested WebhookTestParamsEventType = "agent.session.async_action_requested"
+	WebhookTestParamsEventTypeAgentSessionInProgress           WebhookTestParamsEventType = "agent.session.in_progress"
+	WebhookTestParamsEventTypeAgentSessionIdle                 WebhookTestParamsEventType = "agent.session.idle"
+	WebhookTestParamsEventTypeAgentSessionFailed               WebhookTestParamsEventType = "agent.session.failed"
+	WebhookTestParamsEventTypeSafetyAlertCreated               WebhookTestParamsEventType = "safety.alert.created"
 )

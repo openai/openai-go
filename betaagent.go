@@ -1552,8 +1552,7 @@ type AgentSession struct {
 	Outcome AgentSessionOutcome `json:"outcome" api:"nullable"`
 	// Default prompt cache lifetime for turns in this session, when configured.
 	PromptCacheOptions AgentSessionPromptCacheOptions `json:"prompt_cache_options" api:"nullable"`
-	// Review applied to eligible actions in this session. Omitted when review is none
-	// and automatic review is not enabled. Omission means none.
+	// Review applied to eligible actions in this session. Omission means none.
 	//
 	// Any of "none", "auto_review".
 	Review AgentSessionReview `json:"review"`
@@ -2247,8 +2246,7 @@ func (r *AgentSessionPromptCacheOptions) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Review applied to eligible actions in this session. Omitted when review is none
-// and automatic review is not enabled. Omission means none.
+// Review applied to eligible actions in this session. Omission means none.
 type AgentSessionReview string
 
 const (
@@ -3218,6 +3216,13 @@ func (r *AgentSessionErrorEvent) UnmarshalJSON(data []byte) error {
 }
 
 // AgentSessionEventUnion contains all possible properties and values from
+// [AgentSessionEventAgentSessionOutcomeSet],
+// [AgentSessionEventAgentSessionOutcomeCleared],
+// [AgentSessionEventAgentSessionOutcomeEvaluationStarted],
+// [AgentSessionEventAgentSessionOutcomeEvaluationHeartbeat],
+// [AgentSessionEventAgentSessionOutcomeEvaluationCompleted],
+// [AgentSessionEventAgentSessionOutcomeEvaluationFailed],
+// [AgentSessionEventAgentSessionOutcomeEvaluationInterrupted],
 // [AgentSessionErrorEvent], [AgentSessionBudgetConsumedPercentageEvent],
 // [AgentSessionEnvironmentReadyEvent], [AgentSessionEnvironmentSuspendedEvent],
 // [AgentSessionEnvironmentExpiredEvent], [AgentSessionEnvironmentResetEvent],
@@ -3238,26 +3243,24 @@ func (r *AgentSessionErrorEvent) UnmarshalJSON(data []byte) error {
 // [AgentSessionTurnReasoningSummaryPartAddedEvent],
 // [AgentSessionTurnReasoningSummaryPartDoneEvent],
 // [AgentSessionTurnReasoningSummaryTextDeltaEvent],
-// [AgentSessionTurnReasoningSummaryTextDoneEvent],
-// [AgentSessionEventAgentSessionOutcomeSet],
-// [AgentSessionEventAgentSessionOutcomeCleared],
-// [AgentSessionEventAgentSessionOutcomeEvaluationStarted],
-// [AgentSessionEventAgentSessionOutcomeEvaluationHeartbeat],
-// [AgentSessionEventAgentSessionOutcomeEvaluationCompleted],
-// [AgentSessionEventAgentSessionOutcomeEvaluationFailed],
-// [AgentSessionEventAgentSessionOutcomeEvaluationInterrupted].
+// [AgentSessionTurnReasoningSummaryTextDoneEvent].
 //
 // Use the [AgentSessionEventUnion.AsAny] method to switch on the variant.
 //
 // Use the methods beginning with 'As' to cast the union to one of its variants.
 type AgentSessionEventUnion struct {
-	// This field is from variant [AgentSessionErrorEvent].
-	Error     SessionError `json:"error"`
-	EventID   string       `json:"event_id"`
-	SessionID string       `json:"session_id"`
-	// Any of "error", "agent.session.budget_consumed_percentage",
-	// "agent.session.environment.ready", "agent.session.environment.suspended",
-	// "agent.session.environment.expired", "agent.session.environment.reset",
+	EventID   string `json:"event_id"`
+	OutcomeID string `json:"outcome_id"`
+	SessionID string `json:"session_id"`
+	// Any of "agent.session.outcome.set", "agent.session.outcome.cleared",
+	// "agent.session.outcome.evaluation.started",
+	// "agent.session.outcome.evaluation.heartbeat",
+	// "agent.session.outcome.evaluation.completed",
+	// "agent.session.outcome.evaluation.failed",
+	// "agent.session.outcome.evaluation.interrupted", "error",
+	// "agent.session.budget_consumed_percentage", "agent.session.environment.ready",
+	// "agent.session.environment.suspended", "agent.session.environment.expired",
+	// "agent.session.environment.reset",
 	// "agent.output.command_execution_output.delta", "agent.session.created",
 	// "agent.session.turn.created", "agent.session.turn.in_progress",
 	// "agent.session.turn.completed", "agent.session.turn.failed",
@@ -3274,21 +3277,21 @@ type AgentSessionEventUnion struct {
 	// "agent.session.turn.reasoning_summary_part.added",
 	// "agent.session.turn.reasoning_summary_part.done",
 	// "agent.session.turn.reasoning_summary_text.delta",
-	// "agent.session.turn.reasoning_summary_text.done", "agent.session.outcome.set",
-	// "agent.session.outcome.cleared", "agent.session.outcome.evaluation.started",
-	// "agent.session.outcome.evaluation.heartbeat",
-	// "agent.session.outcome.evaluation.completed",
-	// "agent.session.outcome.evaluation.failed",
-	// "agent.session.outcome.evaluation.interrupted".
+	// "agent.session.turn.reasoning_summary_text.done".
 	Type        string `json:"type"`
 	Obfuscation string `json:"obfuscation"`
+	// This field is from variant
+	// [AgentSessionEventAgentSessionOutcomeEvaluationStarted].
+	Evaluation OutcomeEvaluation `json:"evaluation"`
+	TurnID     string            `json:"turn_id"`
+	// This field is from variant [AgentSessionErrorEvent].
+	Error SessionError `json:"error"`
 	// This field is from variant [AgentSessionBudgetConsumedPercentageEvent].
 	SpendControl AgentSessionBudgetConsumedPercentageEventSpendControl `json:"spend_control"`
 	// This field is from variant [AgentSessionBudgetConsumedPercentageEvent].
 	ThresholdPercentage int64 `json:"threshold_percentage"`
 	// This field is from variant [AgentSessionEnvironmentReadyEvent].
 	Environment AgentSessionEnvironmentState `json:"environment"`
-	TurnID      string                       `json:"turn_id"`
 	// This field is from variant [AgentSessionEnvironmentResetEvent].
 	EnvironmentID string `json:"environment_id"`
 	// This field is from variant [AgentSessionEnvironmentResetEvent].
@@ -3312,21 +3315,19 @@ type AgentSessionEventUnion struct {
 	Text         string                     `json:"text"`
 	SummaryIndex int64                      `json:"summary_index"`
 	// This field is from variant [AgentSessionTurnReasoningSummaryPartDoneEvent].
-	Status    constant.Incomplete `json:"status"`
-	OutcomeID string              `json:"outcome_id"`
-	// This field is from variant
-	// [AgentSessionEventAgentSessionOutcomeEvaluationStarted].
-	Evaluation OutcomeEvaluation `json:"evaluation"`
-	JSON       struct {
-		Error               respjson.Field
+	Status constant.Incomplete `json:"status"`
+	JSON   struct {
 		EventID             respjson.Field
+		OutcomeID           respjson.Field
 		SessionID           respjson.Field
 		Type                respjson.Field
 		Obfuscation         respjson.Field
+		Evaluation          respjson.Field
+		TurnID              respjson.Field
+		Error               respjson.Field
 		SpendControl        respjson.Field
 		ThresholdPercentage respjson.Field
 		Environment         respjson.Field
-		TurnID              respjson.Field
 		EnvironmentID       respjson.Field
 		ResetCount          respjson.Field
 		Delta               respjson.Field
@@ -3342,8 +3343,6 @@ type AgentSessionEventUnion struct {
 		Text                respjson.Field
 		SummaryIndex        respjson.Field
 		Status              respjson.Field
-		OutcomeID           respjson.Field
-		Evaluation          respjson.Field
 		raw                 string
 	} `json:"-"`
 }
@@ -3354,6 +3353,13 @@ type anyAgentSessionEvent interface {
 	implAgentSessionEventUnion()
 }
 
+func (AgentSessionEventAgentSessionOutcomeSet) implAgentSessionEventUnion()                   {}
+func (AgentSessionEventAgentSessionOutcomeCleared) implAgentSessionEventUnion()               {}
+func (AgentSessionEventAgentSessionOutcomeEvaluationStarted) implAgentSessionEventUnion()     {}
+func (AgentSessionEventAgentSessionOutcomeEvaluationHeartbeat) implAgentSessionEventUnion()   {}
+func (AgentSessionEventAgentSessionOutcomeEvaluationCompleted) implAgentSessionEventUnion()   {}
+func (AgentSessionEventAgentSessionOutcomeEvaluationFailed) implAgentSessionEventUnion()      {}
+func (AgentSessionEventAgentSessionOutcomeEvaluationInterrupted) implAgentSessionEventUnion() {}
 func (AgentSessionErrorEvent) implAgentSessionEventUnion()                                    {}
 func (AgentSessionBudgetConsumedPercentageEvent) implAgentSessionEventUnion()                 {}
 func (AgentSessionEnvironmentReadyEvent) implAgentSessionEventUnion()                         {}
@@ -3390,17 +3396,17 @@ func (AgentSessionTurnReasoningSummaryPartAddedEvent) implAgentSessionEventUnion
 func (AgentSessionTurnReasoningSummaryPartDoneEvent) implAgentSessionEventUnion()             {}
 func (AgentSessionTurnReasoningSummaryTextDeltaEvent) implAgentSessionEventUnion()            {}
 func (AgentSessionTurnReasoningSummaryTextDoneEvent) implAgentSessionEventUnion()             {}
-func (AgentSessionEventAgentSessionOutcomeSet) implAgentSessionEventUnion()                   {}
-func (AgentSessionEventAgentSessionOutcomeCleared) implAgentSessionEventUnion()               {}
-func (AgentSessionEventAgentSessionOutcomeEvaluationStarted) implAgentSessionEventUnion()     {}
-func (AgentSessionEventAgentSessionOutcomeEvaluationHeartbeat) implAgentSessionEventUnion()   {}
-func (AgentSessionEventAgentSessionOutcomeEvaluationCompleted) implAgentSessionEventUnion()   {}
-func (AgentSessionEventAgentSessionOutcomeEvaluationFailed) implAgentSessionEventUnion()      {}
-func (AgentSessionEventAgentSessionOutcomeEvaluationInterrupted) implAgentSessionEventUnion() {}
 
 // Use the following switch statement to find the correct variant
 //
 //	switch variant := AgentSessionEventUnion.AsAny().(type) {
+//	case openai.AgentSessionEventAgentSessionOutcomeSet:
+//	case openai.AgentSessionEventAgentSessionOutcomeCleared:
+//	case openai.AgentSessionEventAgentSessionOutcomeEvaluationStarted:
+//	case openai.AgentSessionEventAgentSessionOutcomeEvaluationHeartbeat:
+//	case openai.AgentSessionEventAgentSessionOutcomeEvaluationCompleted:
+//	case openai.AgentSessionEventAgentSessionOutcomeEvaluationFailed:
+//	case openai.AgentSessionEventAgentSessionOutcomeEvaluationInterrupted:
 //	case openai.AgentSessionErrorEvent:
 //	case openai.AgentSessionBudgetConsumedPercentageEvent:
 //	case openai.AgentSessionEnvironmentReadyEvent:
@@ -3437,18 +3443,25 @@ func (AgentSessionEventAgentSessionOutcomeEvaluationInterrupted) implAgentSessio
 //	case openai.AgentSessionTurnReasoningSummaryPartDoneEvent:
 //	case openai.AgentSessionTurnReasoningSummaryTextDeltaEvent:
 //	case openai.AgentSessionTurnReasoningSummaryTextDoneEvent:
-//	case openai.AgentSessionEventAgentSessionOutcomeSet:
-//	case openai.AgentSessionEventAgentSessionOutcomeCleared:
-//	case openai.AgentSessionEventAgentSessionOutcomeEvaluationStarted:
-//	case openai.AgentSessionEventAgentSessionOutcomeEvaluationHeartbeat:
-//	case openai.AgentSessionEventAgentSessionOutcomeEvaluationCompleted:
-//	case openai.AgentSessionEventAgentSessionOutcomeEvaluationFailed:
-//	case openai.AgentSessionEventAgentSessionOutcomeEvaluationInterrupted:
 //	default:
 //	  fmt.Errorf("no variant present")
 //	}
 func (u AgentSessionEventUnion) AsAny() anyAgentSessionEvent {
 	switch u.Type {
+	case "agent.session.outcome.set":
+		return u.AsAgentSessionOutcomeSet()
+	case "agent.session.outcome.cleared":
+		return u.AsAgentSessionOutcomeCleared()
+	case "agent.session.outcome.evaluation.started":
+		return u.AsAgentSessionOutcomeEvaluationStarted()
+	case "agent.session.outcome.evaluation.heartbeat":
+		return u.AsAgentSessionOutcomeEvaluationHeartbeat()
+	case "agent.session.outcome.evaluation.completed":
+		return u.AsAgentSessionOutcomeEvaluationCompleted()
+	case "agent.session.outcome.evaluation.failed":
+		return u.AsAgentSessionOutcomeEvaluationFailed()
+	case "agent.session.outcome.evaluation.interrupted":
+		return u.AsAgentSessionOutcomeEvaluationInterrupted()
 	case "error":
 		return u.AsError()
 	case "agent.session.budget_consumed_percentage":
@@ -3521,22 +3534,43 @@ func (u AgentSessionEventUnion) AsAny() anyAgentSessionEvent {
 		return u.AsAgentSessionTurnReasoningSummaryTextDelta()
 	case "agent.session.turn.reasoning_summary_text.done":
 		return u.AsAgentSessionTurnReasoningSummaryTextDone()
-	case "agent.session.outcome.set":
-		return u.AsAgentSessionOutcomeSet()
-	case "agent.session.outcome.cleared":
-		return u.AsAgentSessionOutcomeCleared()
-	case "agent.session.outcome.evaluation.started":
-		return u.AsAgentSessionOutcomeEvaluationStarted()
-	case "agent.session.outcome.evaluation.heartbeat":
-		return u.AsAgentSessionOutcomeEvaluationHeartbeat()
-	case "agent.session.outcome.evaluation.completed":
-		return u.AsAgentSessionOutcomeEvaluationCompleted()
-	case "agent.session.outcome.evaluation.failed":
-		return u.AsAgentSessionOutcomeEvaluationFailed()
-	case "agent.session.outcome.evaluation.interrupted":
-		return u.AsAgentSessionOutcomeEvaluationInterrupted()
 	}
 	return nil
+}
+
+func (u AgentSessionEventUnion) AsAgentSessionOutcomeSet() (v AgentSessionEventAgentSessionOutcomeSet) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u AgentSessionEventUnion) AsAgentSessionOutcomeCleared() (v AgentSessionEventAgentSessionOutcomeCleared) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u AgentSessionEventUnion) AsAgentSessionOutcomeEvaluationStarted() (v AgentSessionEventAgentSessionOutcomeEvaluationStarted) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u AgentSessionEventUnion) AsAgentSessionOutcomeEvaluationHeartbeat() (v AgentSessionEventAgentSessionOutcomeEvaluationHeartbeat) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u AgentSessionEventUnion) AsAgentSessionOutcomeEvaluationCompleted() (v AgentSessionEventAgentSessionOutcomeEvaluationCompleted) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u AgentSessionEventUnion) AsAgentSessionOutcomeEvaluationFailed() (v AgentSessionEventAgentSessionOutcomeEvaluationFailed) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u AgentSessionEventUnion) AsAgentSessionOutcomeEvaluationInterrupted() (v AgentSessionEventAgentSessionOutcomeEvaluationInterrupted) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
 }
 
 func (u AgentSessionEventUnion) AsError() (v AgentSessionErrorEvent) {
@@ -3715,41 +3749,6 @@ func (u AgentSessionEventUnion) AsAgentSessionTurnReasoningSummaryTextDelta() (v
 }
 
 func (u AgentSessionEventUnion) AsAgentSessionTurnReasoningSummaryTextDone() (v AgentSessionTurnReasoningSummaryTextDoneEvent) {
-	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
-	return
-}
-
-func (u AgentSessionEventUnion) AsAgentSessionOutcomeSet() (v AgentSessionEventAgentSessionOutcomeSet) {
-	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
-	return
-}
-
-func (u AgentSessionEventUnion) AsAgentSessionOutcomeCleared() (v AgentSessionEventAgentSessionOutcomeCleared) {
-	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
-	return
-}
-
-func (u AgentSessionEventUnion) AsAgentSessionOutcomeEvaluationStarted() (v AgentSessionEventAgentSessionOutcomeEvaluationStarted) {
-	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
-	return
-}
-
-func (u AgentSessionEventUnion) AsAgentSessionOutcomeEvaluationHeartbeat() (v AgentSessionEventAgentSessionOutcomeEvaluationHeartbeat) {
-	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
-	return
-}
-
-func (u AgentSessionEventUnion) AsAgentSessionOutcomeEvaluationCompleted() (v AgentSessionEventAgentSessionOutcomeEvaluationCompleted) {
-	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
-	return
-}
-
-func (u AgentSessionEventUnion) AsAgentSessionOutcomeEvaluationFailed() (v AgentSessionEventAgentSessionOutcomeEvaluationFailed) {
-	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
-	return
-}
-
-func (u AgentSessionEventUnion) AsAgentSessionOutcomeEvaluationInterrupted() (v AgentSessionEventAgentSessionOutcomeEvaluationInterrupted) {
 	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
