@@ -86922,11 +86922,9 @@ components:
           description: Identifier for the ChatKit session.
         object:
           type: string
-          enum:
-          - chatkit.session
+          const: chatkit.session
           description: Type discriminator that is always `chatkit.session`.
           default: chatkit.session
-          x-stainless-const: true
         expires_at:
           type: integer
           format: unixtime
@@ -87034,11 +87032,9 @@ components:
       properties:
         anchor:
           type: string
-          enum:
-          - created_at
+          const: created_at
           description: Base timestamp used to calculate expiration. Currently fixed to `created_at`.
           default: created_at
-          x-stainless-const: true
         seconds:
           type: integer
           maximum: 600
@@ -87144,11 +87140,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - input_text
+          const: input_text
           description: Type discriminator that is always `input_text`.
           default: input_text
-          x-stainless-const: true
         text:
           type: string
           description: Plain-text content supplied by the user.
@@ -87162,11 +87156,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - quoted_text
+          const: quoted_text
           description: Type discriminator that is always `quoted_text`.
           default: quoted_text
-          x-stainless-const: true
         text:
           type: string
           description: Quoted text content.
@@ -87245,11 +87237,9 @@ components:
           description: Identifier of the thread item.
         object:
           type: string
-          enum:
-          - chatkit.thread_item
+          const: chatkit.thread_item
           description: Type discriminator that is always `chatkit.thread_item`.
           default: chatkit.thread_item
-          x-stainless-const: true
         created_at:
           type: integer
           format: unixtime
@@ -87259,10 +87249,8 @@ components:
           description: Identifier of the parent thread.
         type:
           type: string
-          enum:
-          - chatkit.user_message
+          const: chatkit.user_message
           default: chatkit.user_message
-          x-stainless-const: true
         content:
           items:
             discriminator:
@@ -87299,11 +87287,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - file
+          const: file
           description: Type discriminator that is always `file`.
           default: file
-          x-stainless-const: true
         filename:
           type: string
           description: Filename referenced by the annotation.
@@ -87317,11 +87303,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - file
+          const: file
           description: Type discriminator that is always `file` for this annotation.
           default: file
-          x-stainless-const: true
         source:
           $ref: '#/components/schemas/FileAnnotationSource'
           description: File attachment referenced by the annotation.
@@ -87335,11 +87319,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - url
+          const: url
           description: Type discriminator that is always `url`.
           default: url
-          x-stainless-const: true
         url:
           type: string
           format: uri
@@ -87354,11 +87336,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - url
+          const: url
           description: Type discriminator that is always `url` for this annotation.
           default: url
-          x-stainless-const: true
         source:
           $ref: '#/components/schemas/UrlAnnotationSource'
           description: URL referenced by the annotation.
@@ -87372,11 +87352,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - output_text
+          const: output_text
           description: Type discriminator that is always `output_text`.
           default: output_text
-          x-stainless-const: true
         text:
           type: string
           description: Assistant generated text.
@@ -87404,11 +87382,9 @@ components:
           description: Identifier of the thread item.
         object:
           type: string
-          enum:
-          - chatkit.thread_item
+          const: chatkit.thread_item
           description: Type discriminator that is always `chatkit.thread_item`.
           default: chatkit.thread_item
-          x-stainless-const: true
         created_at:
           type: integer
           format: unixtime
@@ -87418,11 +87394,9 @@ components:
           description: Identifier of the parent thread.
         type:
           type: string
-          enum:
-          - chatkit.assistant_message
+          const: chatkit.assistant_message
           description: Type discriminator that is always `chatkit.assistant_message`.
           default: chatkit.assistant_message
-          x-stainless-const: true
         content:
           items:
             $ref: '#/components/schemas/ResponseOutputText'
@@ -87445,11 +87419,9 @@ components:
           description: Identifier of the thread item.
         object:
           type: string
-          enum:
-          - chatkit.thread_item
+          const: chatkit.thread_item
           description: Type discriminator that is always `chatkit.thread_item`.
           default: chatkit.thread_item
-          x-stainless-const: true
         created_at:
           type: integer
           format: unixtime
@@ -87459,11 +87431,9 @@ components:
           description: Identifier of the parent thread.
         type:
           type: string
-          enum:
-          - chatkit.widget
+          const: chatkit.widget
           description: Type discriminator that is always `chatkit.widget`.
           default: chatkit.widget
-          x-stainless-const: true
         widget:
           type: string
           description: Serialized widget payload rendered in the UI.
@@ -87489,11 +87459,9 @@ components:
           description: Identifier of the thread item.
         object:
           type: string
-          enum:
-          - chatkit.thread_item
+          const: chatkit.thread_item
           description: Type discriminator that is always `chatkit.thread_item`.
           default: chatkit.thread_item
-          x-stainless-const: true
         created_at:
           type: integer
           format: unixtime
@@ -87503,11 +87471,9 @@ components:
           description: Identifier of the parent thread.
         type:
           type: string
-          enum:
-          - chatkit.client_tool_call
+          const: chatkit.client_tool_call
           description: Type discriminator that is always `chatkit.client_tool_call`.
           default: chatkit.client_tool_call
-          x-stainless-const: true
         status:
           $ref: '#/components/schemas/ClientToolCallStatus'
           description: Execution status for the tool call.
@@ -87551,11 +87517,9 @@ components:
           description: Identifier of the thread item.
         object:
           type: string
-          enum:
-          - chatkit.thread_item
+          const: chatkit.thread_item
           description: Type discriminator that is always `chatkit.thread_item`.
           default: chatkit.thread_item
-          x-stainless-const: true
         created_at:
           type: integer
           format: unixtime
@@ -87565,11 +87529,9 @@ components:
           description: Identifier of the parent thread.
         type:
           type: string
-          enum:
-          - chatkit.task
+          const: chatkit.task
           description: Type discriminator that is always `chatkit.task`.
           default: chatkit.task
-          x-stainless-const: true
         task_type:
           $ref: '#/components/schemas/TaskType'
           description: Subtype for the task.
@@ -87624,11 +87586,9 @@ components:
           description: Identifier of the thread item.
         object:
           type: string
-          enum:
-          - chatkit.thread_item
+          const: chatkit.thread_item
           description: Type discriminator that is always `chatkit.thread_item`.
           default: chatkit.thread_item
-          x-stainless-const: true
         created_at:
           type: integer
           format: unixtime
@@ -87638,11 +87598,9 @@ components:
           description: Identifier of the parent thread.
         type:
           type: string
-          enum:
-          - chatkit.task_group
+          const: chatkit.task_group
           description: Type discriminator that is always `chatkit.task_group`.
           default: chatkit.task_group
-          x-stainless-const: true
         tasks:
           items:
             $ref: '#/components/schemas/TaskGroupTask'
@@ -87672,10 +87630,9 @@ components:
     ThreadItemListResource:
       properties:
         object:
-          x-stainless-const: true
           default: list
-          description: The type of object returned, must be `list`.
           const: list
+          description: The type of object returned, must be `list`.
         data:
           items:
             $ref: '#/components/schemas/ThreadItem'
@@ -87707,11 +87664,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - active
+          const: active
           description: Status discriminator that is always `active`.
           default: active
-          x-stainless-const: true
       type: object
       required:
       - type
@@ -87721,11 +87676,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - locked
+          const: locked
           description: Status discriminator that is always `locked`.
           default: locked
-          x-stainless-const: true
         reason:
           anyOf:
           - type: string
@@ -87741,11 +87694,9 @@ components:
       properties:
         type:
           type: string
-          enum:
-          - closed
+          const: closed
           description: Status discriminator that is always `closed`.
           default: closed
-          x-stainless-const: true
         reason:
           anyOf:
           - type: string
@@ -87764,11 +87715,9 @@ components:
           description: Identifier of the thread.
         object:
           type: string
-          enum:
-          - chatkit.thread
+          const: chatkit.thread
           description: Type discriminator that is always `chatkit.thread`.
           default: chatkit.thread
-          x-stainless-const: true
         created_at:
           type: integer
           format: unixtime
@@ -87814,11 +87763,9 @@ components:
           description: Identifier of the deleted thread.
         object:
           type: string
-          enum:
-          - chatkit.thread.deleted
+          const: chatkit.thread.deleted
           description: Type discriminator that is always `chatkit.thread.deleted`.
           default: chatkit.thread.deleted
-          x-stainless-const: true
         deleted:
           type: boolean
           description: Indicates that the thread has been deleted.
@@ -87832,10 +87779,9 @@ components:
     ThreadListResource:
       properties:
         object:
-          x-stainless-const: true
           default: list
-          description: The type of object returned, must be `list`.
           const: list
+          description: The type of object returned, must be `list`.
         data:
           items:
             $ref: '#/components/schemas/ThreadResource'
