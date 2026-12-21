@@ -675,7 +675,7 @@
     },
     "betaresponse.go": {
       "mode": "100644",
-      "sha256": "8fd593c8a0bfd32faba8099507f68c76963e0c49daa8b07337f5685fdfb327f7"
+      "sha256": "7e1c5b2c9210230be0b24b8d58f78552200cf951ef0fec7c80e99c16904dfef0"
     },
     "betaresponse_test.go": {
       "mode": "100644",
@@ -803,7 +803,7 @@
     },
     "embedding.go": {
       "mode": "100644",
-      "sha256": "f044910ad9d58770d535f18b87b639170554eab4c868aa89ac4b57b3160addd3"
+      "sha256": "1275df1fa4cdae769da62ea65d2b87d461ca3c5ad0c7e1253769b0ad06d609dd"
     },
     "embedding_test.go": {
       "mode": "100644",
@@ -1063,7 +1063,7 @@
     },
     "responses/response.go": {
       "mode": "100644",
-      "sha256": "b79a5cc675da12291075a4ea8e3ea8507b8ac58d987e9b27f5976f2c0403bee4"
+      "sha256": "8891d93d18af734e913824a1848e3b65c082387828a0388b4a3842109fe5960a"
     },
     "responses/response_test.go": {
       "mode": "100644",

@@ -4090,11 +4090,12 @@ type Response struct {
 	// [conversation state](https://developers.openai.com/api/docs/guides/conversation-state).
 	// Cannot be used in conjunction with `conversation`.
 	PreviousResponseID string `json:"previous_response_id" api:"nullable"`
-	// Reference to a prompt template and its variables.
-	//
-	// This field is deprecated in favor of
-	// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
-	// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
+	// You can no longer use a saved prompt to create a response. If the API returns
+	// HTTP 400 with `error.code` set to `saved_prompts_deprecated` and `error.param`
+	// set to `prompt`,
+	// [move the prompt into your application](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+	// Remove `prompt`, fill in the template variables, and send `model` and `input`
+	// explicitly. Preserve the message roles, instructions, tools, and other settings.
 	//
 	// Deprecated: deprecated
 	Prompt ResponsePrompt `json:"prompt" api:"nullable"`
@@ -34505,11 +34506,12 @@ type ResponsesClientEventResponseCreateParam struct {
 	Metadata shared.Metadata `json:"metadata,omitzero"`
 	// Configuration for running moderation on the input and output of this response.
 	Moderation ResponsesClientEventResponseCreateModerationParam `json:"moderation,omitzero"`
-	// Reference to a prompt template and its variables.
-	//
-	// This field is deprecated in favor of
-	// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
-	// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
+	// You can no longer use a saved prompt to create a response. If the API returns
+	// HTTP 400 with `error.code` set to `saved_prompts_deprecated` and `error.param`
+	// set to `prompt`,
+	// [move the prompt into your application](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+	// Remove `prompt`, fill in the template variables, and send `model` and `input`
+	// explicitly. Preserve the message roles, instructions, tools, and other settings.
 	//
 	// Deprecated: deprecated
 	Prompt ResponsePromptParam `json:"prompt,omitzero"`
@@ -44817,11 +44819,12 @@ type ResponseNewParams struct {
 	Metadata shared.Metadata `json:"metadata,omitzero"`
 	// Configuration for running moderation on the input and output of this response.
 	Moderation ResponseNewParamsModeration `json:"moderation,omitzero"`
-	// Reference to a prompt template and its variables.
-	//
-	// This field is deprecated in favor of
-	// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
-	// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
+	// You can no longer use a saved prompt to create a response. If the API returns
+	// HTTP 400 with `error.code` set to `saved_prompts_deprecated` and `error.param`
+	// set to `prompt`,
+	// [move the prompt into your application](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+	// Remove `prompt`, fill in the template variables, and send `model` and `input`
+	// explicitly. Preserve the message roles, instructions, tools, and other settings.
 	Prompt ResponsePromptParam `json:"prompt,omitzero"`
 	// Deprecated. Use `prompt_cache_options.ttl` instead.
 	//
