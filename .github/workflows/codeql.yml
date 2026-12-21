@@ -22,15 +22,15 @@ permissions:
   contents: read
 
 jobs:
-  analyze:
+  analyze_pr:
+    if: github.event_name == 'pull_request'
     name: Analyze (${{ matrix.language }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
       actions: read
       contents: read
-      security-events: write
-    strategy:
+    strategy: &languages
       fail-fast: false
       matrix:
         include:
@@ -39,7 +39,7 @@ jobs:
           - language: go
             build-mode: autobuild
 
-    steps:
+    steps: &analysis
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
         with:
@@ -56,17 +56,30 @@ jobs:
         with:
           category: /language:${{ matrix.language }}
 
+  analyze:
+    if: github.event_name != 'pull_request'
+    name: Publish CodeQL (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    strategy: *languages
+    steps: *analysis
+
   codeql_required:
     name: CodeQL analysis (all languages)
     if: always()
-    needs: analyze
+    needs: [analyze_pr, analyze]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
     steps:
       - name: Require every CodeQL analysis
         env:
-          ANALYSIS_RESULT: ${{ needs.analyze.result }}
+          ANALYSIS_RESULT: >-
+            ${{ github.event_name == 'pull_request' && needs.analyze_pr.result || needs.analyze.result }}
         run: |
           if [[ "$ANALYSIS_RESULT" != "success" ]]; then
             echo "CodeQL analysis ended with: $ANALYSIS_RESULT"
