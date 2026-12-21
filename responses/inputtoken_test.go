@@ -52,9 +52,8 @@ func TestInputTokenCountWithOptionalParams(t *testing.T) {
 					Deadline: "24h",
 				},
 			},
-			GenerateSummary: shared.ReasoningGenerateSummaryAuto,
-			Mode:            shared.ReasoningModeStandard,
-			Summary:         shared.ReasoningSummaryAuto,
+			Mode:    shared.ReasoningModeStandard,
+			Summary: shared.ReasoningSummaryAuto,
 		},
 		Text: responses.InputTokenCountParamsText{
 			Format: responses.ResponseFormatTextConfigUnionParam{
