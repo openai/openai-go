@@ -46,10 +46,12 @@ func TestEnvironmentFilesTokenPagination(t *testing.T) {
 			next = token
 		}
 		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(map[string]any{
+		if err := json.NewEncoder(w).Encode(map[string]any{
 			"object": "page", "has_more": index == 0, "next": next,
 			"data": []map[string]any{{"object": "agent.environment.file", "environment_id": "env_test", "path": fmt.Sprintf("/workspace/test/%d.txt", index), "size_bytes": 1}},
-		})
+		}); err != nil {
+			t.Errorf("encode page: %v", err)
+		}
 	}))
 	defer server.Close()
 	client := openai.NewClient(option.WithAPIKey("synthetic"), option.WithUnsafeAllowHTTP(), option.WithBaseURL(server.URL+"/v1"), option.WithMaxRetries(0))

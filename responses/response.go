@@ -4028,7 +4028,8 @@ type Response struct {
 	// What sampling temperature to use, between 0 and 2. Higher values like 0.8 will
 	// make the output more random, while lower values like 0.2 will make it more
 	// focused and deterministic. We generally recommend altering this or `top_p` but
-	// not both.
+	// not both. When creating a response or chat completion, omit `temperature` if
+	// your model and reasoning effort require the default of `1`.
 	Temperature float64 `json:"temperature" api:"required"`
 	// How the model should select which tool (or tools) to use when generating a
 	// response. See the `tools` parameter to see how to specify which tools the model
@@ -4059,7 +4060,12 @@ type Response struct {
 	// model considers the results of the tokens with top_p probability mass. So 0.1
 	// means only the tokens comprising the top 10% probability mass are considered.
 	//
-	// We generally recommend altering this or `temperature` but not both.
+	// We generally recommend altering this or `temperature` but not both. The schema
+	// lists `1` as the default. When creating a response or chat completion, omit
+	// `top_p` to use the default for your model and API. Responses can reject an
+	// explicit `1` with reasoning enabled. Chat Completions can reject `0` even with
+	// reasoning disabled. See the
+	// [reasoning effort examples](https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort).
 	TopP float64 `json:"top_p" api:"required"`
 	// Whether to run the model response in the background.
 	// [Learn more](https://developers.openai.com/api/docs/guides/background).
@@ -4090,11 +4096,12 @@ type Response struct {
 	// [conversation state](https://developers.openai.com/api/docs/guides/conversation-state).
 	// Cannot be used in conjunction with `conversation`.
 	PreviousResponseID string `json:"previous_response_id" api:"nullable"`
-	// Reference to a prompt template and its variables.
-	//
-	// This field is deprecated in favor of
-	// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
-	// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
+	// You can no longer use a saved prompt to create a response. If the API returns
+	// HTTP 400 with `error.code` set to `saved_prompts_deprecated` and `error.param`
+	// set to `prompt`,
+	// [move the prompt into your application](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+	// Remove `prompt`, fill in the template variables, and send `model` and `input`
+	// explicitly. Preserve the message roles, instructions, tools, and other settings.
 	//
 	// Deprecated: deprecated
 	Prompt ResponsePrompt `json:"prompt" api:"nullable"`
@@ -34431,7 +34438,8 @@ type ResponsesClientEventResponseCreateParam struct {
 	// What sampling temperature to use, between 0 and 2. Higher values like 0.8 will
 	// make the output more random, while lower values like 0.2 will make it more
 	// focused and deterministic. We generally recommend altering this or `top_p` but
-	// not both.
+	// not both. When creating a response or chat completion, omit `temperature` if
+	// your model and reasoning effort require the default of `1`.
 	Temperature param.Opt[float64] `json:"temperature,omitzero"`
 	// An integer between 0 and 20 specifying the maximum number of most likely tokens
 	// to return at each token position, each with an associated log probability. In
@@ -34441,7 +34449,12 @@ type ResponsesClientEventResponseCreateParam struct {
 	// model considers the results of the tokens with top_p probability mass. So 0.1
 	// means only the tokens comprising the top 10% probability mass are considered.
 	//
-	// We generally recommend altering this or `temperature` but not both.
+	// We generally recommend altering this or `temperature` but not both. The schema
+	// lists `1` as the default. When creating a response or chat completion, omit
+	// `top_p` to use the default for your model and API. Responses can reject an
+	// explicit `1` with reasoning enabled. Chat Completions can reject `0` even with
+	// reasoning disabled. See the
+	// [reasoning effort examples](https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort).
 	TopP param.Opt[float64] `json:"top_p,omitzero"`
 	// Whether to run the model response in the background.
 	// [Learn more](https://developers.openai.com/api/docs/guides/background).
@@ -34505,11 +34518,12 @@ type ResponsesClientEventResponseCreateParam struct {
 	Metadata shared.Metadata `json:"metadata,omitzero"`
 	// Configuration for running moderation on the input and output of this response.
 	Moderation ResponsesClientEventResponseCreateModerationParam `json:"moderation,omitzero"`
-	// Reference to a prompt template and its variables.
-	//
-	// This field is deprecated in favor of
-	// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
-	// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
+	// You can no longer use a saved prompt to create a response. If the API returns
+	// HTTP 400 with `error.code` set to `saved_prompts_deprecated` and `error.param`
+	// set to `prompt`,
+	// [move the prompt into your application](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+	// Remove `prompt`, fill in the template variables, and send `model` and `input`
+	// explicitly. Preserve the message roles, instructions, tools, and other settings.
 	//
 	// Deprecated: deprecated
 	Prompt ResponsePromptParam `json:"prompt,omitzero"`
@@ -44765,7 +44779,8 @@ type ResponseNewParams struct {
 	// What sampling temperature to use, between 0 and 2. Higher values like 0.8 will
 	// make the output more random, while lower values like 0.2 will make it more
 	// focused and deterministic. We generally recommend altering this or `top_p` but
-	// not both.
+	// not both. When creating a response or chat completion, omit `temperature` if
+	// your model and reasoning effort require the default of `1`.
 	Temperature param.Opt[float64] `json:"temperature,omitzero"`
 	// An integer between 0 and 20 specifying the maximum number of most likely tokens
 	// to return at each token position, each with an associated log probability. In
@@ -44775,7 +44790,12 @@ type ResponseNewParams struct {
 	// model considers the results of the tokens with top_p probability mass. So 0.1
 	// means only the tokens comprising the top 10% probability mass are considered.
 	//
-	// We generally recommend altering this or `temperature` but not both.
+	// We generally recommend altering this or `temperature` but not both. The schema
+	// lists `1` as the default. When creating a response or chat completion, omit
+	// `top_p` to use the default for your model and API. Responses can reject an
+	// explicit `1` with reasoning enabled. Chat Completions can reject `0` even with
+	// reasoning disabled. See the
+	// [reasoning effort examples](https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort).
 	TopP param.Opt[float64] `json:"top_p,omitzero"`
 	// This field is being replaced by `safety_identifier` and `prompt_cache_key`. Use
 	// `prompt_cache_key` instead to maintain caching optimizations. A stable
@@ -44817,11 +44837,12 @@ type ResponseNewParams struct {
 	Metadata shared.Metadata `json:"metadata,omitzero"`
 	// Configuration for running moderation on the input and output of this response.
 	Moderation ResponseNewParamsModeration `json:"moderation,omitzero"`
-	// Reference to a prompt template and its variables.
-	//
-	// This field is deprecated in favor of
-	// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
-	// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
+	// You can no longer use a saved prompt to create a response. If the API returns
+	// HTTP 400 with `error.code` set to `saved_prompts_deprecated` and `error.param`
+	// set to `prompt`,
+	// [move the prompt into your application](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+	// Remove `prompt`, fill in the template variables, and send `model` and `input`
+	// explicitly. Preserve the message roles, instructions, tools, and other settings.
 	Prompt ResponsePromptParam `json:"prompt,omitzero"`
 	// Deprecated. Use `prompt_cache_options.ttl` instead.
 	//
