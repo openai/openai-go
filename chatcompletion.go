@@ -1938,7 +1938,8 @@ func (r ChatCompletionContentPartImage) ToParam() ChatCompletionContentPartImage
 }
 
 type ChatCompletionContentPartImageImageURL struct {
-	// Either a URL of the image or the base64 encoded image data.
+	// A fully qualified image URL or a Base64 data URL with the image's media type.
+	// For a PNG, prefix the Base64 data with `data:image/png;base64,`.
 	URL string `json:"url" api:"required" format:"uri"`
 	// Specifies the detail level of the image. Learn more in the
 	// [Vision guide](https://developers.openai.com/api/docs/guides/images-vision#choose-an-image-detail-level).
@@ -2012,7 +2013,8 @@ func (r *ChatCompletionContentPartImageParam) UnmarshalJSON(data []byte) error {
 
 // The property URL is required.
 type ChatCompletionContentPartImageImageURLParam struct {
-	// Either a URL of the image or the base64 encoded image data.
+	// A fully qualified image URL or a Base64 data URL with the image's media type.
+	// For a PNG, prefix the Base64 data with `data:image/png;base64,`.
 	URL string `json:"url" api:"required" format:"uri"`
 	// Specifies the detail level of the image. Learn more in the
 	// [Vision guide](https://developers.openai.com/api/docs/guides/images-vision#choose-an-image-detail-level).

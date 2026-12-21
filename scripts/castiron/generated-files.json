@@ -703,7 +703,7 @@
     },
     "chatcompletion.go": {
       "mode": "100644",
-      "sha256": "a768365eb358436e10793718ae095a19a594d589b6000d8e64ea9c99e5303db4"
+      "sha256": "f1f66ebc13d1302ec8d997cff1b6e3d41299461a6c0d42121f80268ea442dd0f"
     },
     "chatcompletion_test.go": {
       "mode": "100644",
