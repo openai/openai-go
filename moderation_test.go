@@ -31,7 +31,7 @@ func TestModerationNewWithOptionalParams(t *testing.T) {
 		Input: openai.ModerationNewParamsInputUnion{
 			OfString: openai.String("...text to classify goes here..."),
 		},
-		Model: openai.ModerationModelOmniModeration2024_09_26,
+		Model: openai.ModerationModelOmniModerationLatest,
 	})
 	if err != nil {
 		var apierr *openai.Error

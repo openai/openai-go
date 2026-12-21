@@ -248,7 +248,7 @@ type AdminOrganizationProjectSpendAlertNewParams struct {
 
 func (r AdminOrganizationProjectSpendAlertNewParams) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationProjectSpendAlertNewParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationProjectSpendAlertNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -285,7 +285,7 @@ type AdminOrganizationProjectSpendAlertNewParamsNotificationChannel struct {
 
 func (r AdminOrganizationProjectSpendAlertNewParamsNotificationChannel) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationProjectSpendAlertNewParamsNotificationChannel
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationProjectSpendAlertNewParamsNotificationChannel) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -309,7 +309,7 @@ type AdminOrganizationProjectSpendAlertUpdateParams struct {
 
 func (r AdminOrganizationProjectSpendAlertUpdateParams) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationProjectSpendAlertUpdateParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationProjectSpendAlertUpdateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -346,7 +346,7 @@ type AdminOrganizationProjectSpendAlertUpdateParamsNotificationChannel struct {
 
 func (r AdminOrganizationProjectSpendAlertUpdateParamsNotificationChannel) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationProjectSpendAlertUpdateParamsNotificationChannel
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationProjectSpendAlertUpdateParamsNotificationChannel) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

@@ -168,7 +168,7 @@ type AdminOrganizationProjectRateLimitUpdateRateLimitParams struct {
 
 func (r AdminOrganizationProjectRateLimitUpdateRateLimitParams) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationProjectRateLimitUpdateRateLimitParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationProjectRateLimitUpdateRateLimitParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

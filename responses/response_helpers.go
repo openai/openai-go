@@ -7,20 +7,37 @@ import (
 	"strings"
 )
 
-func responseOutputText(r Response) string {
+func (r Response) OutputText() string {
+	// Keep the common single-part result independent of the response's raw JSON.
+	if len(r.Output) == 1 && len(r.Output[0].Content) == 1 {
+		part := &r.Output[0].Content[0]
+		if part.Type == "output_text" {
+			return strings.Clone(part.Text)
+		}
+		return ""
+	}
+
+	// Index the large union values in place and allocate the result only once.
+	var size int
+	for i := range r.Output {
+		parts := r.Output[i].Content
+		for j := range parts {
+			if parts[j].Type == "output_text" {
+				size += len(parts[j].Text)
+			}
+		}
+	}
 	var outputText strings.Builder
-	for _, item := range r.Output {
-		for _, content := range item.Content {
-			if content.Type == "output_text" {
-				outputText.WriteString(content.Text)
+	outputText.Grow(size)
+	for i := range r.Output {
+		parts := r.Output[i].Content
+		for j := range parts {
+			if parts[j].Type == "output_text" {
+				outputText.WriteString(parts[j].Text)
 			}
 		}
 	}
 	return outputText.String()
-}
-
-func (r Response) OutputText() string {
-	return responseOutputText(r)
 }
 
 // OutputTextParts returns output_text parts in response order, including parts

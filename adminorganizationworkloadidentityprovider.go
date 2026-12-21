@@ -311,7 +311,7 @@ type AdminOrganizationWorkloadIdentityProviderNewParams struct {
 
 func (r AdminOrganizationWorkloadIdentityProviderNewParams) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationWorkloadIdentityProviderNewParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationWorkloadIdentityProviderNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -326,7 +326,7 @@ type AdminOrganizationWorkloadIdentityProviderNewParamsAttributeTransformation s
 
 func (r AdminOrganizationWorkloadIdentityProviderNewParamsAttributeTransformation) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationWorkloadIdentityProviderNewParamsAttributeTransformation
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationWorkloadIdentityProviderNewParamsAttributeTransformation) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -392,7 +392,7 @@ type AdminOrganizationWorkloadIdentityProviderNewParamsVerificationDiscovery str
 
 func (r AdminOrganizationWorkloadIdentityProviderNewParamsVerificationDiscovery) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationWorkloadIdentityProviderNewParamsVerificationDiscovery
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationWorkloadIdentityProviderNewParamsVerificationDiscovery) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -408,7 +408,7 @@ type AdminOrganizationWorkloadIdentityProviderNewParamsVerificationUploadedJwks 
 
 func (r AdminOrganizationWorkloadIdentityProviderNewParamsVerificationUploadedJwks) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationWorkloadIdentityProviderNewParamsVerificationUploadedJwks
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationWorkloadIdentityProviderNewParamsVerificationUploadedJwks) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -427,7 +427,7 @@ type AdminOrganizationWorkloadIdentityProviderUpdateParams struct {
 
 func (r AdminOrganizationWorkloadIdentityProviderUpdateParams) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationWorkloadIdentityProviderUpdateParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationWorkloadIdentityProviderUpdateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -442,7 +442,7 @@ type AdminOrganizationWorkloadIdentityProviderUpdateParamsAttributeTransformatio
 
 func (r AdminOrganizationWorkloadIdentityProviderUpdateParamsAttributeTransformation) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationWorkloadIdentityProviderUpdateParamsAttributeTransformation
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationWorkloadIdentityProviderUpdateParamsAttributeTransformation) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -508,7 +508,7 @@ type AdminOrganizationWorkloadIdentityProviderUpdateParamsVerificationDiscoveryV
 
 func (r AdminOrganizationWorkloadIdentityProviderUpdateParamsVerificationDiscoveryVerificationParam) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationWorkloadIdentityProviderUpdateParamsVerificationDiscoveryVerificationParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationWorkloadIdentityProviderUpdateParamsVerificationDiscoveryVerificationParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -524,7 +524,7 @@ type AdminOrganizationWorkloadIdentityProviderUpdateParamsVerificationUploadedJw
 
 func (r AdminOrganizationWorkloadIdentityProviderUpdateParamsVerificationUploadedJwksVerificationParam) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationWorkloadIdentityProviderUpdateParamsVerificationUploadedJwksVerificationParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationWorkloadIdentityProviderUpdateParamsVerificationUploadedJwksVerificationParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

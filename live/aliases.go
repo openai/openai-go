@@ -16,6 +16,47 @@ type paramObj = param.APIObject
 
 type Error = apierror.Error
 
+// The agent's default environment, without private setup commands, variables or
+// file contents.
+//
+// This is an alias to an internal type.
+type AgentDefaultEnvironmentUnion = shared.AgentDefaultEnvironmentUnion
+
+// Sessions run without a sandbox.
+//
+// This is an alias to an internal type.
+type AgentDefaultEnvironmentNone = shared.AgentDefaultEnvironmentNone
+
+// Sessions start in a fresh OpenAI-hosted sandbox.
+//
+// This is an alias to an internal type.
+type AgentDefaultEnvironmentOpenAIHosted = shared.AgentDefaultEnvironmentOpenAIHosted
+
+// Desktop provisioning, when configured.
+//
+// This is an alias to an internal type.
+type AgentDefaultEnvironmentOpenAIHostedDesktop = shared.AgentDefaultEnvironmentOpenAIHostedDesktop
+
+// Network access after setup, or null to use the session default.
+//
+// This is an alias to an internal type.
+type AgentDefaultEnvironmentOpenAIHostedNetwork = shared.AgentDefaultEnvironmentOpenAIHostedNetwork
+
+// Packages installed before setup commands run.
+//
+// This is an alias to an internal type.
+type AgentDefaultEnvironmentOpenAIHostedPackages = shared.AgentDefaultEnvironmentOpenAIHostedPackages
+
+// A setup command published by OpenAI.
+//
+// This is an alias to an internal type.
+type AgentDefaultEnvironmentOpenAIHostedSetupCommand = shared.AgentDefaultEnvironmentOpenAIHostedSetupCommand
+
+// A project skill or a skill published by OpenAI.
+//
+// This is an alias to an internal type.
+type AgentDefaultEnvironmentOpenAIHostedSkill = shared.AgentDefaultEnvironmentOpenAIHostedSkill
+
 // This is an alias to an internal type.
 type AllModels = shared.AllModels
 
@@ -152,9 +193,25 @@ const AllModelsGPT5Pro2025_10_06 = shared.AllModelsGPT5Pro2025_10_06
 const AllModelsGPT5_1CodexMax = shared.AllModelsGPT5_1CodexMax
 
 // Equals "gpt-daybreak-blue-latest"
+//
+// Deprecated: This alias retired on December 14, 2026 for organizations with an
+// approved exception. Use an explicit model ID approved for your project. For
+// response creation requests, choose an `access_programs.cyber` value compatible
+// with the model and your access. See
+// https://developers.openai.com/api/docs/guides/daybreak.
+//
+//nolint:staticcheck // SA1019: Keep the deprecated constant available through this compatibility alias.
 const AllModelsGPTDaybreakBlueLatest = shared.AllModelsGPTDaybreakBlueLatest
 
 // Equals "gpt-daybreak-red-latest"
+//
+// Deprecated: This alias retired on December 14, 2026 for organizations with an
+// approved exception. Use an explicit model ID approved for your project. For
+// response creation requests, choose an `access_programs.cyber` value compatible
+// with the model and your access. See
+// https://developers.openai.com/api/docs/guides/daybreak.
+//
+//nolint:staticcheck // SA1019: Keep the deprecated constant available through this compatibility alias.
 const AllModelsGPTDaybreakRedLatest = shared.AllModelsGPTDaybreakRedLatest
 
 // Equals "gpt-5.6-cyber"
@@ -171,6 +228,9 @@ const AllModelsGPT6Rosalind = shared.AllModelsGPT6Rosalind
 
 // Equals "gpt-6.2-astra-law"
 const AllModelsGPT6_2AstraLaw = shared.AllModelsGPT6_2AstraLaw
+
+// Equals "gpt-6.3-astra-law"
+const AllModelsGPT6_3AstraLaw = shared.AllModelsGPT6_3AstraLaw
 
 // Equals "gpt-6-astra-healthcare"
 const AllModelsGPT6AstraHealthcare = shared.AllModelsGPT6AstraHealthcare
@@ -1177,8 +1237,8 @@ const ReasoningModePro = shared.ReasoningModePro
 // debugging and understanding the model's reasoning process. One of `auto`,
 // `concise`, or `detailed`.
 //
-// `concise` is supported for `computer-use-preview` models and all reasoning
-// models after `gpt-5`.
+// Summary formats vary by model. Use `auto` to select the most detailed supported
+// summary.
 //
 // This is an alias to an internal type.
 type ReasoningSummary = shared.ReasoningSummary
@@ -1426,9 +1486,25 @@ const ResponsesModelGPT5Pro2025_10_06 = shared.ResponsesModelGPT5Pro2025_10_06
 const ResponsesModelGPT5_1CodexMax = shared.ResponsesModelGPT5_1CodexMax
 
 // Equals "gpt-daybreak-blue-latest"
+//
+// Deprecated: This alias retired on December 14, 2026 for organizations with an
+// approved exception. Use an explicit model ID approved for your project. For
+// response creation requests, choose an `access_programs.cyber` value compatible
+// with the model and your access. See
+// https://developers.openai.com/api/docs/guides/daybreak.
+//
+//nolint:staticcheck // SA1019: Keep the deprecated constant available through this compatibility alias.
 const ResponsesModelGPTDaybreakBlueLatest = shared.ResponsesModelGPTDaybreakBlueLatest
 
 // Equals "gpt-daybreak-red-latest"
+//
+// Deprecated: This alias retired on December 14, 2026 for organizations with an
+// approved exception. Use an explicit model ID approved for your project. For
+// response creation requests, choose an `access_programs.cyber` value compatible
+// with the model and your access. See
+// https://developers.openai.com/api/docs/guides/daybreak.
+//
+//nolint:staticcheck // SA1019: Keep the deprecated constant available through this compatibility alias.
 const ResponsesModelGPTDaybreakRedLatest = shared.ResponsesModelGPTDaybreakRedLatest
 
 // Equals "gpt-5.6-cyber"
@@ -1445,6 +1521,9 @@ const ResponsesModelGPT6Rosalind = shared.ResponsesModelGPT6Rosalind
 
 // Equals "gpt-6.2-astra-law"
 const ResponsesModelGPT6_2AstraLaw = shared.ResponsesModelGPT6_2AstraLaw
+
+// Equals "gpt-6.3-astra-law"
+const ResponsesModelGPT6_3AstraLaw = shared.ResponsesModelGPT6_3AstraLaw
 
 // Equals "gpt-6-astra-healthcare"
 const ResponsesModelGPT6AstraHealthcare = shared.ResponsesModelGPT6AstraHealthcare

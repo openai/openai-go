@@ -28,7 +28,7 @@ func TestCompletionNewWithOptionalParams(t *testing.T) {
 		option.WithAdminAPIKey("My Admin API Key"),
 	)
 	_, err := client.Completions.New(context.TODO(), openai.CompletionNewParams{
-		Model: openai.CompletionNewParamsModelGPT3_5TurboInstruct,
+		Model: openai.CompletionNewParamsModel("gpt-3.5-turbo-instruct"),
 		Prompt: openai.CompletionNewParamsPromptUnion{
 			OfString: openai.String("This is a test."),
 		},

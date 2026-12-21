@@ -227,7 +227,7 @@ type AdminOrganizationInviteNewParams struct {
 
 func (r AdminOrganizationInviteNewParams) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationInviteNewParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationInviteNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -254,7 +254,7 @@ type AdminOrganizationInviteNewParamsProject struct {
 
 func (r AdminOrganizationInviteNewParamsProject) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationInviteNewParamsProject
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationInviteNewParamsProject) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

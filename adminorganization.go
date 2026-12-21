@@ -44,6 +44,8 @@ type AdminOrganizationService struct {
 	ExternalKeys              AdminOrganizationExternalKeyService
 	Health                    AdminOrganizationHealthService
 	TextWatermarking          AdminOrganizationTextWatermarkingService
+	APIKeyExpiryPolicy        AdminOrganizationAPIKeyExpiryPolicyService
+	Webhooks                  AdminOrganizationWebhookService
 }
 
 // NewAdminOrganizationService generates a new service that applies the given
@@ -69,6 +71,8 @@ func NewAdminOrganizationService(opts ...option.RequestOption) (r AdminOrganizat
 	r.ExternalKeys = NewAdminOrganizationExternalKeyService(opts...)
 	r.Health = NewAdminOrganizationHealthService(opts...)
 	r.TextWatermarking = NewAdminOrganizationTextWatermarkingService(opts...)
+	r.APIKeyExpiryPolicy = NewAdminOrganizationAPIKeyExpiryPolicyService(opts...)
+	r.Webhooks = NewAdminOrganizationWebhookService(opts...)
 	return
 }
 
@@ -205,7 +209,7 @@ type AdminOrganizationUpdateParams struct {
 
 func (r AdminOrganizationUpdateParams) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationUpdateParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationUpdateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -218,7 +222,7 @@ type AdminOrganizationUpdateAPIKeySettingsParams struct {
 
 func (r AdminOrganizationUpdateAPIKeySettingsParams) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationUpdateAPIKeySettingsParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationUpdateAPIKeySettingsParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -232,7 +236,7 @@ type AdminOrganizationUpdateAPIKeySettingsParamsCreation struct {
 
 func (r AdminOrganizationUpdateAPIKeySettingsParamsCreation) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationUpdateAPIKeySettingsParamsCreation
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationUpdateAPIKeySettingsParamsCreation) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -247,7 +251,7 @@ type AdminOrganizationUpdateAPIKeySettingsParamsCreationServiceAccountKeys struc
 
 func (r AdminOrganizationUpdateAPIKeySettingsParamsCreationServiceAccountKeys) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationUpdateAPIKeySettingsParamsCreationServiceAccountKeys
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationUpdateAPIKeySettingsParamsCreationServiceAccountKeys) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -262,7 +266,7 @@ type AdminOrganizationUpdateAPIKeySettingsParamsCreationUserOwnedProjectKeys str
 
 func (r AdminOrganizationUpdateAPIKeySettingsParamsCreationUserOwnedProjectKeys) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationUpdateAPIKeySettingsParamsCreationUserOwnedProjectKeys
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationUpdateAPIKeySettingsParamsCreationUserOwnedProjectKeys) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -278,7 +282,7 @@ type AdminOrganizationUpdateServiceTierSettingsParams struct {
 
 func (r AdminOrganizationUpdateServiceTierSettingsParams) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationUpdateServiceTierSettingsParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationUpdateServiceTierSettingsParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

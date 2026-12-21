@@ -28,9 +28,6 @@ func TestBetaAgentSessionNewWithOptionalParams(t *testing.T) {
 		option.WithAdminAPIKey("My Admin API Key"),
 	)
 	_, err := client.Beta.Agents.Sessions.New(context.TODO(), openai.BetaAgentSessionNewParams{
-		Environment: openai.EnvironmentParamUnion{
-			OfParamNone: &openai.EnvironmentParamNone{},
-		},
 		AccessPrograms: openai.BetaAgentSessionNewParamsAccessPrograms{
 			Cyber: "standard",
 		},
@@ -70,12 +67,26 @@ func TestBetaAgentSessionNewWithOptionalParams(t *testing.T) {
 				},
 			}},
 		},
-		AgentID: openai.String("agent_id"),
+		AgentID: openai.String("agent_123"),
+		Environment: openai.EnvironmentParamUnion{
+			OfParamNone: &openai.EnvironmentParamNone{},
+		},
+		Events: []openai.AgentSessionInputParamUnion{{
+			OfParamAgentSessionInputSetOutcome: &openai.AgentSessionInputParamAgentSessionInputSetOutcome{
+				Outcome: openai.AgentSessionInputParamAgentSessionInputSetOutcomeOutcome{
+					Input: openai.AgentSessionInputParamAgentSessionInputSetOutcomeOutcomeInputUnion{
+						OfString: openai.String("string"),
+					},
+					MaxIterations: 0,
+					Model:         "model",
+				},
+			},
+		}},
 		ExpiresAfter: openai.AgentSessionExpirationParam{
 			Minutes: 1,
 		},
 		Input: openai.BetaAgentSessionNewParamsInputUnion{
-			OfString: openai.String("string"),
+			OfString: openai.String("Hello"),
 		},
 		Metadata: map[string]string{
 			"foo": "string",

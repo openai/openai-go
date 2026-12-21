@@ -28,16 +28,18 @@ type unionEntry struct {
 }
 
 func Discriminator[T any](value any) UnionVariant {
-	var zero T
 	return UnionVariant{
 		TypeFilter:         gjson.JSON,
 		DiscriminatorValue: value,
-		Type:               reflect.TypeOf(zero),
+		Type:               reflect.TypeFor[T](),
 	}
 }
 
 func RegisterUnion[T any](discriminator string, variants ...UnionVariant) {
-	typ := reflect.TypeOf((*T)(nil)).Elem()
+	registerUnion(reflect.TypeFor[T](), discriminator, variants)
+}
+
+func registerUnion(typ reflect.Type, discriminator string, variants []UnionVariant) {
 	unionRegistry[typ] = unionEntry{
 		discriminatorKey: discriminator,
 		variants:         variants,

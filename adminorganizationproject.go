@@ -42,6 +42,7 @@ type AdminOrganizationProjectService struct {
 	Certificates          AdminOrganizationProjectCertificateService
 	Health                AdminOrganizationProjectHealthService
 	TextWatermarking      AdminOrganizationProjectTextWatermarkingService
+	APIKeyExpiryPolicy    AdminOrganizationProjectAPIKeyExpiryPolicyService
 }
 
 // NewAdminOrganizationProjectService generates a new service that applies the
@@ -65,6 +66,7 @@ func NewAdminOrganizationProjectService(opts ...option.RequestOption) (r AdminOr
 	r.Certificates = NewAdminOrganizationProjectCertificateService(opts...)
 	r.Health = NewAdminOrganizationProjectHealthService(opts...)
 	r.TextWatermarking = NewAdminOrganizationProjectTextWatermarkingService(opts...)
+	r.APIKeyExpiryPolicy = NewAdminOrganizationProjectAPIKeyExpiryPolicyService(opts...)
 	return
 }
 
@@ -233,7 +235,7 @@ type AdminOrganizationProjectNewParams struct {
 
 func (r AdminOrganizationProjectNewParams) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationProjectNewParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationProjectNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -252,7 +254,7 @@ type AdminOrganizationProjectUpdateParams struct {
 
 func (r AdminOrganizationProjectUpdateParams) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationProjectUpdateParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationProjectUpdateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

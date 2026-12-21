@@ -163,7 +163,7 @@ type SpendLimitEmailNotificationChannelParam struct {
 
 func (r SpendLimitEmailNotificationChannelParam) MarshalJSON() (data []byte, err error) {
 	type shadow SpendLimitEmailNotificationChannelParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *SpendLimitEmailNotificationChannelParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -189,7 +189,7 @@ type AdminOrganizationSpendLimitUpdateParams struct {
 
 func (r AdminOrganizationSpendLimitUpdateParams) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationSpendLimitUpdateParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationSpendLimitUpdateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

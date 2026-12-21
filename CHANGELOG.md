@@ -1,5 +1,130 @@
 # Changelog
 
+## [4.15.0](https://github.com/openai/openai-go/compare/v4.14.0...v4.15.0) (2026-12-20)
+
+
+### Features
+
+* **api:** add usage, image edit, and agent webhook support ([#1439](https://github.com/openai/openai-go/issues/1439)) ([4c44a8a](https://github.com/openai/openai-go/commit/4c44a8a62c321c2cb0d2fa6ed4197197fb774b5e))
+
+
+### Chores
+
+* **api:** correct audio and image reference examples ([#1436](https://github.com/openai/openai-go/issues/1436)) ([5e0c426](https://github.com/openai/openai-go/commit/5e0c4261051bcb5eb1877f83d72b9edf8d99af26))
+
+## [4.14.0](https://github.com/openai/openai-go/compare/v4.13.0...v4.14.0) (2026-12-18)
+
+
+### Features
+
+* **api:** add Live speech eagerness, audio delegation and WebRTC video ([#1434](https://github.com/openai/openai-go/issues/1434)) ([db11b11](https://github.com/openai/openai-go/commit/db11b1114297bc386d976e5caa3afbe017b1bc09))
+
+## [4.13.0](https://github.com/openai/openai-go/compare/v4.12.0...v4.13.0) (2026-12-18)
+
+
+### Features
+
+* **api:** read organization and project API key expiry policies ([#1432](https://github.com/openai/openai-go/issues/1432)) ([346a04f](https://github.com/openai/openai-go/commit/346a04f4108f07b3539079c60bff7a8654f4f769))
+* **api:** support audio in Responses tool results ([#1431](https://github.com/openai/openai-go/issues/1431)) ([3038e63](https://github.com/openai/openai-go/commit/3038e630a33ce0d62f00ac1789da7461fc033cee))
+
+
+### Performance Improvements
+
+* reduce SDK startup work, binary size and response allocations ([#1430](https://github.com/openai/openai-go/issues/1430)) ([a205e14](https://github.com/openai/openai-go/commit/a205e145c0f0f62394d36c764fd1e240e0c1f3ab))
+
+
+### Documentation
+
+* demonstrate pagination with the Files API ([#1428](https://github.com/openai/openai-go/issues/1428)) ([e13a53e](https://github.com/openai/openai-go/commit/e13a53e0fddbfcd82b7bf496f438db3c19d8f40c))
+
+## [4.12.0](https://github.com/openai/openai-go/compare/v4.11.0...v4.12.0) (2026-12-16)
+
+
+### Features
+
+* **api:** support agent session outcome commands and events ([#1424](https://github.com/openai/openai-go/issues/1424)) ([230ece4](https://github.com/openai/openai-go/commit/230ece4d985dcc5215cd0b1615dfca7238eb9a29))
+* **api:** support tool updates and preserve nulls on typed replay ([#1426](https://github.com/openai/openai-go/issues/1426)) ([bdfacce](https://github.com/openai/openai-go/commit/bdfacce92b2c14721541578bf126cbce8e720a61))
+
+
+### Performance Improvements
+
+* **apijson:** cache response metadata field paths ([#1421](https://github.com/openai/openai-go/issues/1421)) ([02cec3e](https://github.com/openai/openai-go/commit/02cec3eb61fae475788d9f8ead7e4e7740eebda4))
+* **apijson:** decode numeric float arrays directly into the destination slice ([#1420](https://github.com/openai/openai-go/issues/1420)) ([d388c99](https://github.com/openai/openai-go/commit/d388c9943cd1684ecdfc3086d310545036177bc9))
+* **apijson:** skip enum interface checks for primitives without methods ([#1419](https://github.com/openai/openai-go/issues/1419)) ([0304cdd](https://github.com/openai/openai-go/commit/0304cdd6dade1046c3444adc1d146966e3f7ed75))
+* **ssestream:** reuse the Responses event decode destination per stream ([#1422](https://github.com/openai/openai-go/issues/1422)) ([0257a19](https://github.com/openai/openai-go/commit/0257a198102bf6de1277ed35fa8e5a1271d82640))
+
+
+### Documentation
+
+* explain how to record retry delays in metrics ([#1425](https://github.com/openai/openai-go/issues/1425)) ([ba744a6](https://github.com/openai/openai-go/commit/ba744a6139c88c8011c5d1b24d6f12263084219c))
+
+## [4.11.0](https://github.com/openai/openai-go/compare/v4.10.0...v4.11.0) (2026-12-16)
+
+
+### Features
+
+* **api:** manage organization webhook endpoints ([#1418](https://github.com/openai/openai-go/issues/1418)) ([4c2b52c](https://github.com/openai/openai-go/commit/4c2b52ca82719fa3f92eaf674f343e1db28633a5))
+
+
+### Chores
+
+* **api:** clarify when a transcription update disables turn detection ([#1417](https://github.com/openai/openai-go/issues/1417)) ([47e6505](https://github.com/openai/openai-go/commit/47e65051de16dc95b0e405ee5bd92cc0483bd5ca))
+* **api:** document the current Realtime transcription update event ([#1415](https://github.com/openai/openai-go/issues/1415)) ([6ef376b](https://github.com/openai/openai-go/commit/6ef376b0c388c802882bf796c7136d33a442c6a8))
+
+## [4.10.0](https://github.com/openai/openai-go/compare/v4.9.0...v4.10.0) (2026-12-16)
+
+
+### Features
+
+* **api:** add agent session budget warnings ([#1414](https://github.com/openai/openai-go/issues/1414)) ([9286947](https://github.com/openai/openai-go/commit/928694781319ef1aca3abf7bcce201bba2563a1e))
+
+
+### Bug Fixes
+
+* **api:** mark deprecated model constants and update guidance ([#1413](https://github.com/openai/openai-go/issues/1413)) ([55467a9](https://github.com/openai/openai-go/commit/55467a9d1523cebbcaef1674942e625afcd2d449))
+* **api:** reduce binary size when encoding request objects ([#1411](https://github.com/openai/openai-go/issues/1411)) ([b531937](https://github.com/openai/openai-go/commit/b531937e69c6bba75e96e0d2c86186fc477a051d))
+
+## [4.9.0](https://github.com/openai/openai-go/compare/v4.8.0...v4.9.0) (2026-12-15)
+
+
+### Features
+
+* **api:** add gpt-6.3-astra-law to Responses models ([#1404](https://github.com/openai/openai-go/issues/1404)) ([91cfa36](https://github.com/openai/openai-go/commit/91cfa366ea5fe4025ec4a27678535e8e4ba18787))
+* **api:** add persistent agent reasoning effort ([#1409](https://github.com/openai/openai-go/issues/1409)) ([36ddb88](https://github.com/openai/openai-go/commit/36ddb88f88c702d9cdd2a9adff4c349bc8251604))
+
+
+### Bug Fixes
+
+* **api:** clarify fine-tuning and watermarking behavior ([#1403](https://github.com/openai/openai-go/issues/1403)) ([fccb255](https://github.com/openai/openai-go/commit/fccb2556e5d2ad0c034831b7227809b5740354c9))
+
+
+### Performance Improvements
+
+* **param:** reduce Go binary size by sharing the JSON extra-field merge ([#1410](https://github.com/openai/openai-go/issues/1410)) ([bcf0945](https://github.com/openai/openai-go/commit/bcf09451608efc003aab6fe2d01129676f562c0e))
+
+
+### Chores
+
+* **api:** clarify when the API stores chat completions ([#1407](https://github.com/openai/openai-go/issues/1407)) ([304d8cc](https://github.com/openai/openai-go/commit/304d8cc669f3ff8e9c7067ecfb091c04d3ebcd7e))
+
+
+### Documentation
+
+* distinguish missing, null, and invalid response fields ([#1408](https://github.com/openai/openai-go/issues/1408)) ([ebf2224](https://github.com/openai/openai-go/commit/ebf2224d2ca6cb52a791152962a776d4e2e1e858))
+* refresh Realtime and error handling examples ([#1406](https://github.com/openai/openai-go/issues/1406)) ([958fb99](https://github.com/openai/openai-go/commit/958fb99c0a22d74ade45f9e3034bfe6713df9ee7))
+
+## [4.8.0](https://github.com/openai/openai-go/compare/v4.7.0...v4.8.0) (2026-12-14)
+
+
+### Features
+
+* **api:** add agent session items and video cache breakpoints ([#1393](https://github.com/openai/openai-go/issues/1393)) ([3db08ec](https://github.com/openai/openai-go/commit/3db08ec61d0fc51152073be7bc2a66eaca3cc818))
+
+
+### Bug Fixes
+
+* **api:** document two deprecated Responses model aliases ([#1402](https://github.com/openai/openai-go/issues/1402)) ([be7b8bd](https://github.com/openai/openai-go/commit/be7b8bd917e613ef6d61d1caea08d7e1d64fd78f))
+
 ## [4.7.0](https://github.com/openai/openai-go/compare/v4.6.0...v4.7.0) (2026-12-12)
 
 

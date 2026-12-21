@@ -304,7 +304,7 @@ func TestInlineUnionSelectionPreservesAmbiguousAndUnknownValues(t *testing.T) {
 // Both variants have the same shape. Only their registered enum values can
 // distinguish them, even when each implements its own generated decoder.
 type firstEnumParam struct {
-	Kind string `json:"kind" api:"required"`
+	Kind string `json:"kind,omitzero" api:"required"`
 	param.APIObject
 }
 

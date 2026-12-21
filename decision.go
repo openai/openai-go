@@ -61,7 +61,7 @@ type DecisionInputMessageParam struct {
 
 func (r DecisionInputMessageParam) MarshalJSON() (data []byte, err error) {
 	type shadow DecisionInputMessageParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *DecisionInputMessageParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -523,7 +523,7 @@ type DecisionInputImageParam struct {
 
 func (r DecisionInputImageParam) MarshalJSON() (data []byte, err error) {
 	type shadow DecisionInputImageParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *DecisionInputImageParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -698,7 +698,7 @@ type DecisionInputMessageUserParam struct {
 
 func (r DecisionInputMessageUserParam) MarshalJSON() (data []byte, err error) {
 	type shadow DecisionInputMessageUserParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *DecisionInputMessageUserParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -750,7 +750,7 @@ type DecisionInputMessageDeveloperParam struct {
 
 func (r DecisionInputMessageDeveloperParam) MarshalJSON() (data []byte, err error) {
 	type shadow DecisionInputMessageDeveloperParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *DecisionInputMessageDeveloperParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -802,7 +802,7 @@ type DecisionInputMessageSystemParam struct {
 
 func (r DecisionInputMessageSystemParam) MarshalJSON() (data []byte, err error) {
 	type shadow DecisionInputMessageSystemParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *DecisionInputMessageSystemParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -858,7 +858,7 @@ type DecisionInputMessageAssistantParam struct {
 
 func (r DecisionInputMessageAssistantParam) MarshalJSON() (data []byte, err error) {
 	type shadow DecisionInputMessageAssistantParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *DecisionInputMessageAssistantParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -958,7 +958,7 @@ type DecisionInputMessageAssistantContentPartOutputTextParam struct {
 
 func (r DecisionInputMessageAssistantContentPartOutputTextParam) MarshalJSON() (data []byte, err error) {
 	type shadow DecisionInputMessageAssistantContentPartOutputTextParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *DecisionInputMessageAssistantContentPartOutputTextParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -974,7 +974,7 @@ type DecisionInputMessageAssistantContentPartRefusalParam struct {
 
 func (r DecisionInputMessageAssistantContentPartRefusalParam) MarshalJSON() (data []byte, err error) {
 	type shadow DecisionInputMessageAssistantContentPartRefusalParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *DecisionInputMessageAssistantContentPartRefusalParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1098,7 +1098,7 @@ type DecisionInputTextParam struct {
 
 func (r DecisionInputTextParam) MarshalJSON() (data []byte, err error) {
 	type shadow DecisionInputTextParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *DecisionInputTextParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1124,7 +1124,7 @@ type DecisionPromptCacheBreakpointParam struct {
 
 func (r DecisionPromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
 	type shadow DecisionPromptCacheBreakpointParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *DecisionPromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1160,7 +1160,7 @@ type DecisionNewParams struct {
 
 func (r DecisionNewParams) MarshalJSON() (data []byte, err error) {
 	type shadow DecisionNewParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *DecisionNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1444,7 +1444,7 @@ type DecisionNewParamsInputArrayItemDecisionInputUserMessage struct {
 
 func (r DecisionNewParamsInputArrayItemDecisionInputUserMessage) MarshalJSON() (data []byte, err error) {
 	type shadow DecisionNewParamsInputArrayItemDecisionInputUserMessage
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *DecisionNewParamsInputArrayItemDecisionInputUserMessage) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1496,7 +1496,7 @@ type DecisionNewParamsInputArrayItemDecisionInputDeveloperMessage struct {
 
 func (r DecisionNewParamsInputArrayItemDecisionInputDeveloperMessage) MarshalJSON() (data []byte, err error) {
 	type shadow DecisionNewParamsInputArrayItemDecisionInputDeveloperMessage
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *DecisionNewParamsInputArrayItemDecisionInputDeveloperMessage) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1548,7 +1548,7 @@ type DecisionNewParamsInputArrayItemDecisionInputSystemMessage struct {
 
 func (r DecisionNewParamsInputArrayItemDecisionInputSystemMessage) MarshalJSON() (data []byte, err error) {
 	type shadow DecisionNewParamsInputArrayItemDecisionInputSystemMessage
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *DecisionNewParamsInputArrayItemDecisionInputSystemMessage) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1604,7 +1604,7 @@ type DecisionNewParamsInputArrayItemDecisionInputAssistantMessage struct {
 
 func (r DecisionNewParamsInputArrayItemDecisionInputAssistantMessage) MarshalJSON() (data []byte, err error) {
 	type shadow DecisionNewParamsInputArrayItemDecisionInputAssistantMessage
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *DecisionNewParamsInputArrayItemDecisionInputAssistantMessage) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1704,7 +1704,7 @@ type DecisionNewParamsInputArrayItemDecisionInputAssistantMessageContentPartOutp
 
 func (r DecisionNewParamsInputArrayItemDecisionInputAssistantMessageContentPartOutputText) MarshalJSON() (data []byte, err error) {
 	type shadow DecisionNewParamsInputArrayItemDecisionInputAssistantMessageContentPartOutputText
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *DecisionNewParamsInputArrayItemDecisionInputAssistantMessageContentPartOutputText) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1720,7 +1720,7 @@ type DecisionNewParamsInputArrayItemDecisionInputAssistantMessageContentPartRefu
 
 func (r DecisionNewParamsInputArrayItemDecisionInputAssistantMessageContentPartRefusal) MarshalJSON() (data []byte, err error) {
 	type shadow DecisionNewParamsInputArrayItemDecisionInputAssistantMessageContentPartRefusal
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *DecisionNewParamsInputArrayItemDecisionInputAssistantMessageContentPartRefusal) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1742,7 +1742,7 @@ type DecisionNewParamsInputArrayItemFunctionCall struct {
 
 func (r DecisionNewParamsInputArrayItemFunctionCall) MarshalJSON() (data []byte, err error) {
 	type shadow DecisionNewParamsInputArrayItemFunctionCall
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *DecisionNewParamsInputArrayItemFunctionCall) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1770,7 +1770,7 @@ type DecisionNewParamsInputArrayItemFunctionCallOutput struct {
 
 func (r DecisionNewParamsInputArrayItemFunctionCallOutput) MarshalJSON() (data []byte, err error) {
 	type shadow DecisionNewParamsInputArrayItemFunctionCallOutput
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *DecisionNewParamsInputArrayItemFunctionCallOutput) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1892,7 +1892,7 @@ type DecisionNewParamsInputArrayItemCustomToolCall struct {
 
 func (r DecisionNewParamsInputArrayItemCustomToolCall) MarshalJSON() (data []byte, err error) {
 	type shadow DecisionNewParamsInputArrayItemCustomToolCall
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *DecisionNewParamsInputArrayItemCustomToolCall) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1920,7 +1920,7 @@ type DecisionNewParamsInputArrayItemCustomToolCallOutput struct {
 
 func (r DecisionNewParamsInputArrayItemCustomToolCallOutput) MarshalJSON() (data []byte, err error) {
 	type shadow DecisionNewParamsInputArrayItemCustomToolCallOutput
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *DecisionNewParamsInputArrayItemCustomToolCallOutput) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2135,7 +2135,7 @@ type DecisionNewParamsQuestionPredicate struct {
 
 func (r DecisionNewParamsQuestionPredicate) MarshalJSON() (data []byte, err error) {
 	type shadow DecisionNewParamsQuestionPredicate
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *DecisionNewParamsQuestionPredicate) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2183,7 +2183,7 @@ type DecisionNewParamsQuestionChoice struct {
 
 func (r DecisionNewParamsQuestionChoice) MarshalJSON() (data []byte, err error) {
 	type shadow DecisionNewParamsQuestionChoice
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *DecisionNewParamsQuestionChoice) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2199,7 +2199,7 @@ type DecisionNewParamsQuestionChoiceChoice struct {
 
 func (r DecisionNewParamsQuestionChoiceChoice) MarshalJSON() (data []byte, err error) {
 	type shadow DecisionNewParamsQuestionChoiceChoice
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *DecisionNewParamsQuestionChoiceChoice) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2262,7 +2262,7 @@ type DecisionNewParamsQuestionScore struct {
 
 func (r DecisionNewParamsQuestionScore) MarshalJSON() (data []byte, err error) {
 	type shadow DecisionNewParamsQuestionScore
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *DecisionNewParamsQuestionScore) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2302,7 +2302,7 @@ type DecisionNewParamsQuestionScoreLevel struct {
 
 func (r DecisionNewParamsQuestionScoreLevel) MarshalJSON() (data []byte, err error) {
 	type shadow DecisionNewParamsQuestionScoreLevel
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *DecisionNewParamsQuestionScoreLevel) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2338,7 +2338,7 @@ type DecisionNewParamsPromptCacheOptions struct {
 
 func (r DecisionNewParamsPromptCacheOptions) MarshalJSON() (data []byte, err error) {
 	type shadow DecisionNewParamsPromptCacheOptions
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *DecisionNewParamsPromptCacheOptions) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2364,7 +2364,7 @@ type DecisionNewParamsInputArrayItemDecisionInputDeveloperMessageContentParts st
 
 func (r DecisionNewParamsInputArrayItemDecisionInputDeveloperMessageContentParts) MarshalJSON() (data []byte, err error) {
 	type shadow DecisionNewParamsInputArrayItemDecisionInputDeveloperMessageContentParts
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *DecisionNewParamsInputArrayItemDecisionInputDeveloperMessageContentParts) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2384,7 +2384,7 @@ type DecisionNewParamsInputArrayItemDecisionInputSystemMessageContentParts struc
 
 func (r DecisionNewParamsInputArrayItemDecisionInputSystemMessageContentParts) MarshalJSON() (data []byte, err error) {
 	type shadow DecisionNewParamsInputArrayItemDecisionInputSystemMessageContentParts
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *DecisionNewParamsInputArrayItemDecisionInputSystemMessageContentParts) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

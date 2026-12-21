@@ -294,7 +294,7 @@ type ModerationImageURLInputParam struct {
 
 func (r ModerationImageURLInputParam) MarshalJSON() (data []byte, err error) {
 	type shadow ModerationImageURLInputParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ModerationImageURLInputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -311,7 +311,7 @@ type ModerationImageURLInputImageURLParam struct {
 
 func (r ModerationImageURLInputImageURLParam) MarshalJSON() (data []byte, err error) {
 	type shadow ModerationImageURLInputImageURLParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ModerationImageURLInputImageURLParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -322,8 +322,14 @@ type ModerationModel = string
 const (
 	ModerationModelOmniModerationLatest     ModerationModel = "omni-moderation-latest"
 	ModerationModelOmniModeration2024_09_26 ModerationModel = "omni-moderation-2024-09-26"
-	ModerationModelTextModerationLatest     ModerationModel = "text-moderation-latest"
-	ModerationModelTextModerationStable     ModerationModel = "text-moderation-stable"
+	// Deprecated: Announced shutdown date: 2025-10-27. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
+	ModerationModelTextModerationLatest ModerationModel = "text-moderation-latest"
+	// Deprecated: Announced shutdown date: 2025-10-27. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
+	ModerationModelTextModerationStable ModerationModel = "text-moderation-stable"
 )
 
 func ModerationMultiModalInputParamOfImageURL(imageURL ModerationImageURLInputImageURLParam) ModerationMultiModalInputUnionParam {
@@ -403,7 +409,7 @@ type ModerationTextInputParam struct {
 
 func (r ModerationTextInputParam) MarshalJSON() (data []byte, err error) {
 	type shadow ModerationTextInputParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ModerationTextInputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -437,17 +443,15 @@ type ModerationNewParams struct {
 	// Input (or inputs) to classify. Can be a single string, an array of strings, or
 	// an array of multi-modal input objects similar to other models.
 	Input ModerationNewParamsInputUnion `json:"input,omitzero" api:"required"`
-	// The content moderation model you would like to use. Learn more in
-	// [the moderation guide](https://developers.openai.com/api/docs/guides/moderation),
-	// and learn about available models
-	// [here](https://developers.openai.com/api/docs/guides/moderation).
+	// Use `omni-moderation-latest` for
+	// [text and image moderation](https://developers.openai.com/api/docs/guides/moderation).
 	Model ModerationModel `json:"model,omitzero"`
 	paramObj
 }
 
 func (r ModerationNewParams) MarshalJSON() (data []byte, err error) {
 	type shadow ModerationNewParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ModerationNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

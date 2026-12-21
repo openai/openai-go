@@ -214,7 +214,7 @@ type ConversationItemUnion struct {
 	AcknowledgedSafetyChecks []responses.ResponseComputerToolCallOutputItemAcknowledgedSafetyCheck `json:"acknowledged_safety_checks"`
 	Execution                string                                                                `json:"execution"`
 	// This field is a union of [[]responses.ToolUnion], [[]responses.ToolUnion],
-	// [[]ConversationItemMcpListToolsTool]
+	// [responses.ToolUpdateUnion], [[]ConversationItemMcpListToolsTool]
 	Tools ConversationItemUnionTools `json:"tools"`
 	// This field is from variant [responses.ResponseConfigurationUpdateItem].
 	Reasoning responses.ResponseConfigurationUpdateItemReasoning `json:"reasoning"`
@@ -809,9 +809,18 @@ type ConversationItemUnionTools struct {
 	// This field will be present if the value is a
 	// [[]ConversationItemMcpListToolsTool] instead of an object.
 	OfConversationItemMcpListToolsTools []ConversationItemMcpListToolsTool `json:",inline"`
-	JSON                                struct {
+	// This field is from variant [responses.ToolUpdateUnion].
+	Replace []responses.ToolUpdateEntryUnion `json:"replace"`
+	// This field is from variant [responses.ToolUpdateUnion].
+	Add []responses.ToolUpdateEntryUnion `json:"add"`
+	// This field is from variant [responses.ToolUpdateUnion].
+	Remove []responses.ToolReferenceUnion `json:"remove"`
+	JSON   struct {
 		OfToolArray                         respjson.Field
 		OfConversationItemMcpListToolsTools respjson.Field
+		Replace                             respjson.Field
+		Add                                 respjson.Field
+		Remove                              respjson.Field
 		raw                                 string
 	} `json:"-"`
 }
@@ -1383,6 +1392,8 @@ func (r *ConversationItemList) UnmarshalJSON(data []byte) error {
 
 type ItemNewParams struct {
 	// The items to add to the conversation. You may add up to 20 items at a time.
+	// Function and custom tool outputs cannot include audio here. To save a tool
+	// result with audio, pass the conversation ID to `POST /v1/responses`.
 	Items []responses.ResponseInputItemUnionParam `json:"items,omitzero" api:"required"`
 	// Additional fields to include in the response. See the `include` parameter for
 	// [listing Conversation items above](https://developers.openai.com/api/reference/resources/conversations/subresources/items/methods/list#%28resource%29%20conversations.items%20%3E%20%28method%29%20list%20%3E%20%28params%29%20default%20%3E%20%28param%29%20include%20%3E%20%28schema%29)
@@ -1395,7 +1406,7 @@ func (r ItemNewParams) MarshalJSON() (data []byte, err error) {
 	type shadow ItemNewParams
 	// ToParam may preserve a raw JSON override instead of populating the
 	// typed fields. Check the tags on the actual request in either case.
-	data, err = param.MarshalObject(r, (*shadow)(&r))
+	data, err = param.MarshalObject(r.paramObj, (*shadow)(&r))
 	if err != nil {
 		return nil, err
 	}

@@ -42,9 +42,11 @@ func NewImageService(opts ...option.RequestOption) (r ImageService) {
 	return
 }
 
-// This endpoint is retired and no longer available. Use the image edits endpoint
-// with a GPT Image model and a prompt to create a variation of an image. The
-// request and response schemas below describe the legacy contract.
+// Image variations retired on May 12, 2026. Requests return HTTP 410. Use
+// [image edits](https://developers.openai.com/api/reference/resources/images/methods/edit)
+// with `gpt-image-2.6-flare`, a source image and a prompt describing the
+// variation. Decode `data[0].b64_json` to save the image. The schemas below
+// describe the historical contract.
 //
 // Deprecated: deprecated
 func (r *ImageService) NewVariation(ctx context.Context, body ImageNewVariationParams, opts ...option.RequestOption) (res *ImagesResponse, err error) {
@@ -119,6 +121,9 @@ type Image struct {
 	// image models, or when `response_format` is set to `b64_json` for models that
 	// support that parameter.
 	B64JSON string `json:"b64_json"`
+	// Eligible generations and edits can return encrypted edit state. To continue
+	// editing, send the image and its edit state unchanged to `POST /v1/images/edits`.
+	EncryptedEditState string `json:"encrypted_edit_state"`
 	// The revised prompt used to generate the image, for models that support prompt
 	// revision. Not returned by GPT image models.
 	RevisedPrompt string `json:"revised_prompt"`
@@ -127,11 +132,12 @@ type Image struct {
 	URL string `json:"url" format:"uri"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		B64JSON       respjson.Field
-		RevisedPrompt respjson.Field
-		URL           respjson.Field
-		ExtraFields   map[string]respjson.Field
-		raw           string
+		B64JSON            respjson.Field
+		EncryptedEditState respjson.Field
+		RevisedPrompt      respjson.Field
+		URL                respjson.Field
+		ExtraFields        map[string]respjson.Field
+		raw                string
 	} `json:"-"`
 }
 
@@ -166,10 +172,8 @@ type ImageEditCompletedEvent struct {
 	// For the GPT image models only, the token usage information for the image
 	// generation.
 	Usage ImageEditCompletedEventUsage `json:"usage" api:"required"`
-	// The image model ID for this request. For some model names, the API returns a
-	// dated version. For example, requesting `gpt-image-2` returns
-	// `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or
-	// the endpoint’s default model ID.
+	// The model used to generate the image. The API may return a dated snapshot in
+	// place of the requested alias or the endpoint’s default model ID.
 	Model string `json:"model"`
 	// The effective safety identifier used for safety monitoring and abuse detection.
 	// This is the non-empty `safety_identifier` from the request, or the deprecated
@@ -481,10 +485,8 @@ type ImageGenCompletedEvent struct {
 	// For the GPT image models only, the token usage information for the image
 	// generation.
 	Usage ImageGenCompletedEventUsage `json:"usage" api:"required"`
-	// The image model ID for this request. For some model names, the API returns a
-	// dated version. For example, requesting `gpt-image-2` returns
-	// `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or
-	// the endpoint’s default model ID.
+	// The model used to generate the image. The API may return a dated snapshot in
+	// place of the requested alias or the endpoint’s default model ID.
 	Model string `json:"model"`
 	// The effective safety identifier used for safety monitoring and abuse detection.
 	// This is the non-empty `safety_identifier` from the request, or the deprecated
@@ -774,8 +776,17 @@ func (r *ImageGenStreamEventUnion) UnmarshalJSON(data []byte) error {
 type ImageModel = string
 
 const (
-	ImageModelGPTImage1_5                   ImageModel = "gpt-image-1.5"
-	ImageModelGPTImage2                     ImageModel = "gpt-image-2"
+	// Deprecated: Announced shutdown date: 2026-12-01. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
+	ImageModelGPTImage1_5 ImageModel = "gpt-image-1.5"
+	// Deprecated: Announced shutdown date: 2027-02-10. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
+	ImageModelGPTImage2 ImageModel = "gpt-image-2"
+	// Deprecated: Announced shutdown date: 2027-02-10. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
 	ImageModelGPTImage2_2026_04_21          ImageModel = "gpt-image-2-2026-04-21"
 	ImageModelGPTImage2_5Sunburst           ImageModel = "gpt-image-2.5-sunburst"
 	ImageModelGPTImage2_5Sunburst2026_09_08 ImageModel = "gpt-image-2.5-sunburst-2026-09-08"
@@ -784,9 +795,15 @@ const (
 	ImageModelGPTImage2_6Sunburst           ImageModel = "gpt-image-2.6-sunburst"
 	ImageModelGPTImage2_6Flare              ImageModel = "gpt-image-2.6-flare"
 	// Deprecated: GPT Image 1 was shut down on October 23, 2026. Use
-	// gpt-image-2.5-sunburst or gpt-image-2.5-flare instead.
-	ImageModelGPTImage1          ImageModel = "gpt-image-1"
-	ImageModelGPTImage1Mini      ImageModel = "gpt-image-1-mini"
+	// gpt-image-2.6-sunburst or gpt-image-2.6-flare instead.
+	ImageModelGPTImage1 ImageModel = "gpt-image-1"
+	// Deprecated: Announced shutdown date: 2026-12-01. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
+	ImageModelGPTImage1Mini ImageModel = "gpt-image-1-mini"
+	// Deprecated: Announced shutdown date: 2026-12-01. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
 	ImageModelChatgptImageLatest ImageModel = "chatgpt-image-latest"
 	// Deprecated: This model was retired on May 12, 2026. Use a GPT image model
 	// instead.
@@ -807,10 +824,8 @@ type ImagesResponse struct {
 	Background ImagesResponseBackground `json:"background"`
 	// The list of generated images.
 	Data []Image `json:"data"`
-	// The image model ID for this request. For some model names, the API returns a
-	// dated version. For example, requesting `gpt-image-2` returns
-	// `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or
-	// the endpoint’s default model ID.
+	// The model used to generate the image. The API may return a dated snapshot in
+	// place of the requested alias or the endpoint’s default model ID.
 	Model string `json:"model"`
 	// The output format of the generated or edited image.
 	//
@@ -1067,14 +1082,8 @@ const (
 )
 
 type ImageEditParams struct {
-	// The image(s) to edit. Must be a supported image file or an array of images.
-	//
-	// For the GPT image models (`gpt-image-1-mini`, `gpt-image-1.5`, `gpt-image-2`,
-	// `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-	// `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`, and
-	// `gpt-image-2.5-flare-2026-09-08`), each image should be a `png`, `webp`, or
-	// `jpg` file less than 50MB. You can provide up to 16 images.
-	// `chatgpt-image-latest` follows the same input constraints as GPT image models.
+	// Supply up to 16 input images. Each must be a PNG, WebP, or JPEG file smaller
+	// than 50 MB.
 	Image ImageEditParamsImageUnion `json:"image,omitzero" api:"required" format:"binary"`
 	// A text description of the desired image(s). The maximum length is 32000
 	// characters for the GPT image models.
@@ -1109,6 +1118,9 @@ type ImageEditParams struct {
 	// when available.
 	// [Learn more](https://developers.openai.com/api/docs/guides/safety-best-practices#implement-safety-identifiers).
 	SafetyIdentifier param.Opt[string] `json:"safety_identifier,omitzero"`
+	// To help preserve details, send the latest image and its edit state unchanged.
+	// Put that image first.
+	EncryptedEditState param.Opt[string] `json:"encrypted_edit_state,omitzero"`
 	// Deprecated: use `safety_identifier` instead. This parameter remains accepted for
 	// backward compatibility and is used when `safety_identifier` is omitted, null, or
 	// empty.
@@ -1132,21 +1144,13 @@ type ImageEditParams struct {
 	//
 	// Any of "low", "medium", "high".
 	Complexity ImageEditParamsComplexity `json:"complexity,omitzero"`
-	// Control how much effort the model will exert to match the style and features,
-	// especially facial features, of input images. Supports `high` and `low` on
-	// `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For `gpt-image-2`, omit
-	// this parameter. Defaults to `low` on supported models.
+	// Legacy control for matching the style and features of input images. Omit this
+	// parameter for GPT Image 2 and later.
 	//
 	// Any of "high", "low".
 	InputFidelity ImageEditParamsInputFidelity `json:"input_fidelity,omitzero"`
-	// The GPT image model to use for image editing (`gpt-image-1-mini`,
-	// `gpt-image-1.5`, `gpt-image-2`, `gpt-image-2-2026-04-21`,
-	// `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-	// `gpt-image-2.5-flare`, `gpt-image-2.5-flare-2026-09-08`,
-	// `gpt-image-2.6-sunburst`, `gpt-image-2.6-flare`, or `chatgpt-image-latest`).
-	//
-	// `gpt-image-1` was shut down on October 23, 2026. Use `gpt-image-2.5-sunburst` or
-	// `gpt-image-2.5-flare` instead.
+	// Use `gpt-image-2.6-flare` for quick iterations or `gpt-image-2.6-sunburst` for
+	// fine detail. Specify the model explicitly.
 	Model ImageModel `json:"model,omitzero"`
 	// The format in which the generated images are returned. This parameter is only
 	// supported for the GPT image models. The default value is `png`. SVG output
@@ -1154,10 +1158,8 @@ type ImageEditParams struct {
 	//
 	// Any of "png", "webp", "jpeg", "gif", "svg".
 	OutputFormat ImageEditParamsOutputFormat `json:"output_format,omitzero"`
-	// The quality of the image that will be generated for GPT image models. The GPT
-	// image models support `low`, `medium`, and `high`. `gpt-image-2.5-sunburst` and
-	// `gpt-image-2.5-flare`, including their `2026-09-08` snapshots, also support
-	// `xhigh` and `max`. Defaults to `auto`.
+	// Output quality defaults to `auto`. Choose `low`, `medium`, or `high`. GPT Image
+	// 2.6 and 2.5 Sunburst and Flare also support `xhigh` and `max`.
 	//
 	// Any of "low", "medium", "high", "xhigh", "max", "auto", "standard".
 	Quality ImageEditParamsQuality `json:"quality,omitzero"`
@@ -1166,17 +1168,13 @@ type ImageEditParams struct {
 	//
 	// Any of "url", "b64_json".
 	ResponseFormat ImageEditParamsResponseFormat `json:"response_format,omitzero"`
-	// The size of the generated images. Defaults to `auto`. For `gpt-image-2`,
-	// `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-	// `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`, and
-	// `gpt-image-2.5-flare-2026-09-08`, arbitrary resolutions are supported as
-	// `WIDTHxHEIGHT` strings, for example `1536x864`. Width and height must both be
-	// divisible by 16 and the requested aspect ratio must be between 1:3 and 3:1.
-	// Resolutions above `2560x1440` are experimental, and the maximum supported
-	// resolution is `3840x2160`. The requested size must also satisfy the model's
-	// current pixel and edge limits. The standard sizes `1024x1024`, `1536x1024`, and
-	// `1024x1536` are supported by the GPT image models; `auto` is supported for
-	// models that allow automatic sizing.
+	// Use `auto` (default) or a standard size such as `1024x1024`, `1536x1024` or
+	// `1024x1536`. Sunburst and Flare also support custom `WIDTHxHEIGHT` sizes such as
+	// `1536x864`. The deprecated `gpt-image-2` and `gpt-image-2-2026-04-21` models
+	// support custom sizes until their scheduled shutdown on February 10, 2027. Both
+	// edges must be multiples of 16 and at most 3840 pixels. The aspect ratio must be
+	// between 1:3 and 3:1, with 655,360 to 8,294,400 pixels in total. For GPT Image
+	// 2.5, resolutions above `2560x1440` are experimental.
 	Size ImageEditParamsSize `json:"size,omitzero"`
 	// Selects the author model and reasoning effort for `output_format=svg`. Supply
 	// `svg.model` when SVG model selection is enabled. Otherwise, omit this object.
@@ -1189,8 +1187,8 @@ type ImageEditParams struct {
 	// Any of "auto", "low".
 	Moderation ImageEditParamsModeration `json:"moderation,omitzero"`
 	// A transparent PNG overlaid on the first image to guide the edit. Must match that
-	// image's dimensions after orientation and contain transparent pixels. Supports
-	// GPT Image 2.5. Cannot be combined with mask.
+	// image's dimensions after orientation and contain transparent pixels. Supported
+	// by GPT Image 2.5 and 2.6. Cannot be combined with `mask`.
 	Markup io.Reader `json:"markup,omitzero" format:"binary"`
 	// An additional image whose fully transparent areas (e.g. where alpha is zero)
 	// indicate where `image` should be edited. If there are multiple images provided,
@@ -1271,10 +1269,8 @@ const (
 	ImageEditParamsComplexityHigh   ImageEditParamsComplexity = "high"
 )
 
-// Control how much effort the model will exert to match the style and features,
-// especially facial features, of input images. Supports `high` and `low` on
-// `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For `gpt-image-2`, omit
-// this parameter. Defaults to `low` on supported models.
+// Legacy control for matching the style and features of input images. Omit this
+// parameter for GPT Image 2 and later.
 type ImageEditParamsInputFidelity string
 
 const (
@@ -1304,10 +1300,8 @@ const (
 	ImageEditParamsOutputFormatSvg  ImageEditParamsOutputFormat = "svg"
 )
 
-// The quality of the image that will be generated for GPT image models. The GPT
-// image models support `low`, `medium`, and `high`. `gpt-image-2.5-sunburst` and
-// `gpt-image-2.5-flare`, including their `2026-09-08` snapshots, also support
-// `xhigh` and `max`. Defaults to `auto`.
+// Output quality defaults to `auto`. Choose `low`, `medium`, or `high`. GPT Image
+// 2.6 and 2.5 Sunburst and Flare also support `xhigh` and `max`.
 type ImageEditParamsQuality string
 
 const (
@@ -1331,17 +1325,13 @@ const (
 	ImageEditParamsResponseFormatB64JSON ImageEditParamsResponseFormat = "b64_json"
 )
 
-// The size of the generated images. Defaults to `auto`. For `gpt-image-2`,
-// `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-// `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`, and
-// `gpt-image-2.5-flare-2026-09-08`, arbitrary resolutions are supported as
-// `WIDTHxHEIGHT` strings, for example `1536x864`. Width and height must both be
-// divisible by 16 and the requested aspect ratio must be between 1:3 and 3:1.
-// Resolutions above `2560x1440` are experimental, and the maximum supported
-// resolution is `3840x2160`. The requested size must also satisfy the model's
-// current pixel and edge limits. The standard sizes `1024x1024`, `1536x1024`, and
-// `1024x1536` are supported by the GPT image models; `auto` is supported for
-// models that allow automatic sizing.
+// Use `auto` (default) or a standard size such as `1024x1024`, `1536x1024` or
+// `1024x1536`. Sunburst and Flare also support custom `WIDTHxHEIGHT` sizes such as
+// `1536x864`. The deprecated `gpt-image-2` and `gpt-image-2-2026-04-21` models
+// support custom sizes until their scheduled shutdown on February 10, 2027. Both
+// edges must be multiples of 16 and at most 3840 pixels. The aspect ratio must be
+// between 1:3 and 3:1, with 655,360 to 8,294,400 pixels in total. For GPT Image
+// 2.5, resolutions above `2560x1440` are experimental.
 type ImageEditParamsSize string
 
 const (
@@ -1371,7 +1361,7 @@ type ImageEditParamsSvg struct {
 
 func (r ImageEditParamsSvg) MarshalJSON() (data []byte, err error) {
 	type shadow ImageEditParamsSvg
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ImageEditParamsSvg) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1389,7 +1379,7 @@ type ImageEditParamsSvgReasoning struct {
 
 func (r ImageEditParamsSvgReasoning) MarshalJSON() (data []byte, err error) {
 	type shadow ImageEditParamsSvgReasoning
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ImageEditParamsSvgReasoning) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1458,15 +1448,8 @@ type ImageGenerateParams struct {
 	//
 	// Any of "low", "medium", "high".
 	Complexity ImageGenerateParamsComplexity `json:"complexity,omitzero"`
-	// The GPT image model to use for image generation. Specify a model explicitly.
-	// Supported models include `gpt-image-1-mini`, `gpt-image-1.5`, `gpt-image-2`,
-	// `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-	// `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`,
-	// `gpt-image-2.5-flare-2026-09-08`, `gpt-image-2.6-sunburst`,
-	// `gpt-image-2.6-flare`, and `chatgpt-image-latest`.
-	//
-	// `gpt-image-1` was shut down on October 23, 2026. Use `gpt-image-2.5-sunburst` or
-	// `gpt-image-2.5-flare` instead.
+	// Use `gpt-image-2.6-flare` for quick iterations or `gpt-image-2.6-sunburst` for
+	// fine detail. Specify the model explicitly.
 	Model ImageModel `json:"model,omitzero"`
 	// Control the content-moderation level for images generated by the GPT image
 	// models. Must be either `low` for less restrictive filtering or `auto` (default
@@ -1479,13 +1462,8 @@ type ImageGenerateParams struct {
 	//
 	// Any of "png", "webp", "jpeg", "gif", "svg".
 	OutputFormat ImageGenerateParamsOutputFormat `json:"output_format,omitzero"`
-	// The quality of the image that will be generated.
-	//
-	//   - `auto` (default value) will automatically select the best quality for the
-	//     given model.
-	//   - `high`, `medium` and `low` are supported for the GPT image models.
-	//   - `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`, including their
-	//     `2026-09-08` snapshots, also support `xhigh` and `max`.
+	// Output quality defaults to `auto`. Choose `low`, `medium`, or `high`. GPT Image
+	// 2.6 and 2.5 Sunburst and Flare also support `xhigh` and `max`.
 	//
 	// Any of "low", "medium", "high", "xhigh", "max", "auto", "standard", "hd".
 	Quality ImageGenerateParamsQuality `json:"quality,omitzero"`
@@ -1494,16 +1472,13 @@ type ImageGenerateParams struct {
 	//
 	// Any of "url", "b64_json".
 	ResponseFormat ImageGenerateParamsResponseFormat `json:"response_format,omitzero"`
-	// The size of the generated images. For `gpt-image-2`, `gpt-image-2-2026-04-21`,
-	// `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-	// `gpt-image-2.5-flare`, and `gpt-image-2.5-flare-2026-09-08`, arbitrary
-	// resolutions are supported as `WIDTHxHEIGHT` strings, for example `1536x864`.
-	// Width and height must both be divisible by 16 and the requested aspect ratio
-	// must be between 1:3 and 3:1. Resolutions above `2560x1440` are experimental, and
-	// the maximum supported resolution is `3840x2160`. The requested size must also
-	// satisfy the model's current pixel and edge limits. The standard sizes
-	// `1024x1024`, `1536x1024`, and `1024x1536` are supported by the GPT image models;
-	// `auto` is supported for models that allow automatic sizing.
+	// Use `auto` (default) or a standard size such as `1024x1024`, `1536x1024` or
+	// `1024x1536`. Sunburst and Flare also support custom `WIDTHxHEIGHT` sizes such as
+	// `1536x864`. The deprecated `gpt-image-2` and `gpt-image-2-2026-04-21` models
+	// support custom sizes until their scheduled shutdown on February 10, 2027. Both
+	// edges must be multiples of 16 and at most 3840 pixels. The aspect ratio must be
+	// between 1:3 and 3:1, with 655,360 to 8,294,400 pixels in total. For GPT Image
+	// 2.5, resolutions above `2560x1440` are experimental.
 	Size ImageGenerateParamsSize `json:"size,omitzero"`
 	// Legacy style parameter for retired image models. Unsupported for GPT image
 	// models; describe the desired style in the prompt instead.
@@ -1522,7 +1497,7 @@ type ImageGenerateParams struct {
 
 func (r ImageGenerateParams) MarshalJSON() (data []byte, err error) {
 	type shadow ImageGenerateParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ImageGenerateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1578,13 +1553,8 @@ const (
 	ImageGenerateParamsOutputFormatSvg  ImageGenerateParamsOutputFormat = "svg"
 )
 
-// The quality of the image that will be generated.
-//
-//   - `auto` (default value) will automatically select the best quality for the
-//     given model.
-//   - `high`, `medium` and `low` are supported for the GPT image models.
-//   - `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`, including their
-//     `2026-09-08` snapshots, also support `xhigh` and `max`.
+// Output quality defaults to `auto`. Choose `low`, `medium`, or `high`. GPT Image
+// 2.6 and 2.5 Sunburst and Flare also support `xhigh` and `max`.
 type ImageGenerateParamsQuality string
 
 const (
@@ -1611,16 +1581,13 @@ const (
 	ImageGenerateParamsResponseFormatB64JSON ImageGenerateParamsResponseFormat = "b64_json"
 )
 
-// The size of the generated images. For `gpt-image-2`, `gpt-image-2-2026-04-21`,
-// `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-// `gpt-image-2.5-flare`, and `gpt-image-2.5-flare-2026-09-08`, arbitrary
-// resolutions are supported as `WIDTHxHEIGHT` strings, for example `1536x864`.
-// Width and height must both be divisible by 16 and the requested aspect ratio
-// must be between 1:3 and 3:1. Resolutions above `2560x1440` are experimental, and
-// the maximum supported resolution is `3840x2160`. The requested size must also
-// satisfy the model's current pixel and edge limits. The standard sizes
-// `1024x1024`, `1536x1024`, and `1024x1536` are supported by the GPT image models;
-// `auto` is supported for models that allow automatic sizing.
+// Use `auto` (default) or a standard size such as `1024x1024`, `1536x1024` or
+// `1024x1536`. Sunburst and Flare also support custom `WIDTHxHEIGHT` sizes such as
+// `1536x864`. The deprecated `gpt-image-2` and `gpt-image-2-2026-04-21` models
+// support custom sizes until their scheduled shutdown on February 10, 2027. Both
+// edges must be multiples of 16 and at most 3840 pixels. The aspect ratio must be
+// between 1:3 and 3:1, with 655,360 to 8,294,400 pixels in total. For GPT Image
+// 2.5, resolutions above `2560x1440` are experimental.
 type ImageGenerateParamsSize string
 
 const (
@@ -1671,7 +1638,7 @@ type ImageGenerateParamsSvg struct {
 
 func (r ImageGenerateParamsSvg) MarshalJSON() (data []byte, err error) {
 	type shadow ImageGenerateParamsSvg
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ImageGenerateParamsSvg) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1691,7 +1658,7 @@ type ImageGenerateParamsSvgReasoning struct {
 
 func (r ImageGenerateParamsSvgReasoning) MarshalJSON() (data []byte, err error) {
 	type shadow ImageGenerateParamsSvgReasoning
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ImageGenerateParamsSvgReasoning) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

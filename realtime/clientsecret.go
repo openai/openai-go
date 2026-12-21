@@ -111,7 +111,7 @@ type RealtimeSessionCreateResponse struct {
 	//
 	// Deprecated: deprecated
 	Prompt responses.ResponsePrompt `json:"prompt" api:"nullable"`
-	// Configuration for reasoning-capable Realtime models such as `gpt-realtime-2`.
+	// Configuration for reasoning-capable Realtime models such as `gpt-realtime-2.1`.
 	Reasoning RealtimeReasoning `json:"reasoning"`
 	// How the model chooses tools. Provide one of the string modes or force a specific
 	// function/MCP tool.
@@ -203,7 +203,7 @@ type RealtimeSessionCreateResponseAudioInput struct {
 	// perception of the input audio.
 	NoiseReduction RealtimeSessionCreateResponseAudioInputNoiseReduction `json:"noise_reduction" api:"nullable"`
 	Transcription  AudioTranscription                                    `json:"transcription"`
-	// Configuration for turn detection, ether Server VAD or Semantic VAD. This can be
+	// Configuration for turn detection, either Server VAD or Semantic VAD. This can be
 	// set to `null` to turn off, in which case the client must manually trigger model
 	// response.
 	//
@@ -217,8 +217,8 @@ type RealtimeSessionCreateResponseAudioInput struct {
 	// wait longer for the user to continue speaking. This can be useful for more
 	// natural conversations, but may have a higher latency.
 	//
-	// For `gpt-realtime-whisper` transcription sessions, turn detection must be set to
-	// `null`; VAD is not supported.
+	// For `gpt-live-transcribe` or `gpt-realtime-whisper` transcription sessions, turn
+	// detection must be set to `null`. These models do not support VAD.
 	TurnDetection RealtimeSessionCreateResponseAudioInputTurnDetectionUnion `json:"turn_detection" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -540,25 +540,49 @@ const (
 	// Deprecated: Announced shutdown date: 2027-01-20. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
 	// replacements.
-	RealtimeSessionCreateResponseModelGPTRealtime        RealtimeSessionCreateResponseModel = "gpt-realtime"
-	RealtimeSessionCreateResponseModelGPTRealtime1_5     RealtimeSessionCreateResponseModel = "gpt-realtime-1.5"
+	RealtimeSessionCreateResponseModelGPTRealtime    RealtimeSessionCreateResponseModel = "gpt-realtime"
+	RealtimeSessionCreateResponseModelGPTRealtime1_5 RealtimeSessionCreateResponseModel = "gpt-realtime-1.5"
+	// Deprecated: Announced shutdown date: 2027-06-01. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
 	RealtimeSessionCreateResponseModelGPTRealtime2       RealtimeSessionCreateResponseModel = "gpt-realtime-2"
 	RealtimeSessionCreateResponseModelGPTRealtime2_1     RealtimeSessionCreateResponseModel = "gpt-realtime-2.1"
 	RealtimeSessionCreateResponseModelGPTRealtime2_1Mini RealtimeSessionCreateResponseModel = "gpt-realtime-2.1-mini"
 	// Deprecated: Announced shutdown date: 2027-01-20. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
 	// replacements.
-	RealtimeSessionCreateResponseModelGPTRealtime2025_08_28              RealtimeSessionCreateResponseModel = "gpt-realtime-2025-08-28"
-	RealtimeSessionCreateResponseModelGPT4oRealtimePreview               RealtimeSessionCreateResponseModel = "gpt-4o-realtime-preview"
-	RealtimeSessionCreateResponseModelGPT4oRealtimePreview2024_10_01     RealtimeSessionCreateResponseModel = "gpt-4o-realtime-preview-2024-10-01"
-	RealtimeSessionCreateResponseModelGPT4oRealtimePreview2024_12_17     RealtimeSessionCreateResponseModel = "gpt-4o-realtime-preview-2024-12-17"
-	RealtimeSessionCreateResponseModelGPT4oRealtimePreview2025_06_03     RealtimeSessionCreateResponseModel = "gpt-4o-realtime-preview-2025-06-03"
-	RealtimeSessionCreateResponseModelGPT4oMiniRealtimePreview           RealtimeSessionCreateResponseModel = "gpt-4o-mini-realtime-preview"
+	RealtimeSessionCreateResponseModelGPTRealtime2025_08_28 RealtimeSessionCreateResponseModel = "gpt-realtime-2025-08-28"
+	// Deprecated: Announced shutdown date: 2026-05-07. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
+	RealtimeSessionCreateResponseModelGPT4oRealtimePreview RealtimeSessionCreateResponseModel = "gpt-4o-realtime-preview"
+	// Deprecated: Announced shutdown date: 2025-10-10. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
+	RealtimeSessionCreateResponseModelGPT4oRealtimePreview2024_10_01 RealtimeSessionCreateResponseModel = "gpt-4o-realtime-preview-2024-10-01"
+	// Deprecated: Announced shutdown date: 2026-05-07. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
+	RealtimeSessionCreateResponseModelGPT4oRealtimePreview2024_12_17 RealtimeSessionCreateResponseModel = "gpt-4o-realtime-preview-2024-12-17"
+	// Deprecated: Announced shutdown date: 2026-05-07. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
+	RealtimeSessionCreateResponseModelGPT4oRealtimePreview2025_06_03 RealtimeSessionCreateResponseModel = "gpt-4o-realtime-preview-2025-06-03"
+	// Deprecated: Announced shutdown date: 2026-05-07. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
+	RealtimeSessionCreateResponseModelGPT4oMiniRealtimePreview RealtimeSessionCreateResponseModel = "gpt-4o-mini-realtime-preview"
+	// Deprecated: Announced shutdown date: 2026-05-07. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
 	RealtimeSessionCreateResponseModelGPT4oMiniRealtimePreview2024_12_17 RealtimeSessionCreateResponseModel = "gpt-4o-mini-realtime-preview-2024-12-17"
 	// Deprecated: Announced shutdown date: 2027-01-20. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
 	// replacements.
-	RealtimeSessionCreateResponseModelGPTRealtimeMini           RealtimeSessionCreateResponseModel = "gpt-realtime-mini"
+	RealtimeSessionCreateResponseModelGPTRealtimeMini RealtimeSessionCreateResponseModel = "gpt-realtime-mini"
+	// Deprecated: Announced shutdown date: 2026-07-23. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
 	RealtimeSessionCreateResponseModelGPTRealtimeMini2025_10_06 RealtimeSessionCreateResponseModel = "gpt-realtime-mini-2025-10-06"
 	// Deprecated: Announced shutdown date: 2027-01-20. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
@@ -568,7 +592,10 @@ const (
 	// Deprecated: Announced shutdown date: 2027-01-20. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
 	// replacements.
-	RealtimeSessionCreateResponseModelGPTAudioMini           RealtimeSessionCreateResponseModel = "gpt-audio-mini"
+	RealtimeSessionCreateResponseModelGPTAudioMini RealtimeSessionCreateResponseModel = "gpt-audio-mini"
+	// Deprecated: Announced shutdown date: 2026-07-23. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
 	RealtimeSessionCreateResponseModelGPTAudioMini2025_10_06 RealtimeSessionCreateResponseModel = "gpt-audio-mini-2025-10-06"
 	// Deprecated: Announced shutdown date: 2027-01-20. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
@@ -1068,7 +1095,8 @@ type RealtimeTranscriptionSessionCreateResponse struct {
 	// Additional fields to include in server outputs.
 	//
 	//   - `item.input_audio_transcription.logprobs`: Include logprobs for input audio
-	//     transcription.
+	//     transcription on supported models. Omit this option with
+	//     `gpt-live-transcribe`.
 	//
 	// Any of "item.input_audio_transcription.logprobs".
 	Include []string `json:"include"`
@@ -1114,10 +1142,8 @@ type RealtimeTranscriptionSessionCreateResponseAudioInput struct {
 	// Configuration for input audio noise reduction.
 	NoiseReduction RealtimeTranscriptionSessionCreateResponseAudioInputNoiseReduction `json:"noise_reduction" api:"nullable"`
 	Transcription  AudioTranscription                                                 `json:"transcription"`
-	// Configuration for turn detection. Can be set to `null` to turn off. Server VAD
-	// means that the model will detect the start and end of speech based on audio
-	// volume and respond at the end of user speech. For `gpt-realtime-whisper`, this
-	// must be `null`; VAD is not supported.
+	// On supported models, server VAD detects the start and end of speech based on
+	// audio volume and responds at the end of a turn.
 	TurnDetection RealtimeTranscriptionSessionTurnDetection `json:"turn_detection" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -1165,10 +1191,8 @@ func (r *RealtimeTranscriptionSessionCreateResponseAudioInputNoiseReduction) Unm
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Configuration for turn detection. Can be set to `null` to turn off. Server VAD
-// means that the model will detect the start and end of speech based on audio
-// volume and respond at the end of user speech. For `gpt-realtime-whisper`, this
-// must be `null`; VAD is not supported.
+// On supported models, server VAD detects the start and end of speech based on
+// audio volume and responds at the end of a turn.
 type RealtimeTranscriptionSessionTurnDetection struct {
 	// Amount of audio to include before the VAD detected speech (in milliseconds).
 	// Defaults to 300ms.
@@ -1458,7 +1482,7 @@ type ClientSecretNewParams struct {
 
 func (r ClientSecretNewParams) MarshalJSON() (data []byte, err error) {
 	type shadow ClientSecretNewParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ClientSecretNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1484,7 +1508,7 @@ type ClientSecretNewParamsExpiresAfter struct {
 
 func (r ClientSecretNewParamsExpiresAfter) MarshalJSON() (data []byte, err error) {
 	type shadow ClientSecretNewParamsExpiresAfter
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ClientSecretNewParamsExpiresAfter) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

@@ -17,6 +17,252 @@ type paramUnion = param.APIUnion
 // aliased to make [param.APIObject] private when embedding
 type paramObj = param.APIObject
 
+// AgentDefaultEnvironmentUnion contains all possible properties and values from
+// [AgentDefaultEnvironmentNone], [AgentDefaultEnvironmentOpenAIHosted].
+//
+// Use the [AgentDefaultEnvironmentUnion.AsAny] method to switch on the variant.
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type AgentDefaultEnvironmentUnion struct {
+	// Any of "none", "openai_hosted".
+	Type string `json:"type"`
+	// This field is from variant [AgentDefaultEnvironmentOpenAIHosted].
+	ContainerSize string `json:"container_size"`
+	// This field is from variant [AgentDefaultEnvironmentOpenAIHosted].
+	Desktop AgentDefaultEnvironmentOpenAIHostedDesktop `json:"desktop"`
+	// This field is from variant [AgentDefaultEnvironmentOpenAIHosted].
+	Network AgentDefaultEnvironmentOpenAIHostedNetwork `json:"network"`
+	// This field is from variant [AgentDefaultEnvironmentOpenAIHosted].
+	Packages AgentDefaultEnvironmentOpenAIHostedPackages `json:"packages"`
+	// This field is from variant [AgentDefaultEnvironmentOpenAIHosted].
+	SetupCommands []AgentDefaultEnvironmentOpenAIHostedSetupCommand `json:"setup_commands"`
+	// This field is from variant [AgentDefaultEnvironmentOpenAIHosted].
+	Skills []AgentDefaultEnvironmentOpenAIHostedSkill `json:"skills"`
+	JSON   struct {
+		Type          respjson.Field
+		ContainerSize respjson.Field
+		Desktop       respjson.Field
+		Network       respjson.Field
+		Packages      respjson.Field
+		SetupCommands respjson.Field
+		Skills        respjson.Field
+		raw           string
+	} `json:"-"`
+}
+
+// anyAgentDefaultEnvironment is implemented by each variant of
+// [AgentDefaultEnvironmentUnion] to add type safety for the return type of
+// [AgentDefaultEnvironmentUnion.AsAny]
+type anyAgentDefaultEnvironment interface {
+	implAgentDefaultEnvironmentUnion()
+}
+
+// Use the following switch statement to find the correct variant
+//
+//	switch variant := AgentDefaultEnvironmentUnion.AsAny().(type) {
+//	case shared.AgentDefaultEnvironmentNone:
+//	case shared.AgentDefaultEnvironmentOpenAIHosted:
+//	default:
+//	  fmt.Errorf("no variant present")
+//	}
+func (u AgentDefaultEnvironmentUnion) AsAny() anyAgentDefaultEnvironment {
+	switch u.Type {
+	case "none":
+		return u.AsNone()
+	case "openai_hosted":
+		return u.AsOpenAIHosted()
+	}
+	return nil
+}
+
+func (u AgentDefaultEnvironmentUnion) AsNone() (v AgentDefaultEnvironmentNone) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u AgentDefaultEnvironmentUnion) AsOpenAIHosted() (v AgentDefaultEnvironmentOpenAIHosted) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u AgentDefaultEnvironmentUnion) RawJSON() string { return u.JSON.raw }
+
+func (r *AgentDefaultEnvironmentUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Sessions run without a sandbox.
+type AgentDefaultEnvironmentNone struct {
+	// The type of the object. Always `none`.
+	Type constant.None `json:"type" default:"none"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentDefaultEnvironmentNone) RawJSON() string { return r.JSON.raw }
+func (r *AgentDefaultEnvironmentNone) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (AgentDefaultEnvironmentNone) implAgentDefaultEnvironmentUnion() {}
+
+// Sessions start in a fresh OpenAI-hosted sandbox.
+type AgentDefaultEnvironmentOpenAIHosted struct {
+	// The CPU and memory tier, or null to use the project default.
+	//
+	// Any of "small", "medium", "large".
+	ContainerSize string `json:"container_size" api:"required"`
+	// Desktop provisioning, when configured.
+	Desktop AgentDefaultEnvironmentOpenAIHostedDesktop `json:"desktop" api:"required"`
+	// Network access after setup, or null to use the session default.
+	Network AgentDefaultEnvironmentOpenAIHostedNetwork `json:"network" api:"required"`
+	// Packages installed before setup commands run.
+	Packages AgentDefaultEnvironmentOpenAIHostedPackages `json:"packages" api:"required"`
+	// All setup commands for an agent published by OpenAI, or null for a project
+	// agent.
+	SetupCommands []AgentDefaultEnvironmentOpenAIHostedSetupCommand `json:"setup_commands" api:"required"`
+	// The type of the object. Always `openai_hosted`.
+	Type constant.OpenAIHosted `json:"type" default:"openai_hosted"`
+	// Skill references in order, or null if any skill uses a private inline archive.
+	Skills []AgentDefaultEnvironmentOpenAIHostedSkill `json:"skills"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ContainerSize respjson.Field
+		Desktop       respjson.Field
+		Network       respjson.Field
+		Packages      respjson.Field
+		SetupCommands respjson.Field
+		Type          respjson.Field
+		Skills        respjson.Field
+		ExtraFields   map[string]respjson.Field
+		raw           string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentDefaultEnvironmentOpenAIHosted) RawJSON() string { return r.JSON.raw }
+func (r *AgentDefaultEnvironmentOpenAIHosted) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (AgentDefaultEnvironmentOpenAIHosted) implAgentDefaultEnvironmentUnion() {}
+
+// Desktop provisioning, when configured.
+type AgentDefaultEnvironmentOpenAIHostedDesktop struct {
+	// Whether the environment provisions a desktop and browser proxy.
+	Enabled bool `json:"enabled" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Enabled     respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentDefaultEnvironmentOpenAIHostedDesktop) RawJSON() string { return r.JSON.raw }
+func (r *AgentDefaultEnvironmentOpenAIHostedDesktop) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Network access after setup, or null to use the session default.
+type AgentDefaultEnvironmentOpenAIHostedNetwork struct {
+	// The environment's network access mode.
+	//
+	// Any of "enabled", "disabled", "restricted".
+	Access string `json:"access" api:"required"`
+	// Domains the environment may access when network access is restricted.
+	AllowedDomains []string `json:"allowed_domains" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Access         respjson.Field
+		AllowedDomains respjson.Field
+		ExtraFields    map[string]respjson.Field
+		raw            string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentDefaultEnvironmentOpenAIHostedNetwork) RawJSON() string { return r.JSON.raw }
+func (r *AgentDefaultEnvironmentOpenAIHostedNetwork) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Packages installed before setup commands run.
+type AgentDefaultEnvironmentOpenAIHostedPackages struct {
+	// npm packages installed globally in the environment.
+	Npm []string `json:"npm" api:"required"`
+	// Python packages installed in the environment.
+	Python []string `json:"python" api:"required"`
+	// System packages installed in the environment.
+	System []string `json:"system" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Npm         respjson.Field
+		Python      respjson.Field
+		System      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentDefaultEnvironmentOpenAIHostedPackages) RawJSON() string { return r.JSON.raw }
+func (r *AgentDefaultEnvironmentOpenAIHostedPackages) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A setup command published by OpenAI.
+type AgentDefaultEnvironmentOpenAIHostedSetupCommand struct {
+	// The shell command to execute.
+	Command string `json:"command" api:"required"`
+	// The working directory, or null to use the default of `/workspace`.
+	Cwd string `json:"cwd" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Command     respjson.Field
+		Cwd         respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentDefaultEnvironmentOpenAIHostedSetupCommand) RawJSON() string { return r.JSON.raw }
+func (r *AgentDefaultEnvironmentOpenAIHostedSetupCommand) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A project skill or a skill published by OpenAI.
+type AgentDefaultEnvironmentOpenAIHostedSkill struct {
+	// The referenced skill ID.
+	SkillID string `json:"skill_id" api:"required"`
+	// The type of the object. Always `skill_reference`.
+	Type constant.SkillReference `json:"type" default:"skill_reference"`
+	// A version number, `latest`, or null to use the default version.
+	Version string `json:"version" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		SkillID     respjson.Field
+		Type        respjson.Field
+		Version     respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AgentDefaultEnvironmentOpenAIHostedSkill) RawJSON() string { return r.JSON.raw }
+func (r *AgentDefaultEnvironmentOpenAIHostedSkill) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // AllModels also accepts any [string] or [ChatModel]
 type AllModels = string
 
@@ -78,14 +324,25 @@ const (
 	// Deprecated: Announced shutdown date: 2026-07-23. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
 	// replacements.
-	AllModelsGPT5_1CodexMax        AllModels = "gpt-5.1-codex-max"
+	AllModelsGPT5_1CodexMax AllModels = "gpt-5.1-codex-max"
+	// Deprecated: This alias retired on December 14, 2026 for organizations with an
+	// approved exception. Use an explicit model ID approved for your project. For
+	// response creation requests, choose an `access_programs.cyber` value compatible
+	// with the model and your access. See
+	// https://developers.openai.com/api/docs/guides/daybreak.
 	AllModelsGPTDaybreakBlueLatest AllModels = "gpt-daybreak-blue-latest"
+	// Deprecated: This alias retired on December 14, 2026 for organizations with an
+	// approved exception. Use an explicit model ID approved for your project. For
+	// response creation requests, choose an `access_programs.cyber` value compatible
+	// with the model and your access. See
+	// https://developers.openai.com/api/docs/guides/daybreak.
 	AllModelsGPTDaybreakRedLatest  AllModels = "gpt-daybreak-red-latest"
 	AllModelsGPT5_6Cyber           AllModels = "gpt-5.6-cyber"
 	AllModelsGPT6Cyber             AllModels = "gpt-6-cyber"
 	AllModelsGPTRosalindResearch   AllModels = "gpt-rosalind-research"
 	AllModelsGPT6Rosalind          AllModels = "gpt-6-rosalind"
 	AllModelsGPT6_2AstraLaw        AllModels = "gpt-6.2-astra-law"
+	AllModelsGPT6_3AstraLaw        AllModels = "gpt-6.3-astra-law"
 	AllModelsGPT6AstraHealthcare   AllModels = "gpt-6-astra-healthcare"
 	AllModelsGPT6_1SolHealthcare   AllModels = "gpt-6.1-sol-healthcare"
 	AllModelsGPT6_2AstraHealthcare AllModels = "gpt-6.2-astra-healthcare"
@@ -588,7 +845,7 @@ type ComparisonFilterParam struct {
 
 func (r ComparisonFilterParam) MarshalJSON() (data []byte, err error) {
 	type shadow ComparisonFilterParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ComparisonFilterParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -723,7 +980,7 @@ type CompoundFilterParam struct {
 
 func (r CompoundFilterParam) MarshalJSON() (data []byte, err error) {
 	type shadow CompoundFilterParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *CompoundFilterParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -991,7 +1248,7 @@ type CustomToolInputFormatTextParam struct {
 
 func (r CustomToolInputFormatTextParam) MarshalJSON() (data []byte, err error) {
 	type shadow CustomToolInputFormatTextParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *CustomToolInputFormatTextParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1016,7 +1273,7 @@ type CustomToolInputFormatGrammarParam struct {
 
 func (r CustomToolInputFormatGrammarParam) MarshalJSON() (data []byte, err error) {
 	type shadow CustomToolInputFormatGrammarParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *CustomToolInputFormatGrammarParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1042,7 +1299,7 @@ type DecisionInputJSONParam struct {
 
 func (r DecisionInputJSONParam) MarshalJSON() (data []byte, err error) {
 	type shadow DecisionInputJSONParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *DecisionInputJSONParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1083,7 +1340,7 @@ type DecisionQuestionInputImageParam struct {
 
 func (r DecisionQuestionInputImageParam) MarshalJSON() (data []byte, err error) {
 	type shadow DecisionQuestionInputImageParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *DecisionQuestionInputImageParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1203,7 +1460,7 @@ type DecisionQuestionInputTextParam struct {
 
 func (r DecisionQuestionInputTextParam) MarshalJSON() (data []byte, err error) {
 	type shadow DecisionQuestionInputTextParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *DecisionQuestionInputTextParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1352,7 +1609,7 @@ type FunctionDefinitionParam struct {
 
 func (r FunctionDefinitionParam) MarshalJSON() (data []byte, err error) {
 	type shadow FunctionDefinitionParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *FunctionDefinitionParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1410,8 +1667,8 @@ type Reasoning struct {
 	// debugging and understanding the model's reasoning process. One of `auto`,
 	// `concise`, or `detailed`.
 	//
-	// `concise` is supported for `computer-use-preview` models and all reasoning
-	// models after `gpt-5`.
+	// Summary formats vary by model. Use `auto` to select the most detailed supported
+	// summary.
 	//
 	// Any of "auto", "concise", "detailed".
 	Summary ReasoningSummary `json:"summary" api:"nullable"`
@@ -1529,8 +1786,8 @@ const (
 // debugging and understanding the model's reasoning process. One of `auto`,
 // `concise`, or `detailed`.
 //
-// `concise` is supported for `computer-use-preview` models and all reasoning
-// models after `gpt-5`.
+// Summary formats vary by model. Use `auto` to select the most detailed supported
+// summary.
 type ReasoningSummary string
 
 const (
@@ -1574,8 +1831,8 @@ type ReasoningParam struct {
 	// debugging and understanding the model's reasoning process. One of `auto`,
 	// `concise`, or `detailed`.
 	//
-	// `concise` is supported for `computer-use-preview` models and all reasoning
-	// models after `gpt-5`.
+	// Summary formats vary by model. Use `auto` to select the most detailed supported
+	// summary.
 	//
 	// Any of "auto", "concise", "detailed".
 	Summary ReasoningSummary `json:"summary,omitzero"`
@@ -1590,7 +1847,7 @@ type ReasoningParam struct {
 
 func (r ReasoningParam) MarshalJSON() (data []byte, err error) {
 	type shadow ReasoningParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ReasoningParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1608,7 +1865,7 @@ type ReasoningExperimentalParam struct {
 
 func (r ReasoningExperimentalParam) MarshalJSON() (data []byte, err error) {
 	type shadow ReasoningExperimentalParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ReasoningExperimentalParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1631,7 +1888,7 @@ type ReasoningExperimentalPersistentParam struct {
 
 func (r ReasoningExperimentalPersistentParam) MarshalJSON() (data []byte, err error) {
 	type shadow ReasoningExperimentalPersistentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ReasoningExperimentalPersistentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1713,7 +1970,7 @@ type ResponseFormatJSONObjectParam struct {
 
 func (r ResponseFormatJSONObjectParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseFormatJSONObjectParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseFormatJSONObjectParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1803,7 +2060,7 @@ type ResponseFormatJSONSchemaParam struct {
 
 func (r ResponseFormatJSONSchemaParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseFormatJSONSchemaParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseFormatJSONSchemaParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1833,7 +2090,7 @@ type ResponseFormatJSONSchemaJSONSchemaParam struct {
 
 func (r ResponseFormatJSONSchemaJSONSchemaParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseFormatJSONSchemaJSONSchemaParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseFormatJSONSchemaJSONSchemaParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1888,7 +2145,7 @@ type ResponseFormatTextParam struct {
 
 func (r ResponseFormatTextParam) MarshalJSON() (data []byte, err error) {
 	type shadow ResponseFormatTextParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ResponseFormatTextParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1955,14 +2212,25 @@ const (
 	// Deprecated: Announced shutdown date: 2026-07-23. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
 	// replacements.
-	ResponsesModelGPT5_1CodexMax        ResponsesModel = "gpt-5.1-codex-max"
+	ResponsesModelGPT5_1CodexMax ResponsesModel = "gpt-5.1-codex-max"
+	// Deprecated: This alias retired on December 14, 2026 for organizations with an
+	// approved exception. Use an explicit model ID approved for your project. For
+	// response creation requests, choose an `access_programs.cyber` value compatible
+	// with the model and your access. See
+	// https://developers.openai.com/api/docs/guides/daybreak.
 	ResponsesModelGPTDaybreakBlueLatest ResponsesModel = "gpt-daybreak-blue-latest"
+	// Deprecated: This alias retired on December 14, 2026 for organizations with an
+	// approved exception. Use an explicit model ID approved for your project. For
+	// response creation requests, choose an `access_programs.cyber` value compatible
+	// with the model and your access. See
+	// https://developers.openai.com/api/docs/guides/daybreak.
 	ResponsesModelGPTDaybreakRedLatest  ResponsesModel = "gpt-daybreak-red-latest"
 	ResponsesModelGPT5_6Cyber           ResponsesModel = "gpt-5.6-cyber"
 	ResponsesModelGPT6Cyber             ResponsesModel = "gpt-6-cyber"
 	ResponsesModelGPTRosalindResearch   ResponsesModel = "gpt-rosalind-research"
 	ResponsesModelGPT6Rosalind          ResponsesModel = "gpt-6-rosalind"
 	ResponsesModelGPT6_2AstraLaw        ResponsesModel = "gpt-6.2-astra-law"
+	ResponsesModelGPT6_3AstraLaw        ResponsesModel = "gpt-6.3-astra-law"
 	ResponsesModelGPT6AstraHealthcare   ResponsesModel = "gpt-6-astra-healthcare"
 	ResponsesModelGPT6_1SolHealthcare   ResponsesModel = "gpt-6.1-sol-healthcare"
 	ResponsesModelGPT6_2AstraHealthcare ResponsesModel = "gpt-6.2-astra-healthcare"

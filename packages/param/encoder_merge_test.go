@@ -111,6 +111,33 @@ func TestExtraFieldsReleasedEncoding(t *testing.T) {
 	}
 }
 
+func TestMarshalWithExtrasPrecedence(t *testing.T) {
+	base := json.RawMessage(`{"a":"base","b":1}`)
+	override := param.Override[Struct]("override")
+	extras := map[string]string{"a": "replaced", "c": "added"}
+	for _, tt := range []struct {
+		name   string
+		value  Struct
+		extras map[string]string
+		want   string
+	}{
+		{"null before extras", param.NullStruct[Struct](), extras, `null`},
+		{"extras before override", override, extras, `{"a":"replaced","b":1,"c":"added"}`},
+		{"override with empty extras", override, map[string]string{}, `"override"`},
+		{"base with nil extras", Struct{}, nil, string(base)},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := param.MarshalWithExtras(tt.value, base, tt.extras)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if string(got) != tt.want {
+				t.Fatalf("got %s, want %s", got, tt.want)
+			}
+		})
+	}
+}
+
 type recordedMarshaler struct {
 	name  string
 	calls *[]string

@@ -77,7 +77,7 @@ type BetaChatKitSessionNewParams struct {
 
 func (r BetaChatKitSessionNewParams) MarshalJSON() (data []byte, err error) {
 	type shadow BetaChatKitSessionNewParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaChatKitSessionNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

@@ -36,7 +36,14 @@ func NewFineTuningAlphaGraderService(opts ...option.RequestOption) (r FineTuning
 	return
 }
 
+// This operation shut down for self-serve fine-tuning on December 15, 2026.
+// Existing fine-tuned models can serve requests until their base model shuts down.
+// See the
+// [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+//
 // Run a grader.
+//
+// Deprecated: deprecated
 func (r *FineTuningAlphaGraderService) Run(ctx context.Context, body FineTuningAlphaGraderRunParams, opts ...option.RequestOption) (res *FineTuningAlphaGraderRunResponse, err error) {
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
@@ -45,7 +52,14 @@ func (r *FineTuningAlphaGraderService) Run(ctx context.Context, body FineTuningA
 	return res, err
 }
 
+// This operation shut down for self-serve fine-tuning on December 15, 2026.
+// Existing fine-tuned models can serve requests until their base model shuts down.
+// See the
+// [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+//
 // Validate a grader.
+//
+// Deprecated: deprecated
 func (r *FineTuningAlphaGraderService) Validate(ctx context.Context, body FineTuningAlphaGraderValidateParams, opts ...option.RequestOption) (res *FineTuningAlphaGraderValidateResponse, err error) {
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
@@ -288,7 +302,7 @@ type FineTuningAlphaGraderRunParams struct {
 
 func (r FineTuningAlphaGraderRunParams) MarshalJSON() (data []byte, err error) {
 	type shadow FineTuningAlphaGraderRunParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *FineTuningAlphaGraderRunParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -477,7 +491,7 @@ type FineTuningAlphaGraderValidateParams struct {
 
 func (r FineTuningAlphaGraderValidateParams) MarshalJSON() (data []byte, err error) {
 	type shadow FineTuningAlphaGraderValidateParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *FineTuningAlphaGraderValidateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

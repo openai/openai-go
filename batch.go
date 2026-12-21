@@ -383,7 +383,7 @@ type BatchNewParams struct {
 
 func (r BatchNewParams) MarshalJSON() (data []byte, err error) {
 	type shadow BatchNewParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BatchNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -430,7 +430,7 @@ type BatchNewParamsOutputExpiresAfter struct {
 
 func (r BatchNewParamsOutputExpiresAfter) MarshalJSON() (data []byte, err error) {
 	type shadow BatchNewParamsOutputExpiresAfter
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BatchNewParamsOutputExpiresAfter) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

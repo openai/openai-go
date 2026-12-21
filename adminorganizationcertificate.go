@@ -447,7 +447,7 @@ type AdminOrganizationCertificateNewParams struct {
 
 func (r AdminOrganizationCertificateNewParams) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationCertificateNewParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationCertificateNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -479,7 +479,7 @@ type AdminOrganizationCertificateUpdateParams struct {
 
 func (r AdminOrganizationCertificateUpdateParams) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationCertificateUpdateParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationCertificateUpdateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -527,7 +527,7 @@ type AdminOrganizationCertificateActivateParams struct {
 
 func (r AdminOrganizationCertificateActivateParams) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationCertificateActivateParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationCertificateActivateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -540,7 +540,7 @@ type AdminOrganizationCertificateDeactivateParams struct {
 
 func (r AdminOrganizationCertificateDeactivateParams) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationCertificateDeactivateParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationCertificateDeactivateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

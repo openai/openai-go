@@ -398,7 +398,7 @@ type ConnectClientEventTransportDtmfSendParam struct {
 
 func (r ConnectClientEventTransportDtmfSendParam) MarshalJSON() (data []byte, err error) {
 	type shadow ConnectClientEventTransportDtmfSendParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *ConnectClientEventTransportDtmfSendParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

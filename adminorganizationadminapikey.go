@@ -216,7 +216,7 @@ type AdminOrganizationAdminAPIKeyNewParams struct {
 
 func (r AdminOrganizationAdminAPIKeyNewParams) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationAdminAPIKeyNewParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationAdminAPIKeyNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

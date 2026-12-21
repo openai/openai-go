@@ -170,7 +170,9 @@ func (r *SessionForkResponseSession) UnmarshalJSON(data []byte) error {
 
 // WebRTC transport with the SDP answer.
 type SessionForkResponseTransport struct {
-	// Session Description Protocol message for the WebRTC connection.
+	// SDP offer in the request or SDP answer in the response. The offer must include
+	// audio. For video input, include a video media section with H.264 enabled in the
+	// initial offer.
 	Sdp string `json:"sdp" api:"required"`
 	// The transport used for the Live session. Always `webrtc`.
 	Type constant.Webrtc `json:"type" default:"webrtc"`
@@ -198,7 +200,7 @@ type SessionAcceptParams struct {
 
 func (r SessionAcceptParams) MarshalJSON() (data []byte, err error) {
 	type shadow SessionAcceptParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *SessionAcceptParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -237,6 +239,13 @@ type SessionAcceptParamsSession struct {
 	// assistant messages with one text part each; at most 128 messages and a
 	// configured rendered-token limit (8,192 by default).
 	Input []InitialItemUnionParam `json:"input,omitzero"`
+	// How readily the model starts speaking during a pause. Defaults to `medium`. With
+	// `low`, the model gives the caller more time to continue speaking. With `high`,
+	// the model may reply sooner or interrupt a caller who pauses to think. Immutable
+	// after startup.
+	//
+	// Any of "low", "medium", "high".
+	SpeechEagerness SpeechEagerness `json:"speech_eagerness,omitzero"`
 	// At most one Decisions trigger per transcript event type. Triggers run
 	// independently of delegation. On update, omit triggers to keep the current
 	// configuration, send a list to replace it, or send an empty list to disable
@@ -251,7 +260,7 @@ type SessionAcceptParamsSession struct {
 
 func (r SessionAcceptParamsSession) MarshalJSON() (data []byte, err error) {
 	type shadow SessionAcceptParamsSession
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *SessionAcceptParamsSession) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -260,8 +269,12 @@ func (r *SessionAcceptParamsSession) UnmarshalJSON(data []byte) error {
 type SessionAcceptParamsSessionModel string
 
 const (
+	// Deprecated: Announced shutdown date: 2027-06-01. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
 	SessionAcceptParamsSessionModelGPTLive1   SessionAcceptParamsSessionModel = "gpt-live-1"
 	SessionAcceptParamsSessionModelGPTLive1_1 SessionAcceptParamsSessionModel = "gpt-live-1.1"
+	SessionAcceptParamsSessionModelGPTLive1_2 SessionAcceptParamsSessionModel = "gpt-live-1.2"
 )
 
 // Startup audio output configuration. SIP negotiates the media format;
@@ -276,7 +289,7 @@ type SessionAcceptParamsSessionAudio struct {
 
 func (r SessionAcceptParamsSessionAudio) MarshalJSON() (data []byte, err error) {
 	type shadow SessionAcceptParamsSessionAudio
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *SessionAcceptParamsSessionAudio) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -293,7 +306,7 @@ type SessionAcceptParamsSessionAudioOutput struct {
 
 func (r SessionAcceptParamsSessionAudioOutput) MarshalJSON() (data []byte, err error) {
 	type shadow SessionAcceptParamsSessionAudioOutput
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *SessionAcceptParamsSessionAudioOutput) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -406,7 +419,7 @@ type SessionAcceptParamsSessionDelegationResponses struct {
 
 func (r SessionAcceptParamsSessionDelegationResponses) MarshalJSON() (data []byte, err error) {
 	type shadow SessionAcceptParamsSessionDelegationResponses
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *SessionAcceptParamsSessionDelegationResponses) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -428,7 +441,7 @@ type SessionAcceptParamsSessionDelegationDecisions struct {
 
 func (r SessionAcceptParamsSessionDelegationDecisions) MarshalJSON() (data []byte, err error) {
 	type shadow SessionAcceptParamsSessionDelegationDecisions
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *SessionAcceptParamsSessionDelegationDecisions) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -445,7 +458,7 @@ type SessionForkParams struct {
 
 func (r SessionForkParams) MarshalJSON() (data []byte, err error) {
 	type shadow SessionForkParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *SessionForkParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -455,7 +468,9 @@ func (r *SessionForkParams) UnmarshalJSON(data []byte) error {
 //
 // The properties Sdp, Type are required.
 type SessionForkParamsTransport struct {
-	// Session Description Protocol message for the WebRTC connection.
+	// SDP offer in the request or SDP answer in the response. The offer must include
+	// audio. For video input, include a video media section with H.264 enabled in the
+	// initial offer.
 	Sdp string `json:"sdp" api:"required"`
 	// The transport used for the Live session. Always `webrtc`.
 	//
@@ -466,7 +481,7 @@ type SessionForkParamsTransport struct {
 
 func (r SessionForkParamsTransport) MarshalJSON() (data []byte, err error) {
 	type shadow SessionForkParamsTransport
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *SessionForkParamsTransport) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -481,7 +496,7 @@ type SessionReferParams struct {
 
 func (r SessionReferParams) MarshalJSON() (data []byte, err error) {
 	type shadow SessionReferParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *SessionReferParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -495,7 +510,7 @@ type SessionRejectParams struct {
 
 func (r SessionRejectParams) MarshalJSON() (data []byte, err error) {
 	type shadow SessionRejectParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *SessionRejectParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

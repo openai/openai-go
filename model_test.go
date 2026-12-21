@@ -75,7 +75,7 @@ func TestModelDelete(t *testing.T) {
 		option.WithAPIKey("My API Key"),
 		option.WithAdminAPIKey("My Admin API Key"),
 	)
-	_, err := client.Models.Delete(context.TODO(), "ft:gpt-4.1-mini-2025-04-14:acemeco:suffix:abc123")
+	_, err := client.Models.Delete(context.TODO(), "YOUR_FINE_TUNED_MODEL_ID")
 	if err != nil {
 		var apierr *openai.Error
 		if errors.As(err, &apierr) {

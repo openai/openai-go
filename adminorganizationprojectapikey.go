@@ -351,7 +351,7 @@ type AdminOrganizationProjectAPIKeyUpdateParams struct {
 
 func (r AdminOrganizationProjectAPIKeyUpdateParams) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationProjectAPIKeyUpdateParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationProjectAPIKeyUpdateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -378,7 +378,7 @@ type AdminOrganizationProjectAPIKeyUpdateParamsSpendLimit struct {
 
 func (r AdminOrganizationProjectAPIKeyUpdateParamsSpendLimit) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationProjectAPIKeyUpdateParamsSpendLimit
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationProjectAPIKeyUpdateParamsSpendLimit) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

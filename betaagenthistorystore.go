@@ -163,7 +163,7 @@ type BetaAgentHistoryStoreNewParams struct {
 
 func (r BetaAgentHistoryStoreNewParams) MarshalJSON() (data []byte, err error) {
 	type shadow BetaAgentHistoryStoreNewParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaAgentHistoryStoreNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -177,7 +177,7 @@ type BetaAgentHistoryStoreUpdateParams struct {
 
 func (r BetaAgentHistoryStoreUpdateParams) MarshalJSON() (data []byte, err error) {
 	type shadow BetaAgentHistoryStoreUpdateParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaAgentHistoryStoreUpdateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

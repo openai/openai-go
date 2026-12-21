@@ -251,7 +251,7 @@ type BetaApplyPatchToolParam struct {
 
 func (r BetaApplyPatchToolParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaApplyPatchToolParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaApplyPatchToolParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -298,7 +298,7 @@ type BetaClockToolParam struct {
 
 func (r BetaClockToolParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaClockToolParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaClockToolParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1026,7 +1026,7 @@ type BetaComputerActionClickParam struct {
 
 func (r BetaComputerActionClickParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaComputerActionClickParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaComputerActionClickParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1058,7 +1058,7 @@ type BetaComputerActionDoubleClickParam struct {
 
 func (r BetaComputerActionDoubleClickParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaComputerActionDoubleClickParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaComputerActionDoubleClickParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1092,7 +1092,7 @@ type BetaComputerActionDragParam struct {
 
 func (r BetaComputerActionDragParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaComputerActionDragParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaComputerActionDragParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1111,7 +1111,7 @@ type BetaComputerActionDragPathParam struct {
 
 func (r BetaComputerActionDragPathParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaComputerActionDragPathParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaComputerActionDragPathParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1134,7 +1134,7 @@ type BetaComputerActionKeypressParam struct {
 
 func (r BetaComputerActionKeypressParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaComputerActionKeypressParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaComputerActionKeypressParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1160,7 +1160,7 @@ type BetaComputerActionMoveParam struct {
 
 func (r BetaComputerActionMoveParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaComputerActionMoveParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaComputerActionMoveParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1185,7 +1185,7 @@ type BetaComputerActionScreenshotParam struct {
 
 func (r BetaComputerActionScreenshotParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaComputerActionScreenshotParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaComputerActionScreenshotParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1215,7 +1215,7 @@ type BetaComputerActionScrollParam struct {
 
 func (r BetaComputerActionScrollParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaComputerActionScrollParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaComputerActionScrollParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1237,7 +1237,7 @@ type BetaComputerActionTypeParam struct {
 
 func (r BetaComputerActionTypeParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaComputerActionTypeParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaComputerActionTypeParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1262,7 +1262,7 @@ type BetaComputerActionWaitParam struct {
 
 func (r BetaComputerActionWaitParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaComputerActionWaitParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaComputerActionWaitParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1318,7 +1318,7 @@ type BetaComputerToolParam struct {
 
 func (r BetaComputerToolParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaComputerToolParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaComputerToolParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1398,7 +1398,7 @@ type BetaComputerUsePreviewToolParam struct {
 
 func (r BetaComputerUsePreviewToolParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaComputerUsePreviewToolParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaComputerUsePreviewToolParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1624,7 +1624,7 @@ type BetaContainerAutoParam struct {
 
 func (r BetaContainerAutoParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaContainerAutoParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaContainerAutoParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1802,7 +1802,7 @@ type BetaContainerNetworkPolicyAllowlistParam struct {
 
 func (r BetaContainerNetworkPolicyAllowlistParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaContainerNetworkPolicyAllowlistParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaContainerNetworkPolicyAllowlistParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1851,7 +1851,7 @@ type BetaContainerNetworkPolicyDisabledParam struct {
 
 func (r BetaContainerNetworkPolicyDisabledParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaContainerNetworkPolicyDisabledParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaContainerNetworkPolicyDisabledParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1903,7 +1903,7 @@ type BetaContainerNetworkPolicyDomainSecretParam struct {
 
 func (r BetaContainerNetworkPolicyDomainSecretParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaContainerNetworkPolicyDomainSecretParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaContainerNetworkPolicyDomainSecretParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -1952,7 +1952,7 @@ type BetaContainerReferenceParam struct {
 
 func (r BetaContainerReferenceParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaContainerReferenceParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaContainerReferenceParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2146,7 +2146,7 @@ type BetaCustomToolParam struct {
 
 func (r BetaCustomToolParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaCustomToolParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaCustomToolParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2220,7 +2220,7 @@ type BetaCustomToolFormatTextParam struct {
 
 func (r BetaCustomToolFormatTextParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaCustomToolFormatTextParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaCustomToolFormatTextParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2245,7 +2245,7 @@ type BetaCustomToolFormatGrammarParam struct {
 
 func (r BetaCustomToolFormatGrammarParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaCustomToolFormatGrammarParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaCustomToolFormatGrammarParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2255,6 +2255,52 @@ func init() {
 	apijson.RegisterFieldValidator[BetaCustomToolFormatGrammarParam](
 		"syntax", "lark", "regex",
 	)
+}
+
+type BetaCustomToolReference struct {
+	Name      string          `json:"name" api:"required"`
+	Type      constant.Custom `json:"type" default:"custom"`
+	Namespace string          `json:"namespace"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Name        respjson.Field
+		Type        respjson.Field
+		Namespace   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaCustomToolReference) RawJSON() string { return r.JSON.raw }
+func (r *BetaCustomToolReference) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this BetaCustomToolReference to a BetaCustomToolReferenceParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// BetaCustomToolReferenceParam.Overrides()
+func (r BetaCustomToolReference) ToParam() BetaCustomToolReferenceParam {
+	return param.Override[BetaCustomToolReferenceParam](json.RawMessage(r.RawJSON()))
+}
+
+// The properties Name, Type are required.
+type BetaCustomToolReferenceParam struct {
+	Name      string            `json:"name" api:"required"`
+	Namespace param.Opt[string] `json:"namespace,omitzero"`
+	// This field can be elided, and will marshal its zero value as "custom".
+	Type constant.Custom `json:"type" default:"custom"`
+	paramObj
+}
+
+func (r BetaCustomToolReferenceParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaCustomToolReferenceParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *BetaCustomToolReferenceParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
 }
 
 // A message input to the model with a role indicating instruction following
@@ -2272,9 +2318,9 @@ type BetaEasyInputMessage struct {
 	// Any of "user", "assistant", "system", "developer".
 	Role BetaEasyInputMessageRole `json:"role" api:"required"`
 	// Labels an `assistant` message as intermediate commentary (`commentary`) or the
-	// final answer (`final_answer`). For models like `gpt-5.3-codex` and beyond, when
-	// sending follow-up requests, preserve and resend phase on all assistant messages
-	// — dropping it can degrade performance. Not used for user messages.
+	// final answer (`final_answer`). When sending follow-up requests, preserve the
+	// phase of every assistant message that includes it. Dropping the phase can
+	// degrade performance. User messages do not use this field.
 	//
 	// Any of "commentary", "final_answer".
 	Phase BetaEasyInputMessagePhase `json:"phase" api:"nullable"`
@@ -2357,9 +2403,9 @@ const (
 )
 
 // Labels an `assistant` message as intermediate commentary (`commentary`) or the
-// final answer (`final_answer`). For models like `gpt-5.3-codex` and beyond, when
-// sending follow-up requests, preserve and resend phase on all assistant messages
-// — dropping it can degrade performance. Not used for user messages.
+// final answer (`final_answer`). When sending follow-up requests, preserve the
+// phase of every assistant message that includes it. Dropping the phase can
+// degrade performance. User messages do not use this field.
 type BetaEasyInputMessagePhase string
 
 const (
@@ -2391,9 +2437,9 @@ type BetaEasyInputMessageParam struct {
 	// Any of "user", "assistant", "system", "developer".
 	Role BetaEasyInputMessageRole `json:"role,omitzero" api:"required"`
 	// Labels an `assistant` message as intermediate commentary (`commentary`) or the
-	// final answer (`final_answer`). For models like `gpt-5.3-codex` and beyond, when
-	// sending follow-up requests, preserve and resend phase on all assistant messages
-	// — dropping it can degrade performance. Not used for user messages.
+	// final answer (`final_answer`). When sending follow-up requests, preserve the
+	// phase of every assistant message that includes it. Dropping the phase can
+	// degrade performance. User messages do not use this field.
 	//
 	// Any of "commentary", "final_answer".
 	Phase BetaEasyInputMessagePhase `json:"phase,omitzero"`
@@ -2406,7 +2452,7 @@ type BetaEasyInputMessageParam struct {
 
 func (r BetaEasyInputMessageParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaEasyInputMessageParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaEasyInputMessageParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -2920,7 +2966,7 @@ type BetaFileSearchToolParam struct {
 
 func (r BetaFileSearchToolParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaFileSearchToolParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaFileSearchToolParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -3014,7 +3060,7 @@ type BetaFileSearchToolFiltersComparisonFilterParam struct {
 
 func (r BetaFileSearchToolFiltersComparisonFilterParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaFileSearchToolFiltersComparisonFilterParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaFileSearchToolFiltersComparisonFilterParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -3076,7 +3122,7 @@ type BetaFileSearchToolFiltersCompoundFilterParam struct {
 
 func (r BetaFileSearchToolFiltersCompoundFilterParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaFileSearchToolFiltersCompoundFilterParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaFileSearchToolFiltersCompoundFilterParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -3183,7 +3229,7 @@ type BetaFileSearchToolFiltersCompoundFilterFilterParam struct {
 
 func (r BetaFileSearchToolFiltersCompoundFilterFilterParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaFileSearchToolFiltersCompoundFilterFilterParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaFileSearchToolFiltersCompoundFilterFilterParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -3247,7 +3293,7 @@ type BetaFileSearchToolRankingOptionsParam struct {
 
 func (r BetaFileSearchToolRankingOptionsParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaFileSearchToolRankingOptionsParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaFileSearchToolRankingOptionsParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -3273,7 +3319,7 @@ type BetaFileSearchToolRankingOptionsHybridSearchParam struct {
 
 func (r BetaFileSearchToolRankingOptionsHybridSearchParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaFileSearchToolRankingOptionsHybridSearchParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaFileSearchToolRankingOptionsHybridSearchParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -3445,7 +3491,7 @@ type BetaFunctionShellToolParam struct {
 
 func (r BetaFunctionShellToolParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaFunctionShellToolParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaFunctionShellToolParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -3648,9 +3694,168 @@ type BetaFunctionToolParam struct {
 
 func (r BetaFunctionToolParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaFunctionToolParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaFunctionToolParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type BetaFunctionToolReference struct {
+	Name      string            `json:"name" api:"required"`
+	Type      constant.Function `json:"type" default:"function"`
+	Namespace string            `json:"namespace"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Name        respjson.Field
+		Type        respjson.Field
+		Namespace   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaFunctionToolReference) RawJSON() string { return r.JSON.raw }
+func (r *BetaFunctionToolReference) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this BetaFunctionToolReference to a
+// BetaFunctionToolReferenceParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// BetaFunctionToolReferenceParam.Overrides()
+func (r BetaFunctionToolReference) ToParam() BetaFunctionToolReferenceParam {
+	return param.Override[BetaFunctionToolReferenceParam](json.RawMessage(r.RawJSON()))
+}
+
+// The properties Name, Type are required.
+type BetaFunctionToolReferenceParam struct {
+	Name      string            `json:"name" api:"required"`
+	Namespace param.Opt[string] `json:"namespace,omitzero"`
+	// This field can be elided, and will marshal its zero value as "function".
+	Type constant.Function `json:"type" default:"function"`
+	paramObj
+}
+
+func (r BetaFunctionToolReferenceParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaFunctionToolReferenceParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *BetaFunctionToolReferenceParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type BetaHostedToolReference struct {
+	// Any of "code_interpreter", "programmatic_tool_calling", "clock", "tool_search",
+	// "file_search", "web_search", "web_search_preview",
+	// "web_search_preview_2025_03_11", "web_search_2025_08_26", "image_generation",
+	// "computer", "computer_use_preview", "shell", "apply_patch".
+	Type BetaHostedToolReferenceType `json:"type" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaHostedToolReference) RawJSON() string { return r.JSON.raw }
+func (r *BetaHostedToolReference) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this BetaHostedToolReference to a BetaHostedToolReferenceParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// BetaHostedToolReferenceParam.Overrides()
+func (r BetaHostedToolReference) ToParam() BetaHostedToolReferenceParam {
+	return param.Override[BetaHostedToolReferenceParam](json.RawMessage(r.RawJSON()))
+}
+
+type BetaHostedToolReferenceType string
+
+const (
+	BetaHostedToolReferenceTypeCodeInterpreter            BetaHostedToolReferenceType = "code_interpreter"
+	BetaHostedToolReferenceTypeProgrammaticToolCalling    BetaHostedToolReferenceType = "programmatic_tool_calling"
+	BetaHostedToolReferenceTypeClock                      BetaHostedToolReferenceType = "clock"
+	BetaHostedToolReferenceTypeToolSearch                 BetaHostedToolReferenceType = "tool_search"
+	BetaHostedToolReferenceTypeFileSearch                 BetaHostedToolReferenceType = "file_search"
+	BetaHostedToolReferenceTypeWebSearch                  BetaHostedToolReferenceType = "web_search"
+	BetaHostedToolReferenceTypeWebSearchPreview           BetaHostedToolReferenceType = "web_search_preview"
+	BetaHostedToolReferenceTypeWebSearchPreview2025_03_11 BetaHostedToolReferenceType = "web_search_preview_2025_03_11"
+	BetaHostedToolReferenceTypeWebSearch2025_08_26        BetaHostedToolReferenceType = "web_search_2025_08_26"
+	BetaHostedToolReferenceTypeImageGeneration            BetaHostedToolReferenceType = "image_generation"
+	BetaHostedToolReferenceTypeComputer                   BetaHostedToolReferenceType = "computer"
+	BetaHostedToolReferenceTypeComputerUsePreview         BetaHostedToolReferenceType = "computer_use_preview"
+	BetaHostedToolReferenceTypeShell                      BetaHostedToolReferenceType = "shell"
+	BetaHostedToolReferenceTypeApplyPatch                 BetaHostedToolReferenceType = "apply_patch"
+)
+
+// The property Type is required.
+type BetaHostedToolReferenceParam struct {
+	// Any of "code_interpreter", "programmatic_tool_calling", "clock", "tool_search",
+	// "file_search", "web_search", "web_search_preview",
+	// "web_search_preview_2025_03_11", "web_search_2025_08_26", "image_generation",
+	// "computer", "computer_use_preview", "shell", "apply_patch".
+	Type BetaHostedToolReferenceType `json:"type,omitzero" api:"required"`
+	paramObj
+}
+
+func (r BetaHostedToolReferenceParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaHostedToolReferenceParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *BetaHostedToolReferenceParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type BetaIncrementalToolUpdate struct {
+	// Add or update tool definitions, or restore tools by reference.
+	Add []BetaToolUpdateEntryUnion `json:"add"`
+	// Disable the tools selected by these references.
+	Remove []BetaToolReferenceUnion `json:"remove"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Add         respjson.Field
+		Remove      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaIncrementalToolUpdate) RawJSON() string { return r.JSON.raw }
+func (r *BetaIncrementalToolUpdate) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this BetaIncrementalToolUpdate to a
+// BetaIncrementalToolUpdateParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// BetaIncrementalToolUpdateParam.Overrides()
+func (r BetaIncrementalToolUpdate) ToParam() BetaIncrementalToolUpdateParam {
+	return param.Override[BetaIncrementalToolUpdateParam](json.RawMessage(r.RawJSON()))
+}
+
+type BetaIncrementalToolUpdateParam struct {
+	// Add or update tool definitions, or restore tools by reference.
+	Add []BetaToolUpdateEntryUnionParam `json:"add,omitzero"`
+	// Disable the tools selected by these references.
+	Remove []BetaToolReferenceUnionParam `json:"remove,omitzero"`
+	paramObj
+}
+
+func (r BetaIncrementalToolUpdateParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaIncrementalToolUpdateParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *BetaIncrementalToolUpdateParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -3706,7 +3911,7 @@ type BetaInlineSkillParam struct {
 
 func (r BetaInlineSkillParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaInlineSkillParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaInlineSkillParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -3764,7 +3969,7 @@ type BetaInlineSkillSourceParam struct {
 
 func (r BetaInlineSkillSourceParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaInlineSkillSourceParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaInlineSkillSourceParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -3812,7 +4017,7 @@ type BetaLocalEnvironmentParam struct {
 
 func (r BetaLocalEnvironmentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaLocalEnvironmentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaLocalEnvironmentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -3863,7 +4068,7 @@ type BetaLocalSkillParam struct {
 
 func (r BetaLocalSkillParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaLocalSkillParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaLocalSkillParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -4123,7 +4328,7 @@ type BetaMcpToolCallErrorMcpProtocolErrorParam struct {
 
 func (r BetaMcpToolCallErrorMcpProtocolErrorParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaMcpToolCallErrorMcpProtocolErrorParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaMcpToolCallErrorMcpProtocolErrorParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -4140,7 +4345,7 @@ type BetaMcpToolCallErrorMcpToolExecutionErrorParam struct {
 
 func (r BetaMcpToolCallErrorMcpToolExecutionErrorParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaMcpToolCallErrorMcpToolExecutionErrorParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaMcpToolCallErrorMcpToolExecutionErrorParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -4157,9 +4362,57 @@ type BetaMcpToolCallErrorHTTPErrorParam struct {
 
 func (r BetaMcpToolCallErrorHTTPErrorParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaMcpToolCallErrorHTTPErrorParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaMcpToolCallErrorHTTPErrorParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type BetaMcpToolReference struct {
+	ServerLabel string       `json:"server_label" api:"required"`
+	Type        constant.Mcp `json:"type" default:"mcp"`
+	// The MCP method name. Omit it to select the entire server.
+	Name string `json:"name"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ServerLabel respjson.Field
+		Type        respjson.Field
+		Name        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaMcpToolReference) RawJSON() string { return r.JSON.raw }
+func (r *BetaMcpToolReference) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this BetaMcpToolReference to a BetaMcpToolReferenceParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// BetaMcpToolReferenceParam.Overrides()
+func (r BetaMcpToolReference) ToParam() BetaMcpToolReferenceParam {
+	return param.Override[BetaMcpToolReferenceParam](json.RawMessage(r.RawJSON()))
+}
+
+// The properties ServerLabel, Type are required.
+type BetaMcpToolReferenceParam struct {
+	ServerLabel string `json:"server_label" api:"required"`
+	// The MCP method name. Omit it to select the entire server.
+	Name param.Opt[string] `json:"name,omitzero"`
+	// This field can be elided, and will marshal its zero value as "mcp".
+	Type constant.Mcp `json:"type" default:"mcp"`
+	paramObj
+}
+
+func (r BetaMcpToolReferenceParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaMcpToolReferenceParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *BetaMcpToolReferenceParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -4343,7 +4596,7 @@ type BetaNamespaceToolParam struct {
 
 func (r BetaNamespaceToolParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaNamespaceToolParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaNamespaceToolParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -4494,9 +4747,94 @@ type BetaNamespaceToolToolFunctionParam struct {
 
 func (r BetaNamespaceToolToolFunctionParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaNamespaceToolToolFunctionParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaNamespaceToolToolFunctionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type BetaNamespaceToolReference struct {
+	Name string             `json:"name" api:"required"`
+	Type constant.Namespace `json:"type" default:"namespace"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Name        respjson.Field
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaNamespaceToolReference) RawJSON() string { return r.JSON.raw }
+func (r *BetaNamespaceToolReference) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this BetaNamespaceToolReference to a
+// BetaNamespaceToolReferenceParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// BetaNamespaceToolReferenceParam.Overrides()
+func (r BetaNamespaceToolReference) ToParam() BetaNamespaceToolReferenceParam {
+	return param.Override[BetaNamespaceToolReferenceParam](json.RawMessage(r.RawJSON()))
+}
+
+// The properties Name, Type are required.
+type BetaNamespaceToolReferenceParam struct {
+	Name string `json:"name" api:"required"`
+	// This field can be elided, and will marshal its zero value as "namespace".
+	Type constant.Namespace `json:"type" default:"namespace"`
+	paramObj
+}
+
+func (r BetaNamespaceToolReferenceParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaNamespaceToolReferenceParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *BetaNamespaceToolReferenceParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type BetaReplaceToolUpdate struct {
+	// Replace the active tools with these entries. An empty array clears all tools.
+	Replace []BetaToolUpdateEntryUnion `json:"replace" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Replace     respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaReplaceToolUpdate) RawJSON() string { return r.JSON.raw }
+func (r *BetaReplaceToolUpdate) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this BetaReplaceToolUpdate to a BetaReplaceToolUpdateParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// BetaReplaceToolUpdateParam.Overrides()
+func (r BetaReplaceToolUpdate) ToParam() BetaReplaceToolUpdateParam {
+	return param.Override[BetaReplaceToolUpdateParam](json.RawMessage(r.RawJSON()))
+}
+
+// The property Replace is required.
+type BetaReplaceToolUpdateParam struct {
+	// Replace the active tools with these entries. An empty array clears all tools.
+	Replace []BetaToolUpdateEntryUnionParam `json:"replace,omitzero" api:"required"`
+	paramObj
+}
+
+func (r BetaReplaceToolUpdateParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaReplaceToolUpdateParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *BetaReplaceToolUpdateParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -4527,6 +4865,10 @@ type BetaResponse struct {
 	// and price points. Refer to the
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
+	//
+	// For [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an
+	// explicit model ID approved for your project. Set `access_programs.cyber` to
+	// match your approved access.
 	Model BetaResponseModel `json:"model" api:"required"`
 	// The object type of this resource - always set to `response`.
 	Object constant.Response `json:"object" default:"response"`
@@ -4605,11 +4947,12 @@ type BetaResponse struct {
 	// [conversation state](https://developers.openai.com/api/docs/guides/conversation-state).
 	// Cannot be used in conjunction with `conversation`.
 	PreviousResponseID string `json:"previous_response_id" api:"nullable"`
-	// Reference to a prompt template and its variables.
-	//
-	// This field is deprecated in favor of
-	// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
-	// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
+	// You can no longer use a saved prompt to create a response. If the API returns
+	// HTTP 400 with `error.code` set to `saved_prompts_deprecated` and `error.param`
+	// set to `prompt`,
+	// [move the prompt into your application](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+	// Remove `prompt`, fill in the template variables, and send `model` and `input`
+	// explicitly. Preserve the message roles, instructions, tools, and other settings.
 	//
 	// Deprecated: deprecated
 	Prompt BetaResponsePrompt `json:"prompt" api:"nullable"`
@@ -4671,9 +5014,10 @@ type BetaResponse struct {
 	//     `service_tier=priority` regardless of if you specify `service_tier=fast` or
 	//     `priority` in your request.
 	//   - If set to 'ultrafast', then the request will be processed with the
-	//     access-controlled Ultrafast Processing service tier. This tier is currently
-	//     available for `gpt-5.6-sol`; a response served through it will show
-	//     `service_tier=ultrafast`.
+	//     access-controlled Ultrafast Processing service tier. Check
+	//     [Ultrafast mode](https://developers.openai.com/api/docs/guides/ultrafast-mode)
+	//     for eligible models and access requirements. A response served through this
+	//     tier shows `service_tier=ultrafast`.
 	//   - When not set, the default behavior is 'auto'.
 	//
 	// When the `service_tier` parameter is set, the response body will include the
@@ -4871,6 +5215,10 @@ func (r *BetaResponseInstructionsUnion) UnmarshalJSON(data []byte) error {
 // and price points. Refer to the
 // [model guide](https://developers.openai.com/api/docs/models) to browse and
 // compare available models.
+//
+// For [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an
+// explicit model ID approved for your project. Set `access_programs.cyber` to
+// match your approved access.
 type BetaResponseModel string
 
 const (
@@ -5241,14 +5589,25 @@ const (
 	// Deprecated: Announced shutdown date: 2026-07-23. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
 	// replacements.
-	BetaResponseModelGPT5_1CodexMax        BetaResponseModel = "gpt-5.1-codex-max"
+	BetaResponseModelGPT5_1CodexMax BetaResponseModel = "gpt-5.1-codex-max"
+	// Deprecated: This alias retired on December 14, 2026 for organizations with an
+	// approved exception. Use an explicit model ID approved for your project. For
+	// response creation requests, choose an `access_programs.cyber` value compatible
+	// with the model and your access. See
+	// https://developers.openai.com/api/docs/guides/daybreak.
 	BetaResponseModelGPTDaybreakBlueLatest BetaResponseModel = "gpt-daybreak-blue-latest"
+	// Deprecated: This alias retired on December 14, 2026 for organizations with an
+	// approved exception. Use an explicit model ID approved for your project. For
+	// response creation requests, choose an `access_programs.cyber` value compatible
+	// with the model and your access. See
+	// https://developers.openai.com/api/docs/guides/daybreak.
 	BetaResponseModelGPTDaybreakRedLatest  BetaResponseModel = "gpt-daybreak-red-latest"
 	BetaResponseModelGPT5_6Cyber           BetaResponseModel = "gpt-5.6-cyber"
 	BetaResponseModelGPT6Cyber             BetaResponseModel = "gpt-6-cyber"
 	BetaResponseModelGPTRosalindResearch   BetaResponseModel = "gpt-rosalind-research"
 	BetaResponseModelGPT6Rosalind          BetaResponseModel = "gpt-6-rosalind"
 	BetaResponseModelGPT6_2AstraLaw        BetaResponseModel = "gpt-6.2-astra-law"
+	BetaResponseModelGPT6_3AstraLaw        BetaResponseModel = "gpt-6.3-astra-law"
 	BetaResponseModelGPT6AstraHealthcare   BetaResponseModel = "gpt-6-astra-healthcare"
 	BetaResponseModelGPT6_1SolHealthcare   BetaResponseModel = "gpt-6.1-sol-healthcare"
 	BetaResponseModelGPT6_2AstraHealthcare BetaResponseModel = "gpt-6.2-astra-healthcare"
@@ -5998,8 +6357,8 @@ type BetaResponseReasoning struct {
 	// debugging and understanding the model's reasoning process. One of `auto`,
 	// `concise`, or `detailed`.
 	//
-	// `concise` is supported for `computer-use-preview` models and all reasoning
-	// models after `gpt-5`.
+	// Summary formats vary by model. Use `auto` to select the most detailed supported
+	// summary.
 	//
 	// Any of "auto", "concise", "detailed".
 	Summary string `json:"summary" api:"nullable"`
@@ -6084,9 +6443,10 @@ func (r *BetaResponseReasoningExperimentalPersistent) UnmarshalJSON(data []byte)
 //     `service_tier=priority` regardless of if you specify `service_tier=fast` or
 //     `priority` in your request.
 //   - If set to 'ultrafast', then the request will be processed with the
-//     access-controlled Ultrafast Processing service tier. This tier is currently
-//     available for `gpt-5.6-sol`; a response served through it will show
-//     `service_tier=ultrafast`.
+//     access-controlled Ultrafast Processing service tier. Check
+//     [Ultrafast mode](https://developers.openai.com/api/docs/guides/ultrafast-mode)
+//     for eligible models and access requirements. A response served through this
+//     tier shows `service_tier=ultrafast`.
 //   - When not set, the default behavior is 'auto'.
 //
 // When the `service_tier` parameter is set, the response body will include the
@@ -6944,7 +7304,7 @@ type BetaResponseClientVideoReferenceParam struct {
 
 func (r BetaResponseClientVideoReferenceParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseClientVideoReferenceParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseClientVideoReferenceParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -6967,7 +7327,7 @@ type BetaResponseClientVideoReferencePromptCacheBreakpointParam struct {
 
 func (r BetaResponseClientVideoReferencePromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseClientVideoReferencePromptCacheBreakpointParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseClientVideoReferencePromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -7113,7 +7473,7 @@ type BetaResponseClockCallOutputParam struct {
 
 func (r BetaResponseClockCallOutputParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseClockCallOutputParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseClockCallOutputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -7160,7 +7520,7 @@ type BetaResponseClockCallParam struct {
 
 func (r BetaResponseClockCallParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseClockCallParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseClockCallParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -7638,7 +7998,7 @@ type BetaResponseCodeInterpreterToolCallParam struct {
 
 func (r BetaResponseCodeInterpreterToolCallParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseCodeInterpreterToolCallParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseCodeInterpreterToolCallParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -7709,7 +8069,7 @@ type BetaResponseCodeInterpreterToolCallOutputLogsParam struct {
 
 func (r BetaResponseCodeInterpreterToolCallOutputLogsParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseCodeInterpreterToolCallOutputLogsParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseCodeInterpreterToolCallOutputLogsParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -7730,7 +8090,7 @@ type BetaResponseCodeInterpreterToolCallOutputImageParam struct {
 
 func (r BetaResponseCodeInterpreterToolCallOutputImageParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseCodeInterpreterToolCallOutputImageParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseCodeInterpreterToolCallOutputImageParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -7747,7 +8107,7 @@ type BetaResponseCodeInterpreterToolCallAgentParam struct {
 
 func (r BetaResponseCodeInterpreterToolCallAgentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseCodeInterpreterToolCallAgentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseCodeInterpreterToolCallAgentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -7927,7 +8287,7 @@ type BetaResponseCompactionItemParam struct {
 
 func (r BetaResponseCompactionItemParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseCompactionItemParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseCompactionItemParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -7944,7 +8304,7 @@ type BetaResponseCompactionItemParamAgent struct {
 
 func (r BetaResponseCompactionItemParamAgent) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseCompactionItemParamAgent
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseCompactionItemParamAgent) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -8144,7 +8504,7 @@ type BetaResponseComputerToolCallParam struct {
 
 func (r BetaResponseComputerToolCallParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseComputerToolCallParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseComputerToolCallParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -8165,7 +8525,7 @@ type BetaResponseComputerToolCallPendingSafetyCheckParam struct {
 
 func (r BetaResponseComputerToolCallPendingSafetyCheckParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseComputerToolCallPendingSafetyCheckParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseComputerToolCallPendingSafetyCheckParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -8182,7 +8542,7 @@ type BetaResponseComputerToolCallAgentParam struct {
 
 func (r BetaResponseComputerToolCallAgentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseComputerToolCallAgentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseComputerToolCallAgentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -8339,14 +8699,14 @@ type BetaResponseComputerToolCallOutputScreenshotParam struct {
 
 func (r BetaResponseComputerToolCallOutputScreenshotParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseComputerToolCallOutputScreenshotParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseComputerToolCallOutputScreenshotParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
 // A configuration update for subsequent responses. Each setting stays in effect
-// until a later update replaces that setting.
+// until a later update changes it.
 type BetaResponseConfigurationUpdateItem struct {
 	// The unique ID of the configuration update item.
 	ID string `json:"id" api:"required"`
@@ -8358,6 +8718,8 @@ type BetaResponseConfigurationUpdateItem struct {
 	Reasoning BetaResponseConfigurationUpdateItemReasoning `json:"reasoning"`
 	// The text output configuration for subsequent responses.
 	Text BetaResponseConfigurationUpdateItemText `json:"text"`
+	// The tool changes made by this update.
+	Tools BetaToolUpdateUnion `json:"tools"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID          respjson.Field
@@ -8365,6 +8727,7 @@ type BetaResponseConfigurationUpdateItem struct {
 		Agent       respjson.Field
 		Reasoning   respjson.Field
 		Text        respjson.Field
+		Tools       respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -8568,8 +8931,9 @@ func (r *BetaResponseConfigurationUpdateItemTextFormatText) UnmarshalJSON(data [
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// An update to the conversation's response configuration. Supply reasoning, text,
-// or both. Each setting stays in effect until a later update replaces it.
+// An update to the conversation's response configuration. Supply one or more of
+// `reasoning`, `text`, and `tools`. Each setting stays in effect until a later
+// update changes it.
 type BetaResponseConfigurationUpdateItemParamResp struct {
 	// The item type. Always `configuration_update`.
 	Type constant.ConfigurationUpdate `json:"type" default:"configuration_update"`
@@ -8581,6 +8945,13 @@ type BetaResponseConfigurationUpdateItemParamResp struct {
 	Reasoning BetaResponseConfigurationUpdateItemParamReasoningResp `json:"reasoning"`
 	// The text output configuration for subsequent responses.
 	Text BetaResponseConfigurationUpdateItemParamTextResp `json:"text"`
+	// On supported models, change which tools are available from this point in the
+	// conversation. Use `add` or `remove`, or both for different tools. Use `replace`
+	// on its own. For an existing MCP server, use references to enable or disable
+	// methods. To change the server configuration, declare a new `server_label`. Keep
+	// the top-level `tools` and earlier input items unchanged so the API can reuse the
+	// cached prompt prefix.
+	Tools BetaToolUpdateUnion `json:"tools"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Type        respjson.Field
@@ -8588,6 +8959,7 @@ type BetaResponseConfigurationUpdateItemParamResp struct {
 		Agent       respjson.Field
 		Reasoning   respjson.Field
 		Text        respjson.Field
+		Tools       respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -8814,8 +9186,9 @@ func (r *BetaResponseConfigurationUpdateItemParamTextFormatText) UnmarshalJSON(d
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// An update to the conversation's response configuration. Supply reasoning, text,
-// or both. Each setting stays in effect until a later update replaces it.
+// An update to the conversation's response configuration. Supply one or more of
+// `reasoning`, `text`, and `tools`. Each setting stays in effect until a later
+// update changes it.
 //
 // The property Type is required.
 type BetaResponseConfigurationUpdateItemParam struct {
@@ -8827,6 +9200,13 @@ type BetaResponseConfigurationUpdateItemParam struct {
 	Reasoning BetaResponseConfigurationUpdateItemParamReasoning `json:"reasoning,omitzero"`
 	// The text output configuration for subsequent responses.
 	Text BetaResponseConfigurationUpdateItemParamText `json:"text,omitzero"`
+	// On supported models, change which tools are available from this point in the
+	// conversation. Use `add` or `remove`, or both for different tools. Use `replace`
+	// on its own. For an existing MCP server, use references to enable or disable
+	// methods. To change the server configuration, declare a new `server_label`. Keep
+	// the top-level `tools` and earlier input items unchanged so the API can reuse the
+	// cached prompt prefix.
+	Tools BetaToolUpdateUnionParam `json:"tools,omitzero"`
 	// The item type. Always `configuration_update`.
 	//
 	// This field can be elided, and will marshal its zero value as
@@ -8837,7 +9217,7 @@ type BetaResponseConfigurationUpdateItemParam struct {
 
 func (r BetaResponseConfigurationUpdateItemParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseConfigurationUpdateItemParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseConfigurationUpdateItemParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -8854,7 +9234,7 @@ type BetaResponseConfigurationUpdateItemParamAgent struct {
 
 func (r BetaResponseConfigurationUpdateItemParamAgent) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseConfigurationUpdateItemParamAgent
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseConfigurationUpdateItemParamAgent) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -8873,7 +9253,7 @@ type BetaResponseConfigurationUpdateItemParamReasoning struct {
 
 func (r BetaResponseConfigurationUpdateItemParamReasoning) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseConfigurationUpdateItemParamReasoning
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseConfigurationUpdateItemParamReasoning) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -8896,7 +9276,7 @@ type BetaResponseConfigurationUpdateItemParamReasoningExperimental struct {
 
 func (r BetaResponseConfigurationUpdateItemParamReasoningExperimental) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseConfigurationUpdateItemParamReasoningExperimental
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseConfigurationUpdateItemParamReasoningExperimental) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -8919,7 +9299,7 @@ type BetaResponseConfigurationUpdateItemParamReasoningExperimentalPersistent str
 
 func (r BetaResponseConfigurationUpdateItemParamReasoningExperimentalPersistent) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseConfigurationUpdateItemParamReasoningExperimentalPersistent
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseConfigurationUpdateItemParamReasoningExperimentalPersistent) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -8942,7 +9322,7 @@ type BetaResponseConfigurationUpdateItemParamText struct {
 
 func (r BetaResponseConfigurationUpdateItemParamText) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseConfigurationUpdateItemParamText
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseConfigurationUpdateItemParamText) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -9032,7 +9412,7 @@ type BetaResponseConfigurationUpdateItemParamTextFormatTextParam struct {
 
 func (r BetaResponseConfigurationUpdateItemParamTextFormatTextParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseConfigurationUpdateItemParamTextFormatTextParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseConfigurationUpdateItemParamTextFormatTextParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -9240,7 +9620,7 @@ type BetaResponseContentPartBufferAppendEventParam struct {
 
 func (r BetaResponseContentPartBufferAppendEventParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseContentPartBufferAppendEventParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseContentPartBufferAppendEventParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -9323,7 +9703,7 @@ type BetaResponseContentPartBufferAudioParam struct {
 
 func (r BetaResponseContentPartBufferAudioParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseContentPartBufferAudioParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseContentPartBufferAudioParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -9354,7 +9734,7 @@ type BetaResponseContentPartBufferCreateEventParam struct {
 
 func (r BetaResponseContentPartBufferCreateEventParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseContentPartBufferCreateEventParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseContentPartBufferCreateEventParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -9407,7 +9787,7 @@ type BetaResponseContentPartBufferDeleteEventParam struct {
 
 func (r BetaResponseContentPartBufferDeleteEventParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseContentPartBufferDeleteEventParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseContentPartBufferDeleteEventParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -9454,7 +9834,7 @@ type BetaResponseContentPartBufferReferenceParam struct {
 
 func (r BetaResponseContentPartBufferReferenceParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseContentPartBufferReferenceParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseContentPartBufferReferenceParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -9629,7 +10009,7 @@ type BetaResponseConversationParam struct {
 
 func (r BetaResponseConversationParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseConversationParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseConversationParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -9767,7 +10147,7 @@ type BetaResponseCurrentTimeReminderParam struct {
 
 func (r BetaResponseCurrentTimeReminderParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseCurrentTimeReminderParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseCurrentTimeReminderParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -9972,7 +10352,7 @@ type BetaResponseCustomToolCallParam struct {
 
 func (r BetaResponseCustomToolCallParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseCustomToolCallParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseCustomToolCallParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -9989,7 +10369,7 @@ type BetaResponseCustomToolCallAgentParam struct {
 
 func (r BetaResponseCustomToolCallAgentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseCustomToolCallAgentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseCustomToolCallAgentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -10061,7 +10441,7 @@ type BetaResponseCustomToolCallCallerDirectParam struct {
 
 func (r BetaResponseCustomToolCallCallerDirectParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseCustomToolCallCallerDirectParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseCustomToolCallCallerDirectParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -10078,7 +10458,7 @@ type BetaResponseCustomToolCallCallerProgramParam struct {
 
 func (r BetaResponseCustomToolCallCallerProgramParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseCustomToolCallCallerProgramParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseCustomToolCallCallerProgramParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -10219,7 +10599,10 @@ type BetaResponseCustomToolCallOutput struct {
 	// The call ID, used to map this custom tool call output to a custom tool call.
 	CallID string `json:"call_id" api:"required"`
 	// The output from the custom tool call generated by your code. Can be a string or
-	// an list of output content.
+	// a list of text, image, file, or audio parts. Each audio part contains exactly
+	// one file ID or base64 data URL. Submit audio when creating a response over HTTP
+	// or WebSocket, counting input tokens, or compacting. Steering and direct
+	// Conversations writes do not support tool audio.
 	Output BetaResponseCustomToolCallOutputOutputUnion `json:"output" api:"required"`
 	// The type of the custom tool call output. Always `custom_tool_call_output`.
 	Type constant.CustomToolCallOutput `json:"type" default:"custom_tool_call_output"`
@@ -10299,7 +10682,7 @@ func (r *BetaResponseCustomToolCallOutputOutputUnion) UnmarshalJSON(data []byte)
 
 // BetaResponseCustomToolCallOutputOutputOutputContentListItemUnion contains all
 // possible properties and values from [BetaResponseInputText],
-// [BetaResponseInputImage], [BetaResponseInputFile].
+// [BetaResponseInputImage], [BetaResponseInputFile], [BetaResponseToolAudio].
 //
 // Use the [BetaResponseCustomToolCallOutputOutputOutputContentListItemUnion.AsAny]
 // method to switch on the variant.
@@ -10308,11 +10691,12 @@ func (r *BetaResponseCustomToolCallOutputOutputUnion) UnmarshalJSON(data []byte)
 type BetaResponseCustomToolCallOutputOutputOutputContentListItemUnion struct {
 	// This field is from variant [BetaResponseInputText].
 	Text string `json:"text"`
-	// Any of "input_text", "input_image", "input_file".
+	// Any of "input_text", "input_image", "input_file", "input_audio".
 	Type string `json:"type"`
 	// This field is a union of [BetaResponseInputTextPromptCacheBreakpoint],
 	// [BetaResponseInputImagePromptCacheBreakpoint],
-	// [BetaResponseInputFilePromptCacheBreakpoint]
+	// [BetaResponseInputFilePromptCacheBreakpoint],
+	// [BetaResponseToolAudioPromptCacheBreakpoint]
 	PromptCacheBreakpoint BetaResponseCustomToolCallOutputOutputOutputContentListItemUnionPromptCacheBreakpoint `json:"prompt_cache_breakpoint"`
 	Detail                string                                                                                `json:"detail"`
 	FileID                string                                                                                `json:"file_id"`
@@ -10324,7 +10708,11 @@ type BetaResponseCustomToolCallOutputOutputOutputContentListItemUnion struct {
 	FileURL string `json:"file_url"`
 	// This field is from variant [BetaResponseInputFile].
 	Filename string `json:"filename"`
-	JSON     struct {
+	// This field is from variant [BetaResponseToolAudio].
+	AudioURL string `json:"audio_url,omitzero"`
+	// This field is from variant [BetaResponseToolAudio].
+	Format *BetaResponseToolAudioFormat `json:"format,omitzero"`
+	JSON   struct {
 		Text                  respjson.Field
 		Type                  respjson.Field
 		PromptCacheBreakpoint respjson.Field
@@ -10334,6 +10722,8 @@ type BetaResponseCustomToolCallOutputOutputOutputContentListItemUnion struct {
 		FileData              respjson.Field
 		FileURL               respjson.Field
 		Filename              respjson.Field
+		AudioURL              respjson.Field
+		Format                respjson.Field
 		raw                   string
 	} `json:"-"`
 }
@@ -10351,6 +10741,7 @@ func (BetaResponseInputText) implBetaResponseCustomToolCallOutputOutputOutputCon
 func (BetaResponseInputImage) implBetaResponseCustomToolCallOutputOutputOutputContentListItemUnion() {
 }
 func (BetaResponseInputFile) implBetaResponseCustomToolCallOutputOutputOutputContentListItemUnion() {}
+func (BetaResponseToolAudio) implBetaResponseCustomToolCallOutputOutputOutputContentListItemUnion() {}
 
 // Use the following switch statement to find the correct variant
 //
@@ -10358,6 +10749,7 @@ func (BetaResponseInputFile) implBetaResponseCustomToolCallOutputOutputOutputCon
 //	case openai.BetaResponseInputText:
 //	case openai.BetaResponseInputImage:
 //	case openai.BetaResponseInputFile:
+//	case openai.BetaResponseToolAudio:
 //	default:
 //	  fmt.Errorf("no variant present")
 //	}
@@ -10369,6 +10761,8 @@ func (u BetaResponseCustomToolCallOutputOutputOutputContentListItemUnion) AsAny(
 		return u.AsInputImage()
 	case "input_file":
 		return u.AsInputFile()
+	case "input_audio":
+		return u.AsInputAudio()
 	}
 	return nil
 }
@@ -10384,6 +10778,11 @@ func (u BetaResponseCustomToolCallOutputOutputOutputContentListItemUnion) AsInpu
 }
 
 func (u BetaResponseCustomToolCallOutputOutputOutputContentListItemUnion) AsInputFile() (v BetaResponseInputFile) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaResponseCustomToolCallOutputOutputOutputContentListItemUnion) AsInputAudio() (v BetaResponseToolAudio) {
 	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -10549,7 +10948,10 @@ type BetaResponseCustomToolCallOutputParam struct {
 	// The call ID, used to map this custom tool call output to a custom tool call.
 	CallID string `json:"call_id" api:"required"`
 	// The output from the custom tool call generated by your code. Can be a string or
-	// an list of output content.
+	// a list of text, image, file, or audio parts. Each audio part contains exactly
+	// one file ID or base64 data URL. Submit audio when creating a response over HTTP
+	// or WebSocket, counting input tokens, or compacting. Steering and direct
+	// Conversations writes do not support tool audio.
 	Output BetaResponseCustomToolCallOutputOutputUnionParam `json:"output,omitzero" api:"required"`
 	// The unique ID of the custom tool call output in the OpenAI platform.
 	ID param.Opt[string] `json:"id,omitzero"`
@@ -10567,7 +10969,7 @@ type BetaResponseCustomToolCallOutputParam struct {
 
 func (r BetaResponseCustomToolCallOutputParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseCustomToolCallOutputParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseCustomToolCallOutputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -10605,11 +11007,12 @@ type BetaResponseCustomToolCallOutputOutputOutputContentListItemUnionParam struc
 	OfInputText  *BetaResponseInputTextParam  `json:",omitzero,inline"`
 	OfInputImage *BetaResponseInputImageParam `json:",omitzero,inline"`
 	OfInputFile  *BetaResponseInputFileParam  `json:",omitzero,inline"`
+	OfInputAudio *BetaResponseToolAudioParam  `json:",omitzero,inline"`
 	paramUnion
 }
 
 func (u BetaResponseCustomToolCallOutputOutputOutputContentListItemUnionParam) MarshalJSON() ([]byte, error) {
-	return param.MarshalUnion(u, u.OfInputText, u.OfInputImage, u.OfInputFile)
+	return param.MarshalUnion(u, u.OfInputText, u.OfInputImage, u.OfInputFile, u.OfInputAudio)
 }
 func (u *BetaResponseCustomToolCallOutputOutputOutputContentListItemUnionParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
@@ -10656,12 +11059,30 @@ func (u BetaResponseCustomToolCallOutputOutputOutputContentListItemUnionParam) G
 }
 
 // Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseCustomToolCallOutputOutputOutputContentListItemUnionParam) GetAudioURL() *string {
+	if vt := u.OfInputAudio; vt != nil && vt.AudioURL.Valid() {
+		return &vt.AudioURL.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseCustomToolCallOutputOutputOutputContentListItemUnionParam) GetFormat() *BetaResponseToolAudioFormatParam {
+	if vt := u.OfInputAudio; vt != nil {
+		return &vt.Format
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
 func (u BetaResponseCustomToolCallOutputOutputOutputContentListItemUnionParam) GetType() *string {
 	if vt := u.OfInputText; vt != nil {
 		return (*string)(&vt.Type)
 	} else if vt := u.OfInputImage; vt != nil {
 		return (*string)(&vt.Type)
 	} else if vt := u.OfInputFile; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfInputAudio; vt != nil {
 		return (*string)(&vt.Type)
 	}
 	return nil
@@ -10683,6 +11104,8 @@ func (u BetaResponseCustomToolCallOutputOutputOutputContentListItemUnionParam) G
 		return &vt.FileID.Value
 	} else if vt := u.OfInputFile; vt != nil && vt.FileID.Valid() {
 		return &vt.FileID.Value
+	} else if vt := u.OfInputAudio; vt != nil && vt.FileID.Valid() {
+		return &vt.FileID.Value
 	}
 	return nil
 }
@@ -10697,13 +11120,16 @@ func (u BetaResponseCustomToolCallOutputOutputOutputContentListItemUnionParam) G
 		res.any = &vt.PromptCacheBreakpoint
 	} else if vt := u.OfInputFile; vt != nil {
 		res.any = &vt.PromptCacheBreakpoint
+	} else if vt := u.OfInputAudio; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
 	}
 	return
 }
 
 // Can have the runtime types [*BetaResponseInputTextPromptCacheBreakpointParam],
 // [*BetaResponseInputImagePromptCacheBreakpointParam],
-// [*BetaResponseInputFilePromptCacheBreakpointParam]
+// [*BetaResponseInputFilePromptCacheBreakpointParam],
+// [*BetaResponseToolAudioPromptCacheBreakpointParam]
 type betaResponseCustomToolCallOutputOutputOutputContentListItemUnionParamPromptCacheBreakpoint struct{ any }
 
 // Use the following switch statement to get the type of the union:
@@ -10712,6 +11138,7 @@ type betaResponseCustomToolCallOutputOutputOutputContentListItemUnionParamPrompt
 //	case *openai.BetaResponseInputTextPromptCacheBreakpointParam:
 //	case *openai.BetaResponseInputImagePromptCacheBreakpointParam:
 //	case *openai.BetaResponseInputFilePromptCacheBreakpointParam:
+//	case *openai.BetaResponseToolAudioPromptCacheBreakpointParam:
 //	default:
 //	    fmt.Errorf("not present")
 //	}
@@ -10728,6 +11155,8 @@ func (u betaResponseCustomToolCallOutputOutputOutputContentListItemUnionParamPro
 		return (*string)(&vt.Mode)
 	case *BetaResponseInputFilePromptCacheBreakpointParam:
 		return (*string)(&vt.Mode)
+	case *BetaResponseToolAudioPromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
 	}
 	return nil
 }
@@ -10741,6 +11170,8 @@ func (u betaResponseCustomToolCallOutputOutputOutputContentListItemUnionParamPro
 		return (*string)(&vt.Ttl)
 	case *BetaResponseInputFilePromptCacheBreakpointParam:
 		return (*string)(&vt.Ttl)
+	case *BetaResponseToolAudioPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
 	}
 	return nil
 }
@@ -10751,6 +11182,7 @@ func init() {
 		apijson.Discriminator[BetaResponseInputTextParam]("input_text"),
 		apijson.Discriminator[BetaResponseInputImageParam]("input_image"),
 		apijson.Discriminator[BetaResponseInputFileParam]("input_file"),
+		apijson.Discriminator[BetaResponseToolAudioParam]("input_audio"),
 	)
 }
 
@@ -10765,7 +11197,7 @@ type BetaResponseCustomToolCallOutputAgentParam struct {
 
 func (r BetaResponseCustomToolCallOutputAgentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseCustomToolCallOutputAgentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseCustomToolCallOutputAgentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -10838,7 +11270,7 @@ type BetaResponseCustomToolCallOutputCallerDirectParam struct {
 
 func (r BetaResponseCustomToolCallOutputCallerDirectParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseCustomToolCallOutputCallerDirectParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseCustomToolCallOutputCallerDirectParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -10857,7 +11289,7 @@ type BetaResponseCustomToolCallOutputCallerProgramParam struct {
 
 func (r BetaResponseCustomToolCallOutputCallerProgramParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseCustomToolCallOutputCallerProgramParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseCustomToolCallOutputCallerProgramParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -11423,7 +11855,7 @@ type BetaResponseFileSearchToolCallParam struct {
 
 func (r BetaResponseFileSearchToolCallParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseFileSearchToolCallParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseFileSearchToolCallParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -11440,7 +11872,7 @@ type BetaResponseFileSearchToolCallAgentParam struct {
 
 func (r BetaResponseFileSearchToolCallAgentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseFileSearchToolCallAgentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseFileSearchToolCallAgentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -11466,7 +11898,7 @@ type BetaResponseFileSearchToolCallResultParam struct {
 
 func (r BetaResponseFileSearchToolCallResultParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseFileSearchToolCallResultParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseFileSearchToolCallResultParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -11716,7 +12148,7 @@ type BetaResponseFormatTextConfigTextParam struct {
 
 func (r BetaResponseFormatTextConfigTextParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseFormatTextConfigTextParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseFormatTextConfigTextParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -11742,7 +12174,7 @@ type BetaResponseFormatTextConfigJSONObjectParam struct {
 
 func (r BetaResponseFormatTextConfigJSONObjectParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseFormatTextConfigJSONObjectParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseFormatTextConfigJSONObjectParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -11827,7 +12259,7 @@ type BetaResponseFormatTextJSONSchemaConfigParam struct {
 
 func (r BetaResponseFormatTextJSONSchemaConfigParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseFormatTextJSONSchemaConfigParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseFormatTextJSONSchemaConfigParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -11936,7 +12368,7 @@ func (r *BetaResponseFunctionCallArgumentsDoneEventAgent) UnmarshalJSON(data []b
 
 // BetaResponseFunctionCallOutputItemUnion contains all possible properties and
 // values from [BetaResponseInputTextContent], [BetaResponseInputImageContent],
-// [BetaResponseInputFileContent].
+// [BetaResponseInputFileContent], [BetaResponseToolAudio].
 //
 // Use the [BetaResponseFunctionCallOutputItemUnion.AsAny] method to switch on the
 // variant.
@@ -11945,11 +12377,12 @@ func (r *BetaResponseFunctionCallArgumentsDoneEventAgent) UnmarshalJSON(data []b
 type BetaResponseFunctionCallOutputItemUnion struct {
 	// This field is from variant [BetaResponseInputTextContent].
 	Text string `json:"text"`
-	// Any of "input_text", "input_image", "input_file".
+	// Any of "input_text", "input_image", "input_file", "input_audio".
 	Type string `json:"type"`
 	// This field is a union of [BetaResponseInputTextContentPromptCacheBreakpoint],
 	// [BetaResponseInputImageContentPromptCacheBreakpoint],
-	// [BetaResponseInputFileContentPromptCacheBreakpoint]
+	// [BetaResponseInputFileContentPromptCacheBreakpoint],
+	// [BetaResponseToolAudioPromptCacheBreakpoint]
 	PromptCacheBreakpoint BetaResponseFunctionCallOutputItemUnionPromptCacheBreakpoint `json:"prompt_cache_breakpoint"`
 	Detail                string                                                       `json:"detail"`
 	FileID                string                                                       `json:"file_id"`
@@ -11961,7 +12394,11 @@ type BetaResponseFunctionCallOutputItemUnion struct {
 	FileURL string `json:"file_url"`
 	// This field is from variant [BetaResponseInputFileContent].
 	Filename string `json:"filename"`
-	JSON     struct {
+	// This field is from variant [BetaResponseToolAudio].
+	AudioURL string `json:"audio_url,omitzero"`
+	// This field is from variant [BetaResponseToolAudio].
+	Format *BetaResponseToolAudioFormat `json:"format,omitzero"`
+	JSON   struct {
 		Text                  respjson.Field
 		Type                  respjson.Field
 		PromptCacheBreakpoint respjson.Field
@@ -11971,6 +12408,8 @@ type BetaResponseFunctionCallOutputItemUnion struct {
 		FileData              respjson.Field
 		FileURL               respjson.Field
 		Filename              respjson.Field
+		AudioURL              respjson.Field
+		Format                respjson.Field
 		raw                   string
 	} `json:"-"`
 }
@@ -11985,6 +12424,7 @@ type anyBetaResponseFunctionCallOutputItem interface {
 func (BetaResponseInputTextContent) implBetaResponseFunctionCallOutputItemUnion()  {}
 func (BetaResponseInputImageContent) implBetaResponseFunctionCallOutputItemUnion() {}
 func (BetaResponseInputFileContent) implBetaResponseFunctionCallOutputItemUnion()  {}
+func (BetaResponseToolAudio) implBetaResponseFunctionCallOutputItemUnion()         {}
 
 // Use the following switch statement to find the correct variant
 //
@@ -11992,6 +12432,7 @@ func (BetaResponseInputFileContent) implBetaResponseFunctionCallOutputItemUnion(
 //	case openai.BetaResponseInputTextContent:
 //	case openai.BetaResponseInputImageContent:
 //	case openai.BetaResponseInputFileContent:
+//	case openai.BetaResponseToolAudio:
 //	default:
 //	  fmt.Errorf("no variant present")
 //	}
@@ -12003,6 +12444,8 @@ func (u BetaResponseFunctionCallOutputItemUnion) AsAny() anyBetaResponseFunction
 		return u.AsInputImage()
 	case "input_file":
 		return u.AsInputFile()
+	case "input_audio":
+		return u.AsInputAudio()
 	}
 	return nil
 }
@@ -12018,6 +12461,11 @@ func (u BetaResponseFunctionCallOutputItemUnion) AsInputImage() (v BetaResponseI
 }
 
 func (u BetaResponseFunctionCallOutputItemUnion) AsInputFile() (v BetaResponseInputFileContent) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaResponseFunctionCallOutputItemUnion) AsInputAudio() (v BetaResponseToolAudio) {
 	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -12074,11 +12522,12 @@ type BetaResponseFunctionCallOutputItemUnionParam struct {
 	OfInputText  *BetaResponseInputTextContentParam  `json:",omitzero,inline"`
 	OfInputImage *BetaResponseInputImageContentParam `json:",omitzero,inline"`
 	OfInputFile  *BetaResponseInputFileContentParam  `json:",omitzero,inline"`
+	OfInputAudio *BetaResponseToolAudioParam         `json:",omitzero,inline"`
 	paramUnion
 }
 
 func (u BetaResponseFunctionCallOutputItemUnionParam) MarshalJSON() ([]byte, error) {
-	return param.MarshalUnion(u, u.OfInputText, u.OfInputImage, u.OfInputFile)
+	return param.MarshalUnion(u, u.OfInputText, u.OfInputImage, u.OfInputFile, u.OfInputAudio)
 }
 func (u *BetaResponseFunctionCallOutputItemUnionParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
@@ -12125,12 +12574,30 @@ func (u BetaResponseFunctionCallOutputItemUnionParam) GetFilename() *string {
 }
 
 // Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseFunctionCallOutputItemUnionParam) GetAudioURL() *string {
+	if vt := u.OfInputAudio; vt != nil && vt.AudioURL.Valid() {
+		return &vt.AudioURL.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaResponseFunctionCallOutputItemUnionParam) GetFormat() *BetaResponseToolAudioFormatParam {
+	if vt := u.OfInputAudio; vt != nil {
+		return &vt.Format
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
 func (u BetaResponseFunctionCallOutputItemUnionParam) GetType() *string {
 	if vt := u.OfInputText; vt != nil {
 		return (*string)(&vt.Type)
 	} else if vt := u.OfInputImage; vt != nil {
 		return (*string)(&vt.Type)
 	} else if vt := u.OfInputFile; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfInputAudio; vt != nil {
 		return (*string)(&vt.Type)
 	}
 	return nil
@@ -12152,6 +12619,8 @@ func (u BetaResponseFunctionCallOutputItemUnionParam) GetFileID() *string {
 		return &vt.FileID.Value
 	} else if vt := u.OfInputFile; vt != nil && vt.FileID.Valid() {
 		return &vt.FileID.Value
+	} else if vt := u.OfInputAudio; vt != nil && vt.FileID.Valid() {
+		return &vt.FileID.Value
 	}
 	return nil
 }
@@ -12166,6 +12635,8 @@ func (u BetaResponseFunctionCallOutputItemUnionParam) GetPromptCacheBreakpoint()
 		res.any = &vt.PromptCacheBreakpoint
 	} else if vt := u.OfInputFile; vt != nil {
 		res.any = &vt.PromptCacheBreakpoint
+	} else if vt := u.OfInputAudio; vt != nil {
+		res.any = &vt.PromptCacheBreakpoint
 	}
 	return
 }
@@ -12173,7 +12644,8 @@ func (u BetaResponseFunctionCallOutputItemUnionParam) GetPromptCacheBreakpoint()
 // Can have the runtime types
 // [*BetaResponseInputTextContentPromptCacheBreakpointParam],
 // [*BetaResponseInputImageContentPromptCacheBreakpointParam],
-// [*BetaResponseInputFileContentPromptCacheBreakpointParam]
+// [*BetaResponseInputFileContentPromptCacheBreakpointParam],
+// [*BetaResponseToolAudioPromptCacheBreakpointParam]
 type betaResponseFunctionCallOutputItemUnionParamPromptCacheBreakpoint struct{ any }
 
 // Use the following switch statement to get the type of the union:
@@ -12182,6 +12654,7 @@ type betaResponseFunctionCallOutputItemUnionParamPromptCacheBreakpoint struct{ a
 //	case *openai.BetaResponseInputTextContentPromptCacheBreakpointParam:
 //	case *openai.BetaResponseInputImageContentPromptCacheBreakpointParam:
 //	case *openai.BetaResponseInputFileContentPromptCacheBreakpointParam:
+//	case *openai.BetaResponseToolAudioPromptCacheBreakpointParam:
 //	default:
 //	    fmt.Errorf("not present")
 //	}
@@ -12196,6 +12669,8 @@ func (u betaResponseFunctionCallOutputItemUnionParamPromptCacheBreakpoint) GetMo
 		return (*string)(&vt.Mode)
 	case *BetaResponseInputFileContentPromptCacheBreakpointParam:
 		return (*string)(&vt.Mode)
+	case *BetaResponseToolAudioPromptCacheBreakpointParam:
+		return (*string)(&vt.Mode)
 	}
 	return nil
 }
@@ -12209,6 +12684,8 @@ func (u betaResponseFunctionCallOutputItemUnionParamPromptCacheBreakpoint) GetTt
 		return (*string)(&vt.Ttl)
 	case *BetaResponseInputFileContentPromptCacheBreakpointParam:
 		return (*string)(&vt.Ttl)
+	case *BetaResponseToolAudioPromptCacheBreakpointParam:
+		return (*string)(&vt.Ttl)
 	}
 	return nil
 }
@@ -12219,6 +12696,7 @@ func init() {
 		apijson.Discriminator[BetaResponseInputTextContentParam]("input_text"),
 		apijson.Discriminator[BetaResponseInputImageContentParam]("input_image"),
 		apijson.Discriminator[BetaResponseInputFileContentParam]("input_file"),
+		apijson.Discriminator[BetaResponseToolAudioParam]("input_audio"),
 	)
 }
 
@@ -12384,7 +12862,7 @@ type BetaResponseFunctionShellCallOutputContentParam struct {
 
 func (r BetaResponseFunctionShellCallOutputContentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseFunctionShellCallOutputContentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseFunctionShellCallOutputContentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -12450,7 +12928,7 @@ type BetaResponseFunctionShellCallOutputContentOutcomeTimeoutParam struct {
 
 func (r BetaResponseFunctionShellCallOutputContentOutcomeTimeoutParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseFunctionShellCallOutputContentOutcomeTimeoutParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseFunctionShellCallOutputContentOutcomeTimeoutParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -12471,7 +12949,7 @@ type BetaResponseFunctionShellCallOutputContentOutcomeExitParam struct {
 
 func (r BetaResponseFunctionShellCallOutputContentOutcomeExitParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseFunctionShellCallOutputContentOutcomeExitParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseFunctionShellCallOutputContentOutcomeExitParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -13285,7 +13763,7 @@ type BetaResponseFunctionToolCallParam struct {
 
 func (r BetaResponseFunctionToolCallParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseFunctionToolCallParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseFunctionToolCallParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -13302,7 +13780,7 @@ type BetaResponseFunctionToolCallAgentParam struct {
 
 func (r BetaResponseFunctionToolCallAgentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseFunctionToolCallAgentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseFunctionToolCallAgentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -13374,7 +13852,7 @@ type BetaResponseFunctionToolCallCallerDirectParam struct {
 
 func (r BetaResponseFunctionToolCallCallerDirectParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseFunctionToolCallCallerDirectParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseFunctionToolCallCallerDirectParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -13391,7 +13869,7 @@ type BetaResponseFunctionToolCallCallerProgramParam struct {
 
 func (r BetaResponseFunctionToolCallCallerProgramParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseFunctionToolCallCallerProgramParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseFunctionToolCallCallerProgramParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -13430,8 +13908,11 @@ func (r *BetaResponseFunctionToolCallItem) UnmarshalJSON(data []byte) error {
 type BetaResponseFunctionToolCallOutputItem struct {
 	// The unique ID of the function call tool output.
 	ID string `json:"id" api:"required"`
-	// The output from the function call generated by your code. Can be a string or an
-	// list of output content.
+	// The output from the function call generated by your code. Can be a string or a
+	// list of text, image, file, or audio parts. Each audio part contains exactly one
+	// file ID or base64 data URL. Submit audio when creating a response over HTTP or
+	// WebSocket, counting input tokens, or compacting. Steering and direct
+	// Conversations writes do not support tool audio.
 	Output BetaResponseFunctionToolCallOutputItemOutputUnion `json:"output" api:"required"`
 	// The status of the item. One of `in_progress`, `completed`, or `incomplete`.
 	// Populated when items are returned via API.
@@ -13516,7 +13997,7 @@ func (r *BetaResponseFunctionToolCallOutputItemOutputUnion) UnmarshalJSON(data [
 
 // BetaResponseFunctionToolCallOutputItemOutputOutputContentListItemUnion contains
 // all possible properties and values from [BetaResponseInputText],
-// [BetaResponseInputImage], [BetaResponseInputFile].
+// [BetaResponseInputImage], [BetaResponseInputFile], [BetaResponseToolAudio].
 //
 // Use the
 // [BetaResponseFunctionToolCallOutputItemOutputOutputContentListItemUnion.AsAny]
@@ -13526,11 +14007,12 @@ func (r *BetaResponseFunctionToolCallOutputItemOutputUnion) UnmarshalJSON(data [
 type BetaResponseFunctionToolCallOutputItemOutputOutputContentListItemUnion struct {
 	// This field is from variant [BetaResponseInputText].
 	Text string `json:"text"`
-	// Any of "input_text", "input_image", "input_file".
+	// Any of "input_text", "input_image", "input_file", "input_audio".
 	Type string `json:"type"`
 	// This field is a union of [BetaResponseInputTextPromptCacheBreakpoint],
 	// [BetaResponseInputImagePromptCacheBreakpoint],
-	// [BetaResponseInputFilePromptCacheBreakpoint]
+	// [BetaResponseInputFilePromptCacheBreakpoint],
+	// [BetaResponseToolAudioPromptCacheBreakpoint]
 	PromptCacheBreakpoint BetaResponseFunctionToolCallOutputItemOutputOutputContentListItemUnionPromptCacheBreakpoint `json:"prompt_cache_breakpoint"`
 	Detail                string                                                                                      `json:"detail"`
 	FileID                string                                                                                      `json:"file_id"`
@@ -13542,7 +14024,11 @@ type BetaResponseFunctionToolCallOutputItemOutputOutputContentListItemUnion stru
 	FileURL string `json:"file_url"`
 	// This field is from variant [BetaResponseInputFile].
 	Filename string `json:"filename"`
-	JSON     struct {
+	// This field is from variant [BetaResponseToolAudio].
+	AudioURL string `json:"audio_url,omitzero"`
+	// This field is from variant [BetaResponseToolAudio].
+	Format *BetaResponseToolAudioFormat `json:"format,omitzero"`
+	JSON   struct {
 		Text                  respjson.Field
 		Type                  respjson.Field
 		PromptCacheBreakpoint respjson.Field
@@ -13552,6 +14038,8 @@ type BetaResponseFunctionToolCallOutputItemOutputOutputContentListItemUnion stru
 		FileData              respjson.Field
 		FileURL               respjson.Field
 		Filename              respjson.Field
+		AudioURL              respjson.Field
+		Format                respjson.Field
 		raw                   string
 	} `json:"-"`
 }
@@ -13571,6 +14059,8 @@ func (BetaResponseInputImage) implBetaResponseFunctionToolCallOutputItemOutputOu
 }
 func (BetaResponseInputFile) implBetaResponseFunctionToolCallOutputItemOutputOutputContentListItemUnion() {
 }
+func (BetaResponseToolAudio) implBetaResponseFunctionToolCallOutputItemOutputOutputContentListItemUnion() {
+}
 
 // Use the following switch statement to find the correct variant
 //
@@ -13578,6 +14068,7 @@ func (BetaResponseInputFile) implBetaResponseFunctionToolCallOutputItemOutputOut
 //	case openai.BetaResponseInputText:
 //	case openai.BetaResponseInputImage:
 //	case openai.BetaResponseInputFile:
+//	case openai.BetaResponseToolAudio:
 //	default:
 //	  fmt.Errorf("no variant present")
 //	}
@@ -13589,6 +14080,8 @@ func (u BetaResponseFunctionToolCallOutputItemOutputOutputContentListItemUnion) 
 		return u.AsInputImage()
 	case "input_file":
 		return u.AsInputFile()
+	case "input_audio":
+		return u.AsInputAudio()
 	}
 	return nil
 }
@@ -13604,6 +14097,11 @@ func (u BetaResponseFunctionToolCallOutputItemOutputOutputContentListItemUnion) 
 }
 
 func (u BetaResponseFunctionToolCallOutputItemOutputOutputContentListItemUnion) AsInputFile() (v BetaResponseInputFile) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaResponseFunctionToolCallOutputItemOutputOutputContentListItemUnion) AsInputAudio() (v BetaResponseToolAudio) {
 	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -14054,7 +14552,7 @@ type BetaResponseFunctionWebSearchParam struct {
 
 func (r BetaResponseFunctionWebSearchParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseFunctionWebSearchParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseFunctionWebSearchParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -14172,7 +14670,7 @@ type BetaResponseFunctionWebSearchActionSearchParam struct {
 
 func (r BetaResponseFunctionWebSearchActionSearchParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseFunctionWebSearchActionSearchParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseFunctionWebSearchActionSearchParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -14193,7 +14691,7 @@ type BetaResponseFunctionWebSearchActionSearchSourceParam struct {
 
 func (r BetaResponseFunctionWebSearchActionSearchSourceParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseFunctionWebSearchActionSearchSourceParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseFunctionWebSearchActionSearchSourceParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -14214,7 +14712,7 @@ type BetaResponseFunctionWebSearchActionOpenPageParam struct {
 
 func (r BetaResponseFunctionWebSearchActionOpenPageParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseFunctionWebSearchActionOpenPageParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseFunctionWebSearchActionOpenPageParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -14237,7 +14735,7 @@ type BetaResponseFunctionWebSearchActionFindInPageParam struct {
 
 func (r BetaResponseFunctionWebSearchActionFindInPageParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseFunctionWebSearchActionFindInPageParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseFunctionWebSearchActionFindInPageParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -14254,7 +14752,7 @@ type BetaResponseFunctionWebSearchAgentParam struct {
 
 func (r BetaResponseFunctionWebSearchAgentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseFunctionWebSearchAgentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseFunctionWebSearchAgentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -14278,7 +14776,7 @@ type BetaResponseHostedVideoReferenceParam struct {
 
 func (r BetaResponseHostedVideoReferenceParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseHostedVideoReferenceParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseHostedVideoReferenceParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -14301,7 +14799,7 @@ type BetaResponseHostedVideoReferencePromptCacheBreakpointParam struct {
 
 func (r BetaResponseHostedVideoReferencePromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseHostedVideoReferencePromptCacheBreakpointParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseHostedVideoReferencePromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -14684,7 +15182,8 @@ func (r *BetaResponseInjectCreatedEvent) UnmarshalJSON(data []byte) error {
 
 // Injects input items into an active response over a WebSocket connection. The
 // items are validated and committed atomically. Currently, the server accepts
-// client-owned tool outputs that resume a waiting agent.
+// client-owned tool outputs that resume a waiting agent. Function and custom tool
+// outputs can include audio.
 //
 // The properties Input, ResponseID, Type are required.
 type BetaResponseInjectEventParam struct {
@@ -14701,7 +15200,7 @@ type BetaResponseInjectEventParam struct {
 
 func (r BetaResponseInjectEventParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInjectEventParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInjectEventParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -14889,10 +15388,10 @@ func init() {
 	)
 }
 
-// An audio input in a user message, supplied through the Files API. The uploaded
-// file must be at most 100 MiB and the complete clip at most 20 minutes. Use a
-// .wav, .mp3, .m4a, .webm, .ogg, or .pcm filename extension. Container formats may
-// omit `format`; raw PCM requires it.
+// Audio in a user message or tool result, supplied through the Files API. The
+// uploaded file must be at most 100 MiB and the complete clip at most 20 minutes.
+// Use a .wav, .mp3, .m4a, .webm, .ogg, or .pcm filename extension. Container
+// formats may omit `format`; raw PCM requires it.
 //
 // The properties FileID, Type are required.
 type BetaResponseInputAudioFileParam struct {
@@ -14915,7 +15414,7 @@ type BetaResponseInputAudioFileParam struct {
 
 func (r BetaResponseInputAudioFileParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputAudioFileParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputAudioFileParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -14940,7 +15439,7 @@ type BetaResponseInputAudioFilePromptCacheBreakpointParam struct {
 
 func (r BetaResponseInputAudioFilePromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputAudioFilePromptCacheBreakpointParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputAudioFilePromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -15053,7 +15552,7 @@ type BetaResponseInputAudioFormatBetaEncodedAudioFormatParam struct {
 
 func (r BetaResponseInputAudioFormatBetaEncodedAudioFormatParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputAudioFormatBetaEncodedAudioFormatParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputAudioFormatBetaEncodedAudioFormatParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -15079,7 +15578,7 @@ type BetaResponseInputAudioFormatBetaRawAudioFormatParam struct {
 
 func (r BetaResponseInputAudioFormatBetaRawAudioFormatParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputAudioFormatBetaRawAudioFormatParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputAudioFormatBetaRawAudioFormatParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -15091,10 +15590,10 @@ func init() {
 	)
 }
 
-// An audio input in a user message, supplied as a base64 data URL. The complete
-// clip must be at most 20 minutes and its data URL at most 50 MiB, including the
-// prefix and base64 payload. Remote URLs are not supported. Container formats may
-// omit `format`; raw PCM requires it.
+// Audio in a user message or tool result, supplied as a base64 data URL. The
+// complete clip must be at most 20 minutes and its data URL at most 50 MiB,
+// including the prefix and base64 payload. Remote URLs are not supported.
+// Container formats may omit `format`; raw PCM requires it.
 //
 // The properties AudioURL, Type are required.
 type BetaResponseInputAudioURLParam struct {
@@ -15117,7 +15616,7 @@ type BetaResponseInputAudioURLParam struct {
 
 func (r BetaResponseInputAudioURLParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputAudioURLParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputAudioURLParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -15142,7 +15641,7 @@ type BetaResponseInputAudioURLPromptCacheBreakpointParam struct {
 
 func (r BetaResponseInputAudioURLPromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputAudioURLPromptCacheBreakpointParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputAudioURLPromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -15673,7 +16172,7 @@ type BetaResponseInputFileParam struct {
 
 func (r BetaResponseInputFileParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputFileParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputFileParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -15703,7 +16202,7 @@ type BetaResponseInputFilePromptCacheBreakpointParam struct {
 
 func (r BetaResponseInputFilePromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputFilePromptCacheBreakpointParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputFilePromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -15840,7 +16339,7 @@ type BetaResponseInputFileContentParam struct {
 
 func (r BetaResponseInputFileContentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputFileContentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputFileContentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -15870,7 +16369,7 @@ type BetaResponseInputFileContentPromptCacheBreakpointParam struct {
 
 func (r BetaResponseInputFileContentPromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputFileContentPromptCacheBreakpointParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputFileContentPromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -15992,7 +16491,7 @@ type BetaResponseInputImageParam struct {
 
 func (r BetaResponseInputImageParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputImageParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputImageParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -16022,7 +16521,7 @@ type BetaResponseInputImagePromptCacheBreakpointParam struct {
 
 func (r BetaResponseInputImagePromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputImagePromptCacheBreakpointParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputImagePromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -16145,7 +16644,7 @@ type BetaResponseInputImageContentParam struct {
 
 func (r BetaResponseInputImageContentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputImageContentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputImageContentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -16175,7 +16674,7 @@ type BetaResponseInputImageContentPromptCacheBreakpointParam struct {
 
 func (r BetaResponseInputImageContentPromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputImageContentPromptCacheBreakpointParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputImageContentPromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -16313,7 +16812,8 @@ type BetaResponseInputItemUnion struct {
 	Recipient string `json:"recipient"`
 	Execution string `json:"execution"`
 	// This field is a union of [[]BetaResponseToolSearchOutputItemParamToolUnionResp],
-	// [[]BetaToolUnion], [[]BetaResponseInputItemMcpListToolsTool]
+	// [[]BetaToolUnion], [BetaToolUpdateUnion],
+	// [[]BetaResponseInputItemMcpListToolsTool]
 	Tools BetaResponseInputItemUnionTools `json:"tools"`
 	// This field is from variant [BetaResponseConfigurationUpdateItemParamResp].
 	Reasoning BetaResponseConfigurationUpdateItemParamReasoningResp `json:"reasoning"`
@@ -17082,10 +17582,19 @@ type BetaResponseInputItemUnionTools struct {
 	// This field will be present if the value is a
 	// [[]BetaResponseInputItemMcpListToolsTool] instead of an object.
 	OfBetaResponseInputItemMcpListToolsTools []BetaResponseInputItemMcpListToolsTool `json:",inline"`
-	JSON                                     struct {
+	// This field is from variant [BetaToolUpdateUnion].
+	Replace []BetaToolUpdateEntryUnion `json:"replace"`
+	// This field is from variant [BetaToolUpdateUnion].
+	Add []BetaToolUpdateEntryUnion `json:"add"`
+	// This field is from variant [BetaToolUpdateUnion].
+	Remove []BetaToolReferenceUnion `json:"remove"`
+	JSON   struct {
 		OfBetaResponseToolSearchOutputItemToolArray respjson.Field
 		OfBetaToolArray                             respjson.Field
 		OfBetaResponseInputItemMcpListToolsTools    respjson.Field
+		Replace                                     respjson.Field
+		Add                                         respjson.Field
+		Remove                                      respjson.Field
 		raw                                         string
 	} `json:"-"`
 }
@@ -17292,7 +17801,11 @@ func (r *BetaResponseInputItemComputerCallOutputAgent) UnmarshalJSON(data []byte
 
 // The output of a function tool call.
 type BetaResponseInputItemFunctionCallOutput struct {
-	// Text, image, or file output of the function tool call.
+	// Tool output can mix text, images, files, and audio. Each audio part requires
+	// either an uploaded file ID in `file_id` or a base64 data URL in `audio_url`,
+	// never both. Submit tool audio when creating a response over HTTP or WebSocket
+	// (`response.create`), counting input tokens, or compacting. `response.steer` and
+	// direct Conversations writes do not support tool audio.
 	Output BetaResponseInputItemFunctionCallOutputOutputUnion `json:"output" api:"required"`
 	// The type of the function tool call output. Always `function_call_output`.
 	Type constant.FunctionCallOutput `json:"type" default:"function_call_output"`
@@ -21498,6 +22011,8 @@ func (u BetaResponseInputItemUnionParam) GetTools() (res betaResponseInputItemUn
 		res.any = &vt.Tools
 	} else if vt := u.OfAdditionalTools; vt != nil {
 		res.any = &vt.Tools
+	} else if vt := u.OfConfigurationUpdate; vt != nil {
+		res.any = vt.Tools.asAny()
 	} else if vt := u.OfMcpListTools; vt != nil {
 		res.any = &vt.Tools
 	}
@@ -21505,7 +22020,9 @@ func (u BetaResponseInputItemUnionParam) GetTools() (res betaResponseInputItemUn
 }
 
 // Can have the runtime types [_[]BetaResponseToolSearchOutputItemParamToolUnion],
-// [_[]BetaToolUnionParam], [\*[]BetaResponseInputItemMcpListToolsToolParam]
+// [_[]BetaToolUnionParam], [*BetaReplaceToolUpdateParam],
+// [*BetaIncrementalToolUpdateParam],
+// [\*[]BetaResponseInputItemMcpListToolsToolParam]
 type betaResponseInputItemUnionParamTools struct{ any }
 
 // Use the following switch statement to get the type of the union:
@@ -21513,11 +22030,40 @@ type betaResponseInputItemUnionParamTools struct{ any }
 //	switch u.AsAny().(type) {
 //	case *[]openai.BetaResponseToolSearchOutputItemParamToolUnion:
 //	case *[]openai.BetaToolUnionParam:
+//	case *openai.BetaReplaceToolUpdateParam:
+//	case *openai.BetaIncrementalToolUpdateParam:
 //	case *[]openai.BetaResponseInputItemMcpListToolsToolParam:
 //	default:
 //	    fmt.Errorf("not present")
 //	}
 func (u betaResponseInputItemUnionParamTools) AsAny() any { return u.any }
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u betaResponseInputItemUnionParamTools) GetReplace() []BetaToolUpdateEntryUnionParam {
+	switch vt := u.any.(type) {
+	case *BetaReplaceToolUpdateParam:
+		return vt.Replace
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u betaResponseInputItemUnionParamTools) GetAdd() []BetaToolUpdateEntryUnionParam {
+	switch vt := u.any.(type) {
+	case *BetaIncrementalToolUpdateParam:
+		return vt.Add
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u betaResponseInputItemUnionParamTools) GetRemove() []BetaToolReferenceUnionParam {
+	switch vt := u.any.(type) {
+	case *BetaIncrementalToolUpdateParam:
+		return vt.Remove
+	}
+	return nil
+}
 
 // Returns a subunion which exports methods to access subproperties
 //
@@ -21668,7 +22214,7 @@ type BetaResponseInputItemMessageParam struct {
 
 func (r BetaResponseInputItemMessageParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemMessageParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemMessageParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -21697,7 +22243,7 @@ type BetaResponseInputItemMessageAgentParam struct {
 
 func (r BetaResponseInputItemMessageAgentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemMessageAgentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemMessageAgentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -21733,7 +22279,7 @@ type BetaResponseInputItemComputerCallOutputParam struct {
 
 func (r BetaResponseInputItemComputerCallOutputParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemComputerCallOutputParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemComputerCallOutputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -21760,7 +22306,7 @@ type BetaResponseInputItemComputerCallOutputAcknowledgedSafetyCheckParam struct 
 
 func (r BetaResponseInputItemComputerCallOutputAcknowledgedSafetyCheckParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemComputerCallOutputAcknowledgedSafetyCheckParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemComputerCallOutputAcknowledgedSafetyCheckParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -21777,7 +22323,7 @@ type BetaResponseInputItemComputerCallOutputAgentParam struct {
 
 func (r BetaResponseInputItemComputerCallOutputAgentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemComputerCallOutputAgentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemComputerCallOutputAgentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -21787,7 +22333,11 @@ func (r *BetaResponseInputItemComputerCallOutputAgentParam) UnmarshalJSON(data [
 //
 // The properties Output, Type are required.
 type BetaResponseInputItemFunctionCallOutputParam struct {
-	// Text, image, or file output of the function tool call.
+	// Tool output can mix text, images, files, and audio. Each audio part requires
+	// either an uploaded file ID in `file_id` or a base64 data URL in `audio_url`,
+	// never both. Submit tool audio when creating a response over HTTP or WebSocket
+	// (`response.create`), counting input tokens, or compacting. `response.steer` and
+	// direct Conversations writes do not support tool audio.
 	Output BetaResponseInputItemFunctionCallOutputOutputUnionParam `json:"output,omitzero" api:"required"`
 	// The unique ID of the function tool call output. Populated when this item is
 	// returned via API.
@@ -21817,7 +22367,7 @@ type BetaResponseInputItemFunctionCallOutputParam struct {
 
 func (r BetaResponseInputItemFunctionCallOutputParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemFunctionCallOutputParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemFunctionCallOutputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -21865,7 +22415,7 @@ type BetaResponseInputItemFunctionCallOutputAgentParam struct {
 
 func (r BetaResponseInputItemFunctionCallOutputAgentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemFunctionCallOutputAgentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemFunctionCallOutputAgentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -21938,7 +22488,7 @@ type BetaResponseInputItemFunctionCallOutputCallerDirectParam struct {
 
 func (r BetaResponseInputItemFunctionCallOutputCallerDirectParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemFunctionCallOutputCallerDirectParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemFunctionCallOutputCallerDirectParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -21957,7 +22507,7 @@ type BetaResponseInputItemFunctionCallOutputCallerProgramParam struct {
 
 func (r BetaResponseInputItemFunctionCallOutputCallerProgramParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemFunctionCallOutputCallerProgramParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemFunctionCallOutputCallerProgramParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -21986,7 +22536,7 @@ type BetaResponseInputItemAgentMessageParam struct {
 
 func (r BetaResponseInputItemAgentMessageParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemAgentMessageParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemAgentMessageParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -22138,7 +22688,7 @@ type BetaResponseInputItemAgentMessageContentEncryptedContentParam struct {
 
 func (r BetaResponseInputItemAgentMessageContentEncryptedContentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemAgentMessageContentEncryptedContentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemAgentMessageContentEncryptedContentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -22155,7 +22705,7 @@ type BetaResponseInputItemAgentMessageAgentParam struct {
 
 func (r BetaResponseInputItemAgentMessageAgentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemAgentMessageAgentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemAgentMessageAgentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -22185,7 +22735,7 @@ type BetaResponseInputItemMultiAgentCallParam struct {
 
 func (r BetaResponseInputItemMultiAgentCallParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemMultiAgentCallParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemMultiAgentCallParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -22208,7 +22758,7 @@ type BetaResponseInputItemMultiAgentCallAgentParam struct {
 
 func (r BetaResponseInputItemMultiAgentCallAgentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemMultiAgentCallAgentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemMultiAgentCallAgentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -22239,7 +22789,7 @@ type BetaResponseInputItemMultiAgentCallOutputParam struct {
 
 func (r BetaResponseInputItemMultiAgentCallOutputParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemMultiAgentCallOutputParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemMultiAgentCallOutputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -22266,7 +22816,7 @@ type BetaResponseInputItemMultiAgentCallOutputOutputParam struct {
 
 func (r BetaResponseInputItemMultiAgentCallOutputOutputParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemMultiAgentCallOutputOutputParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemMultiAgentCallOutputOutputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -22399,7 +22949,7 @@ type BetaResponseInputItemMultiAgentCallOutputOutputAnnotationFileCitationParam 
 
 func (r BetaResponseInputItemMultiAgentCallOutputOutputAnnotationFileCitationParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemMultiAgentCallOutputOutputAnnotationFileCitationParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemMultiAgentCallOutputOutputAnnotationFileCitationParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -22424,7 +22974,7 @@ type BetaResponseInputItemMultiAgentCallOutputOutputAnnotationURLCitationParam s
 
 func (r BetaResponseInputItemMultiAgentCallOutputOutputAnnotationURLCitationParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemMultiAgentCallOutputOutputAnnotationURLCitationParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemMultiAgentCallOutputOutputAnnotationURLCitationParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -22453,7 +23003,7 @@ type BetaResponseInputItemMultiAgentCallOutputOutputAnnotationContainerFileCitat
 
 func (r BetaResponseInputItemMultiAgentCallOutputOutputAnnotationContainerFileCitationParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemMultiAgentCallOutputOutputAnnotationContainerFileCitationParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemMultiAgentCallOutputOutputAnnotationContainerFileCitationParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -22470,7 +23020,7 @@ type BetaResponseInputItemMultiAgentCallOutputAgentParam struct {
 
 func (r BetaResponseInputItemMultiAgentCallOutputAgentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemMultiAgentCallOutputAgentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemMultiAgentCallOutputAgentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -22503,7 +23053,7 @@ type BetaResponseInputItemToolSearchCallParam struct {
 
 func (r BetaResponseInputItemToolSearchCallParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemToolSearchCallParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemToolSearchCallParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -22529,7 +23079,7 @@ type BetaResponseInputItemToolSearchCallAgentParam struct {
 
 func (r BetaResponseInputItemToolSearchCallAgentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemToolSearchCallAgentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemToolSearchCallAgentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -22558,7 +23108,7 @@ func (r BetaResponseInputItemAdditionalToolsParam) MarshalJSON() (data []byte, e
 	type shadow BetaResponseInputItemAdditionalToolsParam
 	// ToParam may preserve a raw JSON override instead of populating the
 	// typed fields. Check the tags on the actual request in either case.
-	data, err = param.MarshalObject(r, (*shadow)(&r))
+	data, err = param.MarshalObject(r.paramObj, (*shadow)(&r))
 	if err != nil {
 		return nil, err
 	}
@@ -22587,7 +23137,7 @@ type BetaResponseInputItemAdditionalToolsAgentParam struct {
 
 func (r BetaResponseInputItemAdditionalToolsAgentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemAdditionalToolsAgentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemAdditionalToolsAgentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -22641,7 +23191,7 @@ type BetaResponseInputItemImageGenerationCallParam struct {
 
 func (r BetaResponseInputItemImageGenerationCallParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemImageGenerationCallParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemImageGenerationCallParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -22667,7 +23217,7 @@ type BetaResponseInputItemImageGenerationCallAgentParam struct {
 
 func (r BetaResponseInputItemImageGenerationCallAgentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemImageGenerationCallAgentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemImageGenerationCallAgentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -22692,7 +23242,7 @@ type BetaResponseInputItemImageGenerationCallErrorParam struct {
 
 func (r BetaResponseInputItemImageGenerationCallErrorParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemImageGenerationCallErrorParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemImageGenerationCallErrorParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -22713,7 +23263,7 @@ type BetaResponseInputItemImageGenerationCallErrorModerationDetailsParam struct 
 
 func (r BetaResponseInputItemImageGenerationCallErrorModerationDetailsParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemImageGenerationCallErrorModerationDetailsParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemImageGenerationCallErrorModerationDetailsParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -22738,7 +23288,7 @@ type BetaResponseInputItemImageGenerationCallSvgUsageParam struct {
 
 func (r BetaResponseInputItemImageGenerationCallSvgUsageParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemImageGenerationCallSvgUsageParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemImageGenerationCallSvgUsageParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -22769,7 +23319,7 @@ type BetaResponseInputItemLocalShellCallParam struct {
 
 func (r BetaResponseInputItemLocalShellCallParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemLocalShellCallParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemLocalShellCallParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -22804,7 +23354,7 @@ type BetaResponseInputItemLocalShellCallActionParam struct {
 
 func (r BetaResponseInputItemLocalShellCallActionParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemLocalShellCallActionParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemLocalShellCallActionParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -22821,7 +23371,7 @@ type BetaResponseInputItemLocalShellCallAgentParam struct {
 
 func (r BetaResponseInputItemLocalShellCallAgentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemLocalShellCallAgentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemLocalShellCallAgentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -22851,7 +23401,7 @@ type BetaResponseInputItemLocalShellCallOutputParam struct {
 
 func (r BetaResponseInputItemLocalShellCallOutputParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemLocalShellCallOutputParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemLocalShellCallOutputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -22874,7 +23424,7 @@ type BetaResponseInputItemLocalShellCallOutputAgentParam struct {
 
 func (r BetaResponseInputItemLocalShellCallOutputAgentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemLocalShellCallOutputAgentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemLocalShellCallOutputAgentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -22911,7 +23461,7 @@ type BetaResponseInputItemShellCallParam struct {
 
 func (r BetaResponseInputItemShellCallParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemShellCallParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemShellCallParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -22939,7 +23489,7 @@ type BetaResponseInputItemShellCallActionParam struct {
 
 func (r BetaResponseInputItemShellCallActionParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemShellCallActionParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemShellCallActionParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -22956,7 +23506,7 @@ type BetaResponseInputItemShellCallAgentParam struct {
 
 func (r BetaResponseInputItemShellCallAgentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemShellCallAgentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemShellCallAgentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -23029,7 +23579,7 @@ type BetaResponseInputItemShellCallCallerDirectParam struct {
 
 func (r BetaResponseInputItemShellCallCallerDirectParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemShellCallCallerDirectParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemShellCallCallerDirectParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -23048,7 +23598,7 @@ type BetaResponseInputItemShellCallCallerProgramParam struct {
 
 func (r BetaResponseInputItemShellCallCallerProgramParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemShellCallCallerProgramParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemShellCallCallerProgramParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -23137,7 +23687,7 @@ type BetaResponseInputItemShellCallOutputParam struct {
 
 func (r BetaResponseInputItemShellCallOutputParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemShellCallOutputParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemShellCallOutputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -23160,7 +23710,7 @@ type BetaResponseInputItemShellCallOutputAgentParam struct {
 
 func (r BetaResponseInputItemShellCallOutputAgentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemShellCallOutputAgentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemShellCallOutputAgentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -23233,7 +23783,7 @@ type BetaResponseInputItemShellCallOutputCallerDirectParam struct {
 
 func (r BetaResponseInputItemShellCallOutputCallerDirectParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemShellCallOutputCallerDirectParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemShellCallOutputCallerDirectParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -23252,7 +23802,7 @@ type BetaResponseInputItemShellCallOutputCallerProgramParam struct {
 
 func (r BetaResponseInputItemShellCallOutputCallerProgramParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemShellCallOutputCallerProgramParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemShellCallOutputCallerProgramParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -23288,7 +23838,7 @@ type BetaResponseInputItemApplyPatchCallParam struct {
 
 func (r BetaResponseInputItemApplyPatchCallParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemApplyPatchCallParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemApplyPatchCallParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -23377,7 +23927,7 @@ type BetaResponseInputItemApplyPatchCallOperationCreateFileParam struct {
 
 func (r BetaResponseInputItemApplyPatchCallOperationCreateFileParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemApplyPatchCallOperationCreateFileParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemApplyPatchCallOperationCreateFileParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -23398,7 +23948,7 @@ type BetaResponseInputItemApplyPatchCallOperationDeleteFileParam struct {
 
 func (r BetaResponseInputItemApplyPatchCallOperationDeleteFileParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemApplyPatchCallOperationDeleteFileParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemApplyPatchCallOperationDeleteFileParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -23421,7 +23971,7 @@ type BetaResponseInputItemApplyPatchCallOperationUpdateFileParam struct {
 
 func (r BetaResponseInputItemApplyPatchCallOperationUpdateFileParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemApplyPatchCallOperationUpdateFileParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemApplyPatchCallOperationUpdateFileParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -23438,7 +23988,7 @@ type BetaResponseInputItemApplyPatchCallAgentParam struct {
 
 func (r BetaResponseInputItemApplyPatchCallAgentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemApplyPatchCallAgentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemApplyPatchCallAgentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -23511,7 +24061,7 @@ type BetaResponseInputItemApplyPatchCallCallerDirectParam struct {
 
 func (r BetaResponseInputItemApplyPatchCallCallerDirectParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemApplyPatchCallCallerDirectParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemApplyPatchCallCallerDirectParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -23530,7 +24080,7 @@ type BetaResponseInputItemApplyPatchCallCallerProgramParam struct {
 
 func (r BetaResponseInputItemApplyPatchCallCallerProgramParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemApplyPatchCallCallerProgramParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemApplyPatchCallCallerProgramParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -23566,7 +24116,7 @@ type BetaResponseInputItemApplyPatchCallOutputParam struct {
 
 func (r BetaResponseInputItemApplyPatchCallOutputParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemApplyPatchCallOutputParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemApplyPatchCallOutputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -23589,7 +24139,7 @@ type BetaResponseInputItemApplyPatchCallOutputAgentParam struct {
 
 func (r BetaResponseInputItemApplyPatchCallOutputAgentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemApplyPatchCallOutputAgentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemApplyPatchCallOutputAgentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -23662,7 +24212,7 @@ type BetaResponseInputItemApplyPatchCallOutputCallerDirectParam struct {
 
 func (r BetaResponseInputItemApplyPatchCallOutputCallerDirectParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemApplyPatchCallOutputCallerDirectParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemApplyPatchCallOutputCallerDirectParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -23681,7 +24231,7 @@ type BetaResponseInputItemApplyPatchCallOutputCallerProgramParam struct {
 
 func (r BetaResponseInputItemApplyPatchCallOutputCallerProgramParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemApplyPatchCallOutputCallerProgramParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemApplyPatchCallOutputCallerProgramParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -23710,7 +24260,7 @@ type BetaResponseInputItemMcpListToolsParam struct {
 
 func (r BetaResponseInputItemMcpListToolsParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemMcpListToolsParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemMcpListToolsParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -23733,7 +24283,7 @@ type BetaResponseInputItemMcpListToolsToolParam struct {
 
 func (r BetaResponseInputItemMcpListToolsToolParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemMcpListToolsToolParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemMcpListToolsToolParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -23750,7 +24300,7 @@ type BetaResponseInputItemMcpListToolsAgentParam struct {
 
 func (r BetaResponseInputItemMcpListToolsAgentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemMcpListToolsAgentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemMcpListToolsAgentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -23780,7 +24330,7 @@ type BetaResponseInputItemMcpApprovalRequestParam struct {
 
 func (r BetaResponseInputItemMcpApprovalRequestParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemMcpApprovalRequestParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemMcpApprovalRequestParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -23797,7 +24347,7 @@ type BetaResponseInputItemMcpApprovalRequestAgentParam struct {
 
 func (r BetaResponseInputItemMcpApprovalRequestAgentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemMcpApprovalRequestAgentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemMcpApprovalRequestAgentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -23827,7 +24377,7 @@ type BetaResponseInputItemMcpApprovalResponseParam struct {
 
 func (r BetaResponseInputItemMcpApprovalResponseParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemMcpApprovalResponseParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemMcpApprovalResponseParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -23844,7 +24394,7 @@ type BetaResponseInputItemMcpApprovalResponseAgentParam struct {
 
 func (r BetaResponseInputItemMcpApprovalResponseAgentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemMcpApprovalResponseAgentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemMcpApprovalResponseAgentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -23886,7 +24436,7 @@ type BetaResponseInputItemMcpCallParam struct {
 
 func (r BetaResponseInputItemMcpCallParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemMcpCallParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemMcpCallParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -23909,7 +24459,7 @@ type BetaResponseInputItemMcpCallAgentParam struct {
 
 func (r BetaResponseInputItemMcpCallAgentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemMcpCallAgentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemMcpCallAgentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -23933,7 +24483,7 @@ type BetaResponseInputItemCompactionTriggerParam struct {
 
 func (r BetaResponseInputItemCompactionTriggerParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemCompactionTriggerParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemCompactionTriggerParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -23950,7 +24500,7 @@ type BetaResponseInputItemCompactionTriggerAgentParam struct {
 
 func (r BetaResponseInputItemCompactionTriggerAgentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemCompactionTriggerAgentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemCompactionTriggerAgentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -23973,7 +24523,7 @@ type BetaResponseInputItemItemReferenceParam struct {
 
 func (r BetaResponseInputItemItemReferenceParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemItemReferenceParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemItemReferenceParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -23996,7 +24546,7 @@ type BetaResponseInputItemItemReferenceAgentParam struct {
 
 func (r BetaResponseInputItemItemReferenceAgentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemItemReferenceAgentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemItemReferenceAgentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -24023,7 +24573,7 @@ type BetaResponseInputItemProgramParam struct {
 
 func (r BetaResponseInputItemProgramParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemProgramParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemProgramParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -24040,7 +24590,7 @@ type BetaResponseInputItemProgramAgentParam struct {
 
 func (r BetaResponseInputItemProgramAgentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemProgramAgentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemProgramAgentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -24069,7 +24619,7 @@ type BetaResponseInputItemProgramOutputParam struct {
 
 func (r BetaResponseInputItemProgramOutputParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemProgramOutputParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemProgramOutputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -24092,7 +24642,7 @@ type BetaResponseInputItemProgramOutputAgentParam struct {
 
 func (r BetaResponseInputItemProgramOutputAgentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputItemProgramOutputAgentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputItemProgramOutputAgentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -24259,7 +24809,7 @@ type BetaResponseInputTextParam struct {
 
 func (r BetaResponseInputTextParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputTextParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputTextParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -24289,7 +24839,7 @@ type BetaResponseInputTextPromptCacheBreakpointParam struct {
 
 func (r BetaResponseInputTextPromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputTextPromptCacheBreakpointParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputTextPromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -24381,7 +24931,7 @@ type BetaResponseInputTextContentParam struct {
 
 func (r BetaResponseInputTextContentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputTextContentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputTextContentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -24411,7 +24961,7 @@ type BetaResponseInputTextContentPromptCacheBreakpointParam struct {
 
 func (r BetaResponseInputTextContentPromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputTextContentPromptCacheBreakpointParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputTextContentPromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -24667,7 +25217,7 @@ type BetaResponseItemUnion struct {
 	Recipient string `json:"recipient"`
 	Execution string `json:"execution"`
 	// This field is a union of [[]BetaToolUnion], [[]BetaToolUnion],
-	// [[]BetaResponseItemMcpListToolsTool]
+	// [BetaToolUpdateUnion], [[]BetaResponseItemMcpListToolsTool]
 	Tools BetaResponseItemUnionTools `json:"tools"`
 	// This field is from variant [BetaResponseConfigurationUpdateItem].
 	Reasoning BetaResponseConfigurationUpdateItemReasoning `json:"reasoning"`
@@ -25488,9 +26038,18 @@ type BetaResponseItemUnionTools struct {
 	// This field will be present if the value is a
 	// [[]BetaResponseItemMcpListToolsTool] instead of an object.
 	OfBetaResponseItemMcpListToolsTools []BetaResponseItemMcpListToolsTool `json:",inline"`
-	JSON                                struct {
+	// This field is from variant [BetaToolUpdateUnion].
+	Replace []BetaToolUpdateEntryUnion `json:"replace"`
+	// This field is from variant [BetaToolUpdateUnion].
+	Add []BetaToolUpdateEntryUnion `json:"add"`
+	// This field is from variant [BetaToolUpdateUnion].
+	Remove []BetaToolReferenceUnion `json:"remove"`
+	JSON   struct {
 		OfBetaToolArray                     respjson.Field
 		OfBetaResponseItemMcpListToolsTools respjson.Field
+		Replace                             respjson.Field
+		Add                                 respjson.Field
+		Remove                              respjson.Field
 		raw                                 string
 	} `json:"-"`
 }
@@ -27241,7 +27800,7 @@ type BetaResponseMediaUserMessageParam struct {
 
 func (r BetaResponseMediaUserMessageParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseMediaUserMessageParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseMediaUserMessageParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -27286,7 +27845,7 @@ const (
 // [BetaResponseOutputItemMcpApprovalResponse], [BetaResponseCustomToolCall],
 // [BetaResponseCustomToolCallOutputItem], [BetaResponseVideoMetadataCall],
 // [BetaResponseVideoMetadataCallOutput], [BetaResponseVideoReadCall],
-// [BetaResponseVideoReadCallOutput].
+// [BetaResponseVideoReadCallOutput], [BetaResponseConfigurationUpdateItem].
 //
 // Use the [BetaResponseOutputItemUnion.AsAny] method to switch on the variant.
 //
@@ -27310,7 +27869,7 @@ type BetaResponseOutputItemUnion struct {
 	// "apply_patch_call_output", "mcp_call", "mcp_list_tools", "mcp_approval_request",
 	// "mcp_approval_response", "custom_tool_call", "custom_tool_call_output",
 	// "video_metadata_call", "video_metadata_call_output", "video_read_call",
-	// "video_read_call_output".
+	// "video_read_call_output", "configuration_update".
 	Type string `json:"type"`
 	// This field is a union of [BetaResponseOutputMessageAgent],
 	// [BetaResponseFileSearchToolCallAgent], [BetaResponseFunctionToolCallAgent],
@@ -27340,7 +27899,8 @@ type BetaResponseOutputItemUnion struct {
 	// [BetaResponseCustomToolCallAgent], [BetaResponseCustomToolCallOutputAgent],
 	// [BetaResponseVideoMetadataCallAgent],
 	// [BetaResponseVideoMetadataCallOutputAgent], [BetaResponseVideoReadCallAgent],
-	// [BetaResponseVideoReadCallOutputAgent]
+	// [BetaResponseVideoReadCallOutputAgent],
+	// [BetaResponseConfigurationUpdateItemAgent]
 	Agent BetaResponseOutputItemUnionAgent `json:"agent"`
 	// This field is from variant [BetaResponseOutputMessage].
 	Phase BetaResponseOutputMessagePhase `json:"phase"`
@@ -27400,7 +27960,7 @@ type BetaResponseOutputItemUnion struct {
 	Result      string `json:"result"`
 	Execution   string `json:"execution"`
 	// This field is a union of [[]BetaToolUnion], [[]BetaToolUnion],
-	// [[]BetaResponseOutputItemMcpListToolsTool]
+	// [[]BetaResponseOutputItemMcpListToolsTool], [BetaToolUpdateUnion]
 	Tools BetaResponseOutputItemUnionTools `json:"tools"`
 	// This field is from variant [BetaResponseOutputItemImageGenerationCall].
 	Background string `json:"background"`
@@ -27444,7 +28004,11 @@ type BetaResponseOutputItemUnion struct {
 	Modalities []string `json:"modalities"`
 	// This field is from variant [BetaResponseVideoReadCall].
 	StartSeconds float64 `json:"start_seconds"`
-	JSON         struct {
+	// This field is from variant [BetaResponseConfigurationUpdateItem].
+	Reasoning BetaResponseConfigurationUpdateItemReasoning `json:"reasoning"`
+	// This field is from variant [BetaResponseConfigurationUpdateItem].
+	Text BetaResponseConfigurationUpdateItemText `json:"text"`
+	JSON struct {
 		ID                       respjson.Field
 		Content                  respjson.Field
 		Role                     respjson.Field
@@ -27501,6 +28065,8 @@ type BetaResponseOutputItemUnion struct {
 		Frames                   respjson.Field
 		Modalities               respjson.Field
 		StartSeconds             respjson.Field
+		Reasoning                respjson.Field
+		Text                     respjson.Field
 		raw                      string
 	} `json:"-"`
 }
@@ -27551,6 +28117,7 @@ func (BetaResponseVideoMetadataCall) implBetaResponseOutputItemUnion()          
 func (BetaResponseVideoMetadataCallOutput) implBetaResponseOutputItemUnion()        {}
 func (BetaResponseVideoReadCall) implBetaResponseOutputItemUnion()                  {}
 func (BetaResponseVideoReadCallOutput) implBetaResponseOutputItemUnion()            {}
+func (BetaResponseConfigurationUpdateItem) implBetaResponseOutputItemUnion()        {}
 
 // Use the following switch statement to find the correct variant
 //
@@ -27594,6 +28161,7 @@ func (BetaResponseVideoReadCallOutput) implBetaResponseOutputItemUnion()        
 //	case openai.BetaResponseVideoMetadataCallOutput:
 //	case openai.BetaResponseVideoReadCall:
 //	case openai.BetaResponseVideoReadCallOutput:
+//	case openai.BetaResponseConfigurationUpdateItem:
 //	default:
 //	  fmt.Errorf("no variant present")
 //	}
@@ -27677,6 +28245,8 @@ func (u BetaResponseOutputItemUnion) AsAny() anyBetaResponseOutputItem {
 		return u.AsVideoReadCall()
 	case "video_read_call_output":
 		return u.AsVideoReadCallOutput()
+	case "configuration_update":
+		return u.AsConfigurationUpdate()
 	}
 	return nil
 }
@@ -27872,6 +28442,11 @@ func (u BetaResponseOutputItemUnion) AsVideoReadCall() (v BetaResponseVideoReadC
 }
 
 func (u BetaResponseOutputItemUnion) AsVideoReadCallOutput() (v BetaResponseVideoReadCallOutput) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaResponseOutputItemUnion) AsConfigurationUpdate() (v BetaResponseConfigurationUpdateItem) {
 	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -28179,9 +28754,18 @@ type BetaResponseOutputItemUnionTools struct {
 	// This field will be present if the value is a
 	// [[]BetaResponseOutputItemMcpListToolsTool] instead of an object.
 	OfBetaResponseOutputItemMcpListToolsTools []BetaResponseOutputItemMcpListToolsTool `json:",inline"`
-	JSON                                      struct {
+	// This field is from variant [BetaToolUpdateUnion].
+	Replace []BetaToolUpdateEntryUnion `json:"replace"`
+	// This field is from variant [BetaToolUpdateUnion].
+	Add []BetaToolUpdateEntryUnion `json:"add"`
+	// This field is from variant [BetaToolUpdateUnion].
+	Remove []BetaToolReferenceUnion `json:"remove"`
+	JSON   struct {
 		OfBetaToolArray                           respjson.Field
 		OfBetaResponseOutputItemMcpListToolsTools respjson.Field
+		Replace                                   respjson.Field
+		Add                                       respjson.Field
+		Remove                                    respjson.Field
 		raw                                       string
 	} `json:"-"`
 }
@@ -29559,9 +30143,9 @@ type BetaResponseOutputMessage struct {
 	// The agent that produced this item.
 	Agent BetaResponseOutputMessageAgent `json:"agent" api:"nullable"`
 	// Labels an `assistant` message as intermediate commentary (`commentary`) or the
-	// final answer (`final_answer`). For models like `gpt-5.3-codex` and beyond, when
-	// sending follow-up requests, preserve and resend phase on all assistant messages
-	// — dropping it can degrade performance. Not used for user messages.
+	// final answer (`final_answer`). When sending follow-up requests, preserve the
+	// phase of every assistant message that includes it. Dropping the phase can
+	// degrade performance. User messages do not use this field.
 	//
 	// Any of "commentary", "final_answer".
 	Phase BetaResponseOutputMessagePhase `json:"phase" api:"nullable"`
@@ -29697,9 +30281,9 @@ func (r *BetaResponseOutputMessageAgent) UnmarshalJSON(data []byte) error {
 }
 
 // Labels an `assistant` message as intermediate commentary (`commentary`) or the
-// final answer (`final_answer`). For models like `gpt-5.3-codex` and beyond, when
-// sending follow-up requests, preserve and resend phase on all assistant messages
-// — dropping it can degrade performance. Not used for user messages.
+// final answer (`final_answer`). When sending follow-up requests, preserve the
+// phase of every assistant message that includes it. Dropping the phase can
+// degrade performance. User messages do not use this field.
 type BetaResponseOutputMessagePhase string
 
 const (
@@ -29723,9 +30307,9 @@ type BetaResponseOutputMessageParam struct {
 	// The agent that produced this item.
 	Agent BetaResponseOutputMessageAgentParam `json:"agent,omitzero"`
 	// Labels an `assistant` message as intermediate commentary (`commentary`) or the
-	// final answer (`final_answer`). For models like `gpt-5.3-codex` and beyond, when
-	// sending follow-up requests, preserve and resend phase on all assistant messages
-	// — dropping it can degrade performance. Not used for user messages.
+	// final answer (`final_answer`). When sending follow-up requests, preserve the
+	// phase of every assistant message that includes it. Dropping the phase can
+	// degrade performance. User messages do not use this field.
 	//
 	// Any of "commentary", "final_answer".
 	Phase BetaResponseOutputMessagePhase `json:"phase,omitzero"`
@@ -29742,7 +30326,7 @@ type BetaResponseOutputMessageParam struct {
 
 func (r BetaResponseOutputMessageParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseOutputMessageParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseOutputMessageParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -29825,7 +30409,7 @@ type BetaResponseOutputMessageAgentParam struct {
 
 func (r BetaResponseOutputMessageAgentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseOutputMessageAgentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseOutputMessageAgentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -29877,7 +30461,7 @@ type BetaResponseOutputRefusalParam struct {
 
 func (r BetaResponseOutputRefusalParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseOutputRefusalParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseOutputRefusalParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -30197,7 +30781,7 @@ type BetaResponseOutputTextParam struct {
 
 func (r BetaResponseOutputTextParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseOutputTextParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseOutputTextParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -30340,7 +30924,7 @@ type BetaResponseOutputTextAnnotationFileCitationParam struct {
 
 func (r BetaResponseOutputTextAnnotationFileCitationParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseOutputTextAnnotationFileCitationParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseOutputTextAnnotationFileCitationParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -30367,7 +30951,7 @@ type BetaResponseOutputTextAnnotationURLCitationParam struct {
 
 func (r BetaResponseOutputTextAnnotationURLCitationParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseOutputTextAnnotationURLCitationParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseOutputTextAnnotationURLCitationParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -30398,7 +30982,7 @@ type BetaResponseOutputTextAnnotationContainerFileCitationParam struct {
 
 func (r BetaResponseOutputTextAnnotationContainerFileCitationParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseOutputTextAnnotationContainerFileCitationParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseOutputTextAnnotationContainerFileCitationParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -30421,7 +31005,7 @@ type BetaResponseOutputTextAnnotationFilePathParam struct {
 
 func (r BetaResponseOutputTextAnnotationFilePathParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseOutputTextAnnotationFilePathParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseOutputTextAnnotationFilePathParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -30440,7 +31024,7 @@ type BetaResponseOutputTextLogprobParam struct {
 
 func (r BetaResponseOutputTextLogprobParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseOutputTextLogprobParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseOutputTextLogprobParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -30458,7 +31042,7 @@ type BetaResponseOutputTextLogprobTopLogprobParam struct {
 
 func (r BetaResponseOutputTextLogprobTopLogprobParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseOutputTextLogprobTopLogprobParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseOutputTextLogprobTopLogprobParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -30907,7 +31491,7 @@ type BetaResponsePromptParam struct {
 
 func (r BetaResponsePromptParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponsePromptParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponsePromptParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -31220,7 +31804,7 @@ type BetaResponseReasoningDeadlineParam struct {
 
 func (r BetaResponseReasoningDeadlineParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseReasoningDeadlineParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseReasoningDeadlineParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -31393,7 +31977,7 @@ type BetaResponseReasoningItemParam struct {
 
 func (r BetaResponseReasoningItemParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseReasoningItemParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseReasoningItemParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -31414,7 +31998,7 @@ type BetaResponseReasoningItemSummaryParam struct {
 
 func (r BetaResponseReasoningItemSummaryParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseReasoningItemSummaryParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseReasoningItemSummaryParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -31431,7 +32015,7 @@ type BetaResponseReasoningItemAgentParam struct {
 
 func (r BetaResponseReasoningItemAgentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseReasoningItemAgentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseReasoningItemAgentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -31452,7 +32036,7 @@ type BetaResponseReasoningItemContentParam struct {
 
 func (r BetaResponseReasoningItemContentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseReasoningItemContentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseReasoningItemContentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -32054,7 +32638,7 @@ type BetaResponseReturnedInputAudioParam struct {
 
 func (r BetaResponseReturnedInputAudioParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseReturnedInputAudioParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseReturnedInputAudioParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -32071,7 +32655,7 @@ type BetaResponseReturnedInputAudioFormatParam struct {
 
 func (r BetaResponseReturnedInputAudioFormatParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseReturnedInputAudioFormatParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseReturnedInputAudioFormatParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -32101,7 +32685,7 @@ type BetaResponseReturnedInputAudioPromptCacheBreakpointParam struct {
 
 func (r BetaResponseReturnedInputAudioPromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseReturnedInputAudioPromptCacheBreakpointParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseReturnedInputAudioPromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -32208,7 +32792,7 @@ type BetaResponseReturnedVideoReferenceParam struct {
 
 func (r BetaResponseReturnedVideoReferenceParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseReturnedVideoReferenceParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseReturnedVideoReferenceParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -32238,7 +32822,7 @@ type BetaResponseReturnedVideoReferencePromptCacheBreakpointParam struct {
 
 func (r BetaResponseReturnedVideoReferencePromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseReturnedVideoReferencePromptCacheBreakpointParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseReturnedVideoReferencePromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -32825,7 +33409,7 @@ type BetaResponseSteerEventParam struct {
 
 func (r BetaResponseSteerEventParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseSteerEventParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseSteerEventParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -33160,7 +33744,11 @@ type BetaResponseSteerInputResponseSteerInputItemListFunctionCallOutput struct {
 	Name string `json:"name" api:"nullable"`
 	// The namespace of the tool that produced the output.
 	Namespace string `json:"namespace" api:"nullable"`
-	// Text, image, or file output of the function tool call.
+	// Tool output can mix text, images, files, and audio. Each audio part requires
+	// either an uploaded file ID in `file_id` or a base64 data URL in `audio_url`,
+	// never both. Submit tool audio when creating a response over HTTP or WebSocket
+	// (`response.create`), counting input tokens, or compacting. `response.steer` and
+	// direct Conversations writes do not support tool audio.
 	Output BetaResponseSteerInputResponseSteerInputItemListItemFunctionCallOutputOutputUnion `json:"output" api:"required"`
 	// The status of the item. One of `in_progress`, `completed`, or `incomplete`.
 	// Populated when items are returned via API.
@@ -33571,7 +34159,7 @@ type BetaResponseSteerInputResponseSteerInputItemListItemMessageParam struct {
 
 func (r BetaResponseSteerInputResponseSteerInputItemListItemMessageParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseSteerInputResponseSteerInputItemListItemMessageParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseSteerInputResponseSteerInputItemListItemMessageParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -33604,7 +34192,7 @@ type BetaResponseSteerInputResponseSteerInputItemListItemMessageAgentParam struc
 
 func (r BetaResponseSteerInputResponseSteerInputItemListItemMessageAgentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseSteerInputResponseSteerInputItemListItemMessageAgentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseSteerInputResponseSteerInputItemListItemMessageAgentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -33614,7 +34202,11 @@ func (r *BetaResponseSteerInputResponseSteerInputItemListItemMessageAgentParam) 
 //
 // The properties Output, Type are required.
 type BetaResponseSteerInputResponseSteerInputItemListItemFunctionCallOutputParam struct {
-	// Text, image, or file output of the function tool call.
+	// Tool output can mix text, images, files, and audio. Each audio part requires
+	// either an uploaded file ID in `file_id` or a base64 data URL in `audio_url`,
+	// never both. Submit tool audio when creating a response over HTTP or WebSocket
+	// (`response.create`), counting input tokens, or compacting. `response.steer` and
+	// direct Conversations writes do not support tool audio.
 	Output BetaResponseSteerInputResponseSteerInputItemListItemFunctionCallOutputOutputUnionParam `json:"output,omitzero" api:"required"`
 	// The unique ID of the function tool call output. Populated when this item is
 	// returned via API.
@@ -33644,7 +34236,7 @@ type BetaResponseSteerInputResponseSteerInputItemListItemFunctionCallOutputParam
 
 func (r BetaResponseSteerInputResponseSteerInputItemListItemFunctionCallOutputParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseSteerInputResponseSteerInputItemListItemFunctionCallOutputParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseSteerInputResponseSteerInputItemListItemFunctionCallOutputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -33683,7 +34275,7 @@ type BetaResponseSteerInputResponseSteerInputItemListItemFunctionCallOutputAgent
 
 func (r BetaResponseSteerInputResponseSteerInputItemListItemFunctionCallOutputAgentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseSteerInputResponseSteerInputItemListItemFunctionCallOutputAgentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseSteerInputResponseSteerInputItemListItemFunctionCallOutputAgentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -33749,7 +34341,7 @@ type BetaResponseSteerInputResponseSteerInputItemListItemFunctionCallOutputCalle
 
 func (r BetaResponseSteerInputResponseSteerInputItemListItemFunctionCallOutputCallerDirectParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseSteerInputResponseSteerInputItemListItemFunctionCallOutputCallerDirectParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseSteerInputResponseSteerInputItemListItemFunctionCallOutputCallerDirectParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -33768,7 +34360,7 @@ type BetaResponseSteerInputResponseSteerInputItemListItemFunctionCallOutputCalle
 
 func (r BetaResponseSteerInputResponseSteerInputItemListItemFunctionCallOutputCallerProgramParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseSteerInputResponseSteerInputItemListItemFunctionCallOutputCallerProgramParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseSteerInputResponseSteerInputItemListItemFunctionCallOutputCallerProgramParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -35295,8 +35887,6 @@ type BetaResponseTextConfig struct {
 	//
 	// The default format is `{ "type": "text" }` with no additional options.
 	//
-	// **Not recommended for gpt-4o and newer models:**
-	//
 	// Setting to `{ "type": "json_object" }` enables the older JSON mode, which
 	// ensures the message the model generates is valid JSON. Using `json_schema` is
 	// preferred for models that support it.
@@ -35365,8 +35955,6 @@ type BetaResponseTextConfigParam struct {
 	//
 	// The default format is `{ "type": "text" }` with no additional options.
 	//
-	// **Not recommended for gpt-4o and newer models:**
-	//
 	// Setting to `{ "type": "json_object" }` enables the older JSON mode, which
 	// ensures the message the model generates is valid JSON. Using `json_schema` is
 	// preferred for models that support it.
@@ -35376,7 +35964,7 @@ type BetaResponseTextConfigParam struct {
 
 func (r BetaResponseTextConfigParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseTextConfigParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseTextConfigParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -35586,6 +36174,173 @@ type BetaResponseTextDoneEventAgent struct {
 func (r BetaResponseTextDoneEventAgent) RawJSON() string { return r.JSON.raw }
 func (r *BetaResponseTextDoneEventAgent) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+// Each recording has exactly one uploaded file ID or base64 data URL. Submit tool
+// audio when creating a response over HTTP or WebSocket (`response.create`),
+// counting input tokens, or compacting. `response.steer` and direct Conversations
+// writes do not support tool audio.
+type BetaResponseToolAudio struct {
+	// The type of the input item. Always `input_audio`.
+	Type constant.InputAudio `json:"type" default:"input_audio"`
+	// The base64-encoded audio data URL.
+	AudioURL string `json:"audio_url" format:"uri"`
+	// The ID of the uploaded audio file.
+	FileID string                      `json:"file_id"`
+	Format BetaResponseToolAudioFormat `json:"format"`
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
+	PromptCacheBreakpoint BetaResponseToolAudioPromptCacheBreakpoint `json:"prompt_cache_breakpoint" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Type                  respjson.Field
+		AudioURL              respjson.Field
+		FileID                respjson.Field
+		Format                respjson.Field
+		PromptCacheBreakpoint respjson.Field
+		ExtraFields           map[string]respjson.Field
+		raw                   string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseToolAudio) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseToolAudio) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this BetaResponseToolAudio to a BetaResponseToolAudioParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// BetaResponseToolAudioParam.Overrides()
+func (r BetaResponseToolAudio) ToParam() BetaResponseToolAudioParam {
+	return param.Override[BetaResponseToolAudioParam](json.RawMessage(r.RawJSON()))
+}
+
+type BetaResponseToolAudioFormat struct {
+	// The source encoding, such as audio/pcm or audio/wav.
+	Type string `json:"type" api:"required"`
+	// The source sample rate in Hz for raw audio.
+	SampleRate int64 `json:"sample_rate"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Type        respjson.Field
+		SampleRate  respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseToolAudioFormat) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseToolAudioFormat) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
+type BetaResponseToolAudioPromptCacheBreakpoint struct {
+	// The breakpoint mode. Always `explicit`.
+	Mode constant.Explicit `json:"mode" default:"explicit"`
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Mode        respjson.Field
+		Ttl         respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaResponseToolAudioPromptCacheBreakpoint) RawJSON() string { return r.JSON.raw }
+func (r *BetaResponseToolAudioPromptCacheBreakpoint) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Each recording has exactly one uploaded file ID or base64 data URL. Submit tool
+// audio when creating a response over HTTP or WebSocket (`response.create`),
+// counting input tokens, or compacting. `response.steer` and direct Conversations
+// writes do not support tool audio.
+//
+// The property Type is required.
+type BetaResponseToolAudioParam struct {
+	// The base64-encoded audio data URL.
+	AudioURL param.Opt[string] `json:"audio_url,omitzero" format:"uri"`
+	// The ID of the uploaded audio file.
+	FileID param.Opt[string] `json:"file_id,omitzero"`
+	// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+	// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+	// not rounded to a token block.
+	PromptCacheBreakpoint BetaResponseToolAudioPromptCacheBreakpointParam `json:"prompt_cache_breakpoint,omitzero"`
+	Format                BetaResponseToolAudioFormatParam                `json:"format,omitzero"`
+	// The type of the input item. Always `input_audio`.
+	//
+	// This field can be elided, and will marshal its zero value as "input_audio".
+	Type constant.InputAudio `json:"type" default:"input_audio"`
+	paramObj
+}
+
+func (r BetaResponseToolAudioParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseToolAudioParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *BetaResponseToolAudioParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The property Type is required.
+type BetaResponseToolAudioFormatParam struct {
+	// The source encoding, such as audio/pcm or audio/wav.
+	Type string `json:"type" api:"required"`
+	// The source sample rate in Hz for raw audio.
+	SampleRate param.Opt[int64] `json:"sample_rate,omitzero"`
+	paramObj
+}
+
+func (r BetaResponseToolAudioFormatParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseToolAudioFormatParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *BetaResponseToolAudioFormatParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the
+// breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is
+// not rounded to a token block.
+//
+// The property Mode is required.
+type BetaResponseToolAudioPromptCacheBreakpointParam struct {
+	// The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+	//
+	// Any of "30m", "12h".
+	Ttl string `json:"ttl,omitzero"`
+	// The breakpoint mode. Always `explicit`.
+	//
+	// This field can be elided, and will marshal its zero value as "explicit".
+	Mode constant.Explicit `json:"mode" default:"explicit"`
+	paramObj
+}
+
+func (r BetaResponseToolAudioPromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaResponseToolAudioPromptCacheBreakpointParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *BetaResponseToolAudioPromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaResponseToolAudioPromptCacheBreakpointParam](
+		"ttl", "30m", "12h",
+	)
 }
 
 type BetaResponseToolSearchCall struct {
@@ -36706,25 +37461,16 @@ type BetaResponseToolSearchOutputItemParamToolImageGeneration struct {
 	// Duration of each GIF frame in milliseconds, rounded to 10 ms. Requires
 	// `output_format` to be `gif`. Default: 200.
 	FrameDurationMs int64 `json:"frame_duration_ms"`
-	// Control how much effort the model will exert to match the style and features,
-	// especially facial features, of input images. Supports `high` and `low` on
-	// `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For `gpt-image-2`, omit
-	// this parameter. Defaults to `low` on supported models.
+	// Legacy control for matching the style and features of input images. Omit this
+	// parameter for GPT Image 2 and later.
 	//
 	// Any of "high", "low".
 	InputFidelity string `json:"input_fidelity" api:"nullable"`
 	// Optional mask for inpainting. Contains `image_url` (string, optional) and
 	// `file_id` (string, optional).
 	InputImageMask BetaResponseToolSearchOutputItemParamToolImageGenerationInputImageMaskResp `json:"input_image_mask"`
-	// The image generation model to use. One of `gpt-image-1-mini`, `gpt-image-1.5`,
-	// `gpt-image-2`, `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-	// `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`,
-	// `gpt-image-2.5-flare-2026-09-08`, `gpt-image-2.6-sunburst`,
-	// `gpt-image-2.6-flare`, or `chatgpt-image-latest`. Default:
-	// `gpt-image-2.6-sunburst`.
-	//
-	// `gpt-image-1` was shut down on October 23, 2026. Use `gpt-image-2.5-sunburst` or
-	// `gpt-image-2.5-flare` instead.
+	// Use `gpt-image-2.6-flare` for quick iterations or `gpt-image-2.6-sunburst` for
+	// fine detail. The default is `gpt-image-2.6-sunburst`.
 	Model string `json:"model"`
 	// Moderation level for the generated image. Default: `auto`.
 	//
@@ -36744,23 +37490,18 @@ type BetaResponseToolSearchOutputItemParamToolImageGeneration struct {
 	// Number of partial images to generate in streaming mode, from 0 (default value)
 	// to 3.
 	PartialImages int64 `json:"partial_images"`
-	// The quality of the generated image. The GPT image models support `low`,
-	// `medium`, and `high`. `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`,
-	// including their `2026-09-08` snapshots, also support `xhigh` and `max`. Default:
-	// `auto`.
+	// Output quality defaults to `auto`. Choose `low`, `medium`, or `high`. GPT Image
+	// 2.6 and 2.5 Sunburst and Flare also support `xhigh` and `max`.
 	//
 	// Any of "low", "medium", "high", "xhigh", "max", "auto".
 	Quality string `json:"quality"`
-	// The size of the generated images. For `gpt-image-2`, `gpt-image-2-2026-04-21`,
-	// `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-	// `gpt-image-2.5-flare`, and `gpt-image-2.5-flare-2026-09-08`, arbitrary
-	// resolutions are supported as `WIDTHxHEIGHT` strings, for example `1536x864`.
-	// Width and height must both be divisible by 16 and the requested aspect ratio
-	// must be between 1:3 and 3:1. Resolutions above `2560x1440` are experimental, and
-	// the maximum supported resolution is `3840x2160`. The requested size must also
-	// satisfy the model's current pixel and edge limits. The standard sizes
-	// `1024x1024`, `1536x1024`, and `1024x1536` are supported by the GPT image models;
-	// `auto` is supported for models that allow automatic sizing.
+	// Use `auto` (default) or a standard size such as `1024x1024`, `1536x1024` or
+	// `1024x1536`. Sunburst and Flare also support custom `WIDTHxHEIGHT` sizes such as
+	// `1536x864`. The deprecated `gpt-image-2` and `gpt-image-2-2026-04-21` models
+	// support custom sizes until their scheduled shutdown on February 10, 2027. Both
+	// edges must be multiples of 16 and at most 3840 pixels. The aspect ratio must be
+	// between 1:3 and 3:1, with 655,360 to 8,294,400 pixels in total. For GPT Image
+	// 2.5, resolutions above `2560x1440` are experimental.
 	Size string `json:"size"`
 	// SVG author model settings. Requires `output_format` to be `svg`. When SVG model
 	// selection is enabled, omitting this object uses the outer response model.
@@ -36950,7 +37691,7 @@ type BetaResponseToolSearchOutputItemParam struct {
 
 func (r BetaResponseToolSearchOutputItemParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseToolSearchOutputItemParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseToolSearchOutputItemParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -37805,7 +38546,7 @@ type BetaResponseToolSearchOutputItemParamToolMcpParam struct {
 
 func (r BetaResponseToolSearchOutputItemParamToolMcpParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseToolSearchOutputItemParamToolMcpParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseToolSearchOutputItemParamToolMcpParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -37847,7 +38588,7 @@ type BetaResponseToolSearchOutputItemParamToolMcpAllowedToolsMcpToolFilterParam 
 
 func (r BetaResponseToolSearchOutputItemParamToolMcpAllowedToolsMcpToolFilterParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseToolSearchOutputItemParamToolMcpAllowedToolsMcpToolFilterParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseToolSearchOutputItemParamToolMcpAllowedToolsMcpToolFilterParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -37883,7 +38624,7 @@ type BetaResponseToolSearchOutputItemParamToolMcpRequireApprovalMcpToolApprovalF
 
 func (r BetaResponseToolSearchOutputItemParamToolMcpRequireApprovalMcpToolApprovalFilterParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseToolSearchOutputItemParamToolMcpRequireApprovalMcpToolApprovalFilterParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseToolSearchOutputItemParamToolMcpRequireApprovalMcpToolApprovalFilterParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -37903,7 +38644,7 @@ type BetaResponseToolSearchOutputItemParamToolMcpRequireApprovalMcpToolApprovalF
 
 func (r BetaResponseToolSearchOutputItemParamToolMcpRequireApprovalMcpToolApprovalFilterAlways) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseToolSearchOutputItemParamToolMcpRequireApprovalMcpToolApprovalFilterAlways
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseToolSearchOutputItemParamToolMcpRequireApprovalMcpToolApprovalFilterAlways) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -37923,7 +38664,7 @@ type BetaResponseToolSearchOutputItemParamToolMcpRequireApprovalMcpToolApprovalF
 
 func (r BetaResponseToolSearchOutputItemParamToolMcpRequireApprovalMcpToolApprovalFilterNever) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseToolSearchOutputItemParamToolMcpRequireApprovalMcpToolApprovalFilterNever
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseToolSearchOutputItemParamToolMcpRequireApprovalMcpToolApprovalFilterNever) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -37950,7 +38691,7 @@ type BetaResponseToolSearchOutputItemParamToolCodeInterpreterParam struct {
 
 func (r BetaResponseToolSearchOutputItemParamToolCodeInterpreterParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseToolSearchOutputItemParamToolCodeInterpreterParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseToolSearchOutputItemParamToolCodeInterpreterParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -37994,7 +38735,7 @@ type BetaResponseToolSearchOutputItemParamToolCodeInterpreterContainerCodeInterp
 
 func (r BetaResponseToolSearchOutputItemParamToolCodeInterpreterContainerCodeInterpreterToolAutoParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseToolSearchOutputItemParamToolCodeInterpreterContainerCodeInterpreterToolAutoParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseToolSearchOutputItemParamToolCodeInterpreterContainerCodeInterpreterToolAutoParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -38072,7 +38813,7 @@ type BetaResponseToolSearchOutputItemParamToolProgrammaticToolCallingParam struc
 
 func (r BetaResponseToolSearchOutputItemParamToolProgrammaticToolCallingParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseToolSearchOutputItemParamToolProgrammaticToolCallingParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseToolSearchOutputItemParamToolProgrammaticToolCallingParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -38092,10 +38833,8 @@ type BetaResponseToolSearchOutputItemParamToolImageGenerationParam struct {
 	// Number of partial images to generate in streaming mode, from 0 (default value)
 	// to 3.
 	PartialImages param.Opt[int64] `json:"partial_images,omitzero"`
-	// Control how much effort the model will exert to match the style and features,
-	// especially facial features, of input images. Supports `high` and `low` on
-	// `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For `gpt-image-2`, omit
-	// this parameter. Defaults to `low` on supported models.
+	// Legacy control for matching the style and features of input images. Omit this
+	// parameter for GPT Image 2 and later.
 	//
 	// Any of "high", "low".
 	InputFidelity string `json:"input_fidelity,omitzero"`
@@ -38126,15 +38865,8 @@ type BetaResponseToolSearchOutputItemParamToolImageGenerationParam struct {
 	// Optional mask for inpainting. Contains `image_url` (string, optional) and
 	// `file_id` (string, optional).
 	InputImageMask BetaResponseToolSearchOutputItemParamToolImageGenerationInputImageMask `json:"input_image_mask,omitzero"`
-	// The image generation model to use. One of `gpt-image-1-mini`, `gpt-image-1.5`,
-	// `gpt-image-2`, `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-	// `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`,
-	// `gpt-image-2.5-flare-2026-09-08`, `gpt-image-2.6-sunburst`,
-	// `gpt-image-2.6-flare`, or `chatgpt-image-latest`. Default:
-	// `gpt-image-2.6-sunburst`.
-	//
-	// `gpt-image-1` was shut down on October 23, 2026. Use `gpt-image-2.5-sunburst` or
-	// `gpt-image-2.5-flare` instead.
+	// Use `gpt-image-2.6-flare` for quick iterations or `gpt-image-2.6-sunburst` for
+	// fine detail. The default is `gpt-image-2.6-sunburst`.
 	Model string `json:"model,omitzero"`
 	// Moderation level for the generated image. Default: `auto`.
 	//
@@ -38149,23 +38881,18 @@ type BetaResponseToolSearchOutputItemParamToolImageGenerationParam struct {
 	//
 	// Any of "png", "webp", "jpeg", "gif", "svg".
 	OutputFormat string `json:"output_format,omitzero"`
-	// The quality of the generated image. The GPT image models support `low`,
-	// `medium`, and `high`. `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`,
-	// including their `2026-09-08` snapshots, also support `xhigh` and `max`. Default:
-	// `auto`.
+	// Output quality defaults to `auto`. Choose `low`, `medium`, or `high`. GPT Image
+	// 2.6 and 2.5 Sunburst and Flare also support `xhigh` and `max`.
 	//
 	// Any of "low", "medium", "high", "xhigh", "max", "auto".
 	Quality string `json:"quality,omitzero"`
-	// The size of the generated images. For `gpt-image-2`, `gpt-image-2-2026-04-21`,
-	// `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-	// `gpt-image-2.5-flare`, and `gpt-image-2.5-flare-2026-09-08`, arbitrary
-	// resolutions are supported as `WIDTHxHEIGHT` strings, for example `1536x864`.
-	// Width and height must both be divisible by 16 and the requested aspect ratio
-	// must be between 1:3 and 3:1. Resolutions above `2560x1440` are experimental, and
-	// the maximum supported resolution is `3840x2160`. The requested size must also
-	// satisfy the model's current pixel and edge limits. The standard sizes
-	// `1024x1024`, `1536x1024`, and `1024x1536` are supported by the GPT image models;
-	// `auto` is supported for models that allow automatic sizing.
+	// Use `auto` (default) or a standard size such as `1024x1024`, `1536x1024` or
+	// `1024x1536`. Sunburst and Flare also support custom `WIDTHxHEIGHT` sizes such as
+	// `1536x864`. The deprecated `gpt-image-2` and `gpt-image-2-2026-04-21` models
+	// support custom sizes until their scheduled shutdown on February 10, 2027. Both
+	// edges must be multiples of 16 and at most 3840 pixels. The aspect ratio must be
+	// between 1:3 and 3:1, with 655,360 to 8,294,400 pixels in total. For GPT Image
+	// 2.5, resolutions above `2560x1440` are experimental.
 	Size string `json:"size,omitzero"`
 	// SVG author model settings. Requires `output_format` to be `svg`. When SVG model
 	// selection is enabled, omitting this object uses the outer response model.
@@ -38181,7 +38908,7 @@ type BetaResponseToolSearchOutputItemParamToolImageGenerationParam struct {
 
 func (r BetaResponseToolSearchOutputItemParamToolImageGenerationParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseToolSearchOutputItemParamToolImageGenerationParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseToolSearchOutputItemParamToolImageGenerationParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -38223,7 +38950,7 @@ type BetaResponseToolSearchOutputItemParamToolImageGenerationInputImageMask stru
 
 func (r BetaResponseToolSearchOutputItemParamToolImageGenerationInputImageMask) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseToolSearchOutputItemParamToolImageGenerationInputImageMask
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseToolSearchOutputItemParamToolImageGenerationInputImageMask) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -38243,7 +38970,7 @@ type BetaResponseToolSearchOutputItemParamToolImageGenerationSvg struct {
 
 func (r BetaResponseToolSearchOutputItemParamToolImageGenerationSvg) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseToolSearchOutputItemParamToolImageGenerationSvg
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseToolSearchOutputItemParamToolImageGenerationSvg) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -38261,7 +38988,7 @@ type BetaResponseToolSearchOutputItemParamToolImageGenerationSvgReasoning struct
 
 func (r BetaResponseToolSearchOutputItemParamToolImageGenerationSvgReasoning) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseToolSearchOutputItemParamToolImageGenerationSvgReasoning
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseToolSearchOutputItemParamToolImageGenerationSvgReasoning) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -38291,7 +39018,7 @@ type BetaResponseToolSearchOutputItemParamToolLocalShellParam struct {
 
 func (r BetaResponseToolSearchOutputItemParamToolLocalShellParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseToolSearchOutputItemParamToolLocalShellParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseToolSearchOutputItemParamToolLocalShellParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -38308,7 +39035,7 @@ type BetaResponseToolSearchOutputItemParamAgent struct {
 
 func (r BetaResponseToolSearchOutputItemParamAgent) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseToolSearchOutputItemParamAgent
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseToolSearchOutputItemParamAgent) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -38782,7 +39509,7 @@ type BetaResponseVideoFrameOptionsParam struct {
 
 func (r BetaResponseVideoFrameOptionsParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseVideoFrameOptionsParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseVideoFrameOptionsParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -38802,7 +39529,7 @@ type BetaResponseVideoFrameOptionsCropParam struct {
 
 func (r BetaResponseVideoFrameOptionsCropParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseVideoFrameOptionsCropParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseVideoFrameOptionsCropParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -38819,7 +39546,7 @@ type BetaResponseVideoFrameOptionsSizeParam struct {
 
 func (r BetaResponseVideoFrameOptionsSizeParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseVideoFrameOptionsSizeParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseVideoFrameOptionsSizeParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -38925,7 +39652,7 @@ type BetaResponseVideoMediaInputParam struct {
 
 func (r BetaResponseVideoMediaInputParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseVideoMediaInputParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseVideoMediaInputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -38945,7 +39672,7 @@ type BetaResponseVideoMediaInputAudioParam struct {
 
 func (r BetaResponseVideoMediaInputAudioParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseVideoMediaInputAudioParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseVideoMediaInputAudioParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -38965,7 +39692,7 @@ type BetaResponseVideoMediaInputFrameParam struct {
 
 func (r BetaResponseVideoMediaInputFrameParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseVideoMediaInputFrameParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseVideoMediaInputFrameParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -38988,7 +39715,7 @@ type BetaResponseVideoMediaInputPromptCacheBreakpointParam struct {
 
 func (r BetaResponseVideoMediaInputPromptCacheBreakpointParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseVideoMediaInputPromptCacheBreakpointParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseVideoMediaInputPromptCacheBreakpointParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -39104,7 +39831,7 @@ type BetaResponseVideoMetadataCallInputParam struct {
 
 func (r BetaResponseVideoMetadataCallInputParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseVideoMetadataCallInputParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseVideoMetadataCallInputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -39128,7 +39855,7 @@ type BetaResponseVideoMetadataCallInputAgentParam struct {
 
 func (r BetaResponseVideoMetadataCallInputAgentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseVideoMetadataCallInputAgentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseVideoMetadataCallInputAgentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -39257,7 +39984,7 @@ type BetaResponseVideoMetadataCallOutputInputParam struct {
 
 func (r BetaResponseVideoMetadataCallOutputInputParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseVideoMetadataCallOutputInputParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseVideoMetadataCallOutputInputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -39290,7 +40017,7 @@ type BetaResponseVideoMetadataCallOutputInputAgentParam struct {
 
 func (r BetaResponseVideoMetadataCallOutputInputAgentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseVideoMetadataCallOutputInputAgentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseVideoMetadataCallOutputInputAgentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -39318,7 +40045,7 @@ type BetaResponseVideoMetadataInputParam struct {
 
 func (r BetaResponseVideoMetadataInputParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseVideoMetadataInputParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseVideoMetadataInputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -39435,7 +40162,7 @@ type BetaResponseVideoReadCallInputParam struct {
 
 func (r BetaResponseVideoReadCallInputParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseVideoReadCallInputParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseVideoReadCallInputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -39459,7 +40186,7 @@ type BetaResponseVideoReadCallInputAgentParam struct {
 
 func (r BetaResponseVideoReadCallInputAgentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseVideoReadCallInputAgentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseVideoReadCallInputAgentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -39597,7 +40324,7 @@ type BetaResponseVideoReadCallOutputInputParam struct {
 
 func (r BetaResponseVideoReadCallOutputInputParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseVideoReadCallOutputInputParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseVideoReadCallOutputInputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -39637,7 +40364,7 @@ type BetaResponseVideoReadCallOutputInputAgentParam struct {
 
 func (r BetaResponseVideoReadCallOutputInputAgentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseVideoReadCallOutputInputAgentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseVideoReadCallOutputInputAgentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -39737,7 +40464,7 @@ type BetaResponseVideoReadToolParam struct {
 
 func (r BetaResponseVideoReadToolParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseVideoReadToolParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseVideoReadToolParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -39985,7 +40712,7 @@ type BetaResponseWebsocketUserMessageParam struct {
 
 func (r BetaResponseWebsocketUserMessageParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseWebsocketUserMessageParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseWebsocketUserMessageParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -40330,7 +41057,7 @@ type BetaResponseWebsocketUserMessageAgentParam struct {
 
 func (r BetaResponseWebsocketUserMessageAgentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseWebsocketUserMessageAgentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseWebsocketUserMessageAgentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -40953,11 +41680,12 @@ type BetaResponsesClientEventResponseCreateParam struct {
 	Moderation BetaResponsesClientEventResponseCreateModerationParam `json:"moderation,omitzero"`
 	// Configuration for server-hosted multi-agent execution.
 	MultiAgent BetaResponsesClientEventResponseCreateMultiAgentParam `json:"multi_agent,omitzero"`
-	// Reference to a prompt template and its variables.
-	//
-	// This field is deprecated in favor of
-	// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
-	// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
+	// You can no longer use a saved prompt to create a response. If the API returns
+	// HTTP 400 with `error.code` set to `saved_prompts_deprecated` and `error.param`
+	// set to `prompt`,
+	// [move the prompt into your application](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+	// Remove `prompt`, fill in the template variables, and send `model` and `input`
+	// explicitly. Preserve the message roles, instructions, tools, and other settings.
 	//
 	// Deprecated: deprecated
 	Prompt BetaResponsePromptParam `json:"prompt,omitzero"`
@@ -41003,9 +41731,10 @@ type BetaResponsesClientEventResponseCreateParam struct {
 	//     `service_tier=priority` regardless of if you specify `service_tier=fast` or
 	//     `priority` in your request.
 	//   - If set to 'ultrafast', then the request will be processed with the
-	//     access-controlled Ultrafast Processing service tier. This tier is currently
-	//     available for `gpt-5.6-sol`; a response served through it will show
-	//     `service_tier=ultrafast`.
+	//     access-controlled Ultrafast Processing service tier. Check
+	//     [Ultrafast mode](https://developers.openai.com/api/docs/guides/ultrafast-mode)
+	//     for eligible models and access requirements. A response served through this
+	//     tier shows `service_tier=ultrafast`.
 	//   - When not set, the default behavior is 'auto'.
 	//
 	// When the `service_tier` parameter is set, the response body will include the
@@ -41049,6 +41778,10 @@ type BetaResponsesClientEventResponseCreateParam struct {
 	// and price points. Refer to the
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
+	//
+	// For [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an
+	// explicit model ID approved for your project. Set `access_programs.cyber` to
+	// match your approved access.
 	Model BetaResponsesClientEventResponseCreateModel `json:"model,omitzero"`
 	// Options for prompt caching. Supported for `gpt-5.6` and later models. By
 	// default, OpenAI automatically chooses one implicit cache breakpoint. You can add
@@ -41100,7 +41833,7 @@ type BetaResponsesClientEventResponseCreateParam struct {
 
 func (r BetaResponsesClientEventResponseCreateParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponsesClientEventResponseCreateParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponsesClientEventResponseCreateParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -41138,7 +41871,7 @@ type BetaResponsesClientEventResponseCreateAccessProgramsParam struct {
 
 func (r BetaResponsesClientEventResponseCreateAccessProgramsParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponsesClientEventResponseCreateAccessProgramsParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponsesClientEventResponseCreateAccessProgramsParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -41167,7 +41900,7 @@ type BetaResponsesClientEventResponseCreateBackgroundOptionsParam struct {
 
 func (r BetaResponsesClientEventResponseCreateBackgroundOptionsParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponsesClientEventResponseCreateBackgroundOptionsParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponsesClientEventResponseCreateBackgroundOptionsParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -41190,7 +41923,7 @@ type BetaResponsesClientEventResponseCreateContextManagementParam struct {
 
 func (r BetaResponsesClientEventResponseCreateContextManagementParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponsesClientEventResponseCreateContextManagementParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponsesClientEventResponseCreateContextManagementParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -41228,7 +41961,7 @@ type BetaResponsesClientEventResponseCreateImageParam struct {
 
 func (r BetaResponsesClientEventResponseCreateImageParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponsesClientEventResponseCreateImageParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponsesClientEventResponseCreateImageParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -41273,6 +42006,10 @@ func (u *BetaResponsesClientEventResponseCreateInputUnionParam) asAny() any {
 // and price points. Refer to the
 // [model guide](https://developers.openai.com/api/docs/models) to browse and
 // compare available models.
+//
+// For [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an
+// explicit model ID approved for your project. Set `access_programs.cyber` to
+// match your approved access.
 type BetaResponsesClientEventResponseCreateModel = string
 
 const (
@@ -41643,14 +42380,25 @@ const (
 	// Deprecated: Announced shutdown date: 2026-07-23. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
 	// replacements.
-	BetaResponsesClientEventResponseCreateModelGPT5_1CodexMax        BetaResponsesClientEventResponseCreateModel = "gpt-5.1-codex-max"
+	BetaResponsesClientEventResponseCreateModelGPT5_1CodexMax BetaResponsesClientEventResponseCreateModel = "gpt-5.1-codex-max"
+	// Deprecated: This alias retired on December 14, 2026 for organizations with an
+	// approved exception. Use an explicit model ID approved for your project. For
+	// response creation requests, choose an `access_programs.cyber` value compatible
+	// with the model and your access. See
+	// https://developers.openai.com/api/docs/guides/daybreak.
 	BetaResponsesClientEventResponseCreateModelGPTDaybreakBlueLatest BetaResponsesClientEventResponseCreateModel = "gpt-daybreak-blue-latest"
+	// Deprecated: This alias retired on December 14, 2026 for organizations with an
+	// approved exception. Use an explicit model ID approved for your project. For
+	// response creation requests, choose an `access_programs.cyber` value compatible
+	// with the model and your access. See
+	// https://developers.openai.com/api/docs/guides/daybreak.
 	BetaResponsesClientEventResponseCreateModelGPTDaybreakRedLatest  BetaResponsesClientEventResponseCreateModel = "gpt-daybreak-red-latest"
 	BetaResponsesClientEventResponseCreateModelGPT5_6Cyber           BetaResponsesClientEventResponseCreateModel = "gpt-5.6-cyber"
 	BetaResponsesClientEventResponseCreateModelGPT6Cyber             BetaResponsesClientEventResponseCreateModel = "gpt-6-cyber"
 	BetaResponsesClientEventResponseCreateModelGPTRosalindResearch   BetaResponsesClientEventResponseCreateModel = "gpt-rosalind-research"
 	BetaResponsesClientEventResponseCreateModelGPT6Rosalind          BetaResponsesClientEventResponseCreateModel = "gpt-6-rosalind"
 	BetaResponsesClientEventResponseCreateModelGPT6_2AstraLaw        BetaResponsesClientEventResponseCreateModel = "gpt-6.2-astra-law"
+	BetaResponsesClientEventResponseCreateModelGPT6_3AstraLaw        BetaResponsesClientEventResponseCreateModel = "gpt-6.3-astra-law"
 	BetaResponsesClientEventResponseCreateModelGPT6AstraHealthcare   BetaResponsesClientEventResponseCreateModel = "gpt-6-astra-healthcare"
 	BetaResponsesClientEventResponseCreateModelGPT6_1SolHealthcare   BetaResponsesClientEventResponseCreateModel = "gpt-6.1-sol-healthcare"
 	BetaResponsesClientEventResponseCreateModelGPT6_2AstraHealthcare BetaResponsesClientEventResponseCreateModel = "gpt-6.2-astra-healthcare"
@@ -41674,7 +42422,7 @@ type BetaResponsesClientEventResponseCreateModerationParam struct {
 
 func (r BetaResponsesClientEventResponseCreateModerationParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponsesClientEventResponseCreateModerationParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponsesClientEventResponseCreateModerationParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -41691,7 +42439,7 @@ type BetaResponsesClientEventResponseCreateModerationPolicyParam struct {
 
 func (r BetaResponsesClientEventResponseCreateModerationPolicyParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponsesClientEventResponseCreateModerationPolicyParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponsesClientEventResponseCreateModerationPolicyParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -41708,7 +42456,7 @@ type BetaResponsesClientEventResponseCreateModerationPolicyInputParam struct {
 
 func (r BetaResponsesClientEventResponseCreateModerationPolicyInputParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponsesClientEventResponseCreateModerationPolicyInputParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponsesClientEventResponseCreateModerationPolicyInputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -41731,7 +42479,7 @@ type BetaResponsesClientEventResponseCreateModerationPolicyOutputParam struct {
 
 func (r BetaResponsesClientEventResponseCreateModerationPolicyOutputParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponsesClientEventResponseCreateModerationPolicyOutputParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponsesClientEventResponseCreateModerationPolicyOutputParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -41761,7 +42509,7 @@ type BetaResponsesClientEventResponseCreateMultiAgentParam struct {
 
 func (r BetaResponsesClientEventResponseCreateMultiAgentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponsesClientEventResponseCreateMultiAgentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponsesClientEventResponseCreateMultiAgentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -41803,7 +42551,7 @@ type BetaResponsesClientEventResponseCreatePromptCacheOptionsParam struct {
 
 func (r BetaResponsesClientEventResponseCreatePromptCacheOptionsParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponsesClientEventResponseCreatePromptCacheOptionsParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponsesClientEventResponseCreatePromptCacheOptionsParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -41853,8 +42601,8 @@ type BetaResponsesClientEventResponseCreateReasoningParam struct {
 	// debugging and understanding the model's reasoning process. One of `auto`,
 	// `concise`, or `detailed`.
 	//
-	// `concise` is supported for `computer-use-preview` models and all reasoning
-	// models after `gpt-5`.
+	// Summary formats vary by model. Use `auto` to select the most detailed supported
+	// summary.
 	//
 	// Any of "auto", "concise", "detailed".
 	Summary string `json:"summary,omitzero"`
@@ -41869,7 +42617,7 @@ type BetaResponsesClientEventResponseCreateReasoningParam struct {
 
 func (r BetaResponsesClientEventResponseCreateReasoningParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponsesClientEventResponseCreateReasoningParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponsesClientEventResponseCreateReasoningParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -41902,7 +42650,7 @@ type BetaResponsesClientEventResponseCreateReasoningExperimentalParam struct {
 
 func (r BetaResponsesClientEventResponseCreateReasoningExperimentalParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponsesClientEventResponseCreateReasoningExperimentalParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponsesClientEventResponseCreateReasoningExperimentalParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -41925,7 +42673,7 @@ type BetaResponsesClientEventResponseCreateReasoningExperimentalPersistentParam 
 
 func (r BetaResponsesClientEventResponseCreateReasoningExperimentalPersistentParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponsesClientEventResponseCreateReasoningExperimentalPersistentParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponsesClientEventResponseCreateReasoningExperimentalPersistentParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -41953,7 +42701,7 @@ type BetaResponsesClientEventResponseCreateStorageRoutingParam struct {
 
 func (r BetaResponsesClientEventResponseCreateStorageRoutingParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponsesClientEventResponseCreateStorageRoutingParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponsesClientEventResponseCreateStorageRoutingParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -41973,7 +42721,7 @@ type BetaResponsesClientEventResponseCreateStreamOptionsParam struct {
 
 func (r BetaResponsesClientEventResponseCreateStreamOptionsParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponsesClientEventResponseCreateStreamOptionsParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponsesClientEventResponseCreateStreamOptionsParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -42085,7 +42833,7 @@ type BetaResponsesClientEventResponseCreateToolChoiceBetaSpecificProgrammaticToo
 
 func (r BetaResponsesClientEventResponseCreateToolChoiceBetaSpecificProgrammaticToolCallingParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponsesClientEventResponseCreateToolChoiceBetaSpecificProgrammaticToolCallingParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponsesClientEventResponseCreateToolChoiceBetaSpecificProgrammaticToolCallingParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -45712,7 +46460,7 @@ type BetaSkillReferenceParam struct {
 
 func (r BetaSkillReferenceParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaSkillReferenceParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaSkillReferenceParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -46603,25 +47351,16 @@ type BetaToolImageGeneration struct {
 	// Duration of each GIF frame in milliseconds, rounded to 10 ms. Requires
 	// `output_format` to be `gif`. Default: 200.
 	FrameDurationMs int64 `json:"frame_duration_ms"`
-	// Control how much effort the model will exert to match the style and features,
-	// especially facial features, of input images. Supports `high` and `low` on
-	// `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For `gpt-image-2`, omit
-	// this parameter. Defaults to `low` on supported models.
+	// Legacy control for matching the style and features of input images. Omit this
+	// parameter for GPT Image 2 and later.
 	//
 	// Any of "high", "low".
 	InputFidelity string `json:"input_fidelity" api:"nullable"`
 	// Optional mask for inpainting. Contains `image_url` (string, optional) and
 	// `file_id` (string, optional).
 	InputImageMask BetaToolImageGenerationInputImageMask `json:"input_image_mask"`
-	// The image generation model to use. One of `gpt-image-1-mini`, `gpt-image-1.5`,
-	// `gpt-image-2`, `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-	// `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`,
-	// `gpt-image-2.5-flare-2026-09-08`, `gpt-image-2.6-sunburst`,
-	// `gpt-image-2.6-flare`, or `chatgpt-image-latest`. Default:
-	// `gpt-image-2.6-sunburst`.
-	//
-	// `gpt-image-1` was shut down on October 23, 2026. Use `gpt-image-2.5-sunburst` or
-	// `gpt-image-2.5-flare` instead.
+	// Use `gpt-image-2.6-flare` for quick iterations or `gpt-image-2.6-sunburst` for
+	// fine detail. The default is `gpt-image-2.6-sunburst`.
 	Model string `json:"model"`
 	// Moderation level for the generated image. Default: `auto`.
 	//
@@ -46641,23 +47380,18 @@ type BetaToolImageGeneration struct {
 	// Number of partial images to generate in streaming mode, from 0 (default value)
 	// to 3.
 	PartialImages int64 `json:"partial_images"`
-	// The quality of the generated image. The GPT image models support `low`,
-	// `medium`, and `high`. `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`,
-	// including their `2026-09-08` snapshots, also support `xhigh` and `max`. Default:
-	// `auto`.
+	// Output quality defaults to `auto`. Choose `low`, `medium`, or `high`. GPT Image
+	// 2.6 and 2.5 Sunburst and Flare also support `xhigh` and `max`.
 	//
 	// Any of "low", "medium", "high", "xhigh", "max", "auto".
 	Quality string `json:"quality"`
-	// The size of the generated images. For `gpt-image-2`, `gpt-image-2-2026-04-21`,
-	// `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-	// `gpt-image-2.5-flare`, and `gpt-image-2.5-flare-2026-09-08`, arbitrary
-	// resolutions are supported as `WIDTHxHEIGHT` strings, for example `1536x864`.
-	// Width and height must both be divisible by 16 and the requested aspect ratio
-	// must be between 1:3 and 3:1. Resolutions above `2560x1440` are experimental, and
-	// the maximum supported resolution is `3840x2160`. The requested size must also
-	// satisfy the model's current pixel and edge limits. The standard sizes
-	// `1024x1024`, `1536x1024`, and `1024x1536` are supported by the GPT image models;
-	// `auto` is supported for models that allow automatic sizing.
+	// Use `auto` (default) or a standard size such as `1024x1024`, `1536x1024` or
+	// `1024x1536`. Sunburst and Flare also support custom `WIDTHxHEIGHT` sizes such as
+	// `1536x864`. The deprecated `gpt-image-2` and `gpt-image-2-2026-04-21` models
+	// support custom sizes until their scheduled shutdown on February 10, 2027. Both
+	// edges must be multiples of 16 and at most 3840 pixels. The aspect ratio must be
+	// between 1:3 and 3:1, with 655,360 to 8,294,400 pixels in total. For GPT Image
+	// 2.5, resolutions above `2560x1440` are experimental.
 	Size string `json:"size"`
 	// SVG author model settings. Requires `output_format` to be `svg`. When SVG model
 	// selection is enabled, omitting this object uses the outer response model.
@@ -47712,7 +48446,7 @@ type BetaToolMcpParam struct {
 
 func (r BetaToolMcpParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaToolMcpParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaToolMcpParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -47754,7 +48488,7 @@ type BetaToolMcpAllowedToolsMcpToolFilterParam struct {
 
 func (r BetaToolMcpAllowedToolsMcpToolFilterParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaToolMcpAllowedToolsMcpToolFilterParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaToolMcpAllowedToolsMcpToolFilterParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -47790,7 +48524,7 @@ type BetaToolMcpRequireApprovalMcpToolApprovalFilterParam struct {
 
 func (r BetaToolMcpRequireApprovalMcpToolApprovalFilterParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaToolMcpRequireApprovalMcpToolApprovalFilterParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaToolMcpRequireApprovalMcpToolApprovalFilterParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -47810,7 +48544,7 @@ type BetaToolMcpRequireApprovalMcpToolApprovalFilterAlwaysParam struct {
 
 func (r BetaToolMcpRequireApprovalMcpToolApprovalFilterAlwaysParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaToolMcpRequireApprovalMcpToolApprovalFilterAlwaysParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaToolMcpRequireApprovalMcpToolApprovalFilterAlwaysParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -47830,7 +48564,7 @@ type BetaToolMcpRequireApprovalMcpToolApprovalFilterNeverParam struct {
 
 func (r BetaToolMcpRequireApprovalMcpToolApprovalFilterNeverParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaToolMcpRequireApprovalMcpToolApprovalFilterNeverParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaToolMcpRequireApprovalMcpToolApprovalFilterNeverParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -47857,7 +48591,7 @@ type BetaToolCodeInterpreterParam struct {
 
 func (r BetaToolCodeInterpreterParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaToolCodeInterpreterParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaToolCodeInterpreterParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -47901,7 +48635,7 @@ type BetaToolCodeInterpreterContainerCodeInterpreterToolAutoParam struct {
 
 func (r BetaToolCodeInterpreterContainerCodeInterpreterToolAutoParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaToolCodeInterpreterContainerCodeInterpreterToolAutoParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaToolCodeInterpreterContainerCodeInterpreterToolAutoParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -47979,7 +48713,7 @@ type BetaToolProgrammaticToolCallingParam struct {
 
 func (r BetaToolProgrammaticToolCallingParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaToolProgrammaticToolCallingParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaToolProgrammaticToolCallingParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -47999,10 +48733,8 @@ type BetaToolImageGenerationParam struct {
 	// Number of partial images to generate in streaming mode, from 0 (default value)
 	// to 3.
 	PartialImages param.Opt[int64] `json:"partial_images,omitzero"`
-	// Control how much effort the model will exert to match the style and features,
-	// especially facial features, of input images. Supports `high` and `low` on
-	// `gpt-image-1.5`; `gpt-image-1-mini` supports only `low`. For `gpt-image-2`, omit
-	// this parameter. Defaults to `low` on supported models.
+	// Legacy control for matching the style and features of input images. Omit this
+	// parameter for GPT Image 2 and later.
 	//
 	// Any of "high", "low".
 	InputFidelity string `json:"input_fidelity,omitzero"`
@@ -48033,15 +48765,8 @@ type BetaToolImageGenerationParam struct {
 	// Optional mask for inpainting. Contains `image_url` (string, optional) and
 	// `file_id` (string, optional).
 	InputImageMask BetaToolImageGenerationInputImageMaskParam `json:"input_image_mask,omitzero"`
-	// The image generation model to use. One of `gpt-image-1-mini`, `gpt-image-1.5`,
-	// `gpt-image-2`, `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
-	// `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`,
-	// `gpt-image-2.5-flare-2026-09-08`, `gpt-image-2.6-sunburst`,
-	// `gpt-image-2.6-flare`, or `chatgpt-image-latest`. Default:
-	// `gpt-image-2.6-sunburst`.
-	//
-	// `gpt-image-1` was shut down on October 23, 2026. Use `gpt-image-2.5-sunburst` or
-	// `gpt-image-2.5-flare` instead.
+	// Use `gpt-image-2.6-flare` for quick iterations or `gpt-image-2.6-sunburst` for
+	// fine detail. The default is `gpt-image-2.6-sunburst`.
 	Model string `json:"model,omitzero"`
 	// Moderation level for the generated image. Default: `auto`.
 	//
@@ -48056,23 +48781,18 @@ type BetaToolImageGenerationParam struct {
 	//
 	// Any of "png", "webp", "jpeg", "gif", "svg".
 	OutputFormat string `json:"output_format,omitzero"`
-	// The quality of the generated image. The GPT image models support `low`,
-	// `medium`, and `high`. `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`,
-	// including their `2026-09-08` snapshots, also support `xhigh` and `max`. Default:
-	// `auto`.
+	// Output quality defaults to `auto`. Choose `low`, `medium`, or `high`. GPT Image
+	// 2.6 and 2.5 Sunburst and Flare also support `xhigh` and `max`.
 	//
 	// Any of "low", "medium", "high", "xhigh", "max", "auto".
 	Quality string `json:"quality,omitzero"`
-	// The size of the generated images. For `gpt-image-2`, `gpt-image-2-2026-04-21`,
-	// `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
-	// `gpt-image-2.5-flare`, and `gpt-image-2.5-flare-2026-09-08`, arbitrary
-	// resolutions are supported as `WIDTHxHEIGHT` strings, for example `1536x864`.
-	// Width and height must both be divisible by 16 and the requested aspect ratio
-	// must be between 1:3 and 3:1. Resolutions above `2560x1440` are experimental, and
-	// the maximum supported resolution is `3840x2160`. The requested size must also
-	// satisfy the model's current pixel and edge limits. The standard sizes
-	// `1024x1024`, `1536x1024`, and `1024x1536` are supported by the GPT image models;
-	// `auto` is supported for models that allow automatic sizing.
+	// Use `auto` (default) or a standard size such as `1024x1024`, `1536x1024` or
+	// `1024x1536`. Sunburst and Flare also support custom `WIDTHxHEIGHT` sizes such as
+	// `1536x864`. The deprecated `gpt-image-2` and `gpt-image-2-2026-04-21` models
+	// support custom sizes until their scheduled shutdown on February 10, 2027. Both
+	// edges must be multiples of 16 and at most 3840 pixels. The aspect ratio must be
+	// between 1:3 and 3:1, with 655,360 to 8,294,400 pixels in total. For GPT Image
+	// 2.5, resolutions above `2560x1440` are experimental.
 	Size string `json:"size,omitzero"`
 	// SVG author model settings. Requires `output_format` to be `svg`. When SVG model
 	// selection is enabled, omitting this object uses the outer response model.
@@ -48088,7 +48808,7 @@ type BetaToolImageGenerationParam struct {
 
 func (r BetaToolImageGenerationParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaToolImageGenerationParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaToolImageGenerationParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -48130,7 +48850,7 @@ type BetaToolImageGenerationInputImageMaskParam struct {
 
 func (r BetaToolImageGenerationInputImageMaskParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaToolImageGenerationInputImageMaskParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaToolImageGenerationInputImageMaskParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -48150,7 +48870,7 @@ type BetaToolImageGenerationSvgParam struct {
 
 func (r BetaToolImageGenerationSvgParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaToolImageGenerationSvgParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaToolImageGenerationSvgParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -48168,7 +48888,7 @@ type BetaToolImageGenerationSvgReasoningParam struct {
 
 func (r BetaToolImageGenerationSvgReasoningParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaToolImageGenerationSvgReasoningParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaToolImageGenerationSvgReasoningParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -48198,7 +48918,7 @@ type BetaToolLocalShellParam struct {
 
 func (r BetaToolLocalShellParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaToolLocalShellParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaToolLocalShellParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -48305,7 +49025,7 @@ type BetaToolChoiceAllowedParam struct {
 
 func (r BetaToolChoiceAllowedParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaToolChoiceAllowedParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaToolChoiceAllowedParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -48357,7 +49077,7 @@ type BetaToolChoiceApplyPatchParam struct {
 
 func (r BetaToolChoiceApplyPatchParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaToolChoiceApplyPatchParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaToolChoiceApplyPatchParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -48408,7 +49128,7 @@ type BetaToolChoiceCustomParam struct {
 
 func (r BetaToolChoiceCustomParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaToolChoiceCustomParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaToolChoiceCustomParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -48459,7 +49179,7 @@ type BetaToolChoiceFunctionParam struct {
 
 func (r BetaToolChoiceFunctionParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaToolChoiceFunctionParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaToolChoiceFunctionParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -48517,7 +49237,7 @@ type BetaToolChoiceMcpParam struct {
 
 func (r BetaToolChoiceMcpParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaToolChoiceMcpParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaToolChoiceMcpParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -48584,7 +49304,7 @@ type BetaToolChoiceShellParam struct {
 
 func (r BetaToolChoiceShellParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaToolChoiceShellParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaToolChoiceShellParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -48685,9 +49405,2754 @@ type BetaToolChoiceTypesParam struct {
 
 func (r BetaToolChoiceTypesParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaToolChoiceTypesParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaToolChoiceTypesParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// BetaToolDefinitionUnion contains all possible properties and values from
+// [BetaToolDefinitionFunction], [BetaFileSearchTool], [BetaComputerTool],
+// [BetaComputerUsePreviewTool], [BetaWebSearchTool], [BetaToolDefinitionMcp],
+// [BetaToolDefinitionCodeInterpreter], [BetaClockTool],
+// [BetaToolDefinitionProgrammaticToolCalling],
+// [BetaToolDefinitionImageGeneration], [BetaFunctionShellTool], [BetaCustomTool],
+// [BetaNamespaceTool], [BetaToolSearchTool], [BetaWebSearchPreviewTool],
+// [BetaApplyPatchTool], [BetaResponseVideoReadTool].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type BetaToolDefinitionUnion struct {
+	Name string `json:"name"`
+	// Any of "function", "file_search", "computer", "computer_use_preview", nil,
+	// "mcp", "code_interpreter", "clock", "programmatic_tool_calling",
+	// "image_generation", "shell", "custom", "namespace", "tool_search", nil,
+	// "apply_patch", "video_read".
+	Type           string   `json:"type"`
+	AllowedCallers []string `json:"allowed_callers"`
+	Async          bool     `json:"async"`
+	DeferLoading   bool     `json:"defer_loading"`
+	Description    string   `json:"description"`
+	// This field is from variant [BetaToolDefinitionFunction].
+	OutputSchema map[string]any `json:"output_schema"`
+	Parameters   any            `json:"parameters"`
+	// This field is from variant [BetaToolDefinitionFunction].
+	Strict bool `json:"strict"`
+	// This field is from variant [BetaFileSearchTool].
+	VectorStoreIDs []string `json:"vector_store_ids"`
+	// This field is a union of [BetaFileSearchToolFiltersUnion],
+	// [BetaWebSearchToolFilters]
+	Filters BetaToolDefinitionUnionFilters `json:"filters"`
+	// This field is from variant [BetaFileSearchTool].
+	MaxNumResults int64 `json:"max_num_results"`
+	// This field is from variant [BetaFileSearchTool].
+	RankingOptions BetaFileSearchToolRankingOptions `json:"ranking_options"`
+	// This field is from variant [BetaComputerUsePreviewTool].
+	DisplayHeight int64 `json:"display_height"`
+	// This field is from variant [BetaComputerUsePreviewTool].
+	DisplayWidth int64 `json:"display_width"`
+	// This field is a union of [BetaComputerUsePreviewToolEnvironment],
+	// [BetaFunctionShellToolEnvironmentUnion]
+	Environment BetaToolDefinitionUnionEnvironment `json:"environment"`
+	// This field is from variant [BetaWebSearchTool].
+	ExternalWebAccess bool   `json:"external_web_access"`
+	SearchContextSize string `json:"search_context_size"`
+	// This field is a union of [BetaWebSearchToolUserLocation],
+	// [BetaWebSearchPreviewToolUserLocation]
+	UserLocation BetaToolDefinitionUnionUserLocation `json:"user_location"`
+	// This field is from variant [BetaToolDefinitionMcp].
+	ServerLabel string `json:"server_label"`
+	// This field is from variant [BetaToolDefinitionMcp].
+	AllowedTools BetaToolDefinitionMcpAllowedToolsUnion `json:"allowed_tools"`
+	// This field is from variant [BetaToolDefinitionMcp].
+	Authorization string `json:"authorization"`
+	// This field is from variant [BetaToolDefinitionMcp].
+	ConnectorID string `json:"connector_id"`
+	// This field is from variant [BetaToolDefinitionMcp].
+	Headers map[string]string `json:"headers"`
+	// This field is from variant [BetaToolDefinitionMcp].
+	RequireApproval BetaToolDefinitionMcpRequireApprovalUnion `json:"require_approval"`
+	// This field is from variant [BetaToolDefinitionMcp].
+	ServerDescription string `json:"server_description"`
+	// This field is from variant [BetaToolDefinitionMcp].
+	ServerURL string `json:"server_url"`
+	// This field is from variant [BetaToolDefinitionMcp].
+	TunnelID string `json:"tunnel_id"`
+	// This field is from variant [BetaToolDefinitionCodeInterpreter].
+	Container BetaToolDefinitionCodeInterpreterContainerUnion `json:"container"`
+	// This field is from variant [BetaToolDefinitionImageGeneration].
+	Action string `json:"action"`
+	// This field is from variant [BetaToolDefinitionImageGeneration].
+	Background string `json:"background"`
+	// This field is from variant [BetaToolDefinitionImageGeneration].
+	Complexity string `json:"complexity"`
+	// This field is from variant [BetaToolDefinitionImageGeneration].
+	FrameCount int64 `json:"frame_count"`
+	// This field is from variant [BetaToolDefinitionImageGeneration].
+	FrameDurationMs int64 `json:"frame_duration_ms"`
+	// This field is from variant [BetaToolDefinitionImageGeneration].
+	InputFidelity string `json:"input_fidelity"`
+	// This field is from variant [BetaToolDefinitionImageGeneration].
+	InputImageMask BetaToolDefinitionImageGenerationInputImageMask `json:"input_image_mask"`
+	// This field is from variant [BetaToolDefinitionImageGeneration].
+	Model string `json:"model"`
+	// This field is from variant [BetaToolDefinitionImageGeneration].
+	Moderation string `json:"moderation"`
+	// This field is from variant [BetaToolDefinitionImageGeneration].
+	OutputCompression int64 `json:"output_compression"`
+	// This field is from variant [BetaToolDefinitionImageGeneration].
+	OutputFormat string `json:"output_format"`
+	// This field is from variant [BetaToolDefinitionImageGeneration].
+	PartialImages int64 `json:"partial_images"`
+	// This field is from variant [BetaToolDefinitionImageGeneration].
+	Quality string `json:"quality"`
+	// This field is from variant [BetaToolDefinitionImageGeneration].
+	Size string `json:"size"`
+	// This field is from variant [BetaToolDefinitionImageGeneration].
+	Svg BetaToolDefinitionImageGenerationSvg `json:"svg"`
+	// This field is from variant [BetaCustomTool].
+	Format BetaCustomToolFormatUnion `json:"format"`
+	// This field is from variant [BetaNamespaceTool].
+	Tools     []BetaNamespaceToolToolUnion `json:"tools"`
+	Execution string                       `json:"execution"`
+	// This field is from variant [BetaWebSearchPreviewTool].
+	SearchContentTypes []string `json:"search_content_types"`
+	JSON               struct {
+		Name               respjson.Field
+		Type               respjson.Field
+		AllowedCallers     respjson.Field
+		Async              respjson.Field
+		DeferLoading       respjson.Field
+		Description        respjson.Field
+		OutputSchema       respjson.Field
+		Parameters         respjson.Field
+		Strict             respjson.Field
+		VectorStoreIDs     respjson.Field
+		Filters            respjson.Field
+		MaxNumResults      respjson.Field
+		RankingOptions     respjson.Field
+		DisplayHeight      respjson.Field
+		DisplayWidth       respjson.Field
+		Environment        respjson.Field
+		ExternalWebAccess  respjson.Field
+		SearchContextSize  respjson.Field
+		UserLocation       respjson.Field
+		ServerLabel        respjson.Field
+		AllowedTools       respjson.Field
+		Authorization      respjson.Field
+		ConnectorID        respjson.Field
+		Headers            respjson.Field
+		RequireApproval    respjson.Field
+		ServerDescription  respjson.Field
+		ServerURL          respjson.Field
+		TunnelID           respjson.Field
+		Container          respjson.Field
+		Action             respjson.Field
+		Background         respjson.Field
+		Complexity         respjson.Field
+		FrameCount         respjson.Field
+		FrameDurationMs    respjson.Field
+		InputFidelity      respjson.Field
+		InputImageMask     respjson.Field
+		Model              respjson.Field
+		Moderation         respjson.Field
+		OutputCompression  respjson.Field
+		OutputFormat       respjson.Field
+		PartialImages      respjson.Field
+		Quality            respjson.Field
+		Size               respjson.Field
+		Svg                respjson.Field
+		Format             respjson.Field
+		Tools              respjson.Field
+		Execution          respjson.Field
+		SearchContentTypes respjson.Field
+		raw                string
+	} `json:"-"`
+}
+
+func (u BetaToolDefinitionUnion) AsFunction() (v BetaToolDefinitionFunction) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaToolDefinitionUnion) AsFileSearch() (v BetaFileSearchTool) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaToolDefinitionUnion) AsComputer() (v BetaComputerTool) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaToolDefinitionUnion) AsComputerUsePreview() (v BetaComputerUsePreviewTool) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaToolDefinitionUnion) AsWebSearch() (v BetaWebSearchTool) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaToolDefinitionUnion) AsMcp() (v BetaToolDefinitionMcp) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaToolDefinitionUnion) AsCodeInterpreter() (v BetaToolDefinitionCodeInterpreter) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaToolDefinitionUnion) AsClock() (v BetaClockTool) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaToolDefinitionUnion) AsProgrammaticToolCalling() (v BetaToolDefinitionProgrammaticToolCalling) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaToolDefinitionUnion) AsImageGeneration() (v BetaToolDefinitionImageGeneration) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaToolDefinitionUnion) AsShell() (v BetaFunctionShellTool) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaToolDefinitionUnion) AsCustom() (v BetaCustomTool) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaToolDefinitionUnion) AsNamespace() (v BetaNamespaceTool) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaToolDefinitionUnion) AsToolSearch() (v BetaToolSearchTool) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaToolDefinitionUnion) AsWebSearchPreview() (v BetaWebSearchPreviewTool) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaToolDefinitionUnion) AsApplyPatch() (v BetaApplyPatchTool) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaToolDefinitionUnion) AsVideoRead() (v BetaResponseVideoReadTool) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u BetaToolDefinitionUnion) RawJSON() string { return u.JSON.raw }
+
+func (r *BetaToolDefinitionUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// BetaToolDefinitionUnionFilters is an implicit subunion of
+// [BetaToolDefinitionUnion]. BetaToolDefinitionUnionFilters provides convenient
+// access to the sub-properties of the union.
+//
+// For type safety it is recommended to directly use a variant of the
+// [BetaToolDefinitionUnion].
+type BetaToolDefinitionUnionFilters struct {
+	// This field is from variant [BetaFileSearchToolFiltersUnion].
+	Key  string `json:"key"`
+	Type string `json:"type"`
+	// This field is from variant [BetaFileSearchToolFiltersUnion].
+	Value BetaFileSearchToolFiltersComparisonFilterValueUnion `json:"value"`
+	// This field is from variant [BetaFileSearchToolFiltersUnion].
+	Filters []BetaFileSearchToolFiltersCompoundFilterFilterUnion `json:"filters"`
+	// This field is from variant [BetaWebSearchToolFilters].
+	AllowedDomains []string `json:"allowed_domains"`
+	JSON           struct {
+		Key            respjson.Field
+		Type           respjson.Field
+		Value          respjson.Field
+		Filters        respjson.Field
+		AllowedDomains respjson.Field
+		raw            string
+	} `json:"-"`
+}
+
+func (r *BetaToolDefinitionUnionFilters) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// BetaToolDefinitionUnionEnvironment is an implicit subunion of
+// [BetaToolDefinitionUnion]. BetaToolDefinitionUnionEnvironment provides
+// convenient access to the sub-properties of the union.
+//
+// For type safety it is recommended to directly use a variant of the
+// [BetaToolDefinitionUnion].
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfBetaComputerUsePreviewToolEnvironment]
+type BetaToolDefinitionUnionEnvironment struct {
+	// This field will be present if the value is a
+	// [BetaComputerUsePreviewToolEnvironment] instead of an object.
+	OfBetaComputerUsePreviewToolEnvironment BetaComputerUsePreviewToolEnvironment `json:",inline"`
+	Type                                    string                                `json:"type"`
+	// This field is from variant [BetaFunctionShellToolEnvironmentUnion].
+	FileIDs []string `json:"file_ids"`
+	// This field is from variant [BetaFunctionShellToolEnvironmentUnion].
+	MemoryLimit BetaContainerAutoMemoryLimit `json:"memory_limit"`
+	// This field is from variant [BetaFunctionShellToolEnvironmentUnion].
+	NetworkPolicy BetaContainerAutoNetworkPolicyUnion `json:"network_policy"`
+	// This field is a union of [[]BetaContainerAutoSkillUnion], [[]BetaLocalSkill]
+	Skills BetaToolDefinitionUnionEnvironmentSkills `json:"skills"`
+	// This field is from variant [BetaFunctionShellToolEnvironmentUnion].
+	ContainerID string `json:"container_id"`
+	JSON        struct {
+		OfBetaComputerUsePreviewToolEnvironment respjson.Field
+		Type                                    respjson.Field
+		FileIDs                                 respjson.Field
+		MemoryLimit                             respjson.Field
+		NetworkPolicy                           respjson.Field
+		Skills                                  respjson.Field
+		ContainerID                             respjson.Field
+		raw                                     string
+	} `json:"-"`
+}
+
+func (r *BetaToolDefinitionUnionEnvironment) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// BetaToolDefinitionUnionEnvironmentSkills is an implicit subunion of
+// [BetaToolDefinitionUnion]. BetaToolDefinitionUnionEnvironmentSkills provides
+// convenient access to the sub-properties of the union.
+//
+// For type safety it is recommended to directly use a variant of the
+// [BetaToolDefinitionUnion].
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfBetaContainerAutoSkills OfBetaLocalSkillArray]
+type BetaToolDefinitionUnionEnvironmentSkills struct {
+	// This field will be present if the value is a [[]BetaContainerAutoSkillUnion]
+	// instead of an object.
+	OfBetaContainerAutoSkills []BetaContainerAutoSkillUnion `json:",inline"`
+	// This field will be present if the value is a [[]BetaLocalSkill] instead of an
+	// object.
+	OfBetaLocalSkillArray []BetaLocalSkill `json:",inline"`
+	JSON                  struct {
+		OfBetaContainerAutoSkills respjson.Field
+		OfBetaLocalSkillArray     respjson.Field
+		raw                       string
+	} `json:"-"`
+}
+
+func (r *BetaToolDefinitionUnionEnvironmentSkills) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// BetaToolDefinitionUnionUserLocation is an implicit subunion of
+// [BetaToolDefinitionUnion]. BetaToolDefinitionUnionUserLocation provides
+// convenient access to the sub-properties of the union.
+//
+// For type safety it is recommended to directly use a variant of the
+// [BetaToolDefinitionUnion].
+type BetaToolDefinitionUnionUserLocation struct {
+	City     string `json:"city"`
+	Country  string `json:"country"`
+	Region   string `json:"region"`
+	Timezone string `json:"timezone"`
+	Type     string `json:"type"`
+	JSON     struct {
+		City     respjson.Field
+		Country  respjson.Field
+		Region   respjson.Field
+		Timezone respjson.Field
+		Type     respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (r *BetaToolDefinitionUnionUserLocation) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this BetaToolDefinitionUnion to a BetaToolDefinitionUnionParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// BetaToolDefinitionUnionParam.Overrides()
+func (r BetaToolDefinitionUnion) ToParam() BetaToolDefinitionUnionParam {
+	return param.Override[BetaToolDefinitionUnionParam](json.RawMessage(r.RawJSON()))
+}
+
+type BetaToolDefinitionFunction struct {
+	Name string            `json:"name" api:"required"`
+	Type constant.Function `json:"type" default:"function"`
+	// The tool invocation context(s).
+	//
+	// Any of "direct", "programmatic".
+	AllowedCallers []string `json:"allowed_callers" api:"nullable"`
+	// Whether the tool response can be returned asynchronously versus immediately
+	// returned on next response creation.
+	Async bool `json:"async"`
+	// Whether this function should be deferred and discovered via tool search.
+	DeferLoading bool   `json:"defer_loading"`
+	Description  string `json:"description" api:"nullable"`
+	// A JSON Schema describing the JSON value encoded in string outputs for this
+	// function tool. This does not describe content-array outputs.
+	OutputSchema map[string]any `json:"output_schema" api:"nullable"`
+	Parameters   any            `json:"parameters" api:"nullable"`
+	// Whether to enforce strict parameter validation. If omitted, Responses attempts
+	// to use strict validation when the schema is compatible, and falls back to
+	// non-strict validation otherwise.
+	Strict bool `json:"strict" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Name           respjson.Field
+		Type           respjson.Field
+		AllowedCallers respjson.Field
+		Async          respjson.Field
+		DeferLoading   respjson.Field
+		Description    respjson.Field
+		OutputSchema   respjson.Field
+		Parameters     respjson.Field
+		Strict         respjson.Field
+		ExtraFields    map[string]respjson.Field
+		raw            string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaToolDefinitionFunction) RawJSON() string { return r.JSON.raw }
+func (r *BetaToolDefinitionFunction) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Give the model access to additional tools via remote Model Context Protocol
+// (MCP) servers.
+// [Learn more about MCP](https://developers.openai.com/api/docs/guides/tools-connectors-mcp).
+type BetaToolDefinitionMcp struct {
+	// A label for this MCP server, used to identify it in tool calls.
+	ServerLabel string `json:"server_label" api:"required"`
+	// The type of the MCP tool. Always `mcp`.
+	Type constant.Mcp `json:"type" default:"mcp"`
+	// The tool invocation context(s).
+	//
+	// Any of "direct", "programmatic".
+	AllowedCallers []string `json:"allowed_callers" api:"nullable"`
+	// List of allowed tool names or a filter object.
+	AllowedTools BetaToolDefinitionMcpAllowedToolsUnion `json:"allowed_tools" api:"nullable"`
+	// An OAuth access token that can be used with a remote MCP server, either with a
+	// custom MCP server URL or a service connector. Your application must handle the
+	// OAuth authorization flow and provide the token here.
+	Authorization string `json:"authorization"`
+	// Identifier for service connectors, like those available in ChatGPT. One of
+	// `server_url`, `connector_id`, or `tunnel_id` must be provided. Learn more about
+	// service connectors
+	// [here](https://developers.openai.com/api/docs/guides/tools-connectors-mcp#connectors).
+	//
+	// This field is deprecated for models released after September 1, 2026. Use
+	// `server_url` to connect to a remote MCP server, or `tunnel_id` to connect
+	// through a Secure MCP Tunnel.
+	//
+	// Currently supported `connector_id` values are:
+	//
+	// - Dropbox: `connector_dropbox`
+	// - Gmail: `connector_gmail`
+	// - Google Calendar: `connector_googlecalendar`
+	// - Google Drive: `connector_googledrive`
+	// - Microsoft Teams: `connector_microsoftteams`
+	// - Outlook Calendar: `connector_outlookcalendar`
+	// - Outlook Email: `connector_outlookemail`
+	// - SharePoint: `connector_sharepoint`
+	//
+	// Any of "connector_dropbox", "connector_gmail", "connector_googlecalendar",
+	// "connector_googledrive", "connector_microsoftteams",
+	// "connector_outlookcalendar", "connector_outlookemail", "connector_sharepoint".
+	//
+	// Deprecated: deprecated
+	ConnectorID string `json:"connector_id"`
+	// Whether this MCP tool is deferred and discovered via tool search.
+	DeferLoading bool `json:"defer_loading"`
+	// Optional HTTP headers to send to the MCP server. Use for authentication or other
+	// purposes.
+	Headers map[string]string `json:"headers" api:"nullable"`
+	// Specify which of the MCP server's tools require approval.
+	RequireApproval BetaToolDefinitionMcpRequireApprovalUnion `json:"require_approval" api:"nullable"`
+	// Optional description of the MCP server, used to provide more context.
+	ServerDescription string `json:"server_description"`
+	// The URL for the MCP server. One of `server_url`, `connector_id`, or `tunnel_id`
+	// must be provided.
+	ServerURL string `json:"server_url" format:"uri"`
+	// The Secure MCP Tunnel ID to use instead of a direct server URL. One of
+	// `server_url`, `connector_id`, or `tunnel_id` must be provided.
+	TunnelID string `json:"tunnel_id"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ServerLabel       respjson.Field
+		Type              respjson.Field
+		AllowedCallers    respjson.Field
+		AllowedTools      respjson.Field
+		Authorization     respjson.Field
+		ConnectorID       respjson.Field
+		DeferLoading      respjson.Field
+		Headers           respjson.Field
+		RequireApproval   respjson.Field
+		ServerDescription respjson.Field
+		ServerURL         respjson.Field
+		TunnelID          respjson.Field
+		ExtraFields       map[string]respjson.Field
+		raw               string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaToolDefinitionMcp) RawJSON() string { return r.JSON.raw }
+func (r *BetaToolDefinitionMcp) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// BetaToolDefinitionMcpAllowedToolsUnion contains all possible properties and
+// values from [[]string], [BetaToolDefinitionMcpAllowedToolsMcpToolFilter].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfMcpAllowedTools]
+type BetaToolDefinitionMcpAllowedToolsUnion struct {
+	// This field will be present if the value is a [[]string] instead of an object.
+	OfMcpAllowedTools []string `json:",inline"`
+	// This field is from variant [BetaToolDefinitionMcpAllowedToolsMcpToolFilter].
+	ReadOnly bool `json:"read_only"`
+	// This field is from variant [BetaToolDefinitionMcpAllowedToolsMcpToolFilter].
+	ToolNames []string `json:"tool_names"`
+	JSON      struct {
+		OfMcpAllowedTools respjson.Field
+		ReadOnly          respjson.Field
+		ToolNames         respjson.Field
+		raw               string
+	} `json:"-"`
+}
+
+func (u BetaToolDefinitionMcpAllowedToolsUnion) AsMcpAllowedTools() (v []string) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaToolDefinitionMcpAllowedToolsUnion) AsMcpToolFilter() (v BetaToolDefinitionMcpAllowedToolsMcpToolFilter) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u BetaToolDefinitionMcpAllowedToolsUnion) RawJSON() string { return u.JSON.raw }
+
+func (r *BetaToolDefinitionMcpAllowedToolsUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A filter object to specify which tools are allowed.
+type BetaToolDefinitionMcpAllowedToolsMcpToolFilter struct {
+	// Indicates whether or not a tool modifies data or is read-only. If an MCP server
+	// is
+	// [annotated with `readOnlyHint`](https://modelcontextprotocol.io/specification/2025-06-18/schema#toolannotations-readonlyhint),
+	// it will match this filter.
+	ReadOnly bool `json:"read_only"`
+	// List of allowed tool names.
+	ToolNames []string `json:"tool_names"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ReadOnly    respjson.Field
+		ToolNames   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaToolDefinitionMcpAllowedToolsMcpToolFilter) RawJSON() string { return r.JSON.raw }
+func (r *BetaToolDefinitionMcpAllowedToolsMcpToolFilter) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// BetaToolDefinitionMcpRequireApprovalUnion contains all possible properties and
+// values from [BetaToolDefinitionMcpRequireApprovalMcpToolApprovalFilter],
+// [string].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfMcpToolApprovalSetting]
+type BetaToolDefinitionMcpRequireApprovalUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfMcpToolApprovalSetting string `json:",inline"`
+	// This field is from variant
+	// [BetaToolDefinitionMcpRequireApprovalMcpToolApprovalFilter].
+	Always BetaToolDefinitionMcpRequireApprovalMcpToolApprovalFilterAlways `json:"always"`
+	// This field is from variant
+	// [BetaToolDefinitionMcpRequireApprovalMcpToolApprovalFilter].
+	Never BetaToolDefinitionMcpRequireApprovalMcpToolApprovalFilterNever `json:"never"`
+	JSON  struct {
+		OfMcpToolApprovalSetting respjson.Field
+		Always                   respjson.Field
+		Never                    respjson.Field
+		raw                      string
+	} `json:"-"`
+}
+
+func (u BetaToolDefinitionMcpRequireApprovalUnion) AsMcpToolApprovalFilter() (v BetaToolDefinitionMcpRequireApprovalMcpToolApprovalFilter) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaToolDefinitionMcpRequireApprovalUnion) AsMcpToolApprovalSetting() (v string) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u BetaToolDefinitionMcpRequireApprovalUnion) RawJSON() string { return u.JSON.raw }
+
+func (r *BetaToolDefinitionMcpRequireApprovalUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Specify which of the MCP server's tools require approval. Can be `always`,
+// `never`, or a filter object associated with tools that require approval.
+type BetaToolDefinitionMcpRequireApprovalMcpToolApprovalFilter struct {
+	// A filter object to specify which tools are allowed.
+	Always BetaToolDefinitionMcpRequireApprovalMcpToolApprovalFilterAlways `json:"always"`
+	// A filter object to specify which tools are allowed.
+	Never BetaToolDefinitionMcpRequireApprovalMcpToolApprovalFilterNever `json:"never"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Always      respjson.Field
+		Never       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaToolDefinitionMcpRequireApprovalMcpToolApprovalFilter) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *BetaToolDefinitionMcpRequireApprovalMcpToolApprovalFilter) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A filter object to specify which tools are allowed.
+type BetaToolDefinitionMcpRequireApprovalMcpToolApprovalFilterAlways struct {
+	// Indicates whether or not a tool modifies data or is read-only. If an MCP server
+	// is
+	// [annotated with `readOnlyHint`](https://modelcontextprotocol.io/specification/2025-06-18/schema#toolannotations-readonlyhint),
+	// it will match this filter.
+	ReadOnly bool `json:"read_only"`
+	// List of allowed tool names.
+	ToolNames []string `json:"tool_names"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ReadOnly    respjson.Field
+		ToolNames   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaToolDefinitionMcpRequireApprovalMcpToolApprovalFilterAlways) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *BetaToolDefinitionMcpRequireApprovalMcpToolApprovalFilterAlways) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A filter object to specify which tools are allowed.
+type BetaToolDefinitionMcpRequireApprovalMcpToolApprovalFilterNever struct {
+	// Indicates whether or not a tool modifies data or is read-only. If an MCP server
+	// is
+	// [annotated with `readOnlyHint`](https://modelcontextprotocol.io/specification/2025-06-18/schema#toolannotations-readonlyhint),
+	// it will match this filter.
+	ReadOnly bool `json:"read_only"`
+	// List of allowed tool names.
+	ToolNames []string `json:"tool_names"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ReadOnly    respjson.Field
+		ToolNames   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaToolDefinitionMcpRequireApprovalMcpToolApprovalFilterNever) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *BetaToolDefinitionMcpRequireApprovalMcpToolApprovalFilterNever) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Specify a single approval policy for all tools. One of `always` or `never`. When
+// set to `always`, all tools will require approval. When set to `never`, all tools
+// will not require approval.
+type BetaToolDefinitionMcpRequireApprovalMcpToolApprovalSetting string
+
+const (
+	BetaToolDefinitionMcpRequireApprovalMcpToolApprovalSettingAlways BetaToolDefinitionMcpRequireApprovalMcpToolApprovalSetting = "always"
+	BetaToolDefinitionMcpRequireApprovalMcpToolApprovalSettingNever  BetaToolDefinitionMcpRequireApprovalMcpToolApprovalSetting = "never"
+)
+
+// A tool that runs Python code to help generate a response to a prompt.
+type BetaToolDefinitionCodeInterpreter struct {
+	// The code interpreter container. Can be a container ID or an object that
+	// specifies uploaded file IDs to make available to your code, along with an
+	// optional `memory_limit` setting.
+	Container BetaToolDefinitionCodeInterpreterContainerUnion `json:"container" api:"required"`
+	// The type of the code interpreter tool. Always `code_interpreter`.
+	Type constant.CodeInterpreter `json:"type" default:"code_interpreter"`
+	// The tool invocation context(s).
+	//
+	// Any of "direct", "programmatic".
+	AllowedCallers []string `json:"allowed_callers" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Container      respjson.Field
+		Type           respjson.Field
+		AllowedCallers respjson.Field
+		ExtraFields    map[string]respjson.Field
+		raw            string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaToolDefinitionCodeInterpreter) RawJSON() string { return r.JSON.raw }
+func (r *BetaToolDefinitionCodeInterpreter) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// BetaToolDefinitionCodeInterpreterContainerUnion contains all possible properties
+// and values from [string],
+// [BetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAuto].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfString]
+type BetaToolDefinitionCodeInterpreterContainerUnion struct {
+	// This field will be present if the value is a [string] instead of an object.
+	OfString string `json:",inline"`
+	// This field is from variant
+	// [BetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAuto].
+	Type constant.Auto `json:"type"`
+	// This field is from variant
+	// [BetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAuto].
+	FileIDs []string `json:"file_ids"`
+	// This field is from variant
+	// [BetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAuto].
+	MemoryLimit string `json:"memory_limit"`
+	// This field is from variant
+	// [BetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAuto].
+	NetworkPolicy BetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAutoNetworkPolicyUnion `json:"network_policy"`
+	JSON          struct {
+		OfString      respjson.Field
+		Type          respjson.Field
+		FileIDs       respjson.Field
+		MemoryLimit   respjson.Field
+		NetworkPolicy respjson.Field
+		raw           string
+	} `json:"-"`
+}
+
+func (u BetaToolDefinitionCodeInterpreterContainerUnion) AsString() (v string) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaToolDefinitionCodeInterpreterContainerUnion) AsCodeInterpreterToolAuto() (v BetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAuto) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u BetaToolDefinitionCodeInterpreterContainerUnion) RawJSON() string { return u.JSON.raw }
+
+func (r *BetaToolDefinitionCodeInterpreterContainerUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Configuration for a code interpreter container. Optionally specify the IDs of
+// the files to run the code on.
+type BetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAuto struct {
+	// Always `auto`.
+	Type constant.Auto `json:"type" default:"auto"`
+	// An optional list of uploaded files to make available to your code.
+	FileIDs []string `json:"file_ids"`
+	// The memory limit for the code interpreter container.
+	//
+	// Any of "1g", "4g", "16g", "64g".
+	MemoryLimit string `json:"memory_limit" api:"nullable"`
+	// Network access policy for the container.
+	NetworkPolicy BetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAutoNetworkPolicyUnion `json:"network_policy"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Type          respjson.Field
+		FileIDs       respjson.Field
+		MemoryLimit   respjson.Field
+		NetworkPolicy respjson.Field
+		ExtraFields   map[string]respjson.Field
+		raw           string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAuto) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *BetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAuto) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// BetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAutoNetworkPolicyUnion
+// contains all possible properties and values from
+// [BetaContainerNetworkPolicyDisabled], [BetaContainerNetworkPolicyAllowlist].
+//
+// Use the
+// [BetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAutoNetworkPolicyUnion.AsAny]
+// method to switch on the variant.
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type BetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAutoNetworkPolicyUnion struct {
+	// Any of "disabled", "allowlist".
+	Type string `json:"type"`
+	// This field is from variant [BetaContainerNetworkPolicyAllowlist].
+	AllowedDomains []string `json:"allowed_domains"`
+	// This field is from variant [BetaContainerNetworkPolicyAllowlist].
+	DomainSecrets []BetaContainerNetworkPolicyDomainSecret `json:"domain_secrets"`
+	JSON          struct {
+		Type           respjson.Field
+		AllowedDomains respjson.Field
+		DomainSecrets  respjson.Field
+		raw            string
+	} `json:"-"`
+}
+
+// anyBetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAutoNetworkPolicy
+// is implemented by each variant of
+// [BetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAutoNetworkPolicyUnion]
+// to add type safety for the return type of
+// [BetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAutoNetworkPolicyUnion.AsAny]
+type anyBetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAutoNetworkPolicy interface {
+	implBetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAutoNetworkPolicyUnion()
+}
+
+func (BetaContainerNetworkPolicyDisabled) implBetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAutoNetworkPolicyUnion() {
+}
+func (BetaContainerNetworkPolicyAllowlist) implBetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAutoNetworkPolicyUnion() {
+}
+
+// Use the following switch statement to find the correct variant
+//
+//	switch variant := BetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAutoNetworkPolicyUnion.AsAny().(type) {
+//	case openai.BetaContainerNetworkPolicyDisabled:
+//	case openai.BetaContainerNetworkPolicyAllowlist:
+//	default:
+//	  fmt.Errorf("no variant present")
+//	}
+func (u BetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAutoNetworkPolicyUnion) AsAny() anyBetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAutoNetworkPolicy {
+	switch u.Type {
+	case "disabled":
+		return u.AsDisabled()
+	case "allowlist":
+		return u.AsAllowlist()
+	}
+	return nil
+}
+
+func (u BetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAutoNetworkPolicyUnion) AsDisabled() (v BetaContainerNetworkPolicyDisabled) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAutoNetworkPolicyUnion) AsAllowlist() (v BetaContainerNetworkPolicyAllowlist) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u BetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAutoNetworkPolicyUnion) RawJSON() string {
+	return u.JSON.raw
+}
+
+func (r *BetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAutoNetworkPolicyUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type BetaToolDefinitionProgrammaticToolCalling struct {
+	// The type of the tool. Always `programmatic_tool_calling`.
+	Type constant.ProgrammaticToolCalling `json:"type" default:"programmatic_tool_calling"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaToolDefinitionProgrammaticToolCalling) RawJSON() string { return r.JSON.raw }
+func (r *BetaToolDefinitionProgrammaticToolCalling) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A tool that generates images using the GPT image models.
+type BetaToolDefinitionImageGeneration struct {
+	// The type of the image generation tool. Always `image_generation`.
+	Type constant.ImageGeneration `json:"type" default:"image_generation"`
+	// Whether to generate a new image or edit an existing image. Default: `auto`.
+	//
+	// Any of "generate", "edit", "auto".
+	Action string `json:"action"`
+	// Allows to set transparency for the background of the generated image(s). Must be
+	// one of `transparent`, `opaque`, or `auto` (default value). When `auto` is used,
+	// the model will automatically determine the best background for the image.
+	//
+	// `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`, including their `2026-09-08`
+	// snapshots, support `opaque` and `transparent` backgrounds. Transparent
+	// backgrounds are available for supported GPT Image models. For `gpt-image-2` and
+	// `gpt-image-2-2026-04-21`, this support is in preview. When using `transparent`,
+	// set the output format to `png` or `webp`.
+	//
+	// Any of "transparent", "opaque", "auto".
+	Background string `json:"background"`
+	// Computation spent planning the image, independently of rendering quality.
+	// Overrides the outer response's `reasoning.effort` for image generation. When
+	// omitted, inherits a supported outer reasoning effort or uses the image model's
+	// configured default. For SVG output, controls the reference image, not the SVG
+	// author's reasoning.
+	//
+	// Any of "low", "medium", "high".
+	Complexity string `json:"complexity"`
+	// Number of GIF frames. Requires `output_format` to be `gif`. Default: 9.
+	FrameCount int64 `json:"frame_count"`
+	// Duration of each GIF frame in milliseconds, rounded to 10 ms. Requires
+	// `output_format` to be `gif`. Default: 200.
+	FrameDurationMs int64 `json:"frame_duration_ms"`
+	// Legacy control for matching the style and features of input images. Omit this
+	// parameter for GPT Image 2 and later.
+	//
+	// Any of "high", "low".
+	InputFidelity string `json:"input_fidelity" api:"nullable"`
+	// Optional mask for inpainting. Contains `image_url` (string, optional) and
+	// `file_id` (string, optional).
+	InputImageMask BetaToolDefinitionImageGenerationInputImageMask `json:"input_image_mask"`
+	// Use `gpt-image-2.6-flare` for quick iterations or `gpt-image-2.6-sunburst` for
+	// fine detail. The default is `gpt-image-2.6-sunburst`.
+	Model string `json:"model"`
+	// Moderation level for the generated image. Default: `auto`.
+	//
+	// Any of "auto", "low".
+	Moderation string `json:"moderation"`
+	// Compression level for the output image. Default: 100.
+	OutputCompression int64 `json:"output_compression"`
+	// The output format of the generated image. One of `png`, `webp`, `jpeg`, `gif`,
+	// or `svg`. Default: `png`. GIF and SVG output require a model that supports the
+	// selected format. GIF output does not support partial image streaming
+	// (`partial_images` greater than `0`), `input_image_mask`, or custom
+	// `output_compression`. Responses lifecycle events can still be streamed for GIF
+	// output.
+	//
+	// Any of "png", "webp", "jpeg", "gif", "svg".
+	OutputFormat string `json:"output_format"`
+	// Number of partial images to generate in streaming mode, from 0 (default value)
+	// to 3.
+	PartialImages int64 `json:"partial_images"`
+	// Output quality defaults to `auto`. Choose `low`, `medium`, or `high`. GPT Image
+	// 2.6 and 2.5 Sunburst and Flare also support `xhigh` and `max`.
+	//
+	// Any of "low", "medium", "high", "xhigh", "max", "auto".
+	Quality string `json:"quality"`
+	// Use `auto` (default) or a standard size such as `1024x1024`, `1536x1024` or
+	// `1024x1536`. Sunburst and Flare also support custom `WIDTHxHEIGHT` sizes such as
+	// `1536x864`. The deprecated `gpt-image-2` and `gpt-image-2-2026-04-21` models
+	// support custom sizes until their scheduled shutdown on February 10, 2027. Both
+	// edges must be multiples of 16 and at most 3840 pixels. The aspect ratio must be
+	// between 1:3 and 3:1, with 655,360 to 8,294,400 pixels in total. For GPT Image
+	// 2.5, resolutions above `2560x1440` are experimental.
+	Size string `json:"size"`
+	// SVG author model settings. Requires `output_format` to be `svg`. When SVG model
+	// selection is enabled, omitting this object uses the outer response model.
+	// Otherwise, the default SVG author is used and explicit model overrides are
+	// unavailable.
+	Svg BetaToolDefinitionImageGenerationSvg `json:"svg"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Type              respjson.Field
+		Action            respjson.Field
+		Background        respjson.Field
+		Complexity        respjson.Field
+		FrameCount        respjson.Field
+		FrameDurationMs   respjson.Field
+		InputFidelity     respjson.Field
+		InputImageMask    respjson.Field
+		Model             respjson.Field
+		Moderation        respjson.Field
+		OutputCompression respjson.Field
+		OutputFormat      respjson.Field
+		PartialImages     respjson.Field
+		Quality           respjson.Field
+		Size              respjson.Field
+		Svg               respjson.Field
+		ExtraFields       map[string]respjson.Field
+		raw               string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaToolDefinitionImageGeneration) RawJSON() string { return r.JSON.raw }
+func (r *BetaToolDefinitionImageGeneration) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Optional mask for inpainting. Contains `image_url` (string, optional) and
+// `file_id` (string, optional).
+type BetaToolDefinitionImageGenerationInputImageMask struct {
+	// File ID for the mask image.
+	FileID string `json:"file_id"`
+	// Base64-encoded mask image.
+	ImageURL string `json:"image_url"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		FileID      respjson.Field
+		ImageURL    respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaToolDefinitionImageGenerationInputImageMask) RawJSON() string { return r.JSON.raw }
+func (r *BetaToolDefinitionImageGenerationInputImageMask) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// SVG author model settings. Requires `output_format` to be `svg`. When SVG model
+// selection is enabled, omitting this object uses the outer response model.
+// Otherwise, the default SVG author is used and explicit model overrides are
+// unavailable.
+type BetaToolDefinitionImageGenerationSvg struct {
+	Model string `json:"model"`
+	// Reasoning effort for SVG authoring. When omitted, uses the author model's
+	// default in both Images and Responses.
+	Reasoning BetaToolDefinitionImageGenerationSvgReasoning `json:"reasoning" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Model       respjson.Field
+		Reasoning   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaToolDefinitionImageGenerationSvg) RawJSON() string { return r.JSON.raw }
+func (r *BetaToolDefinitionImageGenerationSvg) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Reasoning effort for SVG authoring. When omitted, uses the author model's
+// default in both Images and Responses.
+type BetaToolDefinitionImageGenerationSvgReasoning struct {
+	// Controls how much effort the model should spend on reasoning for this request.
+	//
+	// Any of "none", "minimal", "low", "medium", "high", "xhigh", "max".
+	Effort string `json:"effort"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Effort      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaToolDefinitionImageGenerationSvgReasoning) RawJSON() string { return r.JSON.raw }
+func (r *BetaToolDefinitionImageGenerationSvgReasoning) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func BetaToolDefinitionParamOfFunction(name string) BetaToolDefinitionUnionParam {
+	var function BetaToolDefinitionFunctionParam
+	function.Name = name
+	return BetaToolDefinitionUnionParam{OfFunction: &function}
+}
+
+func BetaToolDefinitionParamOfFileSearch(vectorStoreIDs []string) BetaToolDefinitionUnionParam {
+	var fileSearch BetaFileSearchToolParam
+	fileSearch.VectorStoreIDs = vectorStoreIDs
+	return BetaToolDefinitionUnionParam{OfFileSearch: &fileSearch}
+}
+
+func BetaToolDefinitionParamOfComputerUsePreview(displayHeight int64, displayWidth int64, environment BetaComputerUsePreviewToolEnvironment) BetaToolDefinitionUnionParam {
+	var computerUsePreview BetaComputerUsePreviewToolParam
+	computerUsePreview.DisplayHeight = displayHeight
+	computerUsePreview.DisplayWidth = displayWidth
+	computerUsePreview.Environment = environment
+	return BetaToolDefinitionUnionParam{OfComputerUsePreview: &computerUsePreview}
+}
+
+func BetaToolDefinitionParamOfWebSearchTool(type_ BetaWebSearchToolType) BetaToolDefinitionUnionParam {
+	var variant BetaWebSearchToolParam
+	variant.Type = type_
+	return BetaToolDefinitionUnionParam{OfWebSearchTool: &variant}
+}
+
+func BetaToolDefinitionParamOfMcp(serverLabel string) BetaToolDefinitionUnionParam {
+	var mcp BetaToolDefinitionMcpParam
+	mcp.ServerLabel = serverLabel
+	return BetaToolDefinitionUnionParam{OfMcp: &mcp}
+}
+
+func BetaToolDefinitionParamOfCodeInterpreter[
+	T string | BetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAutoParam,
+](container T) BetaToolDefinitionUnionParam {
+	var codeInterpreter BetaToolDefinitionCodeInterpreterParam
+	switch v := any(container).(type) {
+	case string:
+		codeInterpreter.Container.OfString = param.NewOpt(v)
+	case BetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAutoParam:
+		codeInterpreter.Container.OfCodeInterpreterToolAuto = &v
+	}
+	return BetaToolDefinitionUnionParam{OfCodeInterpreter: &codeInterpreter}
+}
+
+func BetaToolDefinitionParamOfCustomTool(name string) BetaToolDefinitionUnionParam {
+	var custom BetaCustomToolParam
+	custom.Name = name
+	return BetaToolDefinitionUnionParam{OfCustomTool: &custom}
+}
+
+func BetaToolDefinitionParamOfNamespace(description string, name string, tools []BetaNamespaceToolToolUnionParam) BetaToolDefinitionUnionParam {
+	var namespace BetaNamespaceToolParam
+	namespace.Description = description
+	namespace.Name = name
+	namespace.Tools = tools
+	return BetaToolDefinitionUnionParam{OfNamespace: &namespace}
+}
+
+func BetaToolDefinitionParamOfWebSearchPreviewTool(type_ BetaWebSearchPreviewToolType) BetaToolDefinitionUnionParam {
+	var variant BetaWebSearchPreviewToolParam
+	variant.Type = type_
+	return BetaToolDefinitionUnionParam{OfWebSearchPreviewTool: &variant}
+}
+
+func BetaToolDefinitionParamOfVideoRead(execution BetaResponseVideoReadToolExecution) BetaToolDefinitionUnionParam {
+	var videoRead BetaResponseVideoReadToolParam
+	videoRead.Execution = execution
+	return BetaToolDefinitionUnionParam{OfVideoRead: &videoRead}
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type BetaToolDefinitionUnionParam struct {
+	OfFunction                *BetaToolDefinitionFunctionParam                `json:",omitzero,inline"`
+	OfFileSearch              *BetaFileSearchToolParam                        `json:",omitzero,inline"`
+	OfComputer                *BetaComputerToolParam                          `json:",omitzero,inline"`
+	OfComputerUsePreview      *BetaComputerUsePreviewToolParam                `json:",omitzero,inline"`
+	OfWebSearchTool           *BetaWebSearchToolParam                         `json:",omitzero,inline"`
+	OfMcp                     *BetaToolDefinitionMcpParam                     `json:",omitzero,inline"`
+	OfCodeInterpreter         *BetaToolDefinitionCodeInterpreterParam         `json:",omitzero,inline"`
+	OfClock                   *BetaClockToolParam                             `json:",omitzero,inline"`
+	OfProgrammaticToolCalling *BetaToolDefinitionProgrammaticToolCallingParam `json:",omitzero,inline"`
+	OfImageGeneration         *BetaToolDefinitionImageGenerationParam         `json:",omitzero,inline"`
+	OfShellTool               *BetaFunctionShellToolParam                     `json:",omitzero,inline"`
+	OfCustomTool              *BetaCustomToolParam                            `json:",omitzero,inline"`
+	OfNamespace               *BetaNamespaceToolParam                         `json:",omitzero,inline"`
+	OfToolSearch              *BetaToolSearchToolParam                        `json:",omitzero,inline"`
+	OfWebSearchPreviewTool    *BetaWebSearchPreviewToolParam                  `json:",omitzero,inline"`
+	OfApplyPatch              *BetaApplyPatchToolParam                        `json:",omitzero,inline"`
+	OfVideoRead               *BetaResponseVideoReadToolParam                 `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u BetaToolDefinitionUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfFunction,
+		u.OfFileSearch,
+		u.OfComputer,
+		u.OfComputerUsePreview,
+		u.OfWebSearchTool,
+		u.OfMcp,
+		u.OfCodeInterpreter,
+		u.OfClock,
+		u.OfProgrammaticToolCalling,
+		u.OfImageGeneration,
+		u.OfShellTool,
+		u.OfCustomTool,
+		u.OfNamespace,
+		u.OfToolSearch,
+		u.OfWebSearchPreviewTool,
+		u.OfApplyPatch,
+		u.OfVideoRead)
+}
+func (u *BetaToolDefinitionUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetOutputSchema() map[string]any {
+	if vt := u.OfFunction; vt != nil {
+		return vt.OutputSchema
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetStrict() *bool {
+	if vt := u.OfFunction; vt != nil && vt.Strict.Valid() {
+		return &vt.Strict.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetVectorStoreIDs() []string {
+	if vt := u.OfFileSearch; vt != nil {
+		return vt.VectorStoreIDs
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetMaxNumResults() *int64 {
+	if vt := u.OfFileSearch; vt != nil && vt.MaxNumResults.Valid() {
+		return &vt.MaxNumResults.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetRankingOptions() *BetaFileSearchToolRankingOptionsParam {
+	if vt := u.OfFileSearch; vt != nil {
+		return &vt.RankingOptions
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetDisplayHeight() *int64 {
+	if vt := u.OfComputerUsePreview; vt != nil {
+		return &vt.DisplayHeight
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetDisplayWidth() *int64 {
+	if vt := u.OfComputerUsePreview; vt != nil {
+		return &vt.DisplayWidth
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetExternalWebAccess() *bool {
+	if vt := u.OfWebSearchTool; vt != nil && vt.ExternalWebAccess.Valid() {
+		return &vt.ExternalWebAccess.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetServerLabel() *string {
+	if vt := u.OfMcp; vt != nil {
+		return &vt.ServerLabel
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetAllowedTools() *BetaToolDefinitionMcpAllowedToolsUnionParam {
+	if vt := u.OfMcp; vt != nil {
+		return &vt.AllowedTools
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetAuthorization() *string {
+	if vt := u.OfMcp; vt != nil && vt.Authorization.Valid() {
+		return &vt.Authorization.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetConnectorID() *string {
+	if vt := u.OfMcp; vt != nil {
+		return &vt.ConnectorID
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetHeaders() map[string]string {
+	if vt := u.OfMcp; vt != nil {
+		return vt.Headers
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetRequireApproval() *BetaToolDefinitionMcpRequireApprovalUnionParam {
+	if vt := u.OfMcp; vt != nil {
+		return &vt.RequireApproval
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetServerDescription() *string {
+	if vt := u.OfMcp; vt != nil && vt.ServerDescription.Valid() {
+		return &vt.ServerDescription.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetServerURL() *string {
+	if vt := u.OfMcp; vt != nil && vt.ServerURL.Valid() {
+		return &vt.ServerURL.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetTunnelID() *string {
+	if vt := u.OfMcp; vt != nil && vt.TunnelID.Valid() {
+		return &vt.TunnelID.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetContainer() *BetaToolDefinitionCodeInterpreterContainerUnionParam {
+	if vt := u.OfCodeInterpreter; vt != nil {
+		return &vt.Container
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetAction() *string {
+	if vt := u.OfImageGeneration; vt != nil {
+		return &vt.Action
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetBackground() *string {
+	if vt := u.OfImageGeneration; vt != nil {
+		return &vt.Background
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetComplexity() *string {
+	if vt := u.OfImageGeneration; vt != nil {
+		return &vt.Complexity
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetFrameCount() *int64 {
+	if vt := u.OfImageGeneration; vt != nil && vt.FrameCount.Valid() {
+		return &vt.FrameCount.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetFrameDurationMs() *int64 {
+	if vt := u.OfImageGeneration; vt != nil && vt.FrameDurationMs.Valid() {
+		return &vt.FrameDurationMs.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetInputFidelity() *string {
+	if vt := u.OfImageGeneration; vt != nil {
+		return &vt.InputFidelity
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetInputImageMask() *BetaToolDefinitionImageGenerationInputImageMaskParam {
+	if vt := u.OfImageGeneration; vt != nil {
+		return &vt.InputImageMask
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetModel() *string {
+	if vt := u.OfImageGeneration; vt != nil {
+		return &vt.Model
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetModeration() *string {
+	if vt := u.OfImageGeneration; vt != nil {
+		return &vt.Moderation
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetOutputCompression() *int64 {
+	if vt := u.OfImageGeneration; vt != nil && vt.OutputCompression.Valid() {
+		return &vt.OutputCompression.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetOutputFormat() *string {
+	if vt := u.OfImageGeneration; vt != nil {
+		return &vt.OutputFormat
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetPartialImages() *int64 {
+	if vt := u.OfImageGeneration; vt != nil && vt.PartialImages.Valid() {
+		return &vt.PartialImages.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetQuality() *string {
+	if vt := u.OfImageGeneration; vt != nil {
+		return &vt.Quality
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetSize() *string {
+	if vt := u.OfImageGeneration; vt != nil {
+		return &vt.Size
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetSvg() *BetaToolDefinitionImageGenerationSvgParam {
+	if vt := u.OfImageGeneration; vt != nil {
+		return &vt.Svg
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetFormat() *BetaCustomToolFormatUnionParam {
+	if vt := u.OfCustomTool; vt != nil {
+		return &vt.Format
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetTools() []BetaNamespaceToolToolUnionParam {
+	if vt := u.OfNamespace; vt != nil {
+		return vt.Tools
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetSearchContentTypes() []string {
+	if vt := u.OfWebSearchPreviewTool; vt != nil {
+		return vt.SearchContentTypes
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetName() *string {
+	if vt := u.OfFunction; vt != nil {
+		return (*string)(&vt.Name)
+	} else if vt := u.OfCustomTool; vt != nil {
+		return (*string)(&vt.Name)
+	} else if vt := u.OfNamespace; vt != nil {
+		return (*string)(&vt.Name)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetType() *string {
+	if vt := u.OfFunction; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfFileSearch; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfComputer; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfComputerUsePreview; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfWebSearchTool; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfMcp; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfCodeInterpreter; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfClock; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfProgrammaticToolCalling; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfImageGeneration; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfShellTool; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfCustomTool; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfNamespace; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfToolSearch; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfWebSearchPreviewTool; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfApplyPatch; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfVideoRead; vt != nil {
+		return (*string)(&vt.Type)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetAsync() *bool {
+	if vt := u.OfFunction; vt != nil && vt.Async.Valid() {
+		return &vt.Async.Value
+	} else if vt := u.OfCustomTool; vt != nil && vt.Async.Valid() {
+		return &vt.Async.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetDeferLoading() *bool {
+	if vt := u.OfFunction; vt != nil && vt.DeferLoading.Valid() {
+		return &vt.DeferLoading.Value
+	} else if vt := u.OfMcp; vt != nil && vt.DeferLoading.Valid() {
+		return &vt.DeferLoading.Value
+	} else if vt := u.OfCustomTool; vt != nil && vt.DeferLoading.Valid() {
+		return &vt.DeferLoading.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetDescription() *string {
+	if vt := u.OfFunction; vt != nil && vt.Description.Valid() {
+		return &vt.Description.Value
+	} else if vt := u.OfCustomTool; vt != nil && vt.Description.Valid() {
+		return &vt.Description.Value
+	} else if vt := u.OfNamespace; vt != nil {
+		return (*string)(&vt.Description)
+	} else if vt := u.OfToolSearch; vt != nil && vt.Description.Valid() {
+		return &vt.Description.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetSearchContextSize() *string {
+	if vt := u.OfWebSearchTool; vt != nil {
+		return (*string)(&vt.SearchContextSize)
+	} else if vt := u.OfWebSearchPreviewTool; vt != nil {
+		return (*string)(&vt.SearchContextSize)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionUnionParam) GetExecution() *string {
+	if vt := u.OfToolSearch; vt != nil {
+		return (*string)(&vt.Execution)
+	} else if vt := u.OfVideoRead; vt != nil {
+		return (*string)(&vt.Execution)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's Parameters property, if present.
+func (u BetaToolDefinitionUnionParam) GetParameters() *any {
+	if vt := u.OfFunction; vt != nil {
+		return &vt.Parameters
+	} else if vt := u.OfToolSearch; vt != nil {
+		return &vt.Parameters
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's AllowedCallers property, if
+// present.
+func (u BetaToolDefinitionUnionParam) GetAllowedCallers() []string {
+	if vt := u.OfFunction; vt != nil {
+		return vt.AllowedCallers
+	} else if vt := u.OfMcp; vt != nil {
+		return vt.AllowedCallers
+	} else if vt := u.OfCodeInterpreter; vt != nil {
+		return vt.AllowedCallers
+	} else if vt := u.OfShellTool; vt != nil {
+		return vt.AllowedCallers
+	} else if vt := u.OfCustomTool; vt != nil {
+		return vt.AllowedCallers
+	} else if vt := u.OfApplyPatch; vt != nil {
+		return vt.AllowedCallers
+	}
+	return nil
+}
+
+// Returns a subunion which exports methods to access subproperties
+//
+// Or use AsAny() to get the underlying value
+func (u BetaToolDefinitionUnionParam) GetFilters() (res betaToolDefinitionUnionParamFilters) {
+	if vt := u.OfFileSearch; vt != nil {
+		res.any = vt.Filters.asAny()
+	} else if vt := u.OfWebSearchTool; vt != nil {
+		res.any = &vt.Filters
+	}
+	return
+}
+
+// Can have the runtime types [*BetaFileSearchToolFiltersComparisonFilterParam],
+// [*BetaFileSearchToolFiltersCompoundFilterParam],
+// [*BetaWebSearchToolFiltersParam]
+type betaToolDefinitionUnionParamFilters struct{ any }
+
+// Use the following switch statement to get the type of the union:
+//
+//	switch u.AsAny().(type) {
+//	case *openai.BetaFileSearchToolFiltersComparisonFilterParam:
+//	case *openai.BetaFileSearchToolFiltersCompoundFilterParam:
+//	case *openai.BetaWebSearchToolFiltersParam:
+//	default:
+//	    fmt.Errorf("not present")
+//	}
+func (u betaToolDefinitionUnionParamFilters) AsAny() any { return u.any }
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u betaToolDefinitionUnionParamFilters) GetKey() *string {
+	switch vt := u.any.(type) {
+	case *BetaFileSearchToolFiltersComparisonFilterParam:
+		return &vt.Key
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u betaToolDefinitionUnionParamFilters) GetValue() *BetaFileSearchToolFiltersComparisonFilterValueUnionParam {
+	switch vt := u.any.(type) {
+	case *BetaFileSearchToolFiltersComparisonFilterParam:
+		return &vt.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u betaToolDefinitionUnionParamFilters) GetFilters() []BetaFileSearchToolFiltersCompoundFilterFilterUnionParam {
+	switch vt := u.any.(type) {
+	case *BetaFileSearchToolFiltersCompoundFilterParam:
+		return vt.Filters
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u betaToolDefinitionUnionParamFilters) GetAllowedDomains() []string {
+	switch vt := u.any.(type) {
+	case *BetaWebSearchToolFiltersParam:
+		return vt.AllowedDomains
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u betaToolDefinitionUnionParamFilters) GetType() *string {
+	switch vt := u.any.(type) {
+	case *BetaFileSearchToolFiltersComparisonFilterParam:
+		return (*string)(&vt.Type)
+	case *BetaFileSearchToolFiltersCompoundFilterParam:
+		return (*string)(&vt.Type)
+	}
+	return nil
+}
+
+// Returns a subunion which exports methods to access subproperties
+//
+// Or use AsAny() to get the underlying value
+func (u BetaToolDefinitionUnionParam) GetEnvironment() (res betaToolDefinitionUnionParamEnvironment) {
+	if vt := u.OfComputerUsePreview; vt != nil {
+		res.any = (*string)(&vt.Environment)
+	} else if vt := u.OfShellTool; vt != nil {
+		res.any = vt.Environment.asAny()
+	}
+	return
+}
+
+// Can have the runtime types [*string], [*BetaContainerAutoParam],
+// [*BetaLocalEnvironmentParam], [*BetaContainerReferenceParam]
+type betaToolDefinitionUnionParamEnvironment struct{ any }
+
+// Use the following switch statement to get the type of the union:
+//
+//	switch u.AsAny().(type) {
+//	case *string:
+//	case *openai.BetaContainerAutoParam:
+//	case *openai.BetaLocalEnvironmentParam:
+//	case *openai.BetaContainerReferenceParam:
+//	default:
+//	    fmt.Errorf("not present")
+//	}
+func (u betaToolDefinitionUnionParamEnvironment) AsAny() any { return u.any }
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u betaToolDefinitionUnionParamEnvironment) GetFileIDs() []string {
+	switch vt := u.any.(type) {
+	case *BetaContainerAutoParam:
+		return vt.FileIDs
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u betaToolDefinitionUnionParamEnvironment) GetMemoryLimit() *string {
+	switch vt := u.any.(type) {
+	case *BetaContainerAutoParam:
+		return (*string)(&vt.MemoryLimit)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u betaToolDefinitionUnionParamEnvironment) GetNetworkPolicy() *BetaContainerAutoNetworkPolicyUnionParam {
+	switch vt := u.any.(type) {
+	case *BetaContainerAutoParam:
+		return &vt.NetworkPolicy
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u betaToolDefinitionUnionParamEnvironment) GetContainerID() *string {
+	switch vt := u.any.(type) {
+	case *BetaContainerReferenceParam:
+		return &vt.ContainerID
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u betaToolDefinitionUnionParamEnvironment) GetType() *string {
+	switch vt := u.any.(type) {
+	case *BetaContainerAutoParam:
+		return (*string)(&vt.Type)
+	case *BetaLocalEnvironmentParam:
+		return (*string)(&vt.Type)
+	case *BetaContainerReferenceParam:
+		return (*string)(&vt.Type)
+	}
+	return nil
+}
+
+// Returns a subunion which exports methods to access subproperties
+//
+// Or use AsAny() to get the underlying value
+func (u betaToolDefinitionUnionParamEnvironment) GetSkills() (res betaToolDefinitionUnionParamEnvironmentSkills) {
+	switch vt := u.any.(type) {
+	case *BetaContainerAutoParam:
+		res.any = &vt.Skills
+	case *BetaLocalEnvironmentParam:
+		res.any = &vt.Skills
+	}
+	return res
+}
+
+// Can have the runtime types [_[]BetaContainerAutoSkillUnionParam],
+// [_[]BetaLocalSkillParam]
+type betaToolDefinitionUnionParamEnvironmentSkills struct{ any }
+
+// Use the following switch statement to get the type of the union:
+//
+//	switch u.AsAny().(type) {
+//	case *[]openai.BetaContainerAutoSkillUnionParam:
+//	case *[]openai.BetaLocalSkillParam:
+//	default:
+//	    fmt.Errorf("not present")
+//	}
+func (u betaToolDefinitionUnionParamEnvironmentSkills) AsAny() any { return u.any }
+
+// Returns a subunion which exports methods to access subproperties
+//
+// Or use AsAny() to get the underlying value
+func (u BetaToolDefinitionUnionParam) GetUserLocation() (res betaToolDefinitionUnionParamUserLocation) {
+	if vt := u.OfWebSearchTool; vt != nil {
+		res.any = &vt.UserLocation
+	} else if vt := u.OfWebSearchPreviewTool; vt != nil {
+		res.any = &vt.UserLocation
+	}
+	return
+}
+
+// Can have the runtime types [*BetaWebSearchToolUserLocationParam],
+// [*BetaWebSearchPreviewToolUserLocationParam]
+type betaToolDefinitionUnionParamUserLocation struct{ any }
+
+// Use the following switch statement to get the type of the union:
+//
+//	switch u.AsAny().(type) {
+//	case *openai.BetaWebSearchToolUserLocationParam:
+//	case *openai.BetaWebSearchPreviewToolUserLocationParam:
+//	default:
+//	    fmt.Errorf("not present")
+//	}
+func (u betaToolDefinitionUnionParamUserLocation) AsAny() any { return u.any }
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u betaToolDefinitionUnionParamUserLocation) GetCity() *string {
+	switch vt := u.any.(type) {
+	case *BetaWebSearchToolUserLocationParam:
+		if vt.City.Valid() {
+			return &vt.City.Value
+		}
+	case *BetaWebSearchPreviewToolUserLocationParam:
+		if vt.City.Valid() {
+			return &vt.City.Value
+		}
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u betaToolDefinitionUnionParamUserLocation) GetCountry() *string {
+	switch vt := u.any.(type) {
+	case *BetaWebSearchToolUserLocationParam:
+		if vt.Country.Valid() {
+			return &vt.Country.Value
+		}
+	case *BetaWebSearchPreviewToolUserLocationParam:
+		if vt.Country.Valid() {
+			return &vt.Country.Value
+		}
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u betaToolDefinitionUnionParamUserLocation) GetRegion() *string {
+	switch vt := u.any.(type) {
+	case *BetaWebSearchToolUserLocationParam:
+		if vt.Region.Valid() {
+			return &vt.Region.Value
+		}
+	case *BetaWebSearchPreviewToolUserLocationParam:
+		if vt.Region.Valid() {
+			return &vt.Region.Value
+		}
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u betaToolDefinitionUnionParamUserLocation) GetTimezone() *string {
+	switch vt := u.any.(type) {
+	case *BetaWebSearchToolUserLocationParam:
+		if vt.Timezone.Valid() {
+			return &vt.Timezone.Value
+		}
+	case *BetaWebSearchPreviewToolUserLocationParam:
+		if vt.Timezone.Valid() {
+			return &vt.Timezone.Value
+		}
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u betaToolDefinitionUnionParamUserLocation) GetType() *string {
+	switch vt := u.any.(type) {
+	case *BetaWebSearchToolUserLocationParam:
+		return (*string)(&vt.Type)
+	case *BetaWebSearchPreviewToolUserLocationParam:
+		return (*string)(&vt.Type)
+	}
+	return nil
+}
+
+func init() {
+	apijson.RegisterUnion[BetaToolDefinitionUnionParam](
+		"type",
+		apijson.Discriminator[BetaToolDefinitionFunctionParam]("function"),
+		apijson.Discriminator[BetaFileSearchToolParam]("file_search"),
+		apijson.Discriminator[BetaComputerToolParam]("computer"),
+		apijson.Discriminator[BetaComputerUsePreviewToolParam]("computer_use_preview"),
+		apijson.Discriminator[BetaWebSearchToolParam]("web_search"),
+		apijson.Discriminator[BetaWebSearchToolParam]("web_search_2025_08_26"),
+		apijson.Discriminator[BetaToolDefinitionMcpParam]("mcp"),
+		apijson.Discriminator[BetaToolDefinitionCodeInterpreterParam]("code_interpreter"),
+		apijson.Discriminator[BetaClockToolParam]("clock"),
+		apijson.Discriminator[BetaToolDefinitionProgrammaticToolCallingParam]("programmatic_tool_calling"),
+		apijson.Discriminator[BetaToolDefinitionImageGenerationParam]("image_generation"),
+		apijson.Discriminator[BetaFunctionShellToolParam]("shell"),
+		apijson.Discriminator[BetaCustomToolParam]("custom"),
+		apijson.Discriminator[BetaNamespaceToolParam]("namespace"),
+		apijson.Discriminator[BetaToolSearchToolParam]("tool_search"),
+		apijson.Discriminator[BetaWebSearchPreviewToolParam]("web_search_preview"),
+		apijson.Discriminator[BetaWebSearchPreviewToolParam]("web_search_preview_2025_03_11"),
+		apijson.Discriminator[BetaApplyPatchToolParam]("apply_patch"),
+		apijson.Discriminator[BetaResponseVideoReadToolParam]("video_read"),
+	)
+}
+
+// The properties Name, Type are required.
+type BetaToolDefinitionFunctionParam struct {
+	Name        string            `json:"name" api:"required"`
+	Description param.Opt[string] `json:"description,omitzero"`
+	// Whether to enforce strict parameter validation. If omitted, Responses attempts
+	// to use strict validation when the schema is compatible, and falls back to
+	// non-strict validation otherwise.
+	Strict param.Opt[bool] `json:"strict,omitzero"`
+	// Whether the tool response can be returned asynchronously versus immediately
+	// returned on next response creation.
+	Async param.Opt[bool] `json:"async,omitzero"`
+	// Whether this function should be deferred and discovered via tool search.
+	DeferLoading param.Opt[bool] `json:"defer_loading,omitzero"`
+	// The tool invocation context(s).
+	//
+	// Any of "direct", "programmatic".
+	AllowedCallers []string `json:"allowed_callers,omitzero"`
+	// A JSON Schema describing the JSON value encoded in string outputs for this
+	// function tool. This does not describe content-array outputs.
+	OutputSchema map[string]any `json:"output_schema,omitzero"`
+	Parameters   any            `json:"parameters,omitzero"`
+	// This field can be elided, and will marshal its zero value as "function".
+	Type constant.Function `json:"type" default:"function"`
+	paramObj
+}
+
+func (r BetaToolDefinitionFunctionParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaToolDefinitionFunctionParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *BetaToolDefinitionFunctionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Give the model access to additional tools via remote Model Context Protocol
+// (MCP) servers.
+// [Learn more about MCP](https://developers.openai.com/api/docs/guides/tools-connectors-mcp).
+//
+// The properties ServerLabel, Type are required.
+type BetaToolDefinitionMcpParam struct {
+	// A label for this MCP server, used to identify it in tool calls.
+	ServerLabel string `json:"server_label" api:"required"`
+	// An OAuth access token that can be used with a remote MCP server, either with a
+	// custom MCP server URL or a service connector. Your application must handle the
+	// OAuth authorization flow and provide the token here.
+	Authorization param.Opt[string] `json:"authorization,omitzero"`
+	// Whether this MCP tool is deferred and discovered via tool search.
+	DeferLoading param.Opt[bool] `json:"defer_loading,omitzero"`
+	// Optional description of the MCP server, used to provide more context.
+	ServerDescription param.Opt[string] `json:"server_description,omitzero"`
+	// The URL for the MCP server. One of `server_url`, `connector_id`, or `tunnel_id`
+	// must be provided.
+	ServerURL param.Opt[string] `json:"server_url,omitzero" format:"uri"`
+	// The Secure MCP Tunnel ID to use instead of a direct server URL. One of
+	// `server_url`, `connector_id`, or `tunnel_id` must be provided.
+	TunnelID param.Opt[string] `json:"tunnel_id,omitzero"`
+	// The tool invocation context(s).
+	//
+	// Any of "direct", "programmatic".
+	AllowedCallers []string `json:"allowed_callers,omitzero"`
+	// List of allowed tool names or a filter object.
+	AllowedTools BetaToolDefinitionMcpAllowedToolsUnionParam `json:"allowed_tools,omitzero"`
+	// Optional HTTP headers to send to the MCP server. Use for authentication or other
+	// purposes.
+	Headers map[string]string `json:"headers,omitzero"`
+	// Specify which of the MCP server's tools require approval.
+	RequireApproval BetaToolDefinitionMcpRequireApprovalUnionParam `json:"require_approval,omitzero"`
+	// Identifier for service connectors, like those available in ChatGPT. One of
+	// `server_url`, `connector_id`, or `tunnel_id` must be provided. Learn more about
+	// service connectors
+	// [here](https://developers.openai.com/api/docs/guides/tools-connectors-mcp#connectors).
+	//
+	// This field is deprecated for models released after September 1, 2026. Use
+	// `server_url` to connect to a remote MCP server, or `tunnel_id` to connect
+	// through a Secure MCP Tunnel.
+	//
+	// Currently supported `connector_id` values are:
+	//
+	// - Dropbox: `connector_dropbox`
+	// - Gmail: `connector_gmail`
+	// - Google Calendar: `connector_googlecalendar`
+	// - Google Drive: `connector_googledrive`
+	// - Microsoft Teams: `connector_microsoftteams`
+	// - Outlook Calendar: `connector_outlookcalendar`
+	// - Outlook Email: `connector_outlookemail`
+	// - SharePoint: `connector_sharepoint`
+	//
+	// Any of "connector_dropbox", "connector_gmail", "connector_googlecalendar",
+	// "connector_googledrive", "connector_microsoftteams",
+	// "connector_outlookcalendar", "connector_outlookemail", "connector_sharepoint".
+	//
+	// Deprecated: deprecated
+	ConnectorID string `json:"connector_id,omitzero"`
+	// The type of the MCP tool. Always `mcp`.
+	//
+	// This field can be elided, and will marshal its zero value as "mcp".
+	Type constant.Mcp `json:"type" default:"mcp"`
+	paramObj
+}
+
+func (r BetaToolDefinitionMcpParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaToolDefinitionMcpParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *BetaToolDefinitionMcpParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaToolDefinitionMcpParam](
+		"connector_id", "connector_dropbox", "connector_gmail", "connector_googlecalendar", "connector_googledrive", "connector_microsoftteams", "connector_outlookcalendar", "connector_outlookemail", "connector_sharepoint",
+	)
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type BetaToolDefinitionMcpAllowedToolsUnionParam struct {
+	OfMcpAllowedTools []string                                             `json:",omitzero,inline"`
+	OfMcpToolFilter   *BetaToolDefinitionMcpAllowedToolsMcpToolFilterParam `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u BetaToolDefinitionMcpAllowedToolsUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfMcpAllowedTools, u.OfMcpToolFilter)
+}
+func (u *BetaToolDefinitionMcpAllowedToolsUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// A filter object to specify which tools are allowed.
+type BetaToolDefinitionMcpAllowedToolsMcpToolFilterParam struct {
+	// Indicates whether or not a tool modifies data or is read-only. If an MCP server
+	// is
+	// [annotated with `readOnlyHint`](https://modelcontextprotocol.io/specification/2025-06-18/schema#toolannotations-readonlyhint),
+	// it will match this filter.
+	ReadOnly param.Opt[bool] `json:"read_only,omitzero"`
+	// List of allowed tool names.
+	ToolNames []string `json:"tool_names,omitzero"`
+	paramObj
+}
+
+func (r BetaToolDefinitionMcpAllowedToolsMcpToolFilterParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaToolDefinitionMcpAllowedToolsMcpToolFilterParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *BetaToolDefinitionMcpAllowedToolsMcpToolFilterParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type BetaToolDefinitionMcpRequireApprovalUnionParam struct {
+	OfMcpToolApprovalFilter *BetaToolDefinitionMcpRequireApprovalMcpToolApprovalFilterParam `json:",omitzero,inline"`
+	// Check if union is this variant with
+	// !param.IsOmitted(union.OfMcpToolApprovalSetting)
+	OfMcpToolApprovalSetting param.Opt[string] `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u BetaToolDefinitionMcpRequireApprovalUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfMcpToolApprovalFilter, u.OfMcpToolApprovalSetting)
+}
+func (u *BetaToolDefinitionMcpRequireApprovalUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// Specify which of the MCP server's tools require approval. Can be `always`,
+// `never`, or a filter object associated with tools that require approval.
+type BetaToolDefinitionMcpRequireApprovalMcpToolApprovalFilterParam struct {
+	// A filter object to specify which tools are allowed.
+	Always BetaToolDefinitionMcpRequireApprovalMcpToolApprovalFilterAlwaysParam `json:"always,omitzero"`
+	// A filter object to specify which tools are allowed.
+	Never BetaToolDefinitionMcpRequireApprovalMcpToolApprovalFilterNeverParam `json:"never,omitzero"`
+	paramObj
+}
+
+func (r BetaToolDefinitionMcpRequireApprovalMcpToolApprovalFilterParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaToolDefinitionMcpRequireApprovalMcpToolApprovalFilterParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *BetaToolDefinitionMcpRequireApprovalMcpToolApprovalFilterParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A filter object to specify which tools are allowed.
+type BetaToolDefinitionMcpRequireApprovalMcpToolApprovalFilterAlwaysParam struct {
+	// Indicates whether or not a tool modifies data or is read-only. If an MCP server
+	// is
+	// [annotated with `readOnlyHint`](https://modelcontextprotocol.io/specification/2025-06-18/schema#toolannotations-readonlyhint),
+	// it will match this filter.
+	ReadOnly param.Opt[bool] `json:"read_only,omitzero"`
+	// List of allowed tool names.
+	ToolNames []string `json:"tool_names,omitzero"`
+	paramObj
+}
+
+func (r BetaToolDefinitionMcpRequireApprovalMcpToolApprovalFilterAlwaysParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaToolDefinitionMcpRequireApprovalMcpToolApprovalFilterAlwaysParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *BetaToolDefinitionMcpRequireApprovalMcpToolApprovalFilterAlwaysParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A filter object to specify which tools are allowed.
+type BetaToolDefinitionMcpRequireApprovalMcpToolApprovalFilterNeverParam struct {
+	// Indicates whether or not a tool modifies data or is read-only. If an MCP server
+	// is
+	// [annotated with `readOnlyHint`](https://modelcontextprotocol.io/specification/2025-06-18/schema#toolannotations-readonlyhint),
+	// it will match this filter.
+	ReadOnly param.Opt[bool] `json:"read_only,omitzero"`
+	// List of allowed tool names.
+	ToolNames []string `json:"tool_names,omitzero"`
+	paramObj
+}
+
+func (r BetaToolDefinitionMcpRequireApprovalMcpToolApprovalFilterNeverParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaToolDefinitionMcpRequireApprovalMcpToolApprovalFilterNeverParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *BetaToolDefinitionMcpRequireApprovalMcpToolApprovalFilterNeverParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A tool that runs Python code to help generate a response to a prompt.
+//
+// The properties Container, Type are required.
+type BetaToolDefinitionCodeInterpreterParam struct {
+	// The code interpreter container. Can be a container ID or an object that
+	// specifies uploaded file IDs to make available to your code, along with an
+	// optional `memory_limit` setting.
+	Container BetaToolDefinitionCodeInterpreterContainerUnionParam `json:"container,omitzero" api:"required"`
+	// The tool invocation context(s).
+	//
+	// Any of "direct", "programmatic".
+	AllowedCallers []string `json:"allowed_callers,omitzero"`
+	// The type of the code interpreter tool. Always `code_interpreter`.
+	//
+	// This field can be elided, and will marshal its zero value as "code_interpreter".
+	Type constant.CodeInterpreter `json:"type" default:"code_interpreter"`
+	paramObj
+}
+
+func (r BetaToolDefinitionCodeInterpreterParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaToolDefinitionCodeInterpreterParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *BetaToolDefinitionCodeInterpreterParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type BetaToolDefinitionCodeInterpreterContainerUnionParam struct {
+	OfString                  param.Opt[string]                                                       `json:",omitzero,inline"`
+	OfCodeInterpreterToolAuto *BetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAutoParam `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u BetaToolDefinitionCodeInterpreterContainerUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfString, u.OfCodeInterpreterToolAuto)
+}
+func (u *BetaToolDefinitionCodeInterpreterContainerUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// Configuration for a code interpreter container. Optionally specify the IDs of
+// the files to run the code on.
+//
+// The property Type is required.
+type BetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAutoParam struct {
+	// The memory limit for the code interpreter container.
+	//
+	// Any of "1g", "4g", "16g", "64g".
+	MemoryLimit string `json:"memory_limit,omitzero"`
+	// An optional list of uploaded files to make available to your code.
+	FileIDs []string `json:"file_ids,omitzero"`
+	// Network access policy for the container.
+	NetworkPolicy BetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAutoNetworkPolicyUnionParam `json:"network_policy,omitzero"`
+	// Always `auto`.
+	//
+	// This field can be elided, and will marshal its zero value as "auto".
+	Type constant.Auto `json:"type" default:"auto"`
+	paramObj
+}
+
+func (r BetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAutoParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAutoParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *BetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAutoParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAutoParam](
+		"memory_limit", "1g", "4g", "16g", "64g",
+	)
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type BetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAutoNetworkPolicyUnionParam struct {
+	OfDisabled  *BetaContainerNetworkPolicyDisabledParam  `json:",omitzero,inline"`
+	OfAllowlist *BetaContainerNetworkPolicyAllowlistParam `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u BetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAutoNetworkPolicyUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfDisabled, u.OfAllowlist)
+}
+func (u *BetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAutoNetworkPolicyUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAutoNetworkPolicyUnionParam) GetAllowedDomains() []string {
+	if vt := u.OfAllowlist; vt != nil {
+		return vt.AllowedDomains
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAutoNetworkPolicyUnionParam) GetDomainSecrets() []BetaContainerNetworkPolicyDomainSecretParam {
+	if vt := u.OfAllowlist; vt != nil {
+		return vt.DomainSecrets
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAutoNetworkPolicyUnionParam) GetType() *string {
+	if vt := u.OfDisabled; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfAllowlist; vt != nil {
+		return (*string)(&vt.Type)
+	}
+	return nil
+}
+
+func init() {
+	apijson.RegisterUnion[BetaToolDefinitionCodeInterpreterContainerCodeInterpreterToolAutoNetworkPolicyUnionParam](
+		"type",
+		apijson.Discriminator[BetaContainerNetworkPolicyDisabledParam]("disabled"),
+		apijson.Discriminator[BetaContainerNetworkPolicyAllowlistParam]("allowlist"),
+	)
+}
+
+func NewBetaToolDefinitionProgrammaticToolCallingParam() BetaToolDefinitionProgrammaticToolCallingParam {
+	return BetaToolDefinitionProgrammaticToolCallingParam{
+		Type: "programmatic_tool_calling",
+	}
+}
+
+// This struct has a constant value, construct it with
+// [NewBetaToolDefinitionProgrammaticToolCallingParam].
+type BetaToolDefinitionProgrammaticToolCallingParam struct {
+	// The type of the tool. Always `programmatic_tool_calling`.
+	Type constant.ProgrammaticToolCalling `json:"type" default:"programmatic_tool_calling"`
+	paramObj
+}
+
+func (r BetaToolDefinitionProgrammaticToolCallingParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaToolDefinitionProgrammaticToolCallingParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *BetaToolDefinitionProgrammaticToolCallingParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A tool that generates images using the GPT image models.
+//
+// The property Type is required.
+type BetaToolDefinitionImageGenerationParam struct {
+	// Number of GIF frames. Requires `output_format` to be `gif`. Default: 9.
+	FrameCount param.Opt[int64] `json:"frame_count,omitzero"`
+	// Duration of each GIF frame in milliseconds, rounded to 10 ms. Requires
+	// `output_format` to be `gif`. Default: 200.
+	FrameDurationMs param.Opt[int64] `json:"frame_duration_ms,omitzero"`
+	// Compression level for the output image. Default: 100.
+	OutputCompression param.Opt[int64] `json:"output_compression,omitzero"`
+	// Number of partial images to generate in streaming mode, from 0 (default value)
+	// to 3.
+	PartialImages param.Opt[int64] `json:"partial_images,omitzero"`
+	// Legacy control for matching the style and features of input images. Omit this
+	// parameter for GPT Image 2 and later.
+	//
+	// Any of "high", "low".
+	InputFidelity string `json:"input_fidelity,omitzero"`
+	// Whether to generate a new image or edit an existing image. Default: `auto`.
+	//
+	// Any of "generate", "edit", "auto".
+	Action string `json:"action,omitzero"`
+	// Allows to set transparency for the background of the generated image(s). Must be
+	// one of `transparent`, `opaque`, or `auto` (default value). When `auto` is used,
+	// the model will automatically determine the best background for the image.
+	//
+	// `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`, including their `2026-09-08`
+	// snapshots, support `opaque` and `transparent` backgrounds. Transparent
+	// backgrounds are available for supported GPT Image models. For `gpt-image-2` and
+	// `gpt-image-2-2026-04-21`, this support is in preview. When using `transparent`,
+	// set the output format to `png` or `webp`.
+	//
+	// Any of "transparent", "opaque", "auto".
+	Background string `json:"background,omitzero"`
+	// Computation spent planning the image, independently of rendering quality.
+	// Overrides the outer response's `reasoning.effort` for image generation. When
+	// omitted, inherits a supported outer reasoning effort or uses the image model's
+	// configured default. For SVG output, controls the reference image, not the SVG
+	// author's reasoning.
+	//
+	// Any of "low", "medium", "high".
+	Complexity string `json:"complexity,omitzero"`
+	// Optional mask for inpainting. Contains `image_url` (string, optional) and
+	// `file_id` (string, optional).
+	InputImageMask BetaToolDefinitionImageGenerationInputImageMaskParam `json:"input_image_mask,omitzero"`
+	// Use `gpt-image-2.6-flare` for quick iterations or `gpt-image-2.6-sunburst` for
+	// fine detail. The default is `gpt-image-2.6-sunburst`.
+	Model string `json:"model,omitzero"`
+	// Moderation level for the generated image. Default: `auto`.
+	//
+	// Any of "auto", "low".
+	Moderation string `json:"moderation,omitzero"`
+	// The output format of the generated image. One of `png`, `webp`, `jpeg`, `gif`,
+	// or `svg`. Default: `png`. GIF and SVG output require a model that supports the
+	// selected format. GIF output does not support partial image streaming
+	// (`partial_images` greater than `0`), `input_image_mask`, or custom
+	// `output_compression`. Responses lifecycle events can still be streamed for GIF
+	// output.
+	//
+	// Any of "png", "webp", "jpeg", "gif", "svg".
+	OutputFormat string `json:"output_format,omitzero"`
+	// Output quality defaults to `auto`. Choose `low`, `medium`, or `high`. GPT Image
+	// 2.6 and 2.5 Sunburst and Flare also support `xhigh` and `max`.
+	//
+	// Any of "low", "medium", "high", "xhigh", "max", "auto".
+	Quality string `json:"quality,omitzero"`
+	// Use `auto` (default) or a standard size such as `1024x1024`, `1536x1024` or
+	// `1024x1536`. Sunburst and Flare also support custom `WIDTHxHEIGHT` sizes such as
+	// `1536x864`. The deprecated `gpt-image-2` and `gpt-image-2-2026-04-21` models
+	// support custom sizes until their scheduled shutdown on February 10, 2027. Both
+	// edges must be multiples of 16 and at most 3840 pixels. The aspect ratio must be
+	// between 1:3 and 3:1, with 655,360 to 8,294,400 pixels in total. For GPT Image
+	// 2.5, resolutions above `2560x1440` are experimental.
+	Size string `json:"size,omitzero"`
+	// SVG author model settings. Requires `output_format` to be `svg`. When SVG model
+	// selection is enabled, omitting this object uses the outer response model.
+	// Otherwise, the default SVG author is used and explicit model overrides are
+	// unavailable.
+	Svg BetaToolDefinitionImageGenerationSvgParam `json:"svg,omitzero"`
+	// The type of the image generation tool. Always `image_generation`.
+	//
+	// This field can be elided, and will marshal its zero value as "image_generation".
+	Type constant.ImageGeneration `json:"type" default:"image_generation"`
+	paramObj
+}
+
+func (r BetaToolDefinitionImageGenerationParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaToolDefinitionImageGenerationParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *BetaToolDefinitionImageGenerationParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaToolDefinitionImageGenerationParam](
+		"action", "generate", "edit", "auto",
+	)
+	apijson.RegisterFieldValidator[BetaToolDefinitionImageGenerationParam](
+		"background", "transparent", "opaque", "auto",
+	)
+	apijson.RegisterFieldValidator[BetaToolDefinitionImageGenerationParam](
+		"complexity", "low", "medium", "high",
+	)
+	apijson.RegisterFieldValidator[BetaToolDefinitionImageGenerationParam](
+		"input_fidelity", "high", "low",
+	)
+	apijson.RegisterFieldValidator[BetaToolDefinitionImageGenerationParam](
+		"moderation", "auto", "low",
+	)
+	apijson.RegisterFieldValidator[BetaToolDefinitionImageGenerationParam](
+		"output_format", "png", "webp", "jpeg", "gif", "svg",
+	)
+	apijson.RegisterFieldValidator[BetaToolDefinitionImageGenerationParam](
+		"quality", "low", "medium", "high", "xhigh", "max", "auto",
+	)
+}
+
+// Optional mask for inpainting. Contains `image_url` (string, optional) and
+// `file_id` (string, optional).
+type BetaToolDefinitionImageGenerationInputImageMaskParam struct {
+	// File ID for the mask image.
+	FileID param.Opt[string] `json:"file_id,omitzero"`
+	// Base64-encoded mask image.
+	ImageURL param.Opt[string] `json:"image_url,omitzero"`
+	paramObj
+}
+
+func (r BetaToolDefinitionImageGenerationInputImageMaskParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaToolDefinitionImageGenerationInputImageMaskParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *BetaToolDefinitionImageGenerationInputImageMaskParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// SVG author model settings. Requires `output_format` to be `svg`. When SVG model
+// selection is enabled, omitting this object uses the outer response model.
+// Otherwise, the default SVG author is used and explicit model overrides are
+// unavailable.
+type BetaToolDefinitionImageGenerationSvgParam struct {
+	Model param.Opt[string] `json:"model,omitzero"`
+	// Reasoning effort for SVG authoring. When omitted, uses the author model's
+	// default in both Images and Responses.
+	Reasoning BetaToolDefinitionImageGenerationSvgReasoningParam `json:"reasoning,omitzero"`
+	paramObj
+}
+
+func (r BetaToolDefinitionImageGenerationSvgParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaToolDefinitionImageGenerationSvgParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *BetaToolDefinitionImageGenerationSvgParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Reasoning effort for SVG authoring. When omitted, uses the author model's
+// default in both Images and Responses.
+type BetaToolDefinitionImageGenerationSvgReasoningParam struct {
+	// Controls how much effort the model should spend on reasoning for this request.
+	//
+	// Any of "none", "minimal", "low", "medium", "high", "xhigh", "max".
+	Effort string `json:"effort,omitzero"`
+	paramObj
+}
+
+func (r BetaToolDefinitionImageGenerationSvgReasoningParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaToolDefinitionImageGenerationSvgReasoningParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *BetaToolDefinitionImageGenerationSvgReasoningParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[BetaToolDefinitionImageGenerationSvgReasoningParam](
+		"effort", "none", "minimal", "low", "medium", "high", "xhigh", "max",
+	)
+}
+
+type BetaToolDefinitionEntry struct {
+	// A tool that can be used to generate a response.
+	Definition BetaToolDefinitionUnion `json:"definition" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Definition  respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaToolDefinitionEntry) RawJSON() string { return r.JSON.raw }
+func (r *BetaToolDefinitionEntry) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this BetaToolDefinitionEntry to a BetaToolDefinitionEntryParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// BetaToolDefinitionEntryParam.Overrides()
+func (r BetaToolDefinitionEntry) ToParam() BetaToolDefinitionEntryParam {
+	return param.Override[BetaToolDefinitionEntryParam](json.RawMessage(r.RawJSON()))
+}
+
+// The property Definition is required.
+type BetaToolDefinitionEntryParam struct {
+	// A tool that can be used to generate a response.
+	Definition BetaToolDefinitionUnionParam `json:"definition,omitzero" api:"required"`
+	paramObj
+}
+
+func (r BetaToolDefinitionEntryParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaToolDefinitionEntryParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *BetaToolDefinitionEntryParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// BetaToolReferenceUnion contains all possible properties and values from
+// [BetaFunctionToolReference], [BetaCustomToolReference],
+// [BetaNamespaceToolReference], [BetaMcpToolReference], [BetaHostedToolReference].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type BetaToolReferenceUnion struct {
+	Name string `json:"name"`
+	// Any of "function", "custom", "namespace", "mcp", nil.
+	Type      string `json:"type"`
+	Namespace string `json:"namespace"`
+	// This field is from variant [BetaMcpToolReference].
+	ServerLabel string `json:"server_label"`
+	JSON        struct {
+		Name        respjson.Field
+		Type        respjson.Field
+		Namespace   respjson.Field
+		ServerLabel respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+func (u BetaToolReferenceUnion) AsFunction() (v BetaFunctionToolReference) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaToolReferenceUnion) AsCustom() (v BetaCustomToolReference) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaToolReferenceUnion) AsNamespace() (v BetaNamespaceToolReference) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaToolReferenceUnion) AsMcp() (v BetaMcpToolReference) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaToolReferenceUnion) AsBetaHostedToolReference() (v BetaHostedToolReference) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u BetaToolReferenceUnion) RawJSON() string { return u.JSON.raw }
+
+func (r *BetaToolReferenceUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this BetaToolReferenceUnion to a BetaToolReferenceUnionParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// BetaToolReferenceUnionParam.Overrides()
+func (r BetaToolReferenceUnion) ToParam() BetaToolReferenceUnionParam {
+	return param.Override[BetaToolReferenceUnionParam](json.RawMessage(r.RawJSON()))
+}
+
+func BetaToolReferenceParamOfFunction(name string) BetaToolReferenceUnionParam {
+	var function BetaFunctionToolReferenceParam
+	function.Name = name
+	return BetaToolReferenceUnionParam{OfFunction: &function}
+}
+
+func BetaToolReferenceParamOfCustom(name string) BetaToolReferenceUnionParam {
+	var custom BetaCustomToolReferenceParam
+	custom.Name = name
+	return BetaToolReferenceUnionParam{OfCustom: &custom}
+}
+
+func BetaToolReferenceParamOfNamespace(name string) BetaToolReferenceUnionParam {
+	var namespace BetaNamespaceToolReferenceParam
+	namespace.Name = name
+	return BetaToolReferenceUnionParam{OfNamespace: &namespace}
+}
+
+func BetaToolReferenceParamOfMcp(serverLabel string) BetaToolReferenceUnionParam {
+	var mcp BetaMcpToolReferenceParam
+	mcp.ServerLabel = serverLabel
+	return BetaToolReferenceUnionParam{OfMcp: &mcp}
+}
+
+func BetaToolReferenceParamOfHostedTool(type_ BetaHostedToolReferenceType) BetaToolReferenceUnionParam {
+	var variant BetaHostedToolReferenceParam
+	variant.Type = type_
+	return BetaToolReferenceUnionParam{OfHostedTool: &variant}
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type BetaToolReferenceUnionParam struct {
+	OfFunction   *BetaFunctionToolReferenceParam  `json:",omitzero,inline"`
+	OfCustom     *BetaCustomToolReferenceParam    `json:",omitzero,inline"`
+	OfNamespace  *BetaNamespaceToolReferenceParam `json:",omitzero,inline"`
+	OfMcp        *BetaMcpToolReferenceParam       `json:",omitzero,inline"`
+	OfHostedTool *BetaHostedToolReferenceParam    `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u BetaToolReferenceUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfFunction,
+		u.OfCustom,
+		u.OfNamespace,
+		u.OfMcp,
+		u.OfHostedTool)
+}
+func (u *BetaToolReferenceUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolReferenceUnionParam) GetServerLabel() *string {
+	if vt := u.OfMcp; vt != nil {
+		return &vt.ServerLabel
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolReferenceUnionParam) GetName() *string {
+	if vt := u.OfFunction; vt != nil {
+		return (*string)(&vt.Name)
+	} else if vt := u.OfCustom; vt != nil {
+		return (*string)(&vt.Name)
+	} else if vt := u.OfNamespace; vt != nil {
+		return (*string)(&vt.Name)
+	} else if vt := u.OfMcp; vt != nil && vt.Name.Valid() {
+		return &vt.Name.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolReferenceUnionParam) GetType() *string {
+	if vt := u.OfFunction; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfCustom; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfNamespace; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfMcp; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfHostedTool; vt != nil {
+		return (*string)(&vt.Type)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolReferenceUnionParam) GetNamespace() *string {
+	if vt := u.OfFunction; vt != nil && vt.Namespace.Valid() {
+		return &vt.Namespace.Value
+	} else if vt := u.OfCustom; vt != nil && vt.Namespace.Valid() {
+		return &vt.Namespace.Value
+	}
+	return nil
+}
+
+func init() {
+	apijson.RegisterUnion[BetaToolReferenceUnionParam](
+		"type",
+		apijson.Discriminator[BetaFunctionToolReferenceParam]("function"),
+		apijson.Discriminator[BetaCustomToolReferenceParam]("custom"),
+		apijson.Discriminator[BetaNamespaceToolReferenceParam]("namespace"),
+		apijson.Discriminator[BetaMcpToolReferenceParam]("mcp"),
+		apijson.Discriminator[BetaHostedToolReferenceParam]("code_interpreter"),
+		apijson.Discriminator[BetaHostedToolReferenceParam]("programmatic_tool_calling"),
+		apijson.Discriminator[BetaHostedToolReferenceParam]("clock"),
+		apijson.Discriminator[BetaHostedToolReferenceParam]("tool_search"),
+		apijson.Discriminator[BetaHostedToolReferenceParam]("file_search"),
+		apijson.Discriminator[BetaHostedToolReferenceParam]("web_search"),
+		apijson.Discriminator[BetaHostedToolReferenceParam]("web_search_preview"),
+		apijson.Discriminator[BetaHostedToolReferenceParam]("web_search_preview_2025_03_11"),
+		apijson.Discriminator[BetaHostedToolReferenceParam]("web_search_2025_08_26"),
+		apijson.Discriminator[BetaHostedToolReferenceParam]("image_generation"),
+		apijson.Discriminator[BetaHostedToolReferenceParam]("computer"),
+		apijson.Discriminator[BetaHostedToolReferenceParam]("computer_use_preview"),
+		apijson.Discriminator[BetaHostedToolReferenceParam]("shell"),
+		apijson.Discriminator[BetaHostedToolReferenceParam]("apply_patch"),
+	)
+}
+
+type BetaToolReferenceEntry struct {
+	Reference BetaToolReferenceUnion `json:"reference" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Reference   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r BetaToolReferenceEntry) RawJSON() string { return r.JSON.raw }
+func (r *BetaToolReferenceEntry) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this BetaToolReferenceEntry to a BetaToolReferenceEntryParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// BetaToolReferenceEntryParam.Overrides()
+func (r BetaToolReferenceEntry) ToParam() BetaToolReferenceEntryParam {
+	return param.Override[BetaToolReferenceEntryParam](json.RawMessage(r.RawJSON()))
+}
+
+// The property Reference is required.
+type BetaToolReferenceEntryParam struct {
+	Reference BetaToolReferenceUnionParam `json:"reference,omitzero" api:"required"`
+	paramObj
+}
+
+func (r BetaToolReferenceEntryParam) MarshalJSON() (data []byte, err error) {
+	type shadow BetaToolReferenceEntryParam
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *BetaToolReferenceEntryParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -48875,7 +52340,7 @@ type BetaToolSearchOutputNamespaceToolParam struct {
 
 func (r BetaToolSearchOutputNamespaceToolParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaToolSearchOutputNamespaceToolParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaToolSearchOutputNamespaceToolParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -49027,7 +52492,7 @@ type BetaToolSearchOutputNamespaceToolToolFunctionParam struct {
 
 func (r BetaToolSearchOutputNamespaceToolToolFunctionParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaToolSearchOutputNamespaceToolToolFunctionParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaToolSearchOutputNamespaceToolToolFunctionParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -49100,10 +52565,231 @@ type BetaToolSearchToolParam struct {
 
 func (r BetaToolSearchToolParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaToolSearchToolParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaToolSearchToolParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+// BetaToolUpdateUnion contains all possible properties and values from
+// [BetaReplaceToolUpdate], [BetaIncrementalToolUpdate].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type BetaToolUpdateUnion struct {
+	// This field is from variant [BetaReplaceToolUpdate].
+	Replace []BetaToolUpdateEntryUnion `json:"replace"`
+	// This field is from variant [BetaIncrementalToolUpdate].
+	Add []BetaToolUpdateEntryUnion `json:"add"`
+	// This field is from variant [BetaIncrementalToolUpdate].
+	Remove []BetaToolReferenceUnion `json:"remove"`
+	JSON   struct {
+		Replace respjson.Field
+		Add     respjson.Field
+		Remove  respjson.Field
+		raw     string
+	} `json:"-"`
+}
+
+func (u BetaToolUpdateUnion) AsBetaReplaceToolUpdate() (v BetaReplaceToolUpdate) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaToolUpdateUnion) AsBetaIncrementalToolUpdate() (v BetaIncrementalToolUpdate) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u BetaToolUpdateUnion) RawJSON() string { return u.JSON.raw }
+
+func (r *BetaToolUpdateUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this BetaToolUpdateUnion to a BetaToolUpdateUnionParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// BetaToolUpdateUnionParam.Overrides()
+func (r BetaToolUpdateUnion) ToParam() BetaToolUpdateUnionParam {
+	return param.Override[BetaToolUpdateUnionParam](json.RawMessage(r.RawJSON()))
+}
+
+func BetaToolUpdateParamOfBetaReplaceToolUpdate(replace []BetaToolUpdateEntryUnionParam) BetaToolUpdateUnionParam {
+	var betaReplaceToolUpdate BetaReplaceToolUpdateParam
+	betaReplaceToolUpdate.Replace = replace
+	return BetaToolUpdateUnionParam{OfBetaReplaceToolUpdate: &betaReplaceToolUpdate}
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type BetaToolUpdateUnionParam struct {
+	OfBetaReplaceToolUpdate     *BetaReplaceToolUpdateParam     `json:",omitzero,inline"`
+	OfBetaIncrementalToolUpdate *BetaIncrementalToolUpdateParam `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u BetaToolUpdateUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfBetaReplaceToolUpdate, u.OfBetaIncrementalToolUpdate)
+}
+func (u *BetaToolUpdateUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+func (u *BetaToolUpdateUnionParam) asAny() any {
+	if !param.IsOmitted(u.OfBetaReplaceToolUpdate) {
+		return u.OfBetaReplaceToolUpdate
+	} else if !param.IsOmitted(u.OfBetaIncrementalToolUpdate) {
+		return u.OfBetaIncrementalToolUpdate
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolUpdateUnionParam) GetReplace() []BetaToolUpdateEntryUnionParam {
+	if vt := u.OfBetaReplaceToolUpdate; vt != nil {
+		return vt.Replace
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolUpdateUnionParam) GetAdd() []BetaToolUpdateEntryUnionParam {
+	if vt := u.OfBetaIncrementalToolUpdate; vt != nil {
+		return vt.Add
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u BetaToolUpdateUnionParam) GetRemove() []BetaToolReferenceUnionParam {
+	if vt := u.OfBetaIncrementalToolUpdate; vt != nil {
+		return vt.Remove
+	}
+	return nil
+}
+
+// BetaToolUpdateEntryUnion contains all possible properties and values from
+// [BetaToolDefinitionEntry], [BetaToolReferenceEntry].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type BetaToolUpdateEntryUnion struct {
+	// This field is from variant [BetaToolDefinitionEntry].
+	Definition BetaToolDefinitionUnion `json:"definition"`
+	// This field is from variant [BetaToolReferenceEntry].
+	Reference BetaToolReferenceUnion `json:"reference"`
+	JSON      struct {
+		Definition respjson.Field
+		Reference  respjson.Field
+		raw        string
+	} `json:"-"`
+}
+
+func (u BetaToolUpdateEntryUnion) AsBetaToolDefinitionEntry() (v BetaToolDefinitionEntry) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u BetaToolUpdateEntryUnion) AsBetaToolReferenceEntry() (v BetaToolReferenceEntry) {
+	_ = apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u BetaToolUpdateEntryUnion) RawJSON() string { return u.JSON.raw }
+
+func (r *BetaToolUpdateEntryUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this BetaToolUpdateEntryUnion to a
+// BetaToolUpdateEntryUnionParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// BetaToolUpdateEntryUnionParam.Overrides()
+func (r BetaToolUpdateEntryUnion) ToParam() BetaToolUpdateEntryUnionParam {
+	return param.Override[BetaToolUpdateEntryUnionParam](json.RawMessage(r.RawJSON()))
+}
+
+func BetaToolUpdateEntryParamOfBetaToolDefinitionEntry[
+	T BetaToolDefinitionFunctionParam | BetaFileSearchToolParam | BetaComputerToolParam | BetaComputerUsePreviewToolParam | BetaWebSearchToolParam | BetaToolDefinitionMcpParam | BetaToolDefinitionCodeInterpreterParam | BetaClockToolParam | BetaToolDefinitionProgrammaticToolCallingParam | BetaToolDefinitionImageGenerationParam | BetaFunctionShellToolParam | BetaCustomToolParam | BetaNamespaceToolParam | BetaToolSearchToolParam | BetaWebSearchPreviewToolParam | BetaApplyPatchToolParam | BetaResponseVideoReadToolParam,
+](definition T) BetaToolUpdateEntryUnionParam {
+	var betaToolDefinitionEntry BetaToolDefinitionEntryParam
+	switch v := any(definition).(type) {
+	case BetaToolDefinitionFunctionParam:
+		betaToolDefinitionEntry.Definition.OfFunction = &v
+	case BetaFileSearchToolParam:
+		betaToolDefinitionEntry.Definition.OfFileSearch = &v
+	case BetaComputerToolParam:
+		betaToolDefinitionEntry.Definition.OfComputer = &v
+	case BetaComputerUsePreviewToolParam:
+		betaToolDefinitionEntry.Definition.OfComputerUsePreview = &v
+	case BetaWebSearchToolParam:
+		betaToolDefinitionEntry.Definition.OfWebSearchTool = &v
+	case BetaToolDefinitionMcpParam:
+		betaToolDefinitionEntry.Definition.OfMcp = &v
+	case BetaToolDefinitionCodeInterpreterParam:
+		betaToolDefinitionEntry.Definition.OfCodeInterpreter = &v
+	case BetaClockToolParam:
+		betaToolDefinitionEntry.Definition.OfClock = &v
+	case BetaToolDefinitionProgrammaticToolCallingParam:
+		betaToolDefinitionEntry.Definition.OfProgrammaticToolCalling = &v
+	case BetaToolDefinitionImageGenerationParam:
+		betaToolDefinitionEntry.Definition.OfImageGeneration = &v
+	case BetaFunctionShellToolParam:
+		betaToolDefinitionEntry.Definition.OfShellTool = &v
+	case BetaCustomToolParam:
+		betaToolDefinitionEntry.Definition.OfCustomTool = &v
+	case BetaNamespaceToolParam:
+		betaToolDefinitionEntry.Definition.OfNamespace = &v
+	case BetaToolSearchToolParam:
+		betaToolDefinitionEntry.Definition.OfToolSearch = &v
+	case BetaWebSearchPreviewToolParam:
+		betaToolDefinitionEntry.Definition.OfWebSearchPreviewTool = &v
+	case BetaApplyPatchToolParam:
+		betaToolDefinitionEntry.Definition.OfApplyPatch = &v
+	case BetaResponseVideoReadToolParam:
+		betaToolDefinitionEntry.Definition.OfVideoRead = &v
+	}
+	return BetaToolUpdateEntryUnionParam{OfBetaToolDefinitionEntry: &betaToolDefinitionEntry}
+}
+
+func BetaToolUpdateEntryParamOfBetaToolReferenceEntry[
+	T BetaFunctionToolReferenceParam | BetaCustomToolReferenceParam | BetaNamespaceToolReferenceParam | BetaMcpToolReferenceParam | BetaHostedToolReferenceParam,
+](reference T) BetaToolUpdateEntryUnionParam {
+	var betaToolReferenceEntry BetaToolReferenceEntryParam
+	switch v := any(reference).(type) {
+	case BetaFunctionToolReferenceParam:
+		betaToolReferenceEntry.Reference.OfFunction = &v
+	case BetaCustomToolReferenceParam:
+		betaToolReferenceEntry.Reference.OfCustom = &v
+	case BetaNamespaceToolReferenceParam:
+		betaToolReferenceEntry.Reference.OfNamespace = &v
+	case BetaMcpToolReferenceParam:
+		betaToolReferenceEntry.Reference.OfMcp = &v
+	case BetaHostedToolReferenceParam:
+		betaToolReferenceEntry.Reference.OfHostedTool = &v
+	}
+	return BetaToolUpdateEntryUnionParam{OfBetaToolReferenceEntry: &betaToolReferenceEntry}
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type BetaToolUpdateEntryUnionParam struct {
+	OfBetaToolDefinitionEntry *BetaToolDefinitionEntryParam `json:",omitzero,inline"`
+	OfBetaToolReferenceEntry  *BetaToolReferenceEntryParam  `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u BetaToolUpdateEntryUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfBetaToolDefinitionEntry, u.OfBetaToolReferenceEntry)
+}
+func (u *BetaToolUpdateEntryUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
 }
 
 // This tool searches the web for relevant results to use in a response. Learn more
@@ -49241,7 +52927,7 @@ type BetaWebSearchPreviewToolParam struct {
 
 func (r BetaWebSearchPreviewToolParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaWebSearchPreviewToolParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaWebSearchPreviewToolParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -49272,7 +52958,7 @@ type BetaWebSearchPreviewToolUserLocationParam struct {
 
 func (r BetaWebSearchPreviewToolUserLocationParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaWebSearchPreviewToolUserLocationParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaWebSearchPreviewToolUserLocationParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -49431,7 +53117,7 @@ type BetaWebSearchToolParam struct {
 
 func (r BetaWebSearchToolParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaWebSearchToolParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaWebSearchToolParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -49449,7 +53135,7 @@ type BetaWebSearchToolFiltersParam struct {
 
 func (r BetaWebSearchToolFiltersParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaWebSearchToolFiltersParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaWebSearchToolFiltersParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -49478,7 +53164,7 @@ type BetaWebSearchToolUserLocationParam struct {
 
 func (r BetaWebSearchToolUserLocationParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaWebSearchToolUserLocationParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaWebSearchToolUserLocationParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -49591,11 +53277,12 @@ type BetaResponseNewParams struct {
 	Moderation BetaResponseNewParamsModeration `json:"moderation,omitzero"`
 	// Configuration for server-hosted multi-agent execution.
 	MultiAgent BetaResponseNewParamsMultiAgent `json:"multi_agent,omitzero"`
-	// Reference to a prompt template and its variables.
-	//
-	// This field is deprecated in favor of
-	// [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
-	// OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
+	// You can no longer use a saved prompt to create a response. If the API returns
+	// HTTP 400 with `error.code` set to `saved_prompts_deprecated` and `error.param`
+	// set to `prompt`,
+	// [move the prompt into your application](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+	// Remove `prompt`, fill in the template variables, and send `model` and `input`
+	// explicitly. Preserve the message roles, instructions, tools, and other settings.
 	Prompt BetaResponsePromptParam `json:"prompt,omitzero"`
 	// Deprecated. Use `prompt_cache_options.ttl` instead.
 	//
@@ -49637,9 +53324,10 @@ type BetaResponseNewParams struct {
 	//     `service_tier=priority` regardless of if you specify `service_tier=fast` or
 	//     `priority` in your request.
 	//   - If set to 'ultrafast', then the request will be processed with the
-	//     access-controlled Ultrafast Processing service tier. This tier is currently
-	//     available for `gpt-5.6-sol`; a response served through it will show
-	//     `service_tier=ultrafast`.
+	//     access-controlled Ultrafast Processing service tier. Check
+	//     [Ultrafast mode](https://developers.openai.com/api/docs/guides/ultrafast-mode)
+	//     for eligible models and access requirements. A response served through this
+	//     tier shows `service_tier=ultrafast`.
 	//   - When not set, the default behavior is 'auto'.
 	//
 	// When the `service_tier` parameter is set, the response body will include the
@@ -49673,8 +53361,8 @@ type BetaResponseNewParams struct {
 	BackgroundOptions BetaResponseNewParamsBackgroundOptions `json:"background_options,omitzero"`
 	// Request level image options.
 	Image BetaResponseNewParamsImage `json:"image,omitzero"`
-	// Text, image, file, audio, or video inputs used to generate a response. Audio
-	// parts are accepted only in a user message's content array. For each
+	// Text, image, file, audio, or video inputs used to generate a response. You can
+	// include audio in user messages and in function and custom tool outputs. For each
 	// `input_audio` part, supply exactly one of `audio_url` (a base64 data URL) or
 	// `file_id` (an uploaded audio file). Remote audio URLs are not supported. For
 	// video, set the same `execution` on `video_read` and each new
@@ -49686,6 +53374,10 @@ type BetaResponseNewParams struct {
 	// and price points. Refer to the
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
+	//
+	// For [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an
+	// explicit model ID approved for your project. Set `access_programs.cyber` to
+	// match your approved access.
 	Model BetaResponseNewParamsModel `json:"model,omitzero"`
 	// Options for prompt caching. Supported for `gpt-5.6` and later models. By
 	// default, OpenAI automatically chooses one implicit cache breakpoint. You can add
@@ -49735,7 +53427,7 @@ type BetaResponseNewParams struct {
 
 func (r BetaResponseNewParams) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseNewParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -49761,7 +53453,7 @@ type BetaResponseNewParamsAccessPrograms struct {
 
 func (r BetaResponseNewParamsAccessPrograms) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseNewParamsAccessPrograms
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseNewParamsAccessPrograms) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -49790,7 +53482,7 @@ type BetaResponseNewParamsBackgroundOptions struct {
 
 func (r BetaResponseNewParamsBackgroundOptions) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseNewParamsBackgroundOptions
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseNewParamsBackgroundOptions) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -49813,7 +53505,7 @@ type BetaResponseNewParamsContextManagement struct {
 
 func (r BetaResponseNewParamsContextManagement) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseNewParamsContextManagement
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseNewParamsContextManagement) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -49851,7 +53543,7 @@ type BetaResponseNewParamsImage struct {
 
 func (r BetaResponseNewParamsImage) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseNewParamsImage
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseNewParamsImage) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -49885,6 +53577,10 @@ func (u *BetaResponseNewParamsInputUnion) UnmarshalJSON(data []byte) error {
 // and price points. Refer to the
 // [model guide](https://developers.openai.com/api/docs/models) to browse and
 // compare available models.
+//
+// For [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an
+// explicit model ID approved for your project. Set `access_programs.cyber` to
+// match your approved access.
 type BetaResponseNewParamsModel string
 
 const (
@@ -50255,14 +53951,25 @@ const (
 	// Deprecated: Announced shutdown date: 2026-07-23. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
 	// replacements.
-	BetaResponseNewParamsModelGPT5_1CodexMax        BetaResponseNewParamsModel = "gpt-5.1-codex-max"
+	BetaResponseNewParamsModelGPT5_1CodexMax BetaResponseNewParamsModel = "gpt-5.1-codex-max"
+	// Deprecated: This alias retired on December 14, 2026 for organizations with an
+	// approved exception. Use an explicit model ID approved for your project. For
+	// response creation requests, choose an `access_programs.cyber` value compatible
+	// with the model and your access. See
+	// https://developers.openai.com/api/docs/guides/daybreak.
 	BetaResponseNewParamsModelGPTDaybreakBlueLatest BetaResponseNewParamsModel = "gpt-daybreak-blue-latest"
+	// Deprecated: This alias retired on December 14, 2026 for organizations with an
+	// approved exception. Use an explicit model ID approved for your project. For
+	// response creation requests, choose an `access_programs.cyber` value compatible
+	// with the model and your access. See
+	// https://developers.openai.com/api/docs/guides/daybreak.
 	BetaResponseNewParamsModelGPTDaybreakRedLatest  BetaResponseNewParamsModel = "gpt-daybreak-red-latest"
 	BetaResponseNewParamsModelGPT5_6Cyber           BetaResponseNewParamsModel = "gpt-5.6-cyber"
 	BetaResponseNewParamsModelGPT6Cyber             BetaResponseNewParamsModel = "gpt-6-cyber"
 	BetaResponseNewParamsModelGPTRosalindResearch   BetaResponseNewParamsModel = "gpt-rosalind-research"
 	BetaResponseNewParamsModelGPT6Rosalind          BetaResponseNewParamsModel = "gpt-6-rosalind"
 	BetaResponseNewParamsModelGPT6_2AstraLaw        BetaResponseNewParamsModel = "gpt-6.2-astra-law"
+	BetaResponseNewParamsModelGPT6_3AstraLaw        BetaResponseNewParamsModel = "gpt-6.3-astra-law"
 	BetaResponseNewParamsModelGPT6AstraHealthcare   BetaResponseNewParamsModel = "gpt-6-astra-healthcare"
 	BetaResponseNewParamsModelGPT6_1SolHealthcare   BetaResponseNewParamsModel = "gpt-6.1-sol-healthcare"
 	BetaResponseNewParamsModelGPT6_2AstraHealthcare BetaResponseNewParamsModel = "gpt-6.2-astra-healthcare"
@@ -50286,7 +53993,7 @@ type BetaResponseNewParamsModeration struct {
 
 func (r BetaResponseNewParamsModeration) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseNewParamsModeration
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseNewParamsModeration) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -50303,7 +54010,7 @@ type BetaResponseNewParamsModerationPolicy struct {
 
 func (r BetaResponseNewParamsModerationPolicy) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseNewParamsModerationPolicy
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseNewParamsModerationPolicy) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -50320,7 +54027,7 @@ type BetaResponseNewParamsModerationPolicyInput struct {
 
 func (r BetaResponseNewParamsModerationPolicyInput) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseNewParamsModerationPolicyInput
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseNewParamsModerationPolicyInput) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -50343,7 +54050,7 @@ type BetaResponseNewParamsModerationPolicyOutput struct {
 
 func (r BetaResponseNewParamsModerationPolicyOutput) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseNewParamsModerationPolicyOutput
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseNewParamsModerationPolicyOutput) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -50373,7 +54080,7 @@ type BetaResponseNewParamsMultiAgent struct {
 
 func (r BetaResponseNewParamsMultiAgent) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseNewParamsMultiAgent
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseNewParamsMultiAgent) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -50415,7 +54122,7 @@ type BetaResponseNewParamsPromptCacheOptions struct {
 
 func (r BetaResponseNewParamsPromptCacheOptions) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseNewParamsPromptCacheOptions
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseNewParamsPromptCacheOptions) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -50489,8 +54196,8 @@ type BetaResponseNewParamsReasoning struct {
 	// debugging and understanding the model's reasoning process. One of `auto`,
 	// `concise`, or `detailed`.
 	//
-	// `concise` is supported for `computer-use-preview` models and all reasoning
-	// models after `gpt-5`.
+	// Summary formats vary by model. Use `auto` to select the most detailed supported
+	// summary.
 	//
 	// Any of "auto", "concise", "detailed".
 	Summary string `json:"summary,omitzero"`
@@ -50505,7 +54212,7 @@ type BetaResponseNewParamsReasoning struct {
 
 func (r BetaResponseNewParamsReasoning) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseNewParamsReasoning
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseNewParamsReasoning) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -50538,7 +54245,7 @@ type BetaResponseNewParamsReasoningExperimental struct {
 
 func (r BetaResponseNewParamsReasoningExperimental) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseNewParamsReasoningExperimental
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseNewParamsReasoningExperimental) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -50561,7 +54268,7 @@ type BetaResponseNewParamsReasoningExperimentalPersistent struct {
 
 func (r BetaResponseNewParamsReasoningExperimentalPersistent) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseNewParamsReasoningExperimentalPersistent
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseNewParamsReasoningExperimentalPersistent) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -50597,9 +54304,10 @@ const (
 //     `service_tier=priority` regardless of if you specify `service_tier=fast` or
 //     `priority` in your request.
 //   - If set to 'ultrafast', then the request will be processed with the
-//     access-controlled Ultrafast Processing service tier. This tier is currently
-//     available for `gpt-5.6-sol`; a response served through it will show
-//     `service_tier=ultrafast`.
+//     access-controlled Ultrafast Processing service tier. Check
+//     [Ultrafast mode](https://developers.openai.com/api/docs/guides/ultrafast-mode)
+//     for eligible models and access requirements. A response served through this
+//     tier shows `service_tier=ultrafast`.
 //   - When not set, the default behavior is 'auto'.
 //
 // When the `service_tier` parameter is set, the response body will include the
@@ -50627,7 +54335,7 @@ type BetaResponseNewParamsStorageRouting struct {
 
 func (r BetaResponseNewParamsStorageRouting) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseNewParamsStorageRouting
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseNewParamsStorageRouting) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -50647,7 +54355,7 @@ type BetaResponseNewParamsStreamOptions struct {
 
 func (r BetaResponseNewParamsStreamOptions) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseNewParamsStreamOptions
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseNewParamsStreamOptions) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -50759,7 +54467,7 @@ type BetaResponseNewParamsToolChoiceBetaSpecificProgrammaticToolCallingParam str
 
 func (r BetaResponseNewParamsToolChoiceBetaSpecificProgrammaticToolCallingParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseNewParamsToolChoiceBetaSpecificProgrammaticToolCallingParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseNewParamsToolChoiceBetaSpecificProgrammaticToolCallingParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -50825,6 +54533,9 @@ type BetaResponseCompactParams struct {
 	// and price points. Refer to the
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
+	//
+	// For [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an
+	// explicit model ID approved for your project.
 	Model BetaResponseCompactParamsModel `json:"model,omitzero" api:"required"`
 	// A system (or developer) message inserted into the model's context. When used
 	// along with `previous_response_id`, the instructions from a previous response
@@ -50840,8 +54551,8 @@ type BetaResponseCompactParams struct {
 	PromptCacheKey param.Opt[string] `json:"prompt_cache_key,omitzero"`
 	// A stable identifier used for safety monitoring and abuse detection.
 	SafetyIdentifier param.Opt[string] `json:"safety_identifier,omitzero"`
-	// Text, image, file, audio, or video inputs used to generate a response. Audio
-	// parts are accepted only in a user message's content array. For each
+	// Text, image, file, audio, or video inputs used to generate a response. You can
+	// include audio in user messages and in function and custom tool outputs. For each
 	// `input_audio` part, supply exactly one of `audio_url` (a base64 data URL) or
 	// `file_id` (an uploaded audio file). Remote audio URLs are not supported. For
 	// video, set the same `execution` on `video_read` and each new
@@ -50894,7 +54605,7 @@ type BetaResponseCompactParams struct {
 
 func (r BetaResponseCompactParams) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseCompactParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseCompactParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -50905,6 +54616,9 @@ func (r *BetaResponseCompactParams) UnmarshalJSON(data []byte) error {
 // and price points. Refer to the
 // [model guide](https://developers.openai.com/api/docs/models) to browse and
 // compare available models.
+//
+// For [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an
+// explicit model ID approved for your project.
 type BetaResponseCompactParamsModel string
 
 const (
@@ -51275,14 +54989,25 @@ const (
 	// Deprecated: Announced shutdown date: 2026-07-23. See
 	// https://developers.openai.com/api/docs/deprecations for details and recommended
 	// replacements.
-	BetaResponseCompactParamsModelGPT5_1CodexMax        BetaResponseCompactParamsModel = "gpt-5.1-codex-max"
+	BetaResponseCompactParamsModelGPT5_1CodexMax BetaResponseCompactParamsModel = "gpt-5.1-codex-max"
+	// Deprecated: This alias retired on December 14, 2026 for organizations with an
+	// approved exception. Use an explicit model ID approved for your project. For
+	// response creation requests, choose an `access_programs.cyber` value compatible
+	// with the model and your access. See
+	// https://developers.openai.com/api/docs/guides/daybreak.
 	BetaResponseCompactParamsModelGPTDaybreakBlueLatest BetaResponseCompactParamsModel = "gpt-daybreak-blue-latest"
+	// Deprecated: This alias retired on December 14, 2026 for organizations with an
+	// approved exception. Use an explicit model ID approved for your project. For
+	// response creation requests, choose an `access_programs.cyber` value compatible
+	// with the model and your access. See
+	// https://developers.openai.com/api/docs/guides/daybreak.
 	BetaResponseCompactParamsModelGPTDaybreakRedLatest  BetaResponseCompactParamsModel = "gpt-daybreak-red-latest"
 	BetaResponseCompactParamsModelGPT5_6Cyber           BetaResponseCompactParamsModel = "gpt-5.6-cyber"
 	BetaResponseCompactParamsModelGPT6Cyber             BetaResponseCompactParamsModel = "gpt-6-cyber"
 	BetaResponseCompactParamsModelGPTRosalindResearch   BetaResponseCompactParamsModel = "gpt-rosalind-research"
 	BetaResponseCompactParamsModelGPT6Rosalind          BetaResponseCompactParamsModel = "gpt-6-rosalind"
 	BetaResponseCompactParamsModelGPT6_2AstraLaw        BetaResponseCompactParamsModel = "gpt-6.2-astra-law"
+	BetaResponseCompactParamsModelGPT6_3AstraLaw        BetaResponseCompactParamsModel = "gpt-6.3-astra-law"
 	BetaResponseCompactParamsModelGPT6AstraHealthcare   BetaResponseCompactParamsModel = "gpt-6-astra-healthcare"
 	BetaResponseCompactParamsModelGPT6_1SolHealthcare   BetaResponseCompactParamsModel = "gpt-6.1-sol-healthcare"
 	BetaResponseCompactParamsModelGPT6_2AstraHealthcare BetaResponseCompactParamsModel = "gpt-6.2-astra-healthcare"
@@ -51308,7 +55033,7 @@ type BetaResponseCompactParamsImage struct {
 
 func (r BetaResponseCompactParamsImage) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseCompactParamsImage
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseCompactParamsImage) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -51367,7 +55092,7 @@ type BetaResponseCompactParamsPromptCacheOptions struct {
 
 func (r BetaResponseCompactParamsPromptCacheOptions) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseCompactParamsPromptCacheOptions
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseCompactParamsPromptCacheOptions) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -51424,8 +55149,8 @@ type BetaResponseCompactParamsReasoning struct {
 	// debugging and understanding the model's reasoning process. One of `auto`,
 	// `concise`, or `detailed`.
 	//
-	// `concise` is supported for `computer-use-preview` models and all reasoning
-	// models after `gpt-5`.
+	// Summary formats vary by model. Use `auto` to select the most detailed supported
+	// summary.
 	//
 	// Any of "auto", "concise", "detailed".
 	Summary string `json:"summary,omitzero"`
@@ -51440,7 +55165,7 @@ type BetaResponseCompactParamsReasoning struct {
 
 func (r BetaResponseCompactParamsReasoning) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseCompactParamsReasoning
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseCompactParamsReasoning) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -51473,7 +55198,7 @@ type BetaResponseCompactParamsReasoningExperimental struct {
 
 func (r BetaResponseCompactParamsReasoningExperimental) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseCompactParamsReasoningExperimental
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseCompactParamsReasoningExperimental) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -51496,7 +55221,7 @@ type BetaResponseCompactParamsReasoningExperimentalPersistent struct {
 
 func (r BetaResponseCompactParamsReasoningExperimentalPersistent) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseCompactParamsReasoningExperimentalPersistent
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseCompactParamsReasoningExperimentalPersistent) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

@@ -75,9 +75,9 @@ type InputTokenCountParams struct {
 	// will not be carried over to the next response. This makes it simple to swap out
 	// system (or developer) messages in new responses.
 	Instructions param.Opt[string] `json:"instructions,omitzero"`
-	// Model ID used to generate the response, like `gpt-4o` or `o3`. OpenAI offers a
-	// wide range of models with different capabilities, performance characteristics,
-	// and price points. Refer to the
+	// Use the same model ID as in your Responses request. OpenAI offers a wide range
+	// of models with different capabilities, performance characteristics, and price
+	// points. Refer to the
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
 	Model param.Opt[string] `json:"model,omitzero"`
@@ -112,7 +112,7 @@ type InputTokenCountParams struct {
 	// the model's default style. Supported values may expand over time. Values must be
 	// at most 64 characters.
 	Personality InputTokenCountParamsPersonality `json:"personality,omitzero"`
-	// **gpt-5 and o-series models only** Configuration options for
+	// Configuration options for
 	// [reasoning models](https://developers.openai.com/api/docs/guides/reasoning).
 	Reasoning shared.ReasoningParam `json:"reasoning,omitzero"`
 	// The truncation strategy to use for the model response.
@@ -134,7 +134,7 @@ func (r InputTokenCountParams) MarshalJSON() (data []byte, err error) {
 	type shadow InputTokenCountParams
 	// ToParam may preserve a raw JSON override instead of populating the
 	// typed fields. Check the tags on the actual request in either case.
-	data, err = param.MarshalObject(r, (*shadow)(&r))
+	data, err = param.MarshalObject(r.paramObj, (*shadow)(&r))
 	if err != nil {
 		return nil, err
 	}
@@ -174,7 +174,7 @@ type InputTokenCountParamsAccessPrograms struct {
 
 func (r InputTokenCountParamsAccessPrograms) MarshalJSON() (data []byte, err error) {
 	type shadow InputTokenCountParamsAccessPrograms
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *InputTokenCountParamsAccessPrograms) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -250,8 +250,6 @@ type InputTokenCountParamsText struct {
 	//
 	// The default format is `{ "type": "text" }` with no additional options.
 	//
-	// **Not recommended for gpt-4o and newer models:**
-	//
 	// Setting to `{ "type": "json_object" }` enables the older JSON mode, which
 	// ensures the message the model generates is valid JSON. Using `json_schema` is
 	// preferred for models that support it.
@@ -261,7 +259,7 @@ type InputTokenCountParamsText struct {
 
 func (r InputTokenCountParamsText) MarshalJSON() (data []byte, err error) {
 	type shadow InputTokenCountParamsText
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *InputTokenCountParamsText) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -379,7 +377,7 @@ type InputTokenCountParamsToolChoiceSpecificProgrammaticToolCallingParam struct 
 
 func (r InputTokenCountParamsToolChoiceSpecificProgrammaticToolCallingParam) MarshalJSON() (data []byte, err error) {
 	type shadow InputTokenCountParamsToolChoiceSpecificProgrammaticToolCallingParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *InputTokenCountParamsToolChoiceSpecificProgrammaticToolCallingParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

@@ -30,7 +30,7 @@ Or to pin an SDK version (see the Go compatibility note below):
 <!-- x-release-please-start-version -->
 
 ```sh
-go get -u 'github.com/openai/openai-go/v4@v4.7.0'
+go get -u 'github.com/openai/openai-go/v4@v4.15.0'
 ```
 
 <!-- x-release-please-end -->
@@ -639,7 +639,7 @@ provides the connection options and typed events.
 ```go
 conn, err := client.Realtime.Connect(
 	ctx, realtime.RealtimeConnectionOptions{},
-	option.WithQuery("model", "gpt-realtime"),
+	option.WithQuery("model", "gpt-realtime-2.1"),
 )
 if err != nil {
 	return err
@@ -760,63 +760,56 @@ if address := animal.GetOwner().GetAddress(); address != nil {
 
 ### Response objects
 
-All fields in response structs are ordinary value types (not pointers or wrappers).
-Response structs also include a special `JSON` field containing metadata about
-each property.
+SDK response types store decoded values in ordinary Go fields. For example,
+`model.Created` is zero both when the API returns `0` and when it omits `created`.
+
+Check the field's metadata in `model.JSON`. `Valid()` returns true when the
+SDK decodes a non-null value, including zero. If it returns false, use
+`Raw()` to distinguish a missing field (`respjson.Omitted`) from JSON
+`null` (`respjson.Null`) or a value the SDK couldn't decode.
+
+Here, `shutdown_date` is null, so no shutdown date has been announced. If the
+field is missing, check the [deprecation schedule](https://developers.openai.com/api/docs/deprecations#best-practices).
+The SDK stores the unrecognized property `custom_flag` in `JSON.ExtraFields`.
 
 ```go
-type Animal struct {
-	Name   string `json:"name,nullable"`
-	Owners int    `json:"owners"`
-	Age    int    `json:"age"`
-	JSON   struct {
-		Name        respjson.Field
-		Owner       respjson.Field
-		Age         respjson.Field
-		ExtraFields map[string]respjson.Field
-	} `json:"-"`
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"time"
+
+	"github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/packages/respjson"
+)
+
+func main() {
+	data := []byte(`{
+		"id": "example", "object": "model", "created": 0, "owned_by": "example",
+		"shutdown_date": null, "custom_flag": true
+	}`)
+	var model openai.Model
+	if err := json.Unmarshal(data, &model); err != nil {
+		panic(err)
+	}
+
+	fmt.Println(model.Created, model.JSON.Created.Valid()) // 0 true
+
+	field := model.JSON.ShutdownDate
+	switch {
+	case field.Valid():
+		fmt.Println(model.ShutdownDate.Format(time.DateOnly))
+	case field.Raw() == respjson.Null:
+		fmt.Println("No shutdown date announced")
+	case field.Raw() == respjson.Omitted:
+		fmt.Println("Check the deprecation schedule")
+	default:
+		fmt.Println("Invalid shutdown date")
+	}
+
+	fmt.Println(model.JSON.ExtraFields["custom_flag"].Raw()) // true
 }
-```
-
-To handle optional data, use the `.Valid()` method on the JSON field.
-`.Valid()` returns true if a field is not `null`, not present, or couldn't be marshaled.
-
-If `.Valid()` is false, the corresponding field will simply be its zero value.
-
-```go
-raw := `{"owners": 1, "name": null}`
-
-var res Animal
-json.Unmarshal([]byte(raw), &res)
-
-// Accessing regular fields
-
-res.Owners // 1
-res.Name   // ""
-res.Age    // 0
-
-// Optional field checks
-
-res.JSON.Owners.Valid() // true
-res.JSON.Name.Valid()   // false
-res.JSON.Age.Valid()    // false
-
-// Raw JSON values
-
-res.JSON.Owners.Raw()                  // "1"
-res.JSON.Name.Raw() == "null"          // true
-res.JSON.Name.Raw() == respjson.Null   // true
-res.JSON.Age.Raw() == ""               // true
-res.JSON.Age.Raw() == respjson.Omitted // true
-```
-
-These `.JSON` structs also include an `ExtraFields` map containing
-any properties in the json response that were not specified
-in the struct. This can be useful for API features not yet
-present in the SDK.
-
-```go
-body := res.JSON.ExtraFields["my_unexpected_field"].Raw()
 ```
 
 ### Response Unions
@@ -885,39 +878,40 @@ See the [full list of request options](https://pkg.go.dev/github.com/openai/open
 
 ### Pagination
 
-This library provides some conveniences for working with paginated list endpoints.
-
-You can use `.ListAutoPaging()` methods to iterate through items across all pages:
+Use `.ListAutoPaging()` to iterate over all files in your project. The SDK
+fetches more pages as needed. `Limit` sets the page size. Both examples
+assume the enclosing function returns an error.
 
 ```go
-iter := client.FineTuning.Jobs.ListAutoPaging(context.TODO(), openai.FineTuningJobListParams{
+iter := client.Files.ListAutoPaging(context.TODO(), openai.FileListParams{
 	Limit: openai.Int(20),
 })
-// Automatically fetches more pages as needed.
 for iter.Next() {
-	fineTuningJob := iter.Current()
-	fmt.Printf("%+v\n", fineTuningJob)
+	fmt.Println(iter.Current().ID)
 }
 if err := iter.Err(); err != nil {
-	panic(err.Error())
+	return err
 }
 ```
 
-Or you can use simple `.List()` methods to fetch a single page and receive a standard response object
-with additional helper methods like `.GetNextPage()`, e.g.:
+To fetch one page at a time, call `.List()` and then `.GetNextPage()`.
+After the last page, `.GetNextPage()` returns `nil, nil`.
 
 ```go
-page, err := client.FineTuning.Jobs.List(context.TODO(), openai.FineTuningJobListParams{
+page, err := client.Files.List(context.TODO(), openai.FileListParams{
 	Limit: openai.Int(20),
 })
+if err != nil {
+	return err
+}
 for page != nil {
-	for _, job := range page.Data {
-		fmt.Printf("%+v\n", job)
+	for _, file := range page.Data {
+		fmt.Println(file.ID)
 	}
 	page, err = page.GetNextPage()
-}
-if err != nil {
-	panic(err.Error())
+	if err != nil {
+		return err
+	}
 }
 ```
 
@@ -948,9 +942,11 @@ To handle errors, we recommend that you use the `errors.As` pattern:
 > headers. Sanitize this output before logging, sharing, or storing it.
 
 ```go
-_, err := client.FineTuning.Jobs.New(context.TODO(), openai.FineTuningJobNewParams{
-	Model:        openai.FineTuningJobNewParamsModel("gpt-4o"),
-	TrainingFile: "file-abc123",
+// Use an invalid token limit to trigger a 400 response.
+_, err := client.Responses.New(context.TODO(), responses.ResponseNewParams{
+	Model:           openai.ChatModelGPT6_2Sol,
+	Input:           responses.ResponseNewParamsInputUnion{OfString: openai.String("Hello")},
+	MaxOutputTokens: openai.Int(-1),
 })
 if err != nil {
 	var apierr *openai.Error
@@ -1225,7 +1221,11 @@ Certain errors will be automatically retried 2 times by default, with a short ex
 We retry by default all connection errors, 408 Request Timeout, 409 Conflict, 429 Rate Limit,
 and >=500 Internal errors.
 
-You can use the `WithMaxRetries` option to configure or disable this:
+By default, the SDK does not retry requests to create an organization webhook, send a test
+event, or rotate a signing secret. If you lose the response, the operation may have already
+succeeded.
+
+Use `option.WithMaxRetries` to set the retry limit on the client or on an individual request.
 
 ```go
 // Configure the default for all requests:
@@ -1269,7 +1269,15 @@ client := openai.NewClient(
 
 The SDK generates a local `CallID` and never sends it to the API. `RequestID`
 comes from the current response's `x-request-id` header when available.
-Treat it as server-supplied data when exporting telemetry.
+For metrics, copy only the fields you need. Omit both IDs. A server can
+include private data in `RequestID`.
+
+The SDK passes events by value. Copies of a retry event share its
+`ServerDelay` pointer. To keep the hint, check for `nil` and copy the
+value of `*e.ServerDelay`. All delays use `time.Duration`. To report
+seconds, use `e.PlannedDelay.Seconds()` in the retry callback and
+`e.TotalWait.Seconds()` in the completion callback.
+
 `ServerDelay` is nil for local backoff. An explicit zero delay still produces a
 notification. A server delay above the configured limit stops retries with
 `retry_delay_exceeded` and produces no wait notification.
@@ -1363,11 +1371,9 @@ client.Foo.New(context.Background(), params, option.WithJSONSet("data.last_name"
 
 #### Undocumented response properties
 
-To access undocumented response properties, you may either access the raw JSON of the response as a string
-with `result.JSON.RawJSON()`, or get the raw JSON of a particular field on the result with
-`result.JSON.Foo.Raw()`.
-
-Any fields that are not present on the response struct will be saved and can be accessed by `result.JSON.ExtraFields()` which returns the extra fields as a `map[string]Field`.
+Use `model.RawJSON()` to read the original JSON for a model. For properties
+that the SDK doesn't define, look up the field in `model.JSON.ExtraFields`
+and call `Raw()` on it. See [Response objects](#response-objects).
 
 ### Middleware
 

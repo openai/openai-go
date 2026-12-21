@@ -38,7 +38,7 @@ func TestSessionAcceptWithOptionalParams(t *testing.T) {
 		"session_id",
 		live.SessionAcceptParams{
 			Session: live.SessionAcceptParamsSession{
-				Model: "gpt-live-1.1",
+				Model: "gpt-live-1.2",
 				Audio: live.SessionAcceptParamsSessionAudio{
 					Output: live.SessionAcceptParamsSessionAudioOutput{
 						Voice: live.SessionAcceptParamsSessionAudioOutputVoiceUnion{
@@ -64,6 +64,7 @@ func TestSessionAcceptWithOptionalParams(t *testing.T) {
 				}},
 				Instructions:     openai.String("instructions"),
 				SafetyIdentifier: openai.String("safety_identifier"),
+				SpeechEagerness:  live.SpeechEagernessLow,
 				Store:            openai.Bool(true),
 				Triggers: []live.DecisionTriggerParam{{
 					Decisions: live.DecisionTriggerDecisionsParam{

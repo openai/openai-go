@@ -78,9 +78,10 @@ const (
 type AudioSpeechNewParams struct {
 	// The text to generate audio for. The maximum length is 4096 characters.
 	Input string `json:"input" api:"required"`
-	// One of the available
-	// [TTS models](https://developers.openai.com/api/docs/guides/text-to-speech):
-	// `tts-1`, `tts-1-hd`, `gpt-4o-mini-tts`, or `gpt-4o-mini-tts-2025-12-15`.
+	// All Speech API models are deprecated and scheduled to shut down on January 6,
+	// 2027. Use `gpt-4o-mini-tts` only for existing integrations. For new
+	// integrations, use `gpt-realtime-2.1-mini` on the
+	// [Realtime API](https://developers.openai.com/api/docs/guides/realtime).
 	Model SpeechModel `json:"model,omitzero" api:"required"`
 	// The voice to use when generating the audio. Supported built-in voices are
 	// `alloy`, `ash`, `ballad`, `coral`, `echo`, `fable`, `onyx`, `nova`, `sage`,
@@ -112,7 +113,7 @@ type AudioSpeechNewParams struct {
 
 func (r AudioSpeechNewParams) MarshalJSON() (data []byte, err error) {
 	type shadow AudioSpeechNewParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AudioSpeechNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -174,7 +175,7 @@ type AudioSpeechNewParamsVoiceID struct {
 
 func (r AudioSpeechNewParamsVoiceID) MarshalJSON() (data []byte, err error) {
 	type shadow AudioSpeechNewParamsVoiceID
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AudioSpeechNewParamsVoiceID) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

@@ -79,9 +79,9 @@ type BetaResponseInputTokenCountParams struct {
 	// will not be carried over to the next response. This makes it simple to swap out
 	// system (or developer) messages in new responses.
 	Instructions param.Opt[string] `json:"instructions,omitzero"`
-	// Model ID used to generate the response, like `gpt-4o` or `o3`. OpenAI offers a
-	// wide range of models with different capabilities, performance characteristics,
-	// and price points. Refer to the
+	// Use the same model ID as in your Responses request. OpenAI offers a wide range
+	// of models with different capabilities, performance characteristics, and price
+	// points. Refer to the
 	// [model guide](https://developers.openai.com/api/docs/models) to browse and
 	// compare available models.
 	Model param.Opt[string] `json:"model,omitzero"`
@@ -99,7 +99,7 @@ type BetaResponseInputTokenCountParams struct {
 	Conversation BetaResponseInputTokenCountParamsConversationUnion `json:"conversation,omitzero"`
 	// The input items to count.
 	Input BetaResponseInputTokenCountParamsInputUnion `json:"input,omitzero"`
-	// **gpt-5 and o-series models only** Configuration options for
+	// Configuration options for
 	// [reasoning models](https://developers.openai.com/api/docs/guides/reasoning).
 	Reasoning BetaResponseInputTokenCountParamsReasoning `json:"reasoning,omitzero"`
 	// Configuration options for a text response from the model. Can be plain text or
@@ -140,7 +140,7 @@ func (r BetaResponseInputTokenCountParams) MarshalJSON() (data []byte, err error
 	type shadow BetaResponseInputTokenCountParams
 	// ToParam may preserve a raw JSON override instead of populating the
 	// typed fields. Check the tags on the actual request in either case.
-	data, err = param.MarshalObject(r, (*shadow)(&r))
+	data, err = param.MarshalObject(r.paramObj, (*shadow)(&r))
 	if err != nil {
 		return nil, err
 	}
@@ -180,7 +180,7 @@ type BetaResponseInputTokenCountParamsAccessPrograms struct {
 
 func (r BetaResponseInputTokenCountParamsAccessPrograms) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputTokenCountParamsAccessPrograms
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputTokenCountParamsAccessPrograms) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -234,7 +234,7 @@ const (
 	BetaResponseInputTokenCountParamsPersonalityPragmatic BetaResponseInputTokenCountParamsPersonality = "pragmatic"
 )
 
-// **gpt-5 and o-series models only** Configuration options for
+// Configuration options for
 // [reasoning models](https://developers.openai.com/api/docs/guides/reasoning).
 type BetaResponseInputTokenCountParamsReasoning struct {
 	// Controls which reasoning items are rendered back to the model on later turns. If
@@ -269,8 +269,8 @@ type BetaResponseInputTokenCountParamsReasoning struct {
 	// debugging and understanding the model's reasoning process. One of `auto`,
 	// `concise`, or `detailed`.
 	//
-	// `concise` is supported for `computer-use-preview` models and all reasoning
-	// models after `gpt-5`.
+	// Summary formats vary by model. Use `auto` to select the most detailed supported
+	// summary.
 	//
 	// Any of "auto", "concise", "detailed".
 	Summary string `json:"summary,omitzero"`
@@ -285,7 +285,7 @@ type BetaResponseInputTokenCountParamsReasoning struct {
 
 func (r BetaResponseInputTokenCountParamsReasoning) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputTokenCountParamsReasoning
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputTokenCountParamsReasoning) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -318,7 +318,7 @@ type BetaResponseInputTokenCountParamsReasoningExperimental struct {
 
 func (r BetaResponseInputTokenCountParamsReasoningExperimental) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputTokenCountParamsReasoningExperimental
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputTokenCountParamsReasoningExperimental) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -341,7 +341,7 @@ type BetaResponseInputTokenCountParamsReasoningExperimentalPersistent struct {
 
 func (r BetaResponseInputTokenCountParamsReasoningExperimentalPersistent) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputTokenCountParamsReasoningExperimentalPersistent
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputTokenCountParamsReasoningExperimentalPersistent) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -381,8 +381,6 @@ type BetaResponseInputTokenCountParamsText struct {
 	//
 	// The default format is `{ "type": "text" }` with no additional options.
 	//
-	// **Not recommended for gpt-4o and newer models:**
-	//
 	// Setting to `{ "type": "json_object" }` enables the older JSON mode, which
 	// ensures the message the model generates is valid JSON. Using `json_schema` is
 	// preferred for models that support it.
@@ -392,7 +390,7 @@ type BetaResponseInputTokenCountParamsText struct {
 
 func (r BetaResponseInputTokenCountParamsText) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputTokenCountParamsText
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputTokenCountParamsText) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -510,7 +508,7 @@ type BetaResponseInputTokenCountParamsToolChoiceBetaSpecificProgrammaticToolCall
 
 func (r BetaResponseInputTokenCountParamsToolChoiceBetaSpecificProgrammaticToolCallingParam) MarshalJSON() (data []byte, err error) {
 	type shadow BetaResponseInputTokenCountParamsToolChoiceBetaSpecificProgrammaticToolCallingParam
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaResponseInputTokenCountParamsToolChoiceBetaSpecificProgrammaticToolCallingParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

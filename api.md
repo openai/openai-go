@@ -21,6 +21,7 @@
 
 # Shared Response Types
 
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/shared">shared</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/shared#AgentDefaultEnvironmentUnion">AgentDefaultEnvironmentUnion</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/shared">shared</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/shared#ChatModel">ChatModel</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/shared">shared</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/shared#ComparisonFilter">ComparisonFilter</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4/shared">shared</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/shared#CompoundFilter">CompoundFilter</a>
@@ -559,6 +560,7 @@ Response Types:
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AgentSendSubagentInputCallItem">AgentSendSubagentInputCallItem</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AgentSession">AgentSession</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AgentSessionAssistantMessage">AgentSessionAssistantMessage</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AgentSessionBudgetConsumedPercentageEvent">AgentSessionBudgetConsumedPercentageEvent</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AgentSessionBudgetReachedEvent">AgentSessionBudgetReachedEvent</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AgentSessionCreatedEvent">AgentSessionCreatedEvent</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AgentSessionDeleted">AgentSessionDeleted</a>
@@ -863,6 +865,17 @@ Methods:
 
 - <code title="get /agents/sessions/{session_id}/items">client.Beta.Agents.Sessions.Items.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaAgentSessionItemService.List">List</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, sessionID <a href="https://pkg.go.dev/builtin#string">string</a>, query <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaAgentSessionItemListParams">BetaAgentSessionItemListParams</a>) (\*<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/packages/pagination">pagination</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/packages/pagination#CursorPage">CursorPage</a>[<a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AgentSessionItemUnion">AgentSessionItemUnion</a>], <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
 
+#### OutcomeEvaluations
+
+Response Types:
+
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#OutcomeEvaluation">OutcomeEvaluation</a>
+
+Methods:
+
+- <code title="get /agents/sessions/{session_id}/outcomes/{outcome_id}/evaluations/{evaluation_id}">client.Beta.Agents.Sessions.OutcomeEvaluations.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaAgentSessionOutcomeEvaluationService.Get">Get</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, sessionID <a href="https://pkg.go.dev/builtin#string">string</a>, outcomeID <a href="https://pkg.go.dev/builtin#string">string</a>, evaluationID <a href="https://pkg.go.dev/builtin#string">string</a>) (\*<a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#OutcomeEvaluation">OutcomeEvaluation</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+- <code title="get /agents/sessions/{session_id}/outcomes/{outcome_id}/evaluations">client.Beta.Agents.Sessions.OutcomeEvaluations.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaAgentSessionOutcomeEvaluationService.List">List</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, sessionID <a href="https://pkg.go.dev/builtin#string">string</a>, outcomeID <a href="https://pkg.go.dev/builtin#string">string</a>, query <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaAgentSessionOutcomeEvaluationListParams">BetaAgentSessionOutcomeEvaluationListParams</a>) (\*<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/packages/pagination">pagination</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/packages/pagination#CursorPage">CursorPage</a>[<a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#OutcomeEvaluation">OutcomeEvaluation</a>], <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+
 #### Events
 
 Methods:
@@ -913,16 +926,23 @@ Params Types:
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaContainerNetworkPolicyDomainSecretParam">BetaContainerNetworkPolicyDomainSecretParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaContainerReferenceParam">BetaContainerReferenceParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaCustomToolParam">BetaCustomToolParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaCustomToolReferenceParam">BetaCustomToolReferenceParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaEasyInputMessageParam">BetaEasyInputMessageParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaFileSearchToolParam">BetaFileSearchToolParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaFunctionShellToolParam">BetaFunctionShellToolParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaFunctionToolParam">BetaFunctionToolParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaFunctionToolReferenceParam">BetaFunctionToolReferenceParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaHostedToolReferenceParam">BetaHostedToolReferenceParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaIncrementalToolUpdateParam">BetaIncrementalToolUpdateParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaInlineSkillParam">BetaInlineSkillParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaInlineSkillSourceParam">BetaInlineSkillSourceParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaLocalEnvironmentParam">BetaLocalEnvironmentParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaLocalSkillParam">BetaLocalSkillParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaMcpToolCallErrorUnionParam">BetaMcpToolCallErrorUnionParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaMcpToolReferenceParam">BetaMcpToolReferenceParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaNamespaceToolParam">BetaNamespaceToolParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaNamespaceToolReferenceParam">BetaNamespaceToolReferenceParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaReplaceToolUpdateParam">BetaReplaceToolUpdateParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaResponseClientVideoReferenceParam">BetaResponseClientVideoReferenceParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaResponseClockCallOutputParam">BetaResponseClockCallOutputParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaResponseClockCallParam">BetaResponseClockCallParam</a>
@@ -975,6 +995,7 @@ Params Types:
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaResponseSteerInputUnionParam">BetaResponseSteerInputUnionParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaResponseSteerInputContentUnionParam">BetaResponseSteerInputContentUnionParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaResponseTextConfigParam">BetaResponseTextConfigParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaResponseToolAudioParam">BetaResponseToolAudioParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaResponseToolSearchOutputItemParam">BetaResponseToolSearchOutputItemParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaResponseUserInputContentUnionParam">BetaResponseUserInputContentUnionParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaResponseVideoFrameOptionsParam">BetaResponseVideoFrameOptionsParam</a>
@@ -997,8 +1018,14 @@ Params Types:
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaToolChoiceOptions">BetaToolChoiceOptions</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaToolChoiceShellParam">BetaToolChoiceShellParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaToolChoiceTypesParam">BetaToolChoiceTypesParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaToolDefinitionUnionParam">BetaToolDefinitionUnionParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaToolDefinitionEntryParam">BetaToolDefinitionEntryParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaToolReferenceUnionParam">BetaToolReferenceUnionParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaToolReferenceEntryParam">BetaToolReferenceEntryParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaToolSearchOutputNamespaceToolParam">BetaToolSearchOutputNamespaceToolParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaToolSearchToolParam">BetaToolSearchToolParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaToolUpdateUnionParam">BetaToolUpdateUnionParam</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaToolUpdateEntryUnionParam">BetaToolUpdateEntryUnionParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaWebSearchPreviewToolParam">BetaWebSearchPreviewToolParam</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaWebSearchToolParam">BetaWebSearchToolParam</a>
 
@@ -1017,16 +1044,23 @@ Response Types:
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaContainerNetworkPolicyDomainSecret">BetaContainerNetworkPolicyDomainSecret</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaContainerReference">BetaContainerReference</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaCustomTool">BetaCustomTool</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaCustomToolReference">BetaCustomToolReference</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaEasyInputMessage">BetaEasyInputMessage</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaFileSearchTool">BetaFileSearchTool</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaFunctionShellTool">BetaFunctionShellTool</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaFunctionTool">BetaFunctionTool</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaFunctionToolReference">BetaFunctionToolReference</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaHostedToolReference">BetaHostedToolReference</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaIncrementalToolUpdate">BetaIncrementalToolUpdate</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaInlineSkill">BetaInlineSkill</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaInlineSkillSource">BetaInlineSkillSource</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaLocalEnvironment">BetaLocalEnvironment</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaLocalSkill">BetaLocalSkill</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaMcpToolCallErrorUnion">BetaMcpToolCallErrorUnion</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaMcpToolReference">BetaMcpToolReference</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaNamespaceTool">BetaNamespaceTool</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaNamespaceToolReference">BetaNamespaceToolReference</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaReplaceToolUpdate">BetaReplaceToolUpdate</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaResponse">BetaResponse</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaResponseApplyPatchToolCall">BetaResponseApplyPatchToolCall</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaResponseApplyPatchToolCallOutput">BetaResponseApplyPatchToolCallOutput</a>
@@ -1150,6 +1184,7 @@ Response Types:
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaResponseTextConfig">BetaResponseTextConfig</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaResponseTextDeltaEvent">BetaResponseTextDeltaEvent</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaResponseTextDoneEvent">BetaResponseTextDoneEvent</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaResponseToolAudio">BetaResponseToolAudio</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaResponseToolSearchCall">BetaResponseToolSearchCall</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaResponseToolSearchOutputItem">BetaResponseToolSearchOutputItem</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaResponseToolSearchOutputItemParamResp">BetaResponseToolSearchOutputItemParamResp</a>
@@ -1175,8 +1210,14 @@ Response Types:
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaToolChoiceOptions">BetaToolChoiceOptions</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaToolChoiceShell">BetaToolChoiceShell</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaToolChoiceTypes">BetaToolChoiceTypes</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaToolDefinitionUnion">BetaToolDefinitionUnion</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaToolDefinitionEntry">BetaToolDefinitionEntry</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaToolReferenceUnion">BetaToolReferenceUnion</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaToolReferenceEntry">BetaToolReferenceEntry</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaToolSearchOutputNamespaceTool">BetaToolSearchOutputNamespaceTool</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaToolSearchTool">BetaToolSearchTool</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaToolUpdateUnion">BetaToolUpdateUnion</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaToolUpdateEntryUnion">BetaToolUpdateEntryUnion</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaWebSearchPreviewTool">BetaWebSearchPreviewTool</a>
 - <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#BetaWebSearchTool">BetaWebSearchTool</a>
 
@@ -1336,6 +1377,10 @@ Methods:
 - <code title="delete /organization/admin_api_keys/{key_id}">client.Admin.Organization.AdminAPIKeys.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationAdminAPIKeyService.Delete">Delete</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, keyID <a href="https://pkg.go.dev/builtin#string">string</a>) (\*<a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationAdminAPIKeyDeleteResponse">AdminOrganizationAdminAPIKeyDeleteResponse</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
 
 ### Usage
+
+Params Types:
+
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#CostModelFamily">CostModelFamily</a>
 
 Response Types:
 
@@ -1855,6 +1900,16 @@ Methods:
 - <code title="get /organization/projects/{project_id}/text_watermarking">client.Admin.Organization.Projects.TextWatermarking.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationProjectTextWatermarkingService.Get">Get</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, projectID <a href="https://pkg.go.dev/builtin#string">string</a>) (\*<a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#ProjectTextWatermarking">ProjectTextWatermarking</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
 - <code title="post /organization/projects/{project_id}/text_watermarking">client.Admin.Organization.Projects.TextWatermarking.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationProjectTextWatermarkingService.Update">Update</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, projectID <a href="https://pkg.go.dev/builtin#string">string</a>, body <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationProjectTextWatermarkingUpdateParams">AdminOrganizationProjectTextWatermarkingUpdateParams</a>) (\*<a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#ProjectTextWatermarking">ProjectTextWatermarking</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
 
+#### APIKeyExpiryPolicy
+
+Response Types:
+
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#ProjectAPIKeyExpiryPolicy">ProjectAPIKeyExpiryPolicy</a>
+
+Methods:
+
+- <code title="get /organization/projects/{project_id}/api_key_expiry_policy">client.Admin.Organization.Projects.APIKeyExpiryPolicy.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationProjectAPIKeyExpiryPolicyService.Get">Get</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, projectID <a href="https://pkg.go.dev/builtin#string">string</a>) (\*<a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#ProjectAPIKeyExpiryPolicy">ProjectAPIKeyExpiryPolicy</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+
 ### ExternalKeys
 
 Response Types:
@@ -1919,6 +1974,42 @@ Methods:
 
 - <code title="get /organization/text_watermarking">client.Admin.Organization.TextWatermarking.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationTextWatermarkingService.Get">Get</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>) (\*<a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#OrganizationTextWatermarking">OrganizationTextWatermarking</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
 - <code title="post /organization/text_watermarking">client.Admin.Organization.TextWatermarking.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationTextWatermarkingService.Update">Update</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, body <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationTextWatermarkingUpdateParams">AdminOrganizationTextWatermarkingUpdateParams</a>) (\*<a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#OrganizationTextWatermarking">OrganizationTextWatermarking</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+
+### APIKeyExpiryPolicy
+
+Response Types:
+
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#OrganizationAPIKeyExpiryPolicy">OrganizationAPIKeyExpiryPolicy</a>
+
+Methods:
+
+- <code title="get /organization/api_key_expiry_policy">client.Admin.Organization.APIKeyExpiryPolicy.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationAPIKeyExpiryPolicyService.Get">Get</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>) (\*<a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#OrganizationAPIKeyExpiryPolicy">OrganizationAPIKeyExpiryPolicy</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+
+### Webhooks
+
+Response Types:
+
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#OrganizationWebhookDeletion">OrganizationWebhookDeletion</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#OrganizationWebhookEndpoint">OrganizationWebhookEndpoint</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#OrganizationWebhookEndpointWithSecret">OrganizationWebhookEndpointWithSecret</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#OrganizationWebhookEventTypeList">OrganizationWebhookEventTypeList</a>
+- <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#OrganizationWebhookTestResult">OrganizationWebhookTestResult</a>
+
+Methods:
+
+- <code title="post /organization/webhook_endpoints">client.Admin.Organization.Webhooks.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationWebhookService.New">New</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, body <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationWebhookNewParams">AdminOrganizationWebhookNewParams</a>) (\*<a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#OrganizationWebhookEndpointWithSecret">OrganizationWebhookEndpointWithSecret</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+- <code title="get /organization/webhook_endpoints/{webhook_endpoint_id}">client.Admin.Organization.Webhooks.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationWebhookService.Get">Get</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, webhookEndpointID <a href="https://pkg.go.dev/builtin#string">string</a>) (\*<a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#OrganizationWebhookEndpoint">OrganizationWebhookEndpoint</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+- <code title="post /organization/webhook_endpoints/{webhook_endpoint_id}">client.Admin.Organization.Webhooks.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationWebhookService.Update">Update</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, webhookEndpointID <a href="https://pkg.go.dev/builtin#string">string</a>, body <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationWebhookUpdateParams">AdminOrganizationWebhookUpdateParams</a>) (\*<a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#OrganizationWebhookEndpoint">OrganizationWebhookEndpoint</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+- <code title="get /organization/webhook_endpoints">client.Admin.Organization.Webhooks.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationWebhookService.List">List</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, query <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationWebhookListParams">AdminOrganizationWebhookListParams</a>) (\*<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/packages/pagination">pagination</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4/packages/pagination#CursorPage">CursorPage</a>[<a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#OrganizationWebhookEndpoint">OrganizationWebhookEndpoint</a>], <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+- <code title="delete /organization/webhook_endpoints/{webhook_endpoint_id}">client.Admin.Organization.Webhooks.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationWebhookService.Delete">Delete</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, webhookEndpointID <a href="https://pkg.go.dev/builtin#string">string</a>) (\*<a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#OrganizationWebhookDeletion">OrganizationWebhookDeletion</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+- <code title="post /organization/webhook_endpoints/{webhook_endpoint_id}/rotate_secret">client.Admin.Organization.Webhooks.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationWebhookService.RotateSecret">RotateSecret</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, webhookEndpointID <a href="https://pkg.go.dev/builtin#string">string</a>, body <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationWebhookRotateSecretParams">AdminOrganizationWebhookRotateSecretParams</a>) (\*<a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#OrganizationWebhookEndpointWithSecret">OrganizationWebhookEndpointWithSecret</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+- <code title="post /organization/webhook_endpoints/{webhook_endpoint_id}/test">client.Admin.Organization.Webhooks.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationWebhookService.Test">Test</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, webhookEndpointID <a href="https://pkg.go.dev/builtin#string">string</a>, body <a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationWebhookTestParams">AdminOrganizationWebhookTestParams</a>) (\*<a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#OrganizationWebhookTestResult">OrganizationWebhookTestResult</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+
+#### EventTypes
+
+Methods:
+
+- <code title="get /organization/webhook_event_types">client.Admin.Organization.Webhooks.EventTypes.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#AdminOrganizationWebhookEventTypeService.List">List</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>) (\*<a href="https://pkg.go.dev/github.com/openai/openai-go/v4">openai</a>.<a href="https://pkg.go.dev/github.com/openai/openai-go/v4#OrganizationWebhookEventTypeList">OrganizationWebhookEventTypeList</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
 
 # [Responses](responses/api.md)
 

@@ -45,6 +45,11 @@ func NewFineTuningJobService(opts ...option.RequestOption) (r FineTuningJobServi
 	return
 }
 
+// This operation shut down for self-serve fine-tuning on December 15, 2026.
+// Existing fine-tuned models can serve requests until their base model shuts down.
+// See the
+// [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+//
 // Creates a fine-tuning job which begins the process of creating a new model from
 // a given dataset.
 //
@@ -52,6 +57,8 @@ func NewFineTuningJobService(opts ...option.RequestOption) (r FineTuningJobServi
 // of the fine-tuned models once complete.
 //
 // [Learn more about fine-tuning](https://developers.openai.com/api/docs/guides/model-optimization)
+//
+// Deprecated: deprecated
 func (r *FineTuningJobService) New(ctx context.Context, body FineTuningJobNewParams, opts ...option.RequestOption) (res *FineTuningJob, err error) {
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
@@ -60,9 +67,16 @@ func (r *FineTuningJobService) New(ctx context.Context, body FineTuningJobNewPar
 	return res, err
 }
 
+// This operation shut down for self-serve fine-tuning on December 15, 2026.
+// Existing fine-tuned models can serve requests until their base model shuts down.
+// See the
+// [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+//
 // Get info about a fine-tuning job.
 //
 // [Learn more about fine-tuning](https://developers.openai.com/api/docs/guides/model-optimization)
+//
+// Deprecated: deprecated
 func (r *FineTuningJobService) Get(ctx context.Context, fineTuningJobID string, opts ...option.RequestOption) (res *FineTuningJob, err error) {
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
@@ -75,7 +89,14 @@ func (r *FineTuningJobService) Get(ctx context.Context, fineTuningJobID string, 
 	return res, err
 }
 
-// List your organization's fine-tuning jobs
+// This operation shut down for self-serve fine-tuning on December 15, 2026.
+// Existing fine-tuned models can serve requests until their base model shuts down.
+// See the
+// [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+//
+// # List your organization's fine-tuning jobs
+//
+// Deprecated: deprecated
 func (r *FineTuningJobService) List(ctx context.Context, query FineTuningJobListParams, opts ...option.RequestOption) (res *pagination.CursorPage[FineTuningJob], err error) {
 	var raw *http.Response
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
@@ -94,12 +115,26 @@ func (r *FineTuningJobService) List(ctx context.Context, query FineTuningJobList
 	return res, nil
 }
 
-// List your organization's fine-tuning jobs
+// This operation shut down for self-serve fine-tuning on December 15, 2026.
+// Existing fine-tuned models can serve requests until their base model shuts down.
+// See the
+// [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+//
+// # List your organization's fine-tuning jobs
+//
+// Deprecated: deprecated
 func (r *FineTuningJobService) ListAutoPaging(ctx context.Context, query FineTuningJobListParams, opts ...option.RequestOption) *pagination.CursorPageAutoPager[FineTuningJob] {
 	return pagination.NewCursorPageAutoPager(r.List(ctx, query, opts...))
 }
 
+// This operation shut down for self-serve fine-tuning on December 15, 2026.
+// Existing fine-tuned models can serve requests until their base model shuts down.
+// See the
+// [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+//
 // Immediately cancel a fine-tune job.
+//
+// Deprecated: deprecated
 func (r *FineTuningJobService) Cancel(ctx context.Context, fineTuningJobID string, opts ...option.RequestOption) (res *FineTuningJob, err error) {
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
@@ -112,7 +147,14 @@ func (r *FineTuningJobService) Cancel(ctx context.Context, fineTuningJobID strin
 	return res, err
 }
 
+// This operation shut down for self-serve fine-tuning on December 15, 2026.
+// Existing fine-tuned models can serve requests until their base model shuts down.
+// See the
+// [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+//
 // Get status updates for a fine-tuning job.
+//
+// Deprecated: deprecated
 func (r *FineTuningJobService) ListEvents(ctx context.Context, fineTuningJobID string, query FineTuningJobListEventsParams, opts ...option.RequestOption) (res *pagination.CursorPage[FineTuningJobEvent], err error) {
 	var raw *http.Response
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
@@ -135,12 +177,26 @@ func (r *FineTuningJobService) ListEvents(ctx context.Context, fineTuningJobID s
 	return res, nil
 }
 
+// This operation shut down for self-serve fine-tuning on December 15, 2026.
+// Existing fine-tuned models can serve requests until their base model shuts down.
+// See the
+// [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+//
 // Get status updates for a fine-tuning job.
+//
+// Deprecated: deprecated
 func (r *FineTuningJobService) ListEventsAutoPaging(ctx context.Context, fineTuningJobID string, query FineTuningJobListEventsParams, opts ...option.RequestOption) *pagination.CursorPageAutoPager[FineTuningJobEvent] {
 	return pagination.NewCursorPageAutoPager(r.ListEvents(ctx, fineTuningJobID, query, opts...))
 }
 
+// This operation shut down for self-serve fine-tuning on December 15, 2026.
+// Existing fine-tuned models can serve requests until their base model shuts down.
+// See the
+// [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+//
 // Pause a fine-tune job.
+//
+// Deprecated: deprecated
 func (r *FineTuningJobService) Pause(ctx context.Context, fineTuningJobID string, opts ...option.RequestOption) (res *FineTuningJob, err error) {
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
@@ -153,7 +209,14 @@ func (r *FineTuningJobService) Pause(ctx context.Context, fineTuningJobID string
 	return res, err
 }
 
+// This operation shut down for self-serve fine-tuning on December 15, 2026.
+// Existing fine-tuned models can serve requests until their base model shuts down.
+// See the
+// [fine-tuning deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+//
 // Resume a fine-tune job.
+//
+// Deprecated: deprecated
 func (r *FineTuningJobService) Resume(ctx context.Context, fineTuningJobID string, opts ...option.RequestOption) (res *FineTuningJob, err error) {
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
@@ -581,8 +644,9 @@ func (r *FineTuningJobWandbIntegrationObject) UnmarshalJSON(data []byte) error {
 }
 
 type FineTuningJobNewParams struct {
-	// The name of the model to fine-tune. You can select one of the
-	// [supported models](https://developers.openai.com/api/docs/guides/model-optimization#fine-tuning-methods).
+	// The base model of a historical or restricted-access fine-tuning job. Self-serve
+	// training ended on December 15, 2026. See the
+	// [fine-tuning timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
 	Model FineTuningJobNewParamsModel `json:"model,omitzero" api:"required"`
 	// The ID of an uploaded file that contains training data.
 	//
@@ -646,22 +710,38 @@ type FineTuningJobNewParams struct {
 
 func (r FineTuningJobNewParams) MarshalJSON() (data []byte, err error) {
 	type shadow FineTuningJobNewParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *FineTuningJobNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// The name of the model to fine-tune. You can select one of the
-// [supported models](https://developers.openai.com/api/docs/guides/model-optimization#fine-tuning-methods).
+// The base model of a historical or restricted-access fine-tuning job. Self-serve
+// training ended on December 15, 2026. See the
+// [fine-tuning timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
 type FineTuningJobNewParamsModel string
 
 const (
+	// Deprecated: Announced shutdown date: 2027-01-14. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
 	FineTuningJobNewParamsModelGPT4_1Mini2025_04_14 FineTuningJobNewParamsModel = "gpt-4.1-mini-2025-04-14"
-	FineTuningJobNewParamsModelBabbage002           FineTuningJobNewParamsModel = "babbage-002"
-	FineTuningJobNewParamsModelDavinci002           FineTuningJobNewParamsModel = "davinci-002"
-	FineTuningJobNewParamsModelGPT3_5Turbo          FineTuningJobNewParamsModel = "gpt-3.5-turbo"
-	FineTuningJobNewParamsModelGPT4oMini            FineTuningJobNewParamsModel = "gpt-4o-mini"
+	// Deprecated: Announced shutdown date: 2026-09-28. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
+	FineTuningJobNewParamsModelBabbage002 FineTuningJobNewParamsModel = "babbage-002"
+	// Deprecated: Announced shutdown date: 2026-09-28. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
+	FineTuningJobNewParamsModelDavinci002 FineTuningJobNewParamsModel = "davinci-002"
+	// Deprecated: Announced shutdown date: 2026-10-23. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
+	FineTuningJobNewParamsModelGPT3_5Turbo FineTuningJobNewParamsModel = "gpt-3.5-turbo"
+	// Deprecated: Announced shutdown date: 2027-01-14. See
+	// https://developers.openai.com/api/docs/deprecations for details and recommended
+	// replacements.
+	FineTuningJobNewParamsModelGPT4oMini FineTuningJobNewParamsModel = "gpt-4o-mini"
 )
 
 // The hyperparameters used for the fine-tuning job. This value is now deprecated
@@ -683,7 +763,7 @@ type FineTuningJobNewParamsHyperparameters struct {
 
 func (r FineTuningJobNewParamsHyperparameters) MarshalJSON() (data []byte, err error) {
 	type shadow FineTuningJobNewParamsHyperparameters
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *FineTuningJobNewParamsHyperparameters) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -757,7 +837,7 @@ type FineTuningJobNewParamsIntegration struct {
 
 func (r FineTuningJobNewParamsIntegration) MarshalJSON() (data []byte, err error) {
 	type shadow FineTuningJobNewParamsIntegration
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *FineTuningJobNewParamsIntegration) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -788,7 +868,7 @@ type FineTuningJobNewParamsIntegrationWandb struct {
 
 func (r FineTuningJobNewParamsIntegrationWandb) MarshalJSON() (data []byte, err error) {
 	type shadow FineTuningJobNewParamsIntegrationWandb
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *FineTuningJobNewParamsIntegrationWandb) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -813,7 +893,7 @@ type FineTuningJobNewParamsMethod struct {
 
 func (r FineTuningJobNewParamsMethod) MarshalJSON() (data []byte, err error) {
 	type shadow FineTuningJobNewParamsMethod
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *FineTuningJobNewParamsMethod) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

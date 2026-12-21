@@ -45,9 +45,15 @@ func (r *AdminOrganizationTextWatermarkingService) Get(ctx context.Context, opts
 	return res, err
 }
 
-// Replace the organization's default text watermarking model selection. Available
-// only to organizations enabled for text watermarking. Otherwise, returns HTTP 403
-// with code text_watermarking_unavailable, even with a valid Admin API key.
+// Replace the organization's default text watermarking model selection. The bare
+// model ID covers every `service_tier` except `ultrafast`, including `default`,
+// `flex`, `fast`, and `priority`. For `auto`, the resolved tier determines the
+// selection. To enable both regular and ultrafast requests where supported, send
+// `{"enabled_model_ids": ["gpt-6.2-sol", "gpt-6.2-sol (ultrafast)"]}`. Use the
+// suffix only in watermarking settings. Keep the bare model ID in generation
+// requests. Available only to organizations enabled for text watermarking.
+// Otherwise, returns HTTP 403 with code text_watermarking_unavailable, even with a
+// valid Admin API key.
 func (r *AdminOrganizationTextWatermarkingService) Update(ctx context.Context, body AdminOrganizationTextWatermarkingUpdateParams, opts ...option.RequestOption) (res *OrganizationTextWatermarking, err error) {
 	var preClientOpts = []option.RequestOption{requestconfig.WithAdminAPIKeyAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
@@ -83,7 +89,7 @@ type AdminOrganizationTextWatermarkingUpdateParams struct {
 
 func (r AdminOrganizationTextWatermarkingUpdateParams) MarshalJSON() (data []byte, err error) {
 	type shadow AdminOrganizationTextWatermarkingUpdateParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *AdminOrganizationTextWatermarkingUpdateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

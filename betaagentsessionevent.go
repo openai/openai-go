@@ -88,7 +88,7 @@ type BetaAgentSessionEventNewParams struct {
 
 func (r BetaAgentSessionEventNewParams) MarshalJSON() (data []byte, err error) {
 	type shadow BetaAgentSessionEventNewParams
-	return param.MarshalObject(r, (*shadow)(&r))
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
 }
 func (r *BetaAgentSessionEventNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
