@@ -44,9 +44,9 @@ func NewAdminOrganizationWebhookService(opts ...option.RequestOption) (r AdminOr
 // reports that the URL already exists after a lost response, list the endpoints
 // and rotate the matching endpoint's secret.
 func (r *AdminOrganizationWebhookService) New(ctx context.Context, body AdminOrganizationWebhookNewParams, opts ...option.RequestOption) (res *OrganizationWebhookEndpointWithSecret, err error) {
+	opts = append([]option.RequestOption{option.WithMaxRetries(0)}, opts...)
 	var preClientOpts = []option.RequestOption{requestconfig.WithAdminAPIKeyAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
-	opts = append([]option.RequestOption{option.WithMaxRetries(0)}, opts...)
 	path := "organization/webhook_endpoints"
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
 	return res, err
@@ -118,9 +118,9 @@ func (r *AdminOrganizationWebhookService) Delete(ctx context.Context, webhookEnd
 // Rotates the signing secret for a webhook endpoint in the authenticated
 // organization.
 func (r *AdminOrganizationWebhookService) RotateSecret(ctx context.Context, webhookEndpointID string, body AdminOrganizationWebhookRotateSecretParams, opts ...option.RequestOption) (res *OrganizationWebhookEndpointWithSecret, err error) {
+	opts = append([]option.RequestOption{option.WithMaxRetries(0)}, opts...)
 	var preClientOpts = []option.RequestOption{requestconfig.WithAdminAPIKeyAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
-	opts = append([]option.RequestOption{option.WithMaxRetries(0)}, opts...)
 	if webhookEndpointID == "" {
 		err = errors.New("missing required webhook_endpoint_id parameter")
 		return nil, err
@@ -132,9 +132,9 @@ func (r *AdminOrganizationWebhookService) RotateSecret(ctx context.Context, webh
 
 // Sends a sample event to a webhook endpoint for the authenticated organization.
 func (r *AdminOrganizationWebhookService) Test(ctx context.Context, webhookEndpointID string, body AdminOrganizationWebhookTestParams, opts ...option.RequestOption) (res *OrganizationWebhookTestResult, err error) {
+	opts = append([]option.RequestOption{option.WithMaxRetries(0)}, opts...)
 	var preClientOpts = []option.RequestOption{requestconfig.WithAdminAPIKeyAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
-	opts = append([]option.RequestOption{option.WithMaxRetries(0)}, opts...)
 	if webhookEndpointID == "" {
 		err = errors.New("missing required webhook_endpoint_id parameter")
 		return nil, err
