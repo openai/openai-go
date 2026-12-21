@@ -1638,12 +1638,20 @@ type Reasoning struct {
 	//
 	// Any of "auto", "current_turn", "all_turns".
 	Context ReasoningContext `json:"context" api:"nullable"`
-	// Constrains effort on reasoning for reasoning models. Currently supported values
-	// are `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`. Reducing
-	// reasoning effort can result in faster responses and fewer tokens used on
-	// reasoning in a response. Not all reasoning models support every value. See the
-	// [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning) for
-	// model-specific support.
+	// Controls how much the model reasons. Lower effort can reduce latency and
+	// reasoning token use. Supported values and defaults depend on the model and API.
+	// Values can include `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and
+	// `max`.
+	//
+	// The schema lists `medium` as the default. If you omit this field, the model's
+	// default can be `none`. If you need `medium`, set it explicitly when supported. A
+	// client that inserts `medium` can enable reasoning and cause the API to reject a
+	// custom `temperature` or `top_p`.
+	//
+	// When creating a response, use `reasoning.effort`. In Chat Completions, use
+	// `reasoning_effort`. The same model can accept `max` on Responses and reject it
+	// on Chat Completions. Chat Completions can reject an explicit `null`. See the
+	// [reasoning effort examples](https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort).
 	//
 	// Any of "none", "minimal", "low", "medium", "high", "xhigh", "max".
 	Effort ReasoningEffort `json:"effort" api:"nullable"`
@@ -1659,7 +1667,9 @@ type Reasoning struct {
 	//
 	// Deprecated: deprecated
 	GenerateSummary ReasoningGenerateSummary `json:"generate_summary" api:"nullable"`
-	// Controls the reasoning execution mode for the request.
+	// Controls the reasoning execution mode for the request. Some models support only
+	// `standard`. With those models, omit `reasoning.mode` to use the default. See
+	// [reasoning modes](https://developers.openai.com/api/docs/guides/reasoning#reasoning-mode).
 	//
 	// When returned on a response, this is the effective execution mode.
 	Mode ReasoningMode `json:"mode"`
@@ -1772,7 +1782,9 @@ const (
 	ReasoningGenerateSummaryDetailed ReasoningGenerateSummary = "detailed"
 )
 
-// Controls the reasoning execution mode for the request.
+// Controls the reasoning execution mode for the request. Some models support only
+// `standard`. With those models, omit `reasoning.mode` to use the default. See
+// [reasoning modes](https://developers.openai.com/api/docs/guides/reasoning#reasoning-mode).
 //
 // When returned on a response, this is the effective execution mode.
 type ReasoningMode string
@@ -1808,12 +1820,20 @@ type ReasoningParam struct {
 	//
 	// Any of "auto", "current_turn", "all_turns".
 	Context ReasoningContext `json:"context,omitzero"`
-	// Constrains effort on reasoning for reasoning models. Currently supported values
-	// are `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`. Reducing
-	// reasoning effort can result in faster responses and fewer tokens used on
-	// reasoning in a response. Not all reasoning models support every value. See the
-	// [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning) for
-	// model-specific support.
+	// Controls how much the model reasons. Lower effort can reduce latency and
+	// reasoning token use. Supported values and defaults depend on the model and API.
+	// Values can include `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and
+	// `max`.
+	//
+	// The schema lists `medium` as the default. If you omit this field, the model's
+	// default can be `none`. If you need `medium`, set it explicitly when supported. A
+	// client that inserts `medium` can enable reasoning and cause the API to reject a
+	// custom `temperature` or `top_p`.
+	//
+	// When creating a response, use `reasoning.effort`. In Chat Completions, use
+	// `reasoning_effort`. The same model can accept `max` on Responses and reject it
+	// on Chat Completions. Chat Completions can reject an explicit `null`. See the
+	// [reasoning effort examples](https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort).
 	//
 	// Any of "none", "minimal", "low", "medium", "high", "xhigh", "max".
 	Effort ReasoningEffort `json:"effort,omitzero"`
@@ -1838,7 +1858,9 @@ type ReasoningParam struct {
 	Summary ReasoningSummary `json:"summary,omitzero"`
 	// Experimental reasoning capabilities.
 	Experimental ReasoningExperimentalParam `json:"experimental,omitzero"`
-	// Controls the reasoning execution mode for the request.
+	// Controls the reasoning execution mode for the request. Some models support only
+	// `standard`. With those models, omit `reasoning.mode` to use the default. See
+	// [reasoning modes](https://developers.openai.com/api/docs/guides/reasoning#reasoning-mode).
 	//
 	// When returned on a response, this is the effective execution mode.
 	Mode ReasoningMode `json:"mode,omitzero"`
@@ -1900,12 +1922,20 @@ func init() {
 	)
 }
 
-// Constrains effort on reasoning for reasoning models. Currently supported values
-// are `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`. Reducing
-// reasoning effort can result in faster responses and fewer tokens used on
-// reasoning in a response. Not all reasoning models support every value. See the
-// [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning) for
-// model-specific support.
+// Controls how much the model reasons. Lower effort can reduce latency and
+// reasoning token use. Supported values and defaults depend on the model and API.
+// Values can include `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and
+// `max`.
+//
+// The schema lists `medium` as the default. If you omit this field, the model's
+// default can be `none`. If you need `medium`, set it explicitly when supported. A
+// client that inserts `medium` can enable reasoning and cause the API to reject a
+// custom `temperature` or `top_p`.
+//
+// When creating a response, use `reasoning.effort`. In Chat Completions, use
+// `reasoning_effort`. The same model can accept `max` on Responses and reject it
+// on Chat Completions. Chat Completions can reject an explicit `null`. See the
+// [reasoning effort examples](https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort).
 type ReasoningEffort string
 
 const (

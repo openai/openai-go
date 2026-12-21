@@ -3921,9 +3921,11 @@ type ChatCompletionNewParams struct {
 	// be generated in the chat completion. This value can be used to control
 	// [costs](https://openai.com/api/pricing/) for text generated via API.
 	//
-	// This value is now deprecated in favor of `max_completion_tokens`, and is not
-	// compatible with
-	// [o-series models](https://developers.openai.com/api/docs/guides/reasoning).
+	// `max_tokens` is deprecated.
+	// [O-series models](https://developers.openai.com/api/docs/guides/reasoning) and
+	// some other reasoning models reject it. To set a limit, remove `max_tokens` and
+	// set `max_completion_tokens` to a positive integer. The limit includes both
+	// visible output and reasoning tokens.
 	MaxTokens param.Opt[int64] `json:"max_tokens,omitzero"`
 	// How many chat completion choices to generate for each input message. Omit `n` to
 	// generate one choice. Newer models reject an explicit `n`, even `n=1`. When
@@ -3967,7 +3969,8 @@ type ChatCompletionNewParams struct {
 	// What sampling temperature to use, between 0 and 2. Higher values like 0.8 will
 	// make the output more random, while lower values like 0.2 will make it more
 	// focused and deterministic. We generally recommend altering this or `top_p` but
-	// not both.
+	// not both. When creating a response or chat completion, omit `temperature` if
+	// your model and reasoning effort require the default of `1`.
 	Temperature param.Opt[float64] `json:"temperature,omitzero"`
 	// An integer between 0 and 20 specifying the maximum number of most likely tokens
 	// to return at each token position, each with an associated log probability. In
@@ -3978,7 +3981,12 @@ type ChatCompletionNewParams struct {
 	// model considers the results of the tokens with top_p probability mass. So 0.1
 	// means only the tokens comprising the top 10% probability mass are considered.
 	//
-	// We generally recommend altering this or `temperature` but not both.
+	// We generally recommend altering this or `temperature` but not both. The schema
+	// lists `1` as the default. When creating a response or chat completion, omit
+	// `top_p` to use the default for your model and API. Responses can reject an
+	// explicit `1` with reasoning enabled. Chat Completions can reject `0` even with
+	// reasoning disabled. See the
+	// [reasoning effort examples](https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort).
 	TopP param.Opt[float64] `json:"top_p,omitzero"`
 	// Whether to enable
 	// [parallel function calling](https://developers.openai.com/api/docs/guides/function-calling#parallel-function-calling)
@@ -4044,12 +4052,20 @@ type ChatCompletionNewParams struct {
 	//
 	// Any of "in_memory", "24h".
 	PromptCacheRetention ChatCompletionNewParamsPromptCacheRetention `json:"prompt_cache_retention,omitzero"`
-	// Constrains effort on reasoning for reasoning models. Currently supported values
-	// are `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`. Reducing
-	// reasoning effort can result in faster responses and fewer tokens used on
-	// reasoning in a response. Not all reasoning models support every value. See the
-	// [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning) for
-	// model-specific support.
+	// Controls how much the model reasons. Lower effort can reduce latency and
+	// reasoning token use. Supported values and defaults depend on the model and API.
+	// Values can include `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and
+	// `max`.
+	//
+	// The schema lists `medium` as the default. If you omit this field, the model's
+	// default can be `none`. If you need `medium`, set it explicitly when supported. A
+	// client that inserts `medium` can enable reasoning and cause the API to reject a
+	// custom `temperature` or `top_p`.
+	//
+	// When creating a response, use `reasoning.effort`. In Chat Completions, use
+	// `reasoning_effort`. The same model can accept `max` on Responses and reject it
+	// on Chat Completions. Chat Completions can reject an explicit `null`. See the
+	// [reasoning effort examples](https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort).
 	//
 	// Any of "none", "minimal", "low", "medium", "high", "xhigh", "max".
 	ReasoningEffort shared.ReasoningEffort `json:"reasoning_effort,omitzero"`
