@@ -679,7 +679,7 @@
     },
     "betaresponse_test.go": {
       "mode": "100644",
-      "sha256": "965510c4f75cbc234c7a3f48755dd9ad3864ba01f120586e94038af3d62733e8"
+      "sha256": "ad8fa2e699504d3738210475553c88e2de353569ce74dd70dfdbce064da4696b"
     },
     "betaresponseinputitem.go": {
       "mode": "100644",
@@ -695,7 +695,7 @@
     },
     "betaresponseinputtoken_test.go": {
       "mode": "100644",
-      "sha256": "b825e118e53407a70e2f7b7773719a1cbeab645723960c4fec5dc8066f5e2f39"
+      "sha256": "614d13ac664cacc1d01a23c5f6cf94e0131b9d9a1dd0d3514a51f0ab7d61555d"
     },
     "chat.go": {
       "mode": "100644",
@@ -991,7 +991,7 @@
     },
     "realtime/call_test.go": {
       "mode": "100644",
-      "sha256": "581e06b56433795624a05b215ab0b11f8fc24122bb574dd8bb33404335d25c56"
+      "sha256": "e7a32e604927d0352346796ab662dfe221d5df5c86a152d299c86ce1df36cd96"
     },
     "realtime/clientsecret.go": {
       "mode": "100644",
@@ -999,7 +999,7 @@
     },
     "realtime/clientsecret_test.go": {
       "mode": "100644",
-      "sha256": "a34c2e66d4bef177298427897d9bbdc8dbddc8f93406d70ccf817ab1af3220f1"
+      "sha256": "f8a6b97b9b3d69de37e4d506937f36ce98b8245949bef29ff169f521e8b12848"
     },
     "realtime/realtime.go": {
       "mode": "100644",
@@ -1059,7 +1059,7 @@
     },
     "responses/inputtoken_test.go": {
       "mode": "100644",
-      "sha256": "f87a6bd89d24ca5ea22ff9d3ee4c63f82ff90694d3734c420b1bc83182545038"
+      "sha256": "38e94a6307edd30d21b777e5fcf53be9c35a31f88a13217fc2357408e17fa2ce"
     },
     "responses/response.go": {
       "mode": "100644",
@@ -1067,7 +1067,7 @@
     },
     "responses/response_test.go": {
       "mode": "100644",
-      "sha256": "5c7005f3fbb80f5b206700e83d97042907b553dbf66139d1f97942a2dfee98bb"
+      "sha256": "183b67811804eb94f6d8e3a558b2d6ac035b7eba9e9b9a91c47b161cd54dc557"
     },
     "responses/responses_websocket.go": {
       "mode": "100644",

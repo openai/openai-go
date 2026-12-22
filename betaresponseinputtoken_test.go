@@ -50,9 +50,8 @@ func TestBetaResponseInputTokenCountWithOptionalParams(t *testing.T) {
 					Deadline: "24h",
 				},
 			},
-			GenerateSummary: "auto",
-			Mode:            "standard",
-			Summary:         "auto",
+			Mode:    "standard",
+			Summary: "auto",
 		},
 		Text: openai.BetaResponseInputTokenCountParamsText{
 			Format: openai.BetaResponseFormatTextConfigUnionParam{

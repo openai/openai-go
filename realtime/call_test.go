@@ -82,15 +82,6 @@ func TestCallNewWithOptionalParams(t *testing.T) {
 			Model:             realtime.RealtimeSessionCreateRequestModelGPTRealtime2_1,
 			OutputModalities:  []string{"text"},
 			ParallelToolCalls: openai.Bool(true),
-			Prompt: responses.ResponsePromptParam{
-				ID: "id",
-				Variables: map[string]responses.ResponsePromptVariableUnionParam{
-					"foo": {
-						OfString: openai.String("string"),
-					},
-				},
-				Version: openai.String("version"),
-			},
 			Reasoning: realtime.RealtimeReasoningParam{
 				Effort: realtime.RealtimeReasoningEffortMinimal,
 			},
@@ -201,15 +192,6 @@ func TestCallAcceptWithOptionalParams(t *testing.T) {
 				Model:             realtime.RealtimeSessionCreateRequestModelGPTRealtime2_1,
 				OutputModalities:  []string{"text"},
 				ParallelToolCalls: openai.Bool(true),
-				Prompt: responses.ResponsePromptParam{
-					ID: "id",
-					Variables: map[string]responses.ResponsePromptVariableUnionParam{
-						"foo": {
-							OfString: openai.String("string"),
-						},
-					},
-					Version: openai.String("version"),
-				},
 				Reasoning: realtime.RealtimeReasoningParam{
 					Effort: realtime.RealtimeReasoningEffortMinimal,
 				},
