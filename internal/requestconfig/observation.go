@@ -117,8 +117,11 @@ type authenticationRetryKey struct{}
 // Caller middleware may call next more than once, including concurrently.
 // Only the result it returns should determine the retry reason.
 type authenticationRetry struct {
-	mu      sync.Mutex
-	results authenticationResults
+	mu         sync.Mutex
+	results    authenticationResults
+	deadline   time.Time
+	dispatched *atomic.Bool
+	refused    authenticationResults
 }
 
 // As with rejectedBodies, compare the boxed values by identity. Provider
@@ -152,16 +155,36 @@ func MarkAuthenticationReplay(ctx context.Context, res *http.Response) *http.Res
 	return res
 }
 
-// Detach results before the request context can outlive the middleware call.
-func (state *authenticationRetry) take() authenticationResults {
+// AuthenticationWaitFits checks the caller's deadline while an API 429 is
+// pending. Match the returned error because middleware can replace it or
+// another caller can share the failed token exchange.
+func AuthenticationWaitFits(ctx context.Context, err error, delay time.Duration) bool {
+	state := authenticationRetryFrom(ctx)
 	if state == nil {
-		return nil
+		return true
 	}
 	state.mu.Lock()
 	defer state.mu.Unlock()
-	results := state.results
-	state.results = nil
-	return results
+	if state.dispatched == nil || state.dispatched.Load() || time.Now().Add(delay).Before(state.deadline) {
+		return true
+	}
+	if state.refused == nil {
+		state.refused = make(authenticationResults)
+	}
+	state.refused[reflect.ValueOf(err)] = struct{}{}
+	return false
+}
+
+// Detach results before the request context can outlive the middleware call.
+func (state *authenticationRetry) take() (authenticationResults, authenticationResults) {
+	if state == nil {
+		return nil, nil
+	}
+	state.mu.Lock()
+	defer state.mu.Unlock()
+	results, refused := state.results, state.refused
+	state.results, state.refused, state.dispatched = nil, nil, nil
+	return results, refused
 }
 
 func (results authenticationResults) containsError(err error) bool {
@@ -194,13 +217,7 @@ func retryReason(ctx context.Context, res *http.Response, err error, results aut
 	return "connection"
 }
 
-func (o *callObservation) wait(ctx context.Context, cfg *RequestConfig, reason, source string, delay time.Duration) error {
-	if o == nil {
-		return WaitForDelay(ctx, delay)
-	}
-	if err := ctx.Err(); err != nil {
-		return err
-	}
+func (o *callObservation) notifyRetry(cfg *RequestConfig, reason, source string, delay time.Duration) {
 	if cfg.onRetry != nil {
 		// Workload identity middleware injects a zero delay to replay a 401.
 		// This is an SDK decision, not a hint from the server.
@@ -217,6 +234,15 @@ func (o *callObservation) wait(ctx context.Context, cfg *RequestConfig, reason, 
 			event.ServerDelay = new(delay)
 		}
 		notify(cfg.Context, cfg.onRetry, event)
+	}
+}
+
+func (o *callObservation) wait(ctx context.Context, delay time.Duration) error {
+	if o == nil {
+		return WaitForDelay(ctx, delay)
+	}
+	if err := ctx.Err(); err != nil {
+		return err
 	}
 	start := time.Now()
 	err := WaitForDelay(ctx, delay)

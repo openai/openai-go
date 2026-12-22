@@ -380,13 +380,15 @@ func TestX509WorkloadIdentitySelectsBoundedIssuerRetryDelays(t *testing.T) {
 		{name: "issuer hint obeys caller maximum", err: &x509ExchangeHTTPError{
 			statusCode: 503, retryAfter: time.Second, hasRetryAfter: true},
 			scope: requestconfig.NewRequestRetryScope(2, 7*time.Millisecond, true, nil), stop: true},
+		{name: "unhinted issuer 429 obeys caller maximum", err: &x509ExchangeHTTPError{statusCode: 429},
+			scope: requestconfig.NewRequestRetryScope(2, 5*time.Millisecond, true, nil), want: 5 * time.Millisecond},
 		{name: "ordinary delay obeys caller maximum", err: &x509ExchangeReadError{},
 			scope: requestconfig.NewRequestRetryScope(2, time.Millisecond, true, nil), want: time.Millisecond},
 		{name: "standalone delay remains bounded", err: &x509ExchangeHTTPError{
 			statusCode: 429, retryAfter: time.Hour, hasRetryAfter: true}, stop: true},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			if got, allowed := x509ExchangeRetryDelay(test.err, test.attempt, test.scope); got != test.want || allowed == test.stop {
+			if got, allowed := x509ExchangeRetryDelay(t.Context(), test.err, test.attempt, test.scope); got != test.want || allowed == test.stop {
 				t.Errorf("issuer retry delay = (%s, %t), want (%s, %t)", got, allowed, test.want, !test.stop)
 			}
 		})

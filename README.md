@@ -1221,6 +1221,37 @@ Certain errors will be automatically retried 2 times by default, with a short ex
 We retry by default all connection errors, 408 Request Timeout, 409 Conflict, 429 Rate Limit,
 and >=500 Internal errors.
 
+On a 429 response, `x-should-retry: false` stops retries even if the server
+also specifies a delay. Otherwise, the SDK checks `retry-after-ms` first,
+then `Retry-After` in seconds or as an HTTP date. Without a valid delay,
+it uses exponential backoff with jitter.
+
+If the delay or backoff would reach or pass your context deadline, the SDK
+returns the original `*openai.Error` without waiting. A 90-second wait
+with 10 seconds left, for example, stops with `retry_delay_exceeded` and
+no retry notification. Use `context.WithTimeout` to limit the whole call.
+`option.WithRequestTimeout` limits each attempt. By default the SDK also
+returns the error if the server asks it to wait more than two minutes.
+Use `option.WithMaxRetryDelay` to allow longer waits when your deadline permits.
+
+If an X.509 token issuer returns a 429 before the first API send, the SDK
+also checks the wait against your context deadline. If the wait cannot fit
+and no cached token is usable, the SDK returns a token exchange error
+without an API request ID.
+
+Before a retry, the SDK may close the 429 response to free a connection.
+If the retry then misses its deadline, the error still has the original
+status and request ID. The body and code may be unavailable if the response
+was slow or the optional copy exceeded its allowance.
+
+The default allowance is 4 MiB. Pass `option.WithMaxSavedErrorBytes(16 << 20)`
+to a request to allow 16 MiB, or use `option.WithMaxSavedErrorBytes(0)` to
+skip this read. A larger allowance doesn't extend the time for the read.
+Ordinary error responses keep their full bodies regardless of this setting.
+A custom HTTP client must return the cancellable request with the response
+and honor its context for the SDK to save the error safely. Otherwise the SDK
+may close the body unread before invoking a retry callback.
+
 By default, the SDK does not retry requests to create an organization webhook, send a test
 event, or rotate a signing secret. If you lose the response, the operation may have already
 succeeded.
