@@ -277,6 +277,7 @@ func (cfg *RequestConfig) newHTTPHandler(rejected *rejectedBodies, observation *
 			return nil, transportErr
 		}
 		// Mark this SDK attempt only after middleware and transport validation.
+		cfg.endInitialAuthentication(req)
 		if observation != nil && req.Context().Err() == nil {
 			observation.dispatched.Store(true)
 		}

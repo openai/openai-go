@@ -298,11 +298,12 @@ func newRequestConfig(ctx context.Context, method string, u string, body any, ds
 		req.Header.Add(k, v)
 	}
 	cfg := RequestConfig{
-		MaxRetries: 2,
-		Context:    ctx,
-		Request:    req,
-		HTTPClient: http.DefaultClient,
-		Body:       reader,
+		MaxRetries:         2,
+		MaxSavedErrorBytes: 4 << 20,
+		Context:            ctx,
+		Request:            req,
+		HTTPClient:         http.DefaultClient,
+		Body:               reader,
 	}
 	cfg.ResponseBodyInto = dst
 	cfg.Security = Security{
@@ -362,6 +363,7 @@ type RequestConfig struct {
 	WebSocketRecovery          websocket.RecoveryOptions
 	MaxRetries                 int
 	MaxRetryDelay              time.Duration
+	MaxSavedErrorBytes         int64
 	RequestTimeout             time.Duration
 	Context                    context.Context
 	Request                    *http.Request
@@ -483,6 +485,9 @@ func parseRetryAfterHeader(resp *http.Response, maxDelay time.Duration) (delay t
 			// seconds or an HTTP-date indicating when to try again
 			custom: func(ra string) (time.Duration, bool) {
 				t, err := time.Parse(time.RFC1123, ra)
+				if err != nil && resp.StatusCode == http.StatusTooManyRequests {
+					t, err = http.ParseTime(ra)
+				}
 				if err != nil {
 					return 0, false
 				}
@@ -493,6 +498,13 @@ func parseRetryAfterHeader(resp *http.Response, maxDelay time.Duration) (delay t
 
 	for _, retry := range retries {
 		v := resp.Header.Get(retry.header)
+		if resp.StatusCode == http.StatusTooManyRequests {
+			v = strings.Trim(v, " \t")
+			// ParseFloat also accepts Go literals such as 0x1p2 and 1_0.
+			if strings.ContainsAny(v, "_xX") || strings.HasPrefix(v, "-") {
+				continue
+			}
+		}
 		if v == "" {
 			continue
 		}
@@ -681,18 +693,44 @@ func (cfg *RequestConfig) execute(observation *callObservation) (err error) {
 	}
 
 	var rejected rejectedBodies
-	handler := cfg.newHTTPHandler(&rejected, observation)
 
 	// Don't send the current retry count in the headers if the caller modified the header defaults.
 	shouldSendRetryCount := cfg.Request.Header.Get("X-Stainless-Retry-Count") == "0"
 
 	var res *http.Response
 	parent := cfg.Request.Context()
+	deadline, hasDeadline := parent.Deadline()
+	// A middleware failure before dispatch can require another backoff.
+	// Token renewal can refuse a wait even on the last permitted API retry.
+	saveForAuth := func(retriesLeft int) bool {
+		return hasDeadline && len(cfg.Middlewares) > 0 &&
+			(retriesLeft > 1 || retriesLeft == 1 && cfg.authentication.retryScopeFactory != nil)
+	}
+	if saveForAuth(cfg.MaxRetries) && observation == nil {
+		observation = &callObservation{}
+	}
+	transport := cfg.HTTPClient.Transport
+	if transport == nil {
+		transport = http.DefaultTransport
+	}
+	pool, _ := transport.(*http.Transport)
+	// A custom Doer or RoundTripper may hide a limit on the underlying pool.
+	releaseForObserver := hasDeadline && cfg.onRetry != nil &&
+		(cfg.CustomHTTPDoer != nil || pool == nil || pool.MaxConnsPerHost > 0)
+	handler := cfg.newHTTPHandler(&rejected, observation)
+	var pending *http.Response
+	var pendingIncomplete bool
 	var cancel context.CancelFunc
+	var rejectedWait bool
 	for retryCount := 0; retryCount <= cfg.MaxRetries; retryCount += 1 {
 		ctx := parent
+		saveOnRetry := saveForAuth(cfg.MaxRetries - retryCount)
 		if cfg.RequestTimeout != time.Duration(0) && isBeforeContextDeadline(time.Now().Add(cfg.RequestTimeout), ctx) {
 			ctx, cancel = context.WithTimeout(ctx, cfg.RequestTimeout)
+		} else if saveOnRetry || releaseForObserver && retryCount < cfg.MaxRetries {
+			ctx, cancel = context.WithCancel(ctx)
+		}
+		if cancel != nil {
 			defer func() {
 				// The cancel function is nil if it was handed off to be handled in a different scope.
 				if cancel != nil {
@@ -704,8 +742,14 @@ func (cfg *RequestConfig) execute(observation *callObservation) (err error) {
 		// Nested calls can inherit a request context from caller middleware.
 		// Shadow its marker even if the nested client has no observer.
 		var authRetry *authenticationRetry
+		if cfg.onRetry != nil || pending != nil {
+			authRetry = &authenticationRetry{}
+		}
 		if cfg.onRetry != nil {
-			authRetry = &authenticationRetry{results: make(authenticationResults)}
+			authRetry.results = make(authenticationResults)
+		}
+		if pending != nil {
+			authRetry.deadline, authRetry.dispatched = deadline, &observation.dispatched
 		}
 		if authRetry != nil || authenticationRetryFrom(ctx) != nil {
 			ctx = context.WithValue(ctx, authenticationRetryKey{}, authRetry)
@@ -720,17 +764,32 @@ func (cfg *RequestConfig) execute(observation *callObservation) (err error) {
 
 		attemptBody := req.Body
 		res, err = handler(req)
-		authResults := authRetry.take()
+		if res != nil && res.StatusCode == http.StatusTooManyRequests && res.Body == nil {
+			res.Body = http.NoBody
+		}
+		if pending != nil && (res != nil || observation.dispatched.Load()) {
+			pending = nil
+		}
+		authResults, refused := authRetry.take()
+		rejectedWait = pending != nil && len(refused) > 0 && refused.containsError(err)
 		rejected.finishAttempt(err, req.Body, attemptBody)
 		// An expired attempt can still retry while the caller's context is live.
 		var delay time.Duration
 		var retry bool
+		var boundedWait bool
 		var source, reason string
 		contextErr := parent.Err()
 		canRetry := retryCount < cfg.MaxRetries
 		retryable := contextErr == nil && (canRetry || observation != nil) && shouldRetry(cfg.Request, res, err)
-		if canRetry && retryable {
+		if !rejectedWait && canRetry && retryable {
 			delay, source, retry = retryDelay(res, retryCount, cfg.MaxRetryDelay)
+			// Keep the 429 if either the delay cap or the deadline rules out the wait.
+			rateLimited := res != nil && res.StatusCode == http.StatusTooManyRequests
+			boundedWait = pending != nil || hasDeadline && rateLimited
+			if rateLimited && !retry || boundedWait && !time.Now().Add(delay).Before(deadline) {
+				rejectedWait = true
+				retry = false
+			}
 		}
 		if observation != nil {
 			observation.response(res)
@@ -739,17 +798,23 @@ func (cfg *RequestConfig) execute(observation *callObservation) (err error) {
 				if cfg.onRetry != nil {
 					reason = retryReason(ctx, res, err, authResults)
 				}
-			case canRetry && retryable:
+			case rejectedWait || canRetry && retryable:
 				observation.StopReason = "retry_delay_exceeded"
 			case err != nil || res != nil && res.StatusCode >= 400:
 				observation.stopped(requestBodyReplayable(cfg.Request), retryable)
 			}
 		}
 		if !retry {
-			if contextErr == nil {
+			if rejectedWait {
+				contextErr = parent.Err()
+			} else if contextErr == nil {
 				contextErr = ctx.Err()
 			}
 			if contextErr != nil {
+				if pending != nil && parent.Err() != nil {
+					// Cancellation during credential setup is still before dispatch.
+					observation.response(pending)
+				}
 				if res != nil && res.Body != nil {
 					_ = res.Body.Close()
 				}
@@ -771,18 +836,97 @@ func (cfg *RequestConfig) execute(observation *callObservation) (err error) {
 			break
 		}
 
-		// Close the response body before retrying to prevent connection leaks
+		// Keep the 429 available until the callback returns.
+		if boundedWait && parent.Err() == nil {
+			// An HTTP date is absolute. Preparation and the callback can
+			// consume part of that wait, but must not shorten a numeric delay.
+			var retryAt time.Time
+			if source == "retry-after" {
+				retryAt, _ = http.ParseTime(strings.Trim(res.Header.Get("Retry-After"), " \t"))
+				if !retryAt.IsZero() {
+					delay = max(0, time.Until(retryAt))
+				}
+			}
+			// A Doer delegating to net/http returns the cancellable request.
+			// Avoid a speculative read of a context-free synthetic response.
+			canCancelRead := res != nil && res.Request != nil && res.Request.Context().Done() != nil
+			if slack := time.Until(deadline) - delay; (saveOnRetry || releaseForObserver) && canCancelRead && cfg.MaxSavedErrorBytes > 0 && pending == nil && parent.Err() == nil && slack > 0 {
+				// A callback may reuse a limited connection pool. Preserve
+				// available bytes and release its slot before notifying.
+				// Stop a slow read well before the next wait runs out of time.
+				// Read one extra byte to detect overflow despite a misleading
+				// Content-Length. Avoid an integer overflow at the largest limit.
+				readLimit := min(cfg.MaxSavedErrorBytes, math.MaxInt64-1) + 1
+				timer := time.AfterFunc(min(25*time.Millisecond, slack/2), cancel)
+				data, readErr := io.ReadAll(io.LimitReader(res.Body, readLimit))
+				timer.Stop()
+				_ = res.Body.Close()
+				oversized := int64(len(data)) > cfg.MaxSavedErrorBytes
+				if oversized || errors.Is(readErr, io.ErrUnexpectedEOF) {
+					// Never parse or retain a truncated copy.
+					data = nil
+				}
+				res.Body = io.NopCloser(bytes.NewReader(data))
+				pending, pendingIncomplete = res, readErr != nil || oversized
+				if !retryAt.IsZero() {
+					delay = max(0, time.Until(retryAt))
+				}
+			} else if slack > 0 && releaseForObserver && res != nil && (cfg.MaxSavedErrorBytes == 0 || !canCancelRead) {
+				// Release the connection even if the copy is disabled or
+				// the transport omits the cancellable request.
+				_ = res.Body.Close()
+				res.Body = http.NoBody
+				pending, pendingIncomplete = res, true
+			}
+			if cfg.onRetry != nil && parent.Err() == nil && time.Now().Add(delay).Before(deadline) {
+				observation.notifyRetry(cfg, reason, source, delay)
+				if !retryAt.IsZero() {
+					delay = max(0, time.Until(retryAt))
+				}
+			}
+			if parent.Err() == nil && !time.Now().Add(delay).Before(deadline) {
+				rejectedWait = true
+				if cfg.Request.Body != nil {
+					_ = cfg.Request.Body.Close()
+				}
+				if observation != nil {
+					observation.StopReason = "retry_delay_exceeded"
+				}
+				break
+			}
+		}
 		if res != nil && res.Body != nil {
 			_ = res.Body.Close()
+		}
+		if boundedWait && saveOnRetry && pending == nil && res != nil {
+			// A context-free body cannot be read safely. Keep only the response
+			// metadata if credentials fail before the next dispatch.
+			res.Body = http.NoBody
+			pending, pendingIncomplete = res, true
 		}
 
 		if cancel != nil {
 			cancel()
 			cancel = nil
 		}
-		if waitErr := observation.wait(parent, cfg, reason, source, delay); waitErr != nil {
+		if !boundedWait && cfg.onRetry != nil && parent.Err() == nil {
+			observation.notifyRetry(cfg, reason, source, delay)
+		}
+		waitErr := observation.wait(parent, delay)
+		if waitErr == nil && boundedWait {
+			waitErr = parent.Err()
+		}
+		if waitErr != nil {
+			if boundedWait && cfg.Request.Body != nil {
+				_ = cfg.Request.Body.Close()
+			}
 			return waitErr
 		}
+	}
+
+	if rejectedWait && pending != nil {
+		res, err = pending, nil
+		observation.response(res)
 	}
 
 	// Save *http.Response if it is requested to, even if there was an error making the request. This is
@@ -805,7 +949,18 @@ func (cfg *RequestConfig) execute(observation *callObservation) (err error) {
 		contents, readErr := io.ReadAll(res.Body)
 		_ = res.Body.Close()
 		if readErr != nil {
-			return readErr
+			// A timeout or early disconnect must not hide a refused 429 wait.
+			truncated := errors.Is(readErr, io.ErrUnexpectedEOF)
+			if !rejectedWait || !truncated && !errors.Is(readErr, context.DeadlineExceeded) {
+				return readErr
+			}
+			if contextErr := parent.Err(); contextErr != nil {
+				return contextErr
+			}
+			if truncated {
+				// Even valid JSON can be a prefix of the declared body.
+				contents = nil
+			}
 		}
 
 		// If there is an APIError, re-populate the response body so that debugging
@@ -814,6 +969,9 @@ func (cfg *RequestConfig) execute(observation *callObservation) (err error) {
 
 		// Load the contents into the error format if it is provided.
 		aerr := apierror.Error{Request: cfg.Request, Response: res, StatusCode: res.StatusCode}
+		if (readErr != nil || res == pending && pendingIncomplete) && !gjson.ValidBytes(contents) {
+			return &aerr
+		}
 		unwrapped := gjson.GetBytes(contents, "error").Raw
 		err = aerr.UnmarshalJSON([]byte(unwrapped))
 		if err != nil {

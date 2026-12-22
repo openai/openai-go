@@ -3,6 +3,7 @@ package auth
 import (
 	"context"
 	"errors"
+	"net/http"
 	"strings"
 	"sync"
 	"time"
@@ -134,7 +135,7 @@ func (identity *X509WorkloadIdentityAuth) GetToken(ctx context.Context, doer HTT
 				}
 				if retryableX509ExchangeError(current.err) {
 					if scope := requestconfig.RequestRetryScopeFromContext(ctx); scope != nil {
-						if delay, allowed := x509ExchangeRetryDelay(current.err, 0, scope); allowed && scope.TryRetry() {
+						if delay, allowed := x509ExchangeRetryDelay(ctx, current.err, 0, scope); allowed && scope.TryRetry() {
 							if errors.Is(current.err, errX509InvalidatedBearer) {
 								continue
 							}
@@ -271,7 +272,7 @@ func (identity *X509WorkloadIdentityAuth) exchangeWithRetry(
 			return token, err
 		}
 		scope := requestconfig.RequestRetryScopeFromContext(ctx)
-		delay, allowed := x509ExchangeRetryDelay(err, attempt, scope)
+		delay, allowed := x509ExchangeRetryDelay(ctx, err, attempt, scope)
 		if !allowed || (scope != nil && !scope.TryRetry()) {
 			return token, err
 		}
@@ -298,20 +299,27 @@ func (identity *X509WorkloadIdentityAuth) exchangeWithRetry(
 	}
 }
 
-func x509ExchangeRetryDelay(err error, attempt int, scope *requestconfig.RequestRetryScope) (time.Duration, bool) {
-	delay := x509InitialRetryDelay << attempt
-	var status *x509ExchangeHTTPError
-	if errors.As(err, &status) && status.hasRetryAfter {
-		delay = status.retryAfter
-	}
+func x509ExchangeRetryDelay(ctx context.Context, err error, attempt int, scope *requestconfig.RequestRetryScope) (time.Duration, bool) {
 	maximum := x509MaximumRetryAfter
 	if scope != nil {
 		maximum = scope.MaxRetryDelay()
 	}
-	if status != nil && status.hasRetryAfter && delay > maximum {
+	if errors.Is(err, errX509InvalidatedBearer) {
+		return 0, true
+	}
+	delay := min(x509InitialRetryDelay<<attempt, maximum)
+	var status *x509ExchangeHTTPError
+	if errors.As(err, &status) && status.hasRetryAfter {
+		delay = status.retryAfter
+	}
+	if !requestconfig.AuthenticationWaitFits(ctx, err, delay) {
 		return 0, false
 	}
-	return min(delay, maximum), true
+	rateLimited := status != nil && status.statusCode == http.StatusTooManyRequests
+	if delay > maximum || (scope != nil && !scope.InitialWaitFits(delay, rateLimited)) {
+		return 0, false
+	}
+	return delay, true
 }
 
 func retryableX509ExchangeError(err error) bool {

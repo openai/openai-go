@@ -23,6 +23,8 @@ type RequestRetryScope struct {
 	mu              sync.Mutex
 	maximum         int
 	maximumDelay    time.Duration
+	initialDeadline time.Time
+	initial429      bool
 	outerRetries    int
 	internalRetries int
 	attempts        int
@@ -79,6 +81,7 @@ func (factory *requestRetryScopeFactory) install(cfg *RequestConfig) *RequestRet
 	scope := NewRequestRetryScope(factory.maximum, factory.maximumDelay, factory.allowBodyReplay, func(consumed int) {
 		cfg.MaxRetries = factory.maximum - consumed
 	})
+	scope.initialDeadline, _ = cfg.Request.Context().Deadline()
 	cfg.Request = cfg.Request.WithContext(WithRequestRetryScope(cfg.Request.Context(), scope))
 	return scope
 }
@@ -110,7 +113,7 @@ func (scope *RequestRetryScope) LoadOrStoreAuthenticationCache(key, cache any) a
 	return cache
 }
 
-// BeginAttempt records the first dispatch or one ordinary SDK retry attempt.
+// BeginAttempt counts SDK attempts, including failures before dispatch.
 func (scope *RequestRetryScope) BeginAttempt() bool {
 	scope.mu.Lock()
 	defer scope.mu.Unlock()
@@ -122,6 +125,31 @@ func (scope *RequestRetryScope) BeginAttempt() bool {
 	}
 	scope.attempts++
 	return true
+}
+
+// A middleware can fail before authentication. Only dispatch ends the
+// initial issuer deadline for this request, independent of retry observers.
+func (cfg *RequestConfig) endInitialAuthentication(req *http.Request) {
+	if cfg.authentication.retryScopeFactory == nil || req.Context().Err() != nil {
+		return
+	}
+	if scope := RequestRetryScopeFromContext(cfg.Request.Context()); scope != nil {
+		scope.mu.Lock()
+		scope.initialDeadline = time.Time{}
+		scope.mu.Unlock()
+	}
+}
+
+// InitialWaitFits checks the caller's deadline on every issuer retry after
+// an initial 429, even if the next exchange fails for a different reason.
+func (scope *RequestRetryScope) InitialWaitFits(delay time.Duration, rateLimited bool) bool {
+	scope.mu.Lock()
+	defer scope.mu.Unlock()
+	if scope.initialDeadline.IsZero() {
+		return true
+	}
+	scope.initial429 = scope.initial429 || rateLimited
+	return !scope.initial429 || time.Now().Add(delay).Before(scope.initialDeadline)
 }
 
 // TryRetry consumes one retry for an internal provider-authentication attempt.

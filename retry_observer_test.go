@@ -123,15 +123,17 @@ func TestRetryObserverInterruptedWait(t *testing.T) {
 func TestRetryObserverTerminal(t *testing.T) {
 	clearOpenAIEnvironment(t)
 	for _, tc := range []struct {
-		name, stop              string
-		status, maxRetries      int
-		veto, excessive, stream bool
+		name, stop                     string
+		status, maxRetries             int
+		veto, excessive, stream, force bool
 	}{
 		{name: "disabled", status: 429, stop: "retries_exhausted"},
 		{name: "bad request", status: 400, stop: "non_retryable"},
 		{name: "server veto", status: 503, maxRetries: 2, veto: true, stop: "non_retryable"},
 		{name: "excessive delay", status: 429, maxRetries: 2, excessive: true, stop: "retry_delay_exceeded"},
 		{name: "unsafe replay", status: 503, maxRetries: 2, stream: true, stop: "streaming_body"},
+		{name: "unsafe rate limit replay", status: 429, maxRetries: 2, stream: true, force: true, stop: "streaming_body"},
+		{name: "forced retry disabled", status: 404, force: true, stop: "retries_exhausted"},
 		{name: "decode failure", status: 200, maxRetries: 2, stop: "error"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -148,6 +150,8 @@ func TestRetryObserverTerminal(t *testing.T) {
 					res := retryResponse(tc.status, `{"error":{"message":"fixture"}}`)
 					if tc.veto {
 						res.Header.Set("x-should-retry", "false")
+					} else if tc.force {
+						res.Header.Set("x-should-retry", "true")
 					}
 					if tc.excessive {
 						res.Header.Set("Retry-After", "300")
@@ -180,6 +184,126 @@ func TestRetryObserverTerminal(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestRateLimitBeforeStreamHandoff(t *testing.T) {
+	clearOpenAIEnvironment(t)
+	for _, tc := range []struct {
+		name          string
+		initialStatus int
+		veto          bool
+		oversized     bool
+	}{
+		{name: "immediate stop", veto: true},
+		{name: "oversized request", veto: true, oversized: true},
+		{name: "stop after temporary 429", initialStatus: 429, veto: true},
+		{name: "stop after explicit retry", initialStatus: 404, veto: true},
+		{name: "exhausted after temporary 429", initialStatus: 429},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				sends := 0
+				var retries []option.RetryEvent
+				var finished []option.CallFinishedEvent
+				code := "credit_balance_exhausted"
+				body := `{"error":{"code":"credit_balance_exhausted","type":"insufficient_quota","message":"empty"}}`
+				if tc.oversized {
+					code = "rate_limit_exceeded"
+					body = `{"error":{"code":"rate_limit_exceeded","message":"request too large"}}`
+				}
+				client := openai.NewClient(
+					option.WithHTTPClient(retryDoer(func(req *http.Request) (*http.Response, error) {
+						_ = req.Body.Close()
+						sends++
+						if sends == 1 && tc.initialStatus != 0 {
+							res := retryResponse(tc.initialStatus, `{"error":{"code":"insufficient_quota"}}`)
+							if tc.initialStatus == 404 {
+								res.Header.Set("X-Should-Retry", "true")
+							}
+							res.Header.Set("Retry-After-Ms", "25")
+							res.Header.Set("Retry-After", "1")
+							res.Header.Set("X-Request-ID", "temporary")
+							return res, nil
+						}
+						res := retryResponse(429, body)
+						res.Header.Set("X-Request-ID", "final")
+						res.Header.Set("X-Should-Retry", "true")
+						if tc.veto {
+							res.Header.Set("X-Should-Retry", "false")
+							res.Header.Set("Retry-After", "300")
+						}
+						return res, nil
+					})),
+					option.WithOnRetry(func(_ context.Context, e option.RetryEvent) { retries = append(retries, e) }),
+					option.WithOnCallFinished(func(_ context.Context, e option.CallFinishedEvent) { finished = append(finished, e) }),
+				)
+				maxRetries, stop := 2, "non_retryable"
+				if !tc.veto {
+					maxRetries, stop = 1, "retries_exhausted"
+				}
+				stream := client.Responses.NewStreaming(t.Context(), responses.ResponseNewParams{}, option.WithMaxRetries(maxRetries))
+				defer func() { _ = stream.Close() }()
+				var apiErr *openai.Error
+				if !errors.As(stream.Err(), &apiErr) || apiErr.StatusCode != 429 || apiErr.Code != code ||
+					apiErr.Response.Header.Get("X-Request-ID") != "final" {
+					t.Fatalf("expected original final error, got %v", stream.Err())
+				}
+				contents, err := io.ReadAll(apiErr.Response.Body)
+				if err != nil || string(contents) != body {
+					t.Fatal("lost original error body")
+				}
+				wantSends := 1
+				if tc.initialStatus != 0 {
+					wantSends++
+				}
+				if sends != wantSends || len(retries) != sends-1 || len(finished) != 1 {
+					t.Fatalf("sends=%d waits=%d completions=%d", sends, len(retries), len(finished))
+				}
+				f := finished[0]
+				if f.StatusCode != 429 || f.RequestID != "final" || f.Outcome != "error" || f.StopReason != stop ||
+					f.AttemptsSent != sends || f.RetriesSent != len(retries) || f.TotalWait != time.Duration(len(retries))*25*time.Millisecond {
+					t.Fatalf("unexpected summary: %+v", f)
+				}
+				if len(retries) == 1 && (retries[0].CallID != f.CallID || retries[0].RequestID != "temporary" ||
+					retries[0].DelaySource != "retry-after-ms" || retries[0].PlannedDelay != f.TotalWait) {
+					t.Fatalf("unexpected wait: %+v", retries[0])
+				}
+			})
+		})
+	}
+}
+
+func TestRateLimitWithoutRetryAdvice(t *testing.T) {
+	clearOpenAIEnvironment(t)
+	synctest.Test(t, func(t *testing.T) {
+		sends := 0
+		var waits []option.RetryEvent
+		client := openai.NewClient(
+			option.WithHTTPClient(retryDoer(func(*http.Request) (*http.Response, error) {
+				sends++
+				if sends == 1 {
+					return retryResponse(429, `{"error":{"code":"insufficient_quota"}}`), nil
+				}
+				if sends == 2 {
+					res := retryResponse(429, `{"error":{"code":"unknown"}}`)
+					res.Header.Set("Retry-After", "invalid")
+					res.Header.Set("X-Ratelimit-Reset-Requests", "90s")
+					return res, nil
+				}
+				return retryResponse(200, `{"data":[]}`), nil
+			})),
+			option.WithOnRetry(func(_ context.Context, e option.RetryEvent) { waits = append(waits, e) }),
+		)
+		if _, err := client.Models.List(t.Context()); err != nil || sends != 3 || len(waits) != 2 {
+			t.Fatalf("expected recovery after two waits, got %d sends, %v", sends, err)
+		}
+		for i, wait := range waits {
+			maxWait := (500 * time.Millisecond) << i
+			if wait.DelaySource != "backoff" || wait.ServerDelay != nil || wait.PlannedDelay < maxWait*3/4 || wait.PlannedDelay > maxWait {
+				t.Fatalf("unexpected backoff: %+v", wait)
+			}
+		}
+	})
 }
 
 func TestRetryObserverTransport(t *testing.T) {

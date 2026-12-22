@@ -138,6 +138,7 @@ func (cfg *RequestConfig) PrepareWebSocketWithRecovery(recoveryEnabled bool, exc
 			if err != nil {
 				return nil, err
 			}
+			cfg.endInitialAuthentication(req)
 			if direct != nil {
 				return websockettransport.RoundTrip(direct, req)
 			}

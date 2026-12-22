@@ -141,6 +141,20 @@ func WithMaxRetryDelay(delay time.Duration) RequestOption {
 	})
 }
 
+// WithMaxSavedErrorBytes sets how much of a 429 response the SDK may save
+// before retrying under a context deadline. The default is 4 MiB. Zero skips
+// this optional read. The setting does not extend the time for the read or
+// limit an error response returned without retrying. Negative values panic.
+func WithMaxSavedErrorBytes(size int64) RequestOption {
+	if size < 0 {
+		panic("option: max saved error bytes must be non-negative")
+	}
+	return requestconfig.RequestOptionFunc(func(r *requestconfig.RequestConfig) error {
+		r.MaxSavedErrorBytes = size
+		return nil
+	})
+}
+
 // WithHeader returns a RequestOption that sets the header value to the associated key. It overwrites
 // any value if there was one already present.
 func WithHeader(key, value string) RequestOption {
