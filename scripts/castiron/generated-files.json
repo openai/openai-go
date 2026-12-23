@@ -907,7 +907,7 @@
     },
     "live/live.go": {
       "mode": "100644",
-      "sha256": "421f3666a0bc811fb26028493ad4fa425f645e0fc8453691e444b08bda073226"
+      "sha256": "6c0123f3e5e32f995dd729d02aa8d9f42222bc12397224cab7a58834bdc74857"
     },
     "live/live_forks_websocket.go": {
       "mode": "100644",
@@ -927,7 +927,7 @@
     },
     "live/live_test.go": {
       "mode": "100644",
-      "sha256": "2e6c4d29f5627fe8e3cc2638c1bd9179024bb1f544056c10b3379081bebb66f7"
+      "sha256": "ba9d477bb3a89f2e0a69a97ce6ef49cb31d3cd572b4490d0e965a663b4835c6a"
     },
     "live/live_websocket.go": {
       "mode": "100644",
@@ -939,11 +939,11 @@
     },
     "live/session.go": {
       "mode": "100644",
-      "sha256": "1e996c148c6b81743fe9aa127a0494e9ec1580229c54dc3ba31a9e78fe279da2"
+      "sha256": "32836150f62cf001343092ccc2071a2ee1c145f5983cd1feaf576795fb1338ce"
     },
     "live/session_test.go": {
       "mode": "100644",
-      "sha256": "151b1b672bbce9c73cbc1ed91719ac71ecfe16939f3e275abf2d5880dae5078f"
+      "sha256": "9de0b81fbf208c0068176242b68b11dfaa343b649670fb34cebee013e0f0d370"
     },
     "live/sideband.go": {
       "mode": "100644",

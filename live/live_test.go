@@ -34,6 +34,7 @@ func TestLiveNewWithOptionalParams(t *testing.T) {
 			Model: live.MediaSessionConfigModelGPTLive1_2,
 			Audio: live.MediaSessionConfigAudioParam{
 				Output: live.MediaSessionConfigAudioOutputParam{
+					GainDb: openai.Float(0),
 					Voice: live.MediaSessionConfigAudioOutputVoiceUnionParam{
 						OfBuiltIn: openai.Opt(live.BuiltInVoiceAlloy),
 					},

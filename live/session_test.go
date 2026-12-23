@@ -41,6 +41,7 @@ func TestSessionAcceptWithOptionalParams(t *testing.T) {
 				Model: "gpt-live-1.2",
 				Audio: live.SessionAcceptParamsSessionAudio{
 					Output: live.SessionAcceptParamsSessionAudioOutput{
+						GainDb: openai.Float(0),
 						Voice: live.SessionAcceptParamsSessionAudioOutputVoiceUnion{
 							OfBuiltIn: openai.Opt(live.BuiltInVoiceAlloy),
 						},
