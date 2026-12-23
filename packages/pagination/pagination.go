@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"reflect"
+	"strings"
 
 	"github.com/openai/openai-go/v4/internal/apijson"
 	"github.com/openai/openai-go/v4/internal/requestconfig"
@@ -271,6 +272,10 @@ func (r *ConversationCursorPage[T]) GetNextPage() (res *ConversationCursorPage[T
 	err = cfg.Execute()
 	if err != nil {
 		return nil, err
+	}
+	// A legacy /models response ignores the cursor and repeats the entire catalog.
+	if strings.HasSuffix(cfg.Request.URL.Path, "/models") && (res == nil || !res.JSON.HasMore.Valid()) {
+		return nil, errors.New("pagination: missing has_more on model list continuation")
 	}
 	res.SetPageConfig(cfg, raw)
 	return res, nil
