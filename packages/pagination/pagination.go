@@ -51,11 +51,13 @@ func (r *Page[T]) SetPageConfig(cfg *requestconfig.RequestConfig, res *http.Resp
 }
 
 type PageAutoPager[T any] struct {
-	page *Page[T]
-	cur  T
-	idx  int
-	run  int
-	err  error
+	cursor *ConversationCursorPage[T]
+	seen   *tokenHistory
+	page   *Page[T]
+	cur    T
+	idx    int
+	run    int
+	err    error
 	paramObj
 }
 
@@ -67,13 +69,15 @@ func NewPageAutoPager[T any](page *Page[T], err error) *PageAutoPager[T] {
 }
 
 func (r *PageAutoPager[T]) Next() bool {
-	if r.page == nil || len(r.page.Data) == 0 {
+	if r.err != nil || r.page == nil {
 		return false
 	}
 	if r.idx >= len(r.page.Data) {
-		r.idx = 0
-		r.page, r.err = r.page.GetNextPage()
-		if r.err != nil || r.page == nil || len(r.page.Data) == 0 {
+		if r.cursor == nil || !r.cursor.HasMore {
+			return false
+		}
+		r.err = r.advanceCursor()
+		if r.err != nil || r.idx >= len(r.page.Data) {
 			return false
 		}
 	}
@@ -81,6 +85,27 @@ func (r *PageAutoPager[T]) Next() bool {
 	r.run += 1
 	r.idx += 1
 	return true
+}
+
+func (r *PageAutoPager[T]) advanceCursor() error {
+	page := r.cursor
+	if page.LastID == "" || len(page.Data) == 0 {
+		return errors.New("pagination: missing cursor or page data")
+	}
+	if !r.seen.remember(page.LastID) {
+		return ErrRepeatedContinuationToken
+	}
+	next, err := page.GetNextPage()
+	if err != nil {
+		return err
+	}
+	if next == nil || (next.HasMore && len(next.Data) == 0) {
+		return errors.New("pagination: missing next page")
+	}
+	r.idx = 0
+	r.cursor = next
+	r.page.Data = next.Data
+	return nil
 }
 
 func (r *PageAutoPager[T]) Current() T {
@@ -273,6 +298,18 @@ func NewConversationCursorPageAutoPager[T any](page *ConversationCursorPage[T], 
 		page: page,
 		err:  err,
 	}
+}
+
+// AsPageAutoPager returns a separate iterator at the current position.
+// It preserves the original return type of services that gained pagination.
+func (r *ConversationCursorPageAutoPager[T]) AsPageAutoPager() *PageAutoPager[T] {
+	pager := &PageAutoPager[T]{cur: r.cur, idx: r.idx, run: r.run, err: r.err}
+	if r.page != nil {
+		pager.page = &Page[T]{Data: r.page.Data}
+		pager.cursor = r.page
+		pager.seen = new(tokenHistory)
+	}
+	return pager
 }
 
 func (r *ConversationCursorPageAutoPager[T]) Next() bool {

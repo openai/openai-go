@@ -220,6 +220,9 @@ const AllModelsGPT5_6Cyber = shared.AllModelsGPT5_6Cyber
 // Equals "gpt-6-cyber"
 const AllModelsGPT6Cyber = shared.AllModelsGPT6Cyber
 
+// Equals "gpt-6.2-cyber"
+const AllModelsGPT6_2Cyber = shared.AllModelsGPT6_2Cyber
+
 // Equals "gpt-rosalind-research"
 const AllModelsGPTRosalindResearch = shared.AllModelsGPTRosalindResearch
 
@@ -1522,6 +1525,9 @@ const ResponsesModelGPT5_6Cyber = shared.ResponsesModelGPT5_6Cyber
 
 // Equals "gpt-6-cyber"
 const ResponsesModelGPT6Cyber = shared.ResponsesModelGPT6Cyber
+
+// Equals "gpt-6.2-cyber"
+const ResponsesModelGPT6_2Cyber = shared.ResponsesModelGPT6_2Cyber
 
 // Equals "gpt-rosalind-research"
 const ResponsesModelGPTRosalindResearch = shared.ResponsesModelGPTRosalindResearch

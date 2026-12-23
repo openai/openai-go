@@ -5610,6 +5610,7 @@ const (
 	BetaResponseModelGPTDaybreakRedLatest  BetaResponseModel = "gpt-daybreak-red-latest"
 	BetaResponseModelGPT5_6Cyber           BetaResponseModel = "gpt-5.6-cyber"
 	BetaResponseModelGPT6Cyber             BetaResponseModel = "gpt-6-cyber"
+	BetaResponseModelGPT6_2Cyber           BetaResponseModel = "gpt-6.2-cyber"
 	BetaResponseModelGPTRosalindResearch   BetaResponseModel = "gpt-rosalind-research"
 	BetaResponseModelGPT6Rosalind          BetaResponseModel = "gpt-6-rosalind"
 	BetaResponseModelGPT6_2AstraLaw        BetaResponseModel = "gpt-6.2-astra-law"
@@ -30650,9 +30651,12 @@ func (r *BetaResponseOutputTextAnnotationFileCitation) UnmarshalJSON(data []byte
 
 // A citation for a web resource used to generate a model response.
 type BetaResponseOutputTextAnnotationURLCitation struct {
-	// The index of the last character of the URL citation in the message.
+	// The position immediately after the citation in this part's `text`. Count Unicode
+	// code points from zero. If the citation ends the part, `end_index` equals the
+	// length of `text` in code points.
 	EndIndex int64 `json:"end_index" api:"required"`
-	// The index of the first character of the URL citation in the message.
+	// Where the citation starts in this part's `text`. Count Unicode code points from
+	// zero.
 	StartIndex int64 `json:"start_index" api:"required"`
 	// The title of the web resource.
 	Title string `json:"title" api:"required"`
@@ -30950,9 +30954,12 @@ func (r *BetaResponseOutputTextAnnotationFileCitationParam) UnmarshalJSON(data [
 //
 // The properties EndIndex, StartIndex, Title, Type, URL are required.
 type BetaResponseOutputTextAnnotationURLCitationParam struct {
-	// The index of the last character of the URL citation in the message.
+	// The position immediately after the citation in this part's `text`. Count Unicode
+	// code points from zero. If the citation ends the part, `end_index` equals the
+	// length of `text` in code points.
 	EndIndex int64 `json:"end_index" api:"required"`
-	// The index of the first character of the URL citation in the message.
+	// Where the citation starts in this part's `text`. Count Unicode code points from
+	// zero.
 	StartIndex int64 `json:"start_index" api:"required"`
 	// The title of the web resource.
 	Title string `json:"title" api:"required"`
@@ -31246,9 +31253,12 @@ func (r *BetaResponseOutputTextAnnotationAddedEventAnnotationFileCitation) Unmar
 
 // A citation for a web resource used to generate a model response.
 type BetaResponseOutputTextAnnotationAddedEventAnnotationURLCitation struct {
-	// The index of the last character of the URL citation in the message.
+	// The position immediately after the citation in this part's `text`. Count Unicode
+	// code points from zero. If the citation ends the part, `end_index` equals the
+	// length of `text` in code points.
 	EndIndex int64 `json:"end_index" api:"required"`
-	// The index of the first character of the URL citation in the message.
+	// Where the citation starts in this part's `text`. Count Unicode code points from
+	// zero.
 	StartIndex int64 `json:"start_index" api:"required"`
 	// The title of the web resource.
 	Title string `json:"title" api:"required"`
@@ -42417,6 +42427,7 @@ const (
 	BetaResponsesClientEventResponseCreateModelGPTDaybreakRedLatest  BetaResponsesClientEventResponseCreateModel = "gpt-daybreak-red-latest"
 	BetaResponsesClientEventResponseCreateModelGPT5_6Cyber           BetaResponsesClientEventResponseCreateModel = "gpt-5.6-cyber"
 	BetaResponsesClientEventResponseCreateModelGPT6Cyber             BetaResponsesClientEventResponseCreateModel = "gpt-6-cyber"
+	BetaResponsesClientEventResponseCreateModelGPT6_2Cyber           BetaResponsesClientEventResponseCreateModel = "gpt-6.2-cyber"
 	BetaResponsesClientEventResponseCreateModelGPTRosalindResearch   BetaResponsesClientEventResponseCreateModel = "gpt-rosalind-research"
 	BetaResponsesClientEventResponseCreateModelGPT6Rosalind          BetaResponsesClientEventResponseCreateModel = "gpt-6-rosalind"
 	BetaResponsesClientEventResponseCreateModelGPT6_2AstraLaw        BetaResponsesClientEventResponseCreateModel = "gpt-6.2-astra-law"
@@ -54004,6 +54015,7 @@ const (
 	BetaResponseNewParamsModelGPTDaybreakRedLatest  BetaResponseNewParamsModel = "gpt-daybreak-red-latest"
 	BetaResponseNewParamsModelGPT5_6Cyber           BetaResponseNewParamsModel = "gpt-5.6-cyber"
 	BetaResponseNewParamsModelGPT6Cyber             BetaResponseNewParamsModel = "gpt-6-cyber"
+	BetaResponseNewParamsModelGPT6_2Cyber           BetaResponseNewParamsModel = "gpt-6.2-cyber"
 	BetaResponseNewParamsModelGPTRosalindResearch   BetaResponseNewParamsModel = "gpt-rosalind-research"
 	BetaResponseNewParamsModelGPT6Rosalind          BetaResponseNewParamsModel = "gpt-6-rosalind"
 	BetaResponseNewParamsModelGPT6_2AstraLaw        BetaResponseNewParamsModel = "gpt-6.2-astra-law"
@@ -55052,6 +55064,7 @@ const (
 	BetaResponseCompactParamsModelGPTDaybreakRedLatest  BetaResponseCompactParamsModel = "gpt-daybreak-red-latest"
 	BetaResponseCompactParamsModelGPT5_6Cyber           BetaResponseCompactParamsModel = "gpt-5.6-cyber"
 	BetaResponseCompactParamsModelGPT6Cyber             BetaResponseCompactParamsModel = "gpt-6-cyber"
+	BetaResponseCompactParamsModelGPT6_2Cyber           BetaResponseCompactParamsModel = "gpt-6.2-cyber"
 	BetaResponseCompactParamsModelGPTRosalindResearch   BetaResponseCompactParamsModel = "gpt-rosalind-research"
 	BetaResponseCompactParamsModelGPT6Rosalind          BetaResponseCompactParamsModel = "gpt-6-rosalind"
 	BetaResponseCompactParamsModelGPT6_2AstraLaw        BetaResponseCompactParamsModel = "gpt-6.2-astra-law"

@@ -6,13 +6,16 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"net/url"
 	"slices"
 	"time"
 
 	"github.com/openai/openai-go/v4/internal/apijson"
+	"github.com/openai/openai-go/v4/internal/apiquery"
 	"github.com/openai/openai-go/v4/internal/requestconfig"
 	"github.com/openai/openai-go/v4/option"
 	"github.com/openai/openai-go/v4/packages/pagination"
+	"github.com/openai/openai-go/v4/packages/param"
 	"github.com/openai/openai-go/v4/packages/respjson"
 	"github.com/openai/openai-go/v4/shared/constant"
 )
@@ -52,15 +55,14 @@ func (r *ModelService) Get(ctx context.Context, model string, opts ...option.Req
 	return res, err
 }
 
-// Lists the currently available models, and provides basic information about each
-// one such as the owner and availability.
-func (r *ModelService) List(ctx context.Context, opts ...option.RequestOption) (res *pagination.Page[Model], err error) {
+// Lists the models available to your organization.
+func (r *ModelService) ListPaginated(ctx context.Context, query ModelListParams, opts ...option.RequestOption) (res *pagination.ConversationCursorPage[Model], err error) {
 	var raw *http.Response
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
 	opts = slices.Concat(preClientOpts, r.Options, opts)
 	opts = append([]option.RequestOption{option.WithResponseInto(&raw)}, opts...)
 	path := "models"
-	cfg, err := requestconfig.NewRequestConfig(ctx, http.MethodGet, path, nil, &res, opts...)
+	cfg, err := requestconfig.NewRequestConfig(ctx, http.MethodGet, path, query, &res, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -72,10 +74,44 @@ func (r *ModelService) List(ctx context.Context, opts ...option.RequestOption) (
 	return res, nil
 }
 
-// Lists the currently available models, and provides basic information about each
-// one such as the owner and availability.
+// Lists the models available to your organization.
+func (r *ModelService) ListPaginatedAutoPaging(ctx context.Context, query ModelListParams, opts ...option.RequestOption) *pagination.ConversationCursorPageAutoPager[Model] {
+	return pagination.NewConversationCursorPageAutoPager(r.ListPaginated(ctx, query, opts...))
+}
+
+// List returns all results, fetching additional pages when needed.
+// RawJSON describes the first response. Use ListPaginated for individual pages.
+func (r *ModelService) List(ctx context.Context, opts ...option.RequestOption) (res *pagination.Page[Model], err error) {
+	page, err := r.ListPaginated(ctx, ModelListParams{}, opts...)
+	if err != nil || page == nil {
+		return nil, err
+	}
+	// Preserve the original page's object and JSON metadata.
+	res = new(pagination.Page[Model])
+	if err = res.UnmarshalJSON([]byte(page.RawJSON())); err != nil {
+		return nil, err
+	}
+	seen := make(map[string]bool)
+	for page.HasMore {
+		if page.LastID == "" || seen[page.LastID] {
+			return nil, errors.New("pagination: missing or repeated cursor")
+		}
+		seen[page.LastID] = true
+		page, err = page.GetNextPage()
+		if err != nil {
+			return nil, err
+		}
+		if page == nil {
+			return nil, errors.New("pagination: missing next page")
+		}
+		res.Data = append(res.Data, page.Data...)
+	}
+	return res, nil
+}
+
+// ListAutoPaging fetches additional pages as the caller advances.
 func (r *ModelService) ListAutoPaging(ctx context.Context, opts ...option.RequestOption) *pagination.PageAutoPager[Model] {
-	return pagination.NewPageAutoPager(r.List(ctx, opts...))
+	return r.ListPaginatedAutoPaging(ctx, ModelListParams{}, opts...).AsPageAutoPager()
 }
 
 // Delete a fine-tuned model. You must have the Owner role in your organization to
@@ -141,3 +177,37 @@ func (r ModelDeleted) RawJSON() string { return r.JSON.raw }
 func (r *ModelDeleted) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
+
+type ModelListParams struct {
+	// Pass the previous page's last_id to continue when has_more is true. Each request
+	// uses the current catalog and permissions. If the model is no longer visible, the
+	// request returns a 400 error. Omit after to restart from the beginning.
+	After param.Opt[string] `query:"after,omitzero" json:"-"`
+	// Maximum number of models to return. Defaults to 10,000.
+	Limit param.Opt[int64] `query:"limit,omitzero" json:"-"`
+	// Sort by creation time. Use `desc` for newest first (the default) or `asc` for
+	// oldest first. Exact ties are ordered by model ID in the same direction. Keep the
+	// same order when continuing.
+	//
+	// Any of "asc", "desc".
+	Order ModelListParamsOrder `query:"order,omitzero" json:"-"`
+	paramObj
+}
+
+// URLQuery serializes [ModelListParams]'s query parameters as `url.Values`.
+func (r ModelListParams) URLQuery() (v url.Values, err error) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatBrackets,
+		NestedFormat: apiquery.NestedQueryFormatBrackets,
+	})
+}
+
+// Sort by creation time. Use `desc` for newest first (the default) or `asc` for
+// oldest first. Exact ties are ordered by model ID in the same direction. Keep the
+// same order when continuing.
+type ModelListParamsOrder string
+
+const (
+	ModelListParamsOrderAsc  ModelListParamsOrder = "asc"
+	ModelListParamsOrderDesc ModelListParamsOrder = "desc"
+)

@@ -14781,11 +14781,15 @@ type SessionUsage struct {
 	// Billable time attributed to paused inference at the configured rate, rounded
 	// down to whole seconds.
 	PausedSeconds int64 `json:"paused_seconds"`
+	// Cumulative billable video duration in whole seconds. Video overlaps `seconds`
+	// and is charged separately. Omitted when video metering does not apply.
+	VideoSeconds int64 `json:"video_seconds"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Seconds       respjson.Field
 		ActiveSeconds respjson.Field
 		PausedSeconds respjson.Field
+		VideoSeconds  respjson.Field
 		ExtraFields   map[string]respjson.Field
 		raw           string
 	} `json:"-"`
@@ -14797,7 +14801,7 @@ func (r *SessionUsage) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Reports cumulative Live audio usage and, when available, the most recent
+// Reports cumulative Live usage and, when available, the most recent
 // context-window usage. Delegated Responses token usage is reported separately in
 // response.event events.
 type SessionUsageUpdatedEvent struct {
@@ -14805,7 +14809,7 @@ type SessionUsageUpdatedEvent struct {
 	EventID string `json:"event_id" api:"required"`
 	// The event type, always `session.usage.updated`.
 	Type constant.SessionUsageUpdated `json:"type" default:"session.usage.updated"`
-	// The cumulative Live audio usage so far.
+	// The cumulative Live usage so far.
 	Usage SessionUsage `json:"usage" api:"required"`
 	// The event_id of the client command associated with this server event, when
 	// supplied.
