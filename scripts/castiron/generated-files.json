@@ -995,7 +995,7 @@
     },
     "realtime/clientsecret.go": {
       "mode": "100644",
-      "sha256": "c8a382c49298f4bd8ba6917d8a8854bcfcbcb3c83e726773524f274a1c746d66"
+      "sha256": "74b725f52fdf1019b053aadacc979a0b65e9baeccaa2460769486f48cc08c572"
     },
     "realtime/clientsecret_test.go": {
       "mode": "100644",
