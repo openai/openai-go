@@ -84,6 +84,9 @@ func TestAdminOrganizationProjectUpdateWithOptionalParams(t *testing.T) {
 		context.TODO(),
 		"project_id",
 		openai.AdminOrganizationProjectUpdateParams{
+			AccessPrograms: openai.AdminOrganizationProjectUpdateParamsAccessPrograms{
+				Cyber: "standard",
+			},
 			ExternalKeyID: openai.String("external_key_id"),
 			Geography:     openai.String("geography"),
 			Name:          openai.String("name"),
