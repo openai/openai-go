@@ -951,7 +951,7 @@
     },
     "model.go": {
       "mode": "100644",
-      "sha256": "bfd4f41c067036aed1ee94b82a9b2cd56b4b8cf8f29a351ce538c2aec3a669b0"
+      "sha256": "6c2e4249f94c21922cdf29887c7fa3a9460906ee9522592dd57bda3149ae2152"
     },
     "model_test.go": {
       "mode": "100644",

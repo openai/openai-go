@@ -9503,7 +9503,12 @@ paths:
       tags:
       - Models
       summary: List models
-      description: Lists the models available to your organization.
+      description: |
+        Lists the models available to your organization.
+
+        When pagination is enabled, the response includes `first_id`, `last_id`,
+        and `has_more`. When pagination is disabled, the full list is returned
+        with only `object` and `data`, and valid paging parameters are ignored.
       parameters:
       - name: limit
         in: query
@@ -51909,9 +51914,6 @@ components:
       required:
       - object
       - data
-      - first_id
-      - last_id
-      - has_more
     ListPaginatedFineTuningJobsResponse:
       type: object
       properties:

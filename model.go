@@ -56,6 +56,10 @@ func (r *ModelService) Get(ctx context.Context, model string, opts ...option.Req
 }
 
 // Lists the models available to your organization.
+//
+// When pagination is enabled, the response includes `first_id`, `last_id`, and
+// `has_more`. When pagination is disabled, the full list is returned with only
+// `object` and `data`, and valid paging parameters are ignored.
 func (r *ModelService) ListPaginated(ctx context.Context, query ModelListParams, opts ...option.RequestOption) (res *pagination.ConversationCursorPage[Model], err error) {
 	var raw *http.Response
 	var preClientOpts = []option.RequestOption{requestconfig.WithBearerAuthSecurity()}
@@ -75,6 +79,10 @@ func (r *ModelService) ListPaginated(ctx context.Context, query ModelListParams,
 }
 
 // Lists the models available to your organization.
+//
+// When pagination is enabled, the response includes `first_id`, `last_id`, and
+// `has_more`. When pagination is disabled, the full list is returned with only
+// `object` and `data`, and valid paging parameters are ignored.
 func (r *ModelService) ListPaginatedAutoPaging(ctx context.Context, query ModelListParams, opts ...option.RequestOption) *pagination.ConversationCursorPageAutoPager[Model] {
 	return pagination.NewConversationCursorPageAutoPager(r.ListPaginated(ctx, query, opts...))
 }
