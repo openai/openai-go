@@ -1,5 +1,43 @@
 # Changelog
 
+## [4.16.0](https://github.com/openai/openai-go/compare/v4.15.0...v4.16.0) (2026-12-23)
+
+
+### Features
+
+* **api:** add model pagination and Live video usage ([#1456](https://github.com/openai/openai-go/issues/1456)) ([9a63287](https://github.com/openai/openai-go/commit/9a63287cc93247a50f764ee8ce0e95a5ca7e4284))
+* **api:** add project access program settings ([#1457](https://github.com/openai/openai-go/issues/1457)) ([997744c](https://github.com/openai/openai-go/commit/997744c003ea3dfddd79048313e4e367b43fbbeb))
+
+
+### Bug Fixes
+
+* **api:** clarify reasoning parameter constraints ([#1449](https://github.com/openai/openai-go/issues/1449)) ([8a2c69a](https://github.com/openai/openai-go/commit/8a2c69ac838b5958dd2c7fee7132066230bf85ee))
+* **api:** clarify saved prompt migration and embedding limits ([#1447](https://github.com/openai/openai-go/issues/1447)) ([a65d8d1](https://github.com/openai/openai-go/commit/a65d8d1eb493b9b8eab394f703226fed3d8feeec))
+* **api:** prioritize no-retry defaults for webhook mutations ([#1450](https://github.com/openai/openai-go/issues/1450)) ([ead7a88](https://github.com/openai/openai-go/commit/ead7a8813279c5b5e207a04de3f0ff4707a6f171))
+* preserve 429 errors when a retry would miss the deadline ([#1454](https://github.com/openai/openai-go/issues/1454)) ([8bb7c31](https://github.com/openai/openai-go/commit/8bb7c316fb80da416ac609b8dfe87b6dd9fc73d3))
+
+
+### Chores
+
+* **api:** refresh generated request fixtures ([#1453](https://github.com/openai/openai-go/issues/1453)) ([1e2671e](https://github.com/openai/openai-go/commit/1e2671e0ca6a29dc37e797eada06c219dc750b5a))
+
+
+### Documentation
+
+* **api:** clarify image URL data format ([#1452](https://github.com/openai/openai-go/issues/1452)) ([90c828e](https://github.com/openai/openai-go/commit/90c828ef7c0f82253d21ebea96bf5f8dc17b016f))
+* **api:** clarify Live audio output immutability ([#1458](https://github.com/openai/openai-go/issues/1458)) ([428cd85](https://github.com/openai/openai-go/commit/428cd85ffb38101973cdfd479d8f0c92e11c2a2a))
+
+
+### Build System
+
+* **deps:** bump actions/setup-node from 7.1.0 to 7.2.0 ([#1401](https://github.com/openai/openai-go/issues/1401)) ([dfe7955](https://github.com/openai/openai-go/commit/dfe7955e5381266a638dada8c5bba8a64e54afe6))
+* **deps:** bump github.com/coder/websocket in / ([#1397](https://github.com/openai/openai-go/issues/1397)) ([537296d](https://github.com/openai/openai-go/commit/537296d8d4ce09f6d072b125cb5bad38364a725a))
+* **deps:** bump github.com/tidwall/sjson in / ([#1399](https://github.com/openai/openai-go/issues/1399)) ([92c3058](https://github.com/openai/openai-go/commit/92c30589bd5022703f8d820465cba88b30cc0fc7))
+* **deps:** bump golang.org/x/vuln from 1.6.0 to 1.11.0 in /tools in the golang-x-tools group ([#1442](https://github.com/openai/openai-go/issues/1442)) ([89d1684](https://github.com/openai/openai-go/commit/89d16843554ccd7698e55d9534e557bf16aa2588))
+* **deps:** bump googleapis/release-please-action from 5.0.0 to 5.0.2 ([#1446](https://github.com/openai/openai-go/issues/1446)) ([bbc5ca5](https://github.com/openai/openai-go/commit/bbc5ca57b0cfef42c2efec50ffa6e1df2dc2a329))
+* **deps:** bump openai/codex-action from 1.14 to 1.15 ([#1445](https://github.com/openai/openai-go/issues/1445)) ([10e75ad](https://github.com/openai/openai-go/commit/10e75ad1dac22ec5aad4b0655a8a7649fbb01b11))
+* **deps:** bump the codeql group with 2 updates ([#1444](https://github.com/openai/openai-go/issues/1444)) ([966bdcb](https://github.com/openai/openai-go/commit/966bdcba5d808798739eb8410f1ea703b4fbce8a))
+
 ## [4.15.0](https://github.com/openai/openai-go/compare/v4.14.0...v4.15.0) (2026-12-20)
 
 
