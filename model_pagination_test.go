@@ -157,3 +157,60 @@ func TestModelsListPaginatedLastID(t *testing.T) {
 		t.Fatalf("expected a null last_id on the empty page after two calls, got %d calls", calls)
 	}
 }
+
+func TestModelsListLegacyResponse(t *testing.T) {
+	const catalog = `{"object":"list","data":[{"id":"a"},{"id":"b"}]}`
+	const firstPage = `{"object":"list","data":[{"id":"a"}],"first_id":"a","last_id":"a","has_more":true}`
+	const lastPage = `{"object":"list","data":[{"id":"b"}],"first_id":"b","last_id":"b","has_more":false}`
+	for _, tc := range []struct {
+		name    string
+		first   string
+		next    string
+		wantErr bool
+	}{
+		{"legacy", catalog, "", false},
+		{"paginated", firstPage, lastPage, false},
+		{"legacy after cursor", firstPage, catalog, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				body := tc.first
+				if after := r.URL.Query().Get("after"); after != "" {
+					if after != "a" || tc.next == "" {
+						t.Errorf("unexpected cursor %q", after)
+					}
+					body = tc.next
+				}
+				if _, err := io.WriteString(w, body); err != nil {
+					t.Error(err)
+				}
+			}))
+			defer server.Close()
+			client := openai.NewClient(option.WithBaseURL(server.URL), option.WithUnsafeAllowHTTP(), option.WithAPIKey("test"))
+
+			page, err := client.Models.List(t.Context())
+			if tc.wantErr {
+				if err == nil || page != nil {
+					t.Error("List accepted a full catalog after a cursor")
+				}
+			} else if err != nil || page == nil || len(page.Data) != 2 || page.Data[0].ID != "a" || page.Data[1].ID != "b" {
+				t.Errorf("List did not return [a, b], err = %v", err)
+			}
+
+			pager := client.Models.ListAutoPaging(t.Context())
+			if !pager.Next() || pager.Current().ID != "a" {
+				t.Fatalf("expected first model a, err = %v", pager.Err())
+			}
+			if !tc.wantErr && (!pager.Next() || pager.Current().ID != "b") {
+				t.Fatalf("expected second model b, err = %v", pager.Err())
+			}
+			if pager.Next() {
+				t.Errorf("unexpected extra model %q", pager.Current().ID)
+			}
+			if (pager.Err() != nil) != tc.wantErr {
+				t.Errorf("pager.Err() = %v, wantErr = %t", pager.Err(), tc.wantErr)
+			}
+		})
+	}
+}
