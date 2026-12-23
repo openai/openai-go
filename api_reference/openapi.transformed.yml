@@ -54476,6 +54476,9 @@ components:
         residency:
           $ref: '#/components/schemas/PublicProjectResidency'
           description: The residency configuration for the project.
+        access_programs:
+          $ref: '#/components/schemas/PublicProjectAccessPrograms'
+          description: The project's saved access settings. For the default project and projects where the organization manages Daybreak access, `cyber` is read-only and returns `organization_managed`.
       required:
       - id
       - object
@@ -55352,6 +55355,9 @@ components:
     ProjectUpdateRequest:
       type: object
       properties:
+        access_programs:
+          $ref: '#/components/schemas/UpdateProjectAccessProgramsParam'
+          description: Access settings for an existing project. Omit this field to keep the current settings. Send changes to `external_key_id` in a separate request.
         name:
           anyOf:
           - type: string
@@ -120567,6 +120573,35 @@ components:
       - type: 'null'
     has_more:
       type: boolean
+    PublicProjectCyberAccess:
+      type: string
+      enum:
+      - standard
+      - daybreak_blue
+      - daybreak_red
+      - organization_managed
+    PublicProjectAccessPrograms:
+      properties:
+        cyber:
+          $ref: '#/components/schemas/PublicProjectCyberAccess'
+          description: Saved project Cyber access, or organization_managed when the organization manages access.
+      type: object
+      required:
+      - cyber
+    ProjectCyberAccessParam:
+      type: string
+      enum:
+      - standard
+      - daybreak_blue
+    UpdateProjectAccessProgramsParam:
+      properties:
+        cyber:
+          $ref: '#/components/schemas/ProjectCyberAccessParam'
+          description: Use `standard` or `daybreak_blue` to disable or enable Daybreak Blue. The API rejects `daybreak_red` and changes to Cyber access on Red projects. Log into the dashboard using SSO or phishing-resistant MFA to change Daybreak Red access.
+      additionalProperties: false
+      type: object
+      required: []
+      description: Project access programs to update. Omitted programs keep their settings.
   responses:
     TooManyRequests:
       description: The request was rejected because a rate limit was exceeded.

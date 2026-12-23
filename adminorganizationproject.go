@@ -152,6 +152,10 @@ type Project struct {
 	CreatedAt int64 `json:"created_at" api:"required" format:"unixtime"`
 	// The object type, which is always `organization.project`
 	Object constant.OrganizationProject `json:"object" default:"organization.project"`
+	// The project's saved access settings. For the default project and projects where
+	// the organization manages Daybreak access, `cyber` is read-only and returns
+	// `organization_managed`.
+	AccessPrograms ProjectAccessPrograms `json:"access_programs"`
 	// The Unix timestamp (in seconds) of when the project was archived or `null`.
 	ArchivedAt int64 `json:"archived_at" api:"nullable" format:"unixtime"`
 	// The external key associated with the project.
@@ -169,22 +173,46 @@ type Project struct {
 	Status string `json:"status" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		ID            respjson.Field
-		CreatedAt     respjson.Field
-		Object        respjson.Field
-		ArchivedAt    respjson.Field
-		ExternalKeyID respjson.Field
-		Name          respjson.Field
-		Residency     respjson.Field
-		Status        respjson.Field
-		ExtraFields   map[string]respjson.Field
-		raw           string
+		ID             respjson.Field
+		CreatedAt      respjson.Field
+		Object         respjson.Field
+		AccessPrograms respjson.Field
+		ArchivedAt     respjson.Field
+		ExternalKeyID  respjson.Field
+		Name           respjson.Field
+		Residency      respjson.Field
+		Status         respjson.Field
+		ExtraFields    map[string]respjson.Field
+		raw            string
 	} `json:"-"`
 }
 
 // Returns the unmodified JSON received from the API
 func (r Project) RawJSON() string { return r.JSON.raw }
 func (r *Project) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The project's saved access settings. For the default project and projects where
+// the organization manages Daybreak access, `cyber` is read-only and returns
+// `organization_managed`.
+type ProjectAccessPrograms struct {
+	// Saved project Cyber access, or organization_managed when the organization
+	// manages access.
+	//
+	// Any of "standard", "daybreak_blue", "daybreak_red", "organization_managed".
+	Cyber string `json:"cyber" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Cyber       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ProjectAccessPrograms) RawJSON() string { return r.JSON.raw }
+func (r *ProjectAccessPrograms) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -249,6 +277,9 @@ type AdminOrganizationProjectUpdateParams struct {
 	Geography param.Opt[string] `json:"geography,omitzero"`
 	// The updated name of the project, this name appears in reports.
 	Name param.Opt[string] `json:"name,omitzero"`
+	// Access settings for an existing project. Omit this field to keep the current
+	// settings. Send changes to `external_key_id` in a separate request.
+	AccessPrograms AdminOrganizationProjectUpdateParamsAccessPrograms `json:"access_programs,omitzero"`
 	paramObj
 }
 
@@ -258,6 +289,32 @@ func (r AdminOrganizationProjectUpdateParams) MarshalJSON() (data []byte, err er
 }
 func (r *AdminOrganizationProjectUpdateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+// Access settings for an existing project. Omit this field to keep the current
+// settings. Send changes to `external_key_id` in a separate request.
+type AdminOrganizationProjectUpdateParamsAccessPrograms struct {
+	// Use `standard` or `daybreak_blue` to disable or enable Daybreak Blue. The API
+	// rejects `daybreak_red` and changes to Cyber access on Red projects. Log into the
+	// dashboard using SSO or phishing-resistant MFA to change Daybreak Red access.
+	//
+	// Any of "standard", "daybreak_blue".
+	Cyber string `json:"cyber,omitzero"`
+	paramObj
+}
+
+func (r AdminOrganizationProjectUpdateParamsAccessPrograms) MarshalJSON() (data []byte, err error) {
+	type shadow AdminOrganizationProjectUpdateParamsAccessPrograms
+	return param.MarshalObject(r.paramObj, (*shadow)(&r))
+}
+func (r *AdminOrganizationProjectUpdateParamsAccessPrograms) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[AdminOrganizationProjectUpdateParamsAccessPrograms](
+		"cyber", "standard", "daybreak_blue",
+	)
 }
 
 type AdminOrganizationProjectListParams struct {
