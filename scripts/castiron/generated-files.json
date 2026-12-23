@@ -907,7 +907,7 @@
     },
     "live/live.go": {
       "mode": "100644",
-      "sha256": "c588ec00fbdfa0908cbdc24224d8c8ba28276f400670c2ed6736dd51e3f7eace"
+      "sha256": "421f3666a0bc811fb26028493ad4fa425f645e0fc8453691e444b08bda073226"
     },
     "live/live_forks_websocket.go": {
       "mode": "100644",
