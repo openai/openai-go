@@ -412,7 +412,7 @@ func (r *ContainerListResponseNetworkPolicy) UnmarshalJSON(data []byte) error {
 type ContainerNewParams struct {
 	// Name of the container to create.
 	Name string `json:"name" api:"required"`
-	// Container expiration time in seconds relative to the 'anchor' time.
+	// The container expires after the specified number of minutes of inactivity.
 	ExpiresAfter ContainerNewParamsExpiresAfter `json:"expires_after,omitzero"`
 	// IDs of files to copy to the container.
 	FileIDs []string `json:"file_ids,omitzero"`
@@ -435,7 +435,7 @@ func (r *ContainerNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Container expiration time in seconds relative to the 'anchor' time.
+// The container expires after the specified number of minutes of inactivity.
 //
 // The properties Anchor, Minutes are required.
 type ContainerNewParamsExpiresAfter struct {

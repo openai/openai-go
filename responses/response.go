@@ -24403,9 +24403,12 @@ func (r *ResponseOutputTextAnnotationFileCitation) UnmarshalJSON(data []byte) er
 
 // A citation for a web resource used to generate a model response.
 type ResponseOutputTextAnnotationURLCitation struct {
-	// The index of the last character of the URL citation in the message.
+	// The position immediately after the citation in this part's `text`. Count Unicode
+	// code points from zero. If the citation ends the part, `end_index` equals the
+	// length of `text` in code points.
 	EndIndex int64 `json:"end_index" api:"required"`
-	// The index of the first character of the URL citation in the message.
+	// Where the citation starts in this part's `text`. Count Unicode code points from
+	// zero.
 	StartIndex int64 `json:"start_index" api:"required"`
 	// The title of the web resource.
 	Title string `json:"title" api:"required"`
@@ -24703,9 +24706,12 @@ func (r *ResponseOutputTextAnnotationFileCitationParam) UnmarshalJSON(data []byt
 //
 // The properties EndIndex, StartIndex, Title, Type, URL are required.
 type ResponseOutputTextAnnotationURLCitationParam struct {
-	// The index of the last character of the URL citation in the message.
+	// The position immediately after the citation in this part's `text`. Count Unicode
+	// code points from zero. If the citation ends the part, `end_index` equals the
+	// length of `text` in code points.
 	EndIndex int64 `json:"end_index" api:"required"`
-	// The index of the first character of the URL citation in the message.
+	// Where the citation starts in this part's `text`. Count Unicode code points from
+	// zero.
 	StartIndex int64 `json:"start_index" api:"required"`
 	// The title of the web resource.
 	Title string `json:"title" api:"required"`
@@ -24994,9 +25000,12 @@ func (r *ResponseOutputTextAnnotationAddedEventAnnotationFileCitation) Unmarshal
 
 // A citation for a web resource used to generate a model response.
 type ResponseOutputTextAnnotationAddedEventAnnotationURLCitation struct {
-	// The index of the last character of the URL citation in the message.
+	// The position immediately after the citation in this part's `text`. Count Unicode
+	// code points from zero. If the citation ends the part, `end_index` equals the
+	// length of `text` in code points.
 	EndIndex int64 `json:"end_index" api:"required"`
-	// The index of the first character of the URL citation in the message.
+	// Where the citation starts in this part's `text`. Count Unicode code points from
+	// zero.
 	StartIndex int64 `json:"start_index" api:"required"`
 	// The title of the web resource.
 	Title string `json:"title" api:"required"`
@@ -45989,6 +45998,7 @@ const (
 	ResponseCompactParamsModelGPTDaybreakRedLatest  ResponseCompactParamsModel = "gpt-daybreak-red-latest"
 	ResponseCompactParamsModelGPT5_6Cyber           ResponseCompactParamsModel = "gpt-5.6-cyber"
 	ResponseCompactParamsModelGPT6Cyber             ResponseCompactParamsModel = "gpt-6-cyber"
+	ResponseCompactParamsModelGPT6_2Cyber           ResponseCompactParamsModel = "gpt-6.2-cyber"
 	ResponseCompactParamsModelGPTRosalindResearch   ResponseCompactParamsModel = "gpt-rosalind-research"
 	ResponseCompactParamsModelGPT6Rosalind          ResponseCompactParamsModel = "gpt-6-rosalind"
 	ResponseCompactParamsModelGPT6_2AstraLaw        ResponseCompactParamsModel = "gpt-6.2-astra-law"

@@ -1408,7 +1408,7 @@ paths:
         examples:
           request:
             curl: |
-              curl https://api.openai.com/v1/audio/voice_consents?limit=20 \
+              curl "https://api.openai.com/v1/audio/voice_consents?limit=20" \
                 -H "Authorization: Bearer $OPENAI_API_KEY"
   /audio/voice_consents/{consent_id}:
     get:
@@ -1814,7 +1814,7 @@ paths:
         examples:
           request:
             curl: |
-              curl https://api.openai.com/v1/batches?limit=2 \
+              curl "https://api.openai.com/v1/batches?limit=2" \
                 -H "Authorization: Bearer $OPENAI_API_KEY" \
                 -H "Content-Type: application/json"
             python: |
@@ -9503,7 +9503,32 @@ paths:
       tags:
       - Models
       summary: List models
-      description: Lists the currently available models, and provides basic information about each one such as the owner and availability.
+      description: Lists the models available to your organization.
+      parameters:
+      - name: limit
+        in: query
+        description: Maximum number of models to return. Defaults to 10,000.
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 10000
+          default: 10000
+      - name: order
+        in: query
+        description: Sort by creation time. Use `desc` for newest first (the default) or `asc` for oldest first. Exact ties are ordered by model ID in the same direction. Keep the same order when continuing.
+        schema:
+          type: string
+          enum:
+          - asc
+          - desc
+          default: desc
+      - name: after
+        in: query
+        description: |
+          Pass the previous page's last_id to continue when has_more is true. Each request uses the current catalog and permissions. If the model is no longer visible, the request returns a 400 error. Omit after to restart from the beginning.
+        schema:
+          type: string
+          minLength: 1
       responses:
         '200':
           description: OK
@@ -9511,6 +9536,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ListModelsResponse'
+        '400':
+          description: The model listing parameters are invalid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '403':
           description: The API credential does not have permission to list models.
           content:
@@ -9528,7 +9559,8 @@ paths:
               from openai import OpenAI
               client = OpenAI()
 
-              client.models.list()
+              for model in client.models.list():
+                  print(model.id)
             javascript: |-
               import OpenAI from "openai";
 
@@ -9558,6 +9590,9 @@ paths:
           response: |
             {
               "object": "list",
+              "first_id": "gpt-6.3-astra",
+              "last_id": "gpt-6.3-astra",
+              "has_more": false,
               "data": [
                 {
                   "id": "gpt-6.3-astra",
@@ -10034,7 +10069,7 @@ paths:
         examples:
           request:
             curl: |
-              curl https://api.openai.com/v1/organization/admin_api_keys?after=key_abc&limit=20 \
+              curl "https://api.openai.com/v1/organization/admin_api_keys?after=key_abc&limit=20" \
                 -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
                 -H "Content-Type: application/json"
           response: |
@@ -11367,7 +11402,7 @@ paths:
         examples:
           request:
             curl: |
-              curl https://api.openai.com/v1/organization/groups?limit=20&order=asc \
+              curl "https://api.openai.com/v1/organization/groups?limit=20&order=asc" \
                 -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
                 -H "Content-Type: application/json"
           response: |
@@ -12062,7 +12097,7 @@ paths:
         examples:
           request:
             curl: |
-              curl https://api.openai.com/v1/organization/groups/group_01J1F8ABCDXYZ/users?limit=20 \
+              curl "https://api.openai.com/v1/organization/groups/group_01J1F8ABCDXYZ/users?limit=20" \
                 -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
                 -H "Content-Type: application/json"
           response: |
@@ -12346,7 +12381,7 @@ paths:
         examples:
           request:
             curl: |
-              curl https://api.openai.com/v1/organization/invites?after=invite-abc&limit=20 \
+              curl "https://api.openai.com/v1/organization/invites?after=invite-abc&limit=20" \
                 -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
                 -H "Content-Type: application/json"
           response: |
@@ -12665,7 +12700,7 @@ paths:
         examples:
           request:
             curl: |
-              curl https://api.openai.com/v1/organization/projects?after=proj_abc&limit=20&include_archived=false \
+              curl "https://api.openai.com/v1/organization/projects?after=proj_abc&limit=20&include_archived=false" \
                 -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
                 -H "Content-Type: application/json"
           response: |
@@ -13881,7 +13916,7 @@ paths:
         examples:
           request:
             curl: |
-              curl https://api.openai.com/v1/organization/projects/proj_abc123/groups?limit=20 \
+              curl "https://api.openai.com/v1/organization/projects/proj_abc123/groups?limit=20" \
                 -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
                 -H "Content-Type: application/json"
           response: |
@@ -14551,7 +14586,7 @@ paths:
         examples:
           request:
             curl: |
-              curl https://api.openai.com/v1/organization/projects/proj_abc/rate_limits?after=rl_xxx&limit=20 \
+              curl "https://api.openai.com/v1/organization/projects/proj_abc/rate_limits?after=rl_xxx&limit=20" \
                 -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
                 -H "Content-Type: application/json"
           response: |
@@ -14718,7 +14753,7 @@ paths:
         examples:
           request:
             curl: |
-              curl https://api.openai.com/v1/organization/projects/proj_abc/service_accounts?after=custom_id&limit=20 \
+              curl "https://api.openai.com/v1/organization/projects/proj_abc/service_accounts?after=custom_id&limit=20" \
                 -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
                 -H "Content-Type: application/json"
           response: |
@@ -15120,7 +15155,7 @@ paths:
         examples:
           request:
             curl: |
-              curl https://api.openai.com/v1/organization/projects/proj_abc/spend_alerts?limit=20&order=asc \
+              curl "https://api.openai.com/v1/organization/projects/proj_abc/spend_alerts?limit=20&order=asc" \
                 -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
                 -H "Content-Type: application/json"
           response: |
@@ -15501,7 +15536,7 @@ paths:
         examples:
           request:
             curl: |
-              curl https://api.openai.com/v1/organization/projects/proj_abc/users?after=user_abc&limit=20 \
+              curl "https://api.openai.com/v1/organization/projects/proj_abc/users?after=user_abc&limit=20" \
                 -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
                 -H "Content-Type: application/json"
           response: |
@@ -15895,7 +15930,7 @@ paths:
         examples:
           request:
             curl: |
-              curl https://api.openai.com/v1/organization/roles?limit=20 \
+              curl "https://api.openai.com/v1/organization/roles?limit=20" \
                 -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
                 -H "Content-Type: application/json"
           response: |
@@ -16251,7 +16286,7 @@ paths:
         examples:
           request:
             curl: |
-              curl https://api.openai.com/v1/organization/spend_alerts?limit=20&order=asc \
+              curl "https://api.openai.com/v1/organization/spend_alerts?limit=20&order=asc" \
                 -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
                 -H "Content-Type: application/json"
           response: |
@@ -18056,7 +18091,7 @@ paths:
         examples:
           request:
             curl: |
-              curl https://api.openai.com/v1/organization/users?after=user_abc&limit=20 \
+              curl "https://api.openai.com/v1/organization/users?after=user_abc&limit=20" \
                 -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
                 -H "Content-Type: application/json"
           response: |
@@ -19023,7 +19058,7 @@ paths:
         examples:
           request:
             curl: |
-              curl https://api.openai.com/v1/projects/proj_abc123/roles?limit=20 \
+              curl "https://api.openai.com/v1/projects/proj_abc123/roles?limit=20" \
                 -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
                 -H "Content-Type: application/json"
           response: |
@@ -43438,7 +43473,7 @@ components:
             type: string
         expires_after:
           type: object
-          description: Container expiration time in seconds relative to the 'anchor' time.
+          description: The container expires after the specified number of minutes of inactivity.
           properties:
             anchor:
               type: string
@@ -51865,9 +51900,18 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Model'
+        first_id:
+          $ref: '#/components/schemas/first_id'
+        last_id:
+          $ref: '#/components/schemas/last_id'
+        has_more:
+          $ref: '#/components/schemas/has_more'
       required:
       - object
       - data
+      - first_id
+      - last_id
+      - has_more
     ListPaginatedFineTuningJobsResponse:
       type: object
       properties:
@@ -53560,6 +53604,7 @@ components:
         - gpt-daybreak-red-latest
         - gpt-5.6-cyber
         - gpt-6-cyber
+        - gpt-6.2-cyber
         - gpt-rosalind-research
         - gpt-6-rosalind
         - gpt-6.2-astra-law
@@ -76026,10 +76071,10 @@ components:
           description: The URL of the web resource.
         start_index:
           type: integer
-          description: The index of the first character of the URL citation in the message.
+          description: Where the citation starts in this part's `text`. Count Unicode code points from zero.
         end_index:
           type: integer
-          description: The index of the last character of the URL citation in the message.
+          description: The position immediately after the citation in this part's `text`. Count Unicode code points from zero. If the citation ends the part, `end_index` equals the length of `text` in code points.
         title:
           type: string
           description: The title of the web resource.
@@ -103389,6 +103434,9 @@ components:
         seconds:
           description: The cumulative billable duration in whole seconds. When present, the active and paused breakdown adds up to this total.
           type: number
+        video_seconds:
+          description: Cumulative billable video duration in whole seconds. Video overlaps `seconds` and is charged separately. Omitted when video metering does not apply.
+          type: integer
         active_seconds:
           description: The remaining billable seconds attributed to active audio and any unused prepaid duration.
           type: integer
@@ -103407,7 +103455,7 @@ components:
       required:
       - usage_ratio
     LiveSessionUsageUpdated:
-      description: Reports cumulative Live audio usage and, when available, the most recent context-window usage. Delegated Responses token usage is reported separately in response.event events.
+      description: Reports cumulative Live usage and, when available, the most recent context-window usage. Delegated Responses token usage is reported separately in response.event events.
       example:
         type: session.usage.updated
         event_id: evt_usage_001
@@ -103429,7 +103477,7 @@ components:
           type: string
           const: session.usage.updated
         usage:
-          description: The cumulative Live audio usage so far.
+          description: The cumulative Live usage so far.
           $ref: '#/components/schemas/LiveSessionUsage'
         context_window:
           description: The latest measured Live context-window usage. Omitted when the context limit is unknown.
@@ -109751,10 +109799,10 @@ components:
           description: The URL of the web resource.
         start_index:
           type: integer
-          description: The index of the first character of the URL citation in the message.
+          description: Where the citation starts in this part's `text`. Count Unicode code points from zero.
         end_index:
           type: integer
-          description: The index of the last character of the URL citation in the message.
+          description: The position immediately after the citation in this part's `text`. Count Unicode code points from zero. If the citation ends the part, `end_index` equals the length of `text` in code points.
         title:
           type: string
           description: The title of the web resource.
@@ -110888,6 +110936,7 @@ components:
         - gpt-daybreak-red-latest
         - gpt-5.6-cyber
         - gpt-6-cyber
+        - gpt-6.2-cyber
         - gpt-rosalind-research
         - gpt-6-rosalind
         - gpt-6.2-astra-law
@@ -120508,6 +120557,16 @@ components:
           chunk_index: 0
           chunk_count: 1
           delta: /9j/2Q==
+    first_id:
+      anyOf:
+      - type: string
+      - type: 'null'
+    last_id:
+      anyOf:
+      - type: string
+      - type: 'null'
+    has_more:
+      type: boolean
   responses:
     TooManyRequests:
       description: The request was rejected because a rate limit was exceeded.

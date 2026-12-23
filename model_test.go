@@ -37,7 +37,7 @@ func TestModelGet(t *testing.T) {
 	}
 }
 
-func TestModelList(t *testing.T) {
+func TestModelListPaginatedWithOptionalParams(t *testing.T) {
 	baseURL := "http://localhost:4010"
 	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
 		baseURL = envURL
@@ -51,7 +51,11 @@ func TestModelList(t *testing.T) {
 		option.WithAPIKey("My API Key"),
 		option.WithAdminAPIKey("My Admin API Key"),
 	)
-	_, err := client.Models.List(context.TODO())
+	_, err := client.Models.ListPaginated(context.TODO(), openai.ModelListParams{
+		After: openai.String("x"),
+		Limit: openai.Int(1),
+		Order: openai.ModelListParamsOrderAsc,
+	})
 	if err != nil {
 		var apierr *openai.Error
 		if errors.As(err, &apierr) {
