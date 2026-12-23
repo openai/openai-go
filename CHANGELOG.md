@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.16.1](https://github.com/openai/openai-go/compare/v4.16.0...v4.16.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* reject legacy model lists during pagination ([#1460](https://github.com/openai/openai-go/issues/1460)) ([0b7b222](https://github.com/openai/openai-go/commit/0b7b22284a16c3bb5f95aa1ba2038748bcfcfe7e))
+
 ## [4.16.0](https://github.com/openai/openai-go/compare/v4.15.0...v4.16.0) (2026-12-23)
 
 
