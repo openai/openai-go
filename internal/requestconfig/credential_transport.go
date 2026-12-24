@@ -295,17 +295,7 @@ func (cfg *RequestConfig) newHTTPHandler(rejected *rejectedBodies, observation *
 					}
 					return
 				}
-				source := transportResult
-				if len(results) != 0 && results.containsError(err) {
-					source = authenticationResult
-				}
-				markAttemptResult(ctx, err, source)
-				// Middleware may normalize a wrapped timeout to the deadline
-				// sentinel even while the request context is live. Attribute it
-				// to this dispatch, overwriting any recovered token timeout.
-				if errors.Is(err, context.DeadlineExceeded) {
-					markAttemptResult(ctx, context.DeadlineExceeded, source)
-				}
+				results.recordDispatchError(ctx, err)
 			}()
 		}
 		selected := client

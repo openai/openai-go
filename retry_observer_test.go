@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -866,6 +867,15 @@ func TestRetryObserverDirectX509Refresh(t *testing.T) {
 }
 
 func TestRetryObserverAuthenticationInCustomDoer(t *testing.T) {
+	checkCustomClientAuthentication(t, false)
+}
+
+func TestRetryObserverAuthenticationAfterURLRedaction(t *testing.T) {
+	checkCustomClientAuthentication(t, true)
+}
+
+func checkCustomClientAuthentication(t *testing.T, redactURL bool) {
+	t.Helper()
 	clearOpenAIEnvironment(t)
 	identity, err := auth.NewWorkloadIdentityAuth(testWorkloadIdentity(&mockSubjectTokenProvider{
 		token: "synthetic", tokenType: auth.SubjectTokenTypeJWT,
@@ -881,12 +891,32 @@ func TestRetryObserverAuthenticationInCustomDoer(t *testing.T) {
 		}
 		return retryResponse(http.StatusOK, `{"access_token":"synthetic","expires_in":3600}`), nil
 	})
-	checkDirectRefreshRetry(t, option.WithHTTPClient(retryDoer(func(req *http.Request) (*http.Response, error) {
+	do := func(req *http.Request) (*http.Response, error) {
 		return auth.WorkloadIdentityMiddleware(identity, issuer, req, func(*http.Request) (*http.Response, error) {
 			sends++
 			return retryResponse(http.StatusOK, `{"data":[]}`), nil
 		})
-	})))
+	}
+	if redactURL {
+		redactions := 0
+		checkDirectRefreshRetry(t,
+			option.WithHTTPClient(&http.Client{Transport: retryDelayRoundTripperFunc(do)}),
+			option.WithMiddleware(func(req *http.Request, next option.MiddlewareNext) (*http.Response, error) {
+				res, err := next(req)
+				var urlErr *url.Error
+				if errors.As(err, &urlErr) {
+					redactions++
+					return res, urlErr.Err
+				}
+				return res, err
+			}),
+		)
+		if redactions != 1 {
+			t.Fatalf("expected one redacted issuer error, got %d", redactions)
+		}
+	} else {
+		checkDirectRefreshRetry(t, option.WithHTTPClient(retryDoer(do)))
+	}
 	if exchanges != 2 || sends != 1 {
 		t.Fatalf("token exchanges %d, API sends %d", exchanges, sends)
 	}

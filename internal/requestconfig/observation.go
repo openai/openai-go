@@ -6,7 +6,6 @@ import (
 	"errors"
 	"net/http"
 	"reflect"
-	"slices"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -195,18 +194,56 @@ func (state *authenticationRetry) take() (authenticationResults, authenticationR
 }
 
 func (results authenticationResults) containsError(err error) bool {
+	return results.matchError(err, nil)
+}
+
+// matchError follows only errors retained in the returned chain. A transport
+// marker stops the search down that branch, even if a recovered credential
+// failure used the same underlying sentinel.
+func (results authenticationResults) matchError(err error, onMatch func(error)) bool {
 	for err != nil {
-		// Stop at the error returned to middleware. Unwrapping a transport
-		// error further could match a sentinel from a recovered token failure.
 		if source, ok := results[reflect.ValueOf(err)]; ok {
-			return source == authenticationResult
+			if source != authenticationResult {
+				return false
+			}
+			if onMatch != nil {
+				onMatch(err)
+			}
+			return true
 		}
 		if joined, ok := err.(interface{ Unwrap() []error }); ok {
-			return slices.ContainsFunc(joined.Unwrap(), results.containsError)
+			found := false
+			for _, child := range joined.Unwrap() {
+				if results.matchError(child, onMatch) {
+					if onMatch == nil {
+						return true
+					}
+					found = true
+				}
+			}
+			return found
 		}
 		err = errors.Unwrap(err)
 	}
 	return false
+}
+
+// Middleware may strip a *url.Error to redact the URL. Preserve the marked
+// credential error inside that wrapper as well as the result of this dispatch.
+func (results authenticationResults) recordDispatchError(ctx context.Context, err error) {
+	source := transportResult
+	if len(results) > 0 {
+		results.matchError(err, func(credentialErr error) {
+			markAttemptResult(ctx, credentialErr, authenticationResult)
+			source = authenticationResult
+		})
+	}
+	markAttemptResult(ctx, err, source)
+	// Middleware may normalize a wrapped timeout to the deadline sentinel
+	// even while the SDK context is live, after recovering a token timeout.
+	if errors.Is(err, context.DeadlineExceeded) {
+		markAttemptResult(ctx, context.DeadlineExceeded, source)
+	}
 }
 
 func retryReason(ctx context.Context, res *http.Response, err error, results authenticationResults) string {
