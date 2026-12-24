@@ -1,5 +1,17 @@
 # Changelog
 
+## [4.17.0](https://github.com/openai/openai-go/compare/v4.16.1...v4.17.0) (2026-12-24)
+
+
+### Features
+
+* **api:** add Live audio output gain controls ([#1462](https://github.com/openai/openai-go/issues/1462)) ([3300ba5](https://github.com/openai/openai-go/commit/3300ba5d054f6dab3fd856746756fb85c34a3e77))
+
+
+### Bug Fixes
+
+* distinguish API timeouts from authentication retries ([#1466](https://github.com/openai/openai-go/issues/1466)) ([36717a1](https://github.com/openai/openai-go/commit/36717a1b00d8a3d9f820e4ac1d96d2b90d6d6963))
+
 ## [4.16.1](https://github.com/openai/openai-go/compare/v4.16.0...v4.16.1) (2026-12-23)
 
 
