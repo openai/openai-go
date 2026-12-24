@@ -300,10 +300,10 @@ func (cfg *RequestConfig) newHTTPHandler(rejected *rejectedBodies, observation *
 					source = authenticationResult
 				}
 				markAttemptResult(ctx, err, source)
-				// Middleware can return or join the request deadline instead of
-				// the *url.Error wrapping it. A recovered token timeout may
-				// have recorded the same sentinel earlier in this attempt.
-				if ctx.Err() == context.DeadlineExceeded && errors.Is(err, context.DeadlineExceeded) {
+				// Middleware may normalize a wrapped timeout to the deadline
+				// sentinel even while the request context is live. Attribute it
+				// to this dispatch, overwriting any recovered token timeout.
+				if errors.Is(err, context.DeadlineExceeded) {
 					markAttemptResult(ctx, context.DeadlineExceeded, source)
 				}
 			}()

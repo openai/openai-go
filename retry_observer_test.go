@@ -658,6 +658,7 @@ func TestRetryObserverRecoveredProviderTimeout(t *testing.T) {
 	for _, tc := range []struct{ transport, result string }{
 		{"http.Client", "wrapped"}, {"http.Client", "context"}, {"http.Client", "joined"},
 		{"custom doer", "wrapped"}, {"custom doer", "context"}, {"custom doer", "joined"},
+		{"custom doer", "normalized"},
 	} {
 		t.Run(tc.transport+"/"+tc.result, func(t *testing.T) {
 			clearOpenAIEnvironment(t)
@@ -671,6 +672,9 @@ func TestRetryObserverRecoveredProviderTimeout(t *testing.T) {
 					}
 					sends++
 					if sends == 1 {
+						if tc.result == "normalized" {
+							return nil, fmt.Errorf("client timeout: %w", context.DeadlineExceeded)
+						}
 						<-req.Context().Done()
 						return nil, req.Context().Err()
 					}
@@ -691,6 +695,11 @@ func TestRetryObserverRecoveredProviderTimeout(t *testing.T) {
 								t.Fatal("expected the API deadline to expire after token recovery")
 							}
 							switch tc.result {
+							case "normalized":
+								if req.Context().Err() != nil {
+									t.Fatal("expected the SDK request context to remain live")
+								}
+								return res, context.DeadlineExceeded
 							case "context":
 								return res, req.Context().Err()
 							case "joined":
