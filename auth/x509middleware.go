@@ -68,7 +68,7 @@ func X509WorkloadIdentityMiddleware(
 	replay := request.Clone(request.Context())
 	token, err = identity.GetToken(request.Context(), httpClient)
 	if err != nil {
-		return nil, err
+		return nil, requestconfig.MarkAuthenticationFailure(request.Context(), err)
 	}
 	replay.Header.Set("Authorization", "Bearer "+token)
 	response, err = next(replay)

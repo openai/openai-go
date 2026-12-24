@@ -271,7 +271,7 @@ func (cfg *RequestConfig) newHTTPHandler(rejected *rejectedBodies, observation *
 	// Provider transports may implement a narrower, explicitly configured
 	// redirect policy. Every initial request must still retain the configured
 	// origin after all SDK and caller middleware has run.
-	handler := enforceRequestOrigin(cfg.BaseURL, func(req *http.Request) (*http.Response, error) {
+	handler := enforceRequestOrigin(cfg.BaseURL, func(req *http.Request) (res *http.Response, err error) {
 		direct, transportErr := cfg.credentialTransportForDispatch(req)
 		if transportErr != nil {
 			return nil, transportErr
@@ -281,6 +281,33 @@ func (cfg *RequestConfig) newHTTPHandler(rejected *rejectedBodies, observation *
 		if observation != nil && req.Context().Err() == nil {
 			observation.dispatched.Store(true)
 		}
+		if cfg.onRetry != nil {
+			// A custom Do or RoundTrip can run authentication middleware itself.
+			// Isolate those marks from earlier or concurrent calls to next.
+			ctx := req.Context()
+			dispatch := &authenticationRetry{results: make(authenticationResults)}
+			req = req.WithContext(context.WithValue(ctx, authenticationRetryKey{}, dispatch))
+			defer func() {
+				results, _ := dispatch.take()
+				if err == nil {
+					if res != nil && results[reflect.ValueOf(res)] == authenticationResult {
+						MarkAuthenticationReplay(ctx, res)
+					}
+					return
+				}
+				source := transportResult
+				if len(results) != 0 && results.containsError(err) {
+					source = authenticationResult
+				}
+				markAttemptResult(ctx, err, source)
+				// Middleware can return or join the request deadline instead of
+				// the *url.Error wrapping it. A recovered token timeout may
+				// have recorded the same sentinel earlier in this attempt.
+				if ctx.Err() == context.DeadlineExceeded && errors.Is(err, context.DeadlineExceeded) {
+					markAttemptResult(ctx, context.DeadlineExceeded, source)
+				}
+			}()
+		}
 		selected := client
 		if direct != nil {
 			// The native client owns the full redirect exchange. Even a hop
@@ -289,7 +316,7 @@ func (cfg *RequestConfig) newHTTPHandler(rejected *rejectedBodies, observation *
 		} else if cfg.CustomHTTPDoer != nil {
 			return cfg.CustomHTTPDoer.Do(req)
 		}
-		res, err := selected.Do(req)
+		res, err = selected.Do(req)
 		if errors.Is(err, errCredentialTransport) {
 			// net/http includes the rejected redirect URL in its error.
 			// Return the SDK policy failure without the URL's userinfo or query.
