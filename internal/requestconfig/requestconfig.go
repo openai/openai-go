@@ -973,9 +973,18 @@ func (cfg *RequestConfig) execute(observation *callObservation) (err error) {
 			return &aerr
 		}
 		unwrapped := gjson.GetBytes(contents, "error").Raw
-		err = aerr.UnmarshalJSON([]byte(unwrapped))
-		if err != nil {
-			return err
+		if unwrapped != "" && unwrapped != "null" {
+			err = aerr.UnmarshalJSON([]byte(unwrapped))
+			if err != nil {
+				return err
+			}
+		} else {
+			// A non-API server can return an HTTP error without a usable API
+			// error envelope. Preserve the response for diagnostics while
+			// supplying only the HTTP details that are known to the SDK.
+			aerr.Code = fmt.Sprintf("http_%d", res.StatusCode)
+			aerr.Message = fmt.Sprintf("unexpected HTTP %d %s response", res.StatusCode, http.StatusText(res.StatusCode))
+			aerr.Type = "http_error"
 		}
 		return &aerr
 	}
