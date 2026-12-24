@@ -291,7 +291,7 @@ func (cfg *RequestConfig) newHTTPHandler(rejected *rejectedBodies, observation *
 				results, _ := dispatch.take()
 				if err == nil {
 					if res != nil && results[reflect.ValueOf(res)] == authenticationResult {
-						MarkAuthenticationReplay(ctx, res)
+						markAttemptResult(ctx, res, authenticationResult)
 					}
 					return
 				}
