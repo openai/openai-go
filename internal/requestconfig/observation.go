@@ -6,7 +6,6 @@ import (
 	"errors"
 	"net/http"
 	"reflect"
-	"slices"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -126,32 +125,39 @@ type authenticationRetry struct {
 
 // As with rejectedBodies, compare the boxed values by identity. Provider
 // errors may be non-comparable, and their text can contain sensitive data.
-type authenticationResults map[reflect.Value]struct{}
+type authenticationResults map[reflect.Value]resultSource
+
+type resultSource uint8
+
+const (
+	authenticationResult resultSource = iota + 1
+	transportResult
+)
 
 func authenticationRetryFrom(ctx context.Context) *authenticationRetry {
 	state, _ := ctx.Value(authenticationRetryKey{}).(*authenticationRetry)
 	return state
 }
 
-func markAuthenticationResult(ctx context.Context, result any) {
+func markAttemptResult(ctx context.Context, result any, source resultSource) {
 	if state := authenticationRetryFrom(ctx); state != nil {
 		state.mu.Lock()
 		defer state.mu.Unlock()
 		if state.results != nil {
-			state.results[reflect.ValueOf(result)] = struct{}{}
+			state.results[reflect.ValueOf(result)] = source
 		}
 	}
 }
 
 // MarkAuthenticationFailure returns the original credential error unchanged.
 func MarkAuthenticationFailure(ctx context.Context, err error) error {
-	markAuthenticationResult(ctx, err)
+	markAttemptResult(ctx, err, authenticationResult)
 	return err
 }
 
 // MarkAuthenticationReplay records the specific 401 returned for SDK replay.
 func MarkAuthenticationReplay(ctx context.Context, res *http.Response) *http.Response {
-	markAuthenticationResult(ctx, res)
+	markAttemptResult(ctx, res, authenticationResult)
 	return res
 }
 
@@ -171,7 +177,7 @@ func AuthenticationWaitFits(ctx context.Context, err error, delay time.Duration)
 	if state.refused == nil {
 		state.refused = make(authenticationResults)
 	}
-	state.refused[reflect.ValueOf(err)] = struct{}{}
+	state.refused[reflect.ValueOf(err)] = authenticationResult
 	return false
 }
 
@@ -188,21 +194,61 @@ func (state *authenticationRetry) take() (authenticationResults, authenticationR
 }
 
 func (results authenticationResults) containsError(err error) bool {
+	return results.matchError(err, nil)
+}
+
+// matchError follows only errors retained in the returned chain. A transport
+// marker stops the search down that branch, even if a recovered credential
+// failure used the same underlying sentinel.
+func (results authenticationResults) matchError(err error, onMatch func(error)) bool {
 	for err != nil {
-		if _, ok := results[reflect.ValueOf(err)]; ok {
+		if source, ok := results[reflect.ValueOf(err)]; ok {
+			if source != authenticationResult {
+				return false
+			}
+			if onMatch != nil {
+				onMatch(err)
+			}
 			return true
 		}
 		if joined, ok := err.(interface{ Unwrap() []error }); ok {
-			return slices.ContainsFunc(joined.Unwrap(), results.containsError)
+			found := false
+			for _, child := range joined.Unwrap() {
+				if results.matchError(child, onMatch) {
+					if onMatch == nil {
+						return true
+					}
+					found = true
+				}
+			}
+			return found
 		}
 		err = errors.Unwrap(err)
 	}
 	return false
 }
 
+// Middleware may strip a *url.Error to redact the URL. Preserve the marked
+// credential error inside that wrapper as well as the result of this dispatch.
+func (results authenticationResults) recordDispatchError(ctx context.Context, err error) {
+	source := transportResult
+	if len(results) > 0 {
+		results.matchError(err, func(credentialErr error) {
+			markAttemptResult(ctx, credentialErr, authenticationResult)
+			source = authenticationResult
+		})
+	}
+	markAttemptResult(ctx, err, source)
+	// Middleware may normalize a wrapped timeout to the deadline sentinel
+	// even while the SDK context is live, after recovering a token timeout.
+	if errors.Is(err, context.DeadlineExceeded) {
+		markAttemptResult(ctx, context.DeadlineExceeded, source)
+	}
+}
+
 func retryReason(ctx context.Context, res *http.Response, err error, results authenticationResults) string {
 	if res != nil {
-		if _, replay := results[reflect.ValueOf(res)]; replay && res.StatusCode == http.StatusUnauthorized {
+		if results[reflect.ValueOf(res)] == authenticationResult && res.StatusCode == http.StatusUnauthorized {
 			return "authentication"
 		}
 		return "http"

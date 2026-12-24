@@ -7,8 +7,10 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"testing/synctest"
 	"time"
@@ -638,6 +640,91 @@ func TestRetryObserverAuthenticationInitialization(t *testing.T) {
 	}
 }
 
+type retryTimeoutProvider struct{ calls int }
+
+func (*retryTimeoutProvider) TokenType() auth.SubjectTokenType { return auth.SubjectTokenTypeJWT }
+
+func (p *retryTimeoutProvider) GetToken(ctx context.Context, _ auth.HTTPDoer) (string, error) {
+	p.calls++
+	if p.calls == 1 {
+		short, cancel := context.WithTimeout(ctx, time.Millisecond)
+		defer cancel()
+		<-short.Done()
+		return "", short.Err()
+	}
+	return "synthetic", nil
+}
+
+func TestRetryObserverRecoveredProviderTimeout(t *testing.T) {
+	for _, tc := range []struct{ transport, result string }{
+		{"http.Client", "wrapped"}, {"http.Client", "context"}, {"http.Client", "joined"},
+		{"custom doer", "wrapped"}, {"custom doer", "context"}, {"custom doer", "joined"},
+		{"custom doer", "normalized"},
+	} {
+		t.Run(tc.transport+"/"+tc.result, func(t *testing.T) {
+			clearOpenAIEnvironment(t)
+			synctest.Test(t, func(t *testing.T) {
+				provider := &retryTimeoutProvider{}
+				var retries []option.RetryEvent
+				sends := 0
+				do := func(req *http.Request) (*http.Response, error) {
+					if req.URL.Host == "auth.openai.com" {
+						return retryResponse(http.StatusOK, `{"access_token":"synthetic","expires_in":3600}`), nil
+					}
+					sends++
+					if sends == 1 {
+						if tc.result == "normalized" {
+							return nil, fmt.Errorf("client timeout: %w", context.DeadlineExceeded)
+						}
+						<-req.Context().Done()
+						return nil, req.Context().Err()
+					}
+					return retryResponse(http.StatusOK, `{"data":[]}`), nil
+				}
+				httpClient := option.WithHTTPClient(retryDoer(do))
+				if tc.transport == "http.Client" {
+					httpClient = option.WithHTTPClient(&http.Client{Transport: retryDelayRoundTripperFunc(do)})
+				}
+				client := openai.NewClient(
+					httpClient, option.WithMaxRetries(1), option.WithRequestTimeout(time.Second),
+					option.WithMiddleware(func(req *http.Request, next option.MiddlewareNext) (*http.Response, error) {
+						res, err := next(req)
+						if errors.Is(err, context.DeadlineExceeded) && req.Context().Err() == nil {
+							// Recover the provider timeout within the same SDK attempt.
+							res, err = next(req)
+							if !errors.Is(err, context.DeadlineExceeded) {
+								t.Fatal("expected the API deadline to expire after token recovery")
+							}
+							switch tc.result {
+							case "normalized":
+								if req.Context().Err() != nil {
+									t.Fatal("expected the SDK request context to remain live")
+								}
+								return res, context.DeadlineExceeded
+							case "context":
+								return res, req.Context().Err()
+							case "joined":
+								return res, errors.Join(err, context.Cause(req.Context()))
+							default:
+								return res, fmt.Errorf("middleware: %w", err)
+							}
+						}
+						return res, err
+					}),
+					option.WithWorkloadIdentity(testWorkloadIdentity(provider)),
+					option.WithOnRetry(func(_ context.Context, e option.RetryEvent) { retries = append(retries, e) }),
+				)
+				if _, err := client.Models.List(t.Context()); err != nil {
+					t.Fatal(err)
+				}
+				if provider.calls != 2 || sends != 2 || len(retries) != 1 || retries[0].Reason != "timeout" || retries[0].Attempt != 1 {
+					t.Fatalf("token calls %d, API sends %d, retries %+v", provider.calls, sends, retries)
+				}
+			})
+		})
+	}
+}
+
 func TestRetryObserverRecoveredUnauthorizedResponse(t *testing.T) {
 	for want, wantSends := range map[string]int{"timeout": 3, "http": 2} {
 		t.Run(want, func(t *testing.T) {
@@ -687,5 +774,150 @@ func TestRetryObserverRecoveredUnauthorizedResponse(t *testing.T) {
 				t.Fatalf("unexpected retry after middleware recovered a 401: %+v", retries)
 			}
 		})
+	}
+}
+
+func checkDirectRefreshRetry(t *testing.T, opts ...option.RequestOption) {
+	t.Helper()
+	var retries []option.RetryEvent
+	var summary option.CallFinishedEvent
+	client := openai.NewClient(append(opts,
+		option.WithMaxRetries(1), option.WithMaxRetryDelay(time.Millisecond),
+		option.WithOnRetry(func(_ context.Context, e option.RetryEvent) { retries = append(retries, e) }),
+		option.WithOnCallFinished(func(_ context.Context, e option.CallFinishedEvent) { summary = e }),
+	)...)
+	if _, err := client.Models.List(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if len(retries) != 1 || retries[0].Reason != "authentication" || retries[0].Attempt != 1 ||
+		retries[0].StatusCode != 0 || summary.AttemptsSent != 2 || summary.RetriesSent != 1 {
+		t.Fatalf("unexpected retry after failed token refresh: %+v, summary %+v", retries, summary)
+	}
+}
+
+func TestRetryObserverDirectRefresh(t *testing.T) {
+	clearOpenAIEnvironment(t)
+	identity, err := auth.NewWorkloadIdentityAuth(testWorkloadIdentity(&mockSubjectTokenProvider{
+		token: "synthetic", tokenType: auth.SubjectTokenTypeJWT,
+	}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	exchanges, sends := 0, 0
+	issuer := retryDoer(func(*http.Request) (*http.Response, error) {
+		exchanges++
+		if exchanges == 2 {
+			return retryResponse(http.StatusServiceUnavailable, ""), nil
+		}
+		return retryResponse(http.StatusOK, fmt.Sprintf(`{"access_token":"synthetic-%d","expires_in":3600}`, exchanges)), nil
+	})
+	checkDirectRefreshRetry(t,
+		option.WithMiddleware(func(req *http.Request, next option.MiddlewareNext) (*http.Response, error) {
+			return auth.WorkloadIdentityMiddleware(identity, issuer, req, next)
+		}),
+		option.WithHTTPClient(retryDoer(func(*http.Request) (*http.Response, error) {
+			sends++
+			if sends == 1 {
+				return retryResponse(http.StatusUnauthorized, ""), nil
+			}
+			return retryResponse(http.StatusOK, `{"data":[]}`), nil
+		})),
+	)
+	if exchanges != 3 || sends != 2 {
+		t.Fatalf("token exchanges %d, API sends %d", exchanges, sends)
+	}
+}
+
+func TestRetryObserverDirectX509Refresh(t *testing.T) {
+	clearOpenAIEnvironment(t)
+	config, issuer, api := newX509WorkloadIdentityIntegration(t)
+	identity, err := auth.NewX509WorkloadIdentityAuth(config)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var exchanges, sends atomic.Int32
+	issuer.server.Config.Handler = http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		n := exchanges.Add(1)
+		if n == 2 {
+			// Suppress the issuer's internal retry so the SDK observes the refresh failure.
+			w.Header().Set("Retry-After", "60")
+			w.WriteHeader(http.StatusServiceUnavailable)
+			return
+		}
+		_, _ = io.WriteString(w, x509IntegrationTokenResponse(fmt.Sprintf("synthetic-direct-%d", n)))
+	})
+	api.server.Config.Handler = http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if sends.Add(1) == 1 {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		_, _ = io.WriteString(w, `{"data":[]}`)
+	})
+	checkDirectRefreshRetry(t,
+		option.WithBaseURL("https://mtls.api.openai.com/v1/"),
+		option.WithHTTPClient(config.Transport),
+		option.WithMiddleware(func(req *http.Request, next option.MiddlewareNext) (*http.Response, error) {
+			return auth.X509WorkloadIdentityMiddleware(identity, config.Transport, req, next)
+		}),
+	)
+	if exchanges.Load() != 3 || sends.Load() != 2 {
+		t.Fatalf("token exchanges %d, API sends %d", exchanges.Load(), sends.Load())
+	}
+}
+
+func TestRetryObserverAuthenticationInCustomDoer(t *testing.T) {
+	checkCustomClientAuthentication(t, false)
+}
+
+func TestRetryObserverAuthenticationAfterURLRedaction(t *testing.T) {
+	checkCustomClientAuthentication(t, true)
+}
+
+func checkCustomClientAuthentication(t *testing.T, redactURL bool) {
+	t.Helper()
+	clearOpenAIEnvironment(t)
+	identity, err := auth.NewWorkloadIdentityAuth(testWorkloadIdentity(&mockSubjectTokenProvider{
+		token: "synthetic", tokenType: auth.SubjectTokenTypeJWT,
+	}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	exchanges, sends := 0, 0
+	issuer := retryDoer(func(*http.Request) (*http.Response, error) {
+		exchanges++
+		if exchanges == 1 {
+			return retryResponse(http.StatusServiceUnavailable, ""), nil
+		}
+		return retryResponse(http.StatusOK, `{"access_token":"synthetic","expires_in":3600}`), nil
+	})
+	do := func(req *http.Request) (*http.Response, error) {
+		return auth.WorkloadIdentityMiddleware(identity, issuer, req, func(*http.Request) (*http.Response, error) {
+			sends++
+			return retryResponse(http.StatusOK, `{"data":[]}`), nil
+		})
+	}
+	if redactURL {
+		redactions := 0
+		checkDirectRefreshRetry(t,
+			option.WithHTTPClient(&http.Client{Transport: retryDelayRoundTripperFunc(do)}),
+			option.WithMiddleware(func(req *http.Request, next option.MiddlewareNext) (*http.Response, error) {
+				res, err := next(req)
+				var urlErr *url.Error
+				if errors.As(err, &urlErr) {
+					redactions++
+					return res, urlErr.Err
+				}
+				return res, err
+			}),
+		)
+		if redactions != 1 {
+			t.Fatalf("expected one redacted issuer error, got %d", redactions)
+		}
+	} else {
+		checkDirectRefreshRetry(t, option.WithHTTPClient(retryDoer(do)))
+	}
+	if exchanges != 2 || sends != 1 {
+		t.Fatalf("token exchanges %d, API sends %d", exchanges, sends)
 	}
 }

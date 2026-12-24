@@ -79,7 +79,7 @@ func WorkloadIdentityMiddleware(
 		if resp.Body != nil {
 			_ = resp.Body.Close()
 		}
-		return nil, err
+		return nil, requestconfig.MarkAuthenticationFailure(req.Context(), err)
 	}
 	setWorkloadIdentityAuthorization(retryReq, token)
 
