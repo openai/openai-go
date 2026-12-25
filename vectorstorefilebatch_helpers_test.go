@@ -239,7 +239,8 @@ func TestVectorStoreFileBatchHelperConcurrentUploads(t *testing.T) {
 			stages = append(stages, stage)
 			return vectorBatchResponse(req, vectorBatchResponseBody(stage)), nil
 		})
-		existingIDs := []string{"file_existing_1", "file_existing_2"}
+		ids := []string{"file_existing_1", "file_existing_2", "file_next"}
+		existingIDs := ids[:2]
 		go func() {
 			batch, err := service.UploadAndPoll(ctx, "vs_test",
 				[]openai.FileNewParams{vectorBatchUpload("alpha"), vectorBatchUpload("beta")},
@@ -267,6 +268,9 @@ func TestVectorStoreFileBatchHelperConcurrentUploads(t *testing.T) {
 		if !slices.Equal(contents, []string{"alpha", "beta"}) {
 			t.Errorf("uploaded contents = %v", contents)
 		}
+		if ids[2] != "file_next" {
+			t.Errorf("next batch ID = %q, want file_next", ids[2])
+		}
 		if len(createdIDs) != 4 || !slices.Equal(createdIDs[:2], existingIDs) {
 			t.Fatalf("batch file IDs = %v, want existing IDs first", createdIDs)
 		}
@@ -285,23 +289,23 @@ func TestVectorStoreFileBatchHelperErrors(t *testing.T) {
 	tests := []struct {
 		name   string
 		stages []string
-		call   func(*openai.VectorStoreFileBatchService) (*openai.VectorStoreFileBatch, error)
+		call   func(*openai.VectorStoreFileBatchService, []string) (*openai.VectorStoreFileBatch, error)
 	}{
 		{
 			name:   "new and poll",
 			stages: []string{"create", "poll"},
-			call: func(service *openai.VectorStoreFileBatchService) (*openai.VectorStoreFileBatch, error) {
+			call: func(service *openai.VectorStoreFileBatchService, ids []string) (*openai.VectorStoreFileBatch, error) {
 				return service.NewAndPoll(context.Background(), "vs_test", openai.VectorStoreFileBatchNewParams{
-					FileIDs: []string{"file_existing"},
+					FileIDs: ids,
 				}, 7)
 			},
 		},
 		{
 			name:   "upload and poll",
 			stages: []string{"upload", "create", "poll"},
-			call: func(service *openai.VectorStoreFileBatchService) (*openai.VectorStoreFileBatch, error) {
+			call: func(service *openai.VectorStoreFileBatchService, ids []string) (*openai.VectorStoreFileBatch, error) {
 				return service.UploadAndPoll(context.Background(), "vs_test",
-					[]openai.FileNewParams{vectorBatchUpload("synthetic")}, nil, 7)
+					[]openai.FileNewParams{vectorBatchUpload("synthetic")}, ids, 7)
 			},
 		},
 	}
@@ -321,7 +325,11 @@ func TestVectorStoreFileBatchHelperErrors(t *testing.T) {
 					}
 					return vectorBatchResponse(req, vectorBatchResponseBody(stage)), nil
 				})
-				result, err := test.call(&service)
+				ids := []string{"file_existing", "file_next"}
+				result, err := test.call(&service, ids[:1])
+				if ids[1] != "file_next" {
+					t.Errorf("next batch ID = %q, want file_next", ids[1])
+				}
 				if result != nil || !errors.Is(err, failure) {
 					t.Fatalf("result = %#v, error = %v; want nil and original failure", result, err)
 				}
