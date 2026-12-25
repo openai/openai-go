@@ -775,6 +775,16 @@ func (cfg *RequestConfig) execute(observation *callObservation) (err error) {
 		rejected.finishAttempt(err, req.Body, attemptBody)
 		// An expired attempt can still retry while the caller's context is live.
 		var delay time.Duration
+		var retryAt time.Time
+		// Use one clock sample for both the HTTP date and the caller's
+		// deadline. Preparation never shortens a relative delay.
+		waitSlack := func() time.Duration {
+			now := time.Now()
+			if !retryAt.IsZero() {
+				delay = max(0, retryAt.Sub(now))
+			}
+			return max(0, deadline.Sub(now)) - delay
+		}
 		var retry bool
 		var boundedWait bool
 		var source, reason string
@@ -786,7 +796,10 @@ func (cfg *RequestConfig) execute(observation *callObservation) (err error) {
 			// Keep the 429 if either the delay cap or the deadline rules out the wait.
 			rateLimited := res != nil && res.StatusCode == http.StatusTooManyRequests
 			boundedWait = pending != nil || hasDeadline && rateLimited
-			if rateLimited && !retry || boundedWait && !time.Now().Add(delay).Before(deadline) {
+			if boundedWait && source == "retry-after" {
+				retryAt, _ = http.ParseTime(strings.Trim(res.Header.Get("Retry-After"), " \t"))
+			}
+			if rateLimited && !retry || boundedWait && waitSlack() <= 0 {
 				rejectedWait = true
 				retry = false
 			}
@@ -838,19 +851,10 @@ func (cfg *RequestConfig) execute(observation *callObservation) (err error) {
 
 		// Keep the 429 available until the callback returns.
 		if boundedWait && parent.Err() == nil {
-			// An HTTP date is absolute. Preparation and the callback can
-			// consume part of that wait, but must not shorten a numeric delay.
-			var retryAt time.Time
-			if source == "retry-after" {
-				retryAt, _ = http.ParseTime(strings.Trim(res.Header.Get("Retry-After"), " \t"))
-				if !retryAt.IsZero() {
-					delay = max(0, time.Until(retryAt))
-				}
-			}
 			// A Doer delegating to net/http returns the cancellable request.
 			// Avoid a speculative read of a context-free synthetic response.
 			canCancelRead := res != nil && res.Request != nil && res.Request.Context().Done() != nil
-			if slack := time.Until(deadline) - delay; (saveOnRetry || releaseForObserver) && canCancelRead && cfg.MaxSavedErrorBytes > 0 && pending == nil && parent.Err() == nil && slack > 0 {
+			if slack := waitSlack(); (saveOnRetry || releaseForObserver) && canCancelRead && cfg.MaxSavedErrorBytes > 0 && pending == nil && parent.Err() == nil && slack > 0 {
 				// A callback may reuse a limited connection pool. Preserve
 				// available bytes and release its slot before notifying.
 				// Stop a slow read well before the next wait runs out of time.
@@ -868,9 +872,6 @@ func (cfg *RequestConfig) execute(observation *callObservation) (err error) {
 				}
 				res.Body = io.NopCloser(bytes.NewReader(data))
 				pending, pendingIncomplete = res, readErr != nil || oversized
-				if !retryAt.IsZero() {
-					delay = max(0, time.Until(retryAt))
-				}
 			} else if slack > 0 && releaseForObserver && res != nil && (cfg.MaxSavedErrorBytes == 0 || !canCancelRead) {
 				// Release the connection even if the copy is disabled or
 				// the transport omits the cancellable request.
@@ -878,36 +879,35 @@ func (cfg *RequestConfig) execute(observation *callObservation) (err error) {
 				res.Body = http.NoBody
 				pending, pendingIncomplete = res, true
 			}
-			if cfg.onRetry != nil && parent.Err() == nil && time.Now().Add(delay).Before(deadline) {
+			if cfg.onRetry != nil && parent.Err() == nil && waitSlack() > 0 {
 				observation.notifyRetry(cfg, reason, source, delay)
-				if !retryAt.IsZero() {
-					delay = max(0, time.Until(retryAt))
-				}
 			}
-			if parent.Err() == nil && !time.Now().Add(delay).Before(deadline) {
-				rejectedWait = true
-				if cfg.Request.Body != nil {
-					_ = cfg.Request.Body.Close()
-				}
-				if observation != nil {
-					observation.StopReason = "retry_delay_exceeded"
-				}
-				break
+			rejectedWait = parent.Err() == nil && waitSlack() <= 0
+		}
+		if !rejectedWait {
+			if res != nil && res.Body != nil {
+				_ = res.Body.Close()
+			}
+			if cancel != nil {
+				cancel()
+				cancel = nil
+			}
+			// Releasing the response can use up time, even without a callback.
+			rejectedWait = boundedWait && parent.Err() == nil && waitSlack() <= 0
+			if boundedWait && (saveOnRetry || rejectedWait) && pending == nil && res != nil {
+				// The body was released without a copy. Keep its status and ID.
+				res.Body = http.NoBody
+				pending, pendingIncomplete = res, true
 			}
 		}
-		if res != nil && res.Body != nil {
-			_ = res.Body.Close()
-		}
-		if boundedWait && saveOnRetry && pending == nil && res != nil {
-			// A context-free body cannot be read safely. Keep only the response
-			// metadata if credentials fail before the next dispatch.
-			res.Body = http.NoBody
-			pending, pendingIncomplete = res, true
-		}
-
-		if cancel != nil {
-			cancel()
-			cancel = nil
+		if rejectedWait {
+			if cfg.Request.Body != nil {
+				_ = cfg.Request.Body.Close()
+			}
+			if observation != nil {
+				observation.StopReason = "retry_delay_exceeded"
+			}
+			break
 		}
 		if !boundedWait && cfg.onRetry != nil && parent.Err() == nil {
 			observation.notifyRetry(cfg, reason, source, delay)
@@ -926,7 +926,9 @@ func (cfg *RequestConfig) execute(observation *callObservation) (err error) {
 
 	if rejectedWait && pending != nil {
 		res, err = pending, nil
-		observation.response(res)
+		if observation != nil {
+			observation.response(res)
+		}
 	}
 
 	// Save *http.Response if it is requested to, even if there was an error making the request. This is

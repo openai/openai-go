@@ -238,6 +238,70 @@ func TestRetryExpiredAttempt(t *testing.T) {
 	}
 }
 
+type slowRetryClose struct{ io.ReadCloser }
+
+func (b slowRetryClose) Close() error {
+	time.Sleep(60 * time.Millisecond)
+	return b.ReadCloser.Close()
+}
+
+func TestRateLimitWaitAfterClosingTheResponse(t *testing.T) {
+	clearOpenAIEnvironment(t)
+	for _, tc := range []struct {
+		name            string
+		observed, date  bool
+		budget, elapsed time.Duration
+	}{
+		{"date", false, true, 9050 * time.Millisecond, 9 * time.Second},
+		{"date with observer", true, true, 9050 * time.Millisecond, 9 * time.Second},
+		{"relative", false, false, 9050 * time.Millisecond, 60 * time.Millisecond},
+		{"relative with observer", true, false, 9050 * time.Millisecond, 60 * time.Millisecond},
+		{"relative with more time", true, false, 9100 * time.Millisecond, 9060 * time.Millisecond},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				start := time.Now()
+				ctx, cancel := context.WithTimeout(t.Context(), tc.budget)
+				defer cancel()
+				sends := 0
+				client := openai.NewClient(option.WithHTTPClient(retryDoer(func(_ *http.Request) (*http.Response, error) {
+					sends++
+					if sends == 1 {
+						res := retryResponse(429, `{"error":{"code":"rate_limit_exceeded"}}`)
+						res.Header.Set("X-Request-ID", "limited")
+						res.Header.Set("Retry-After", "9")
+						if tc.date {
+							res.Header.Set("Retry-After", start.Add(9*time.Second).UTC().Format(http.TimeFormat))
+						}
+						res.Body = slowRetryClose{res.Body}
+						return res, nil
+					}
+					return retryResponse(200, `{"data":[]}`), nil
+				})))
+				var opts []option.RequestOption
+				var planned time.Duration
+				if tc.observed {
+					opts = append(opts, option.WithOnRetry(func(_ context.Context, event option.RetryEvent) {
+						planned = event.PlannedDelay
+					}))
+				}
+				_, err := client.Models.List(ctx, opts...)
+				if tc.elapsed == 60*time.Millisecond {
+					var limited *openai.Error
+					if !errors.As(err, &limited) || limited.StatusCode != 429 || limited.Response.Header.Get("X-Request-ID") != "limited" ||
+						sends != 1 || time.Since(start) != 60*time.Millisecond || planned != 0 {
+						t.Fatalf("sends=%d elapsed=%s planned=%s error=%v", sends, time.Since(start), planned, err)
+					}
+					return
+				}
+				if err != nil || sends != 2 || time.Since(start) != tc.elapsed || tc.observed && planned != tc.elapsed-60*time.Millisecond {
+					t.Fatalf("sends=%d elapsed=%s planned=%s error=%v", sends, time.Since(start), planned, err)
+				}
+			})
+		})
+	}
+}
+
 func TestRateLimitRetryRequiresTimeBeforeDeadline(t *testing.T) {
 	clearOpenAIEnvironment(t)
 	for _, tc := range []struct {
