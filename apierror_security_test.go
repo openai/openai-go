@@ -49,25 +49,42 @@ func sensitiveAPIError(t *testing.T) error {
 	return err
 }
 
+func TestAPIErrorUnmarshalNilReceiver(t *testing.T) {
+	var apiErr *openai.Error
+	if err := apiErr.UnmarshalJSON([]byte(`"denied"`)); err == nil {
+		t.Fatal("expected an error for a nil receiver")
+	}
+}
+
 func TestAPIErrorResponseShapes(t *testing.T) {
 	clearOpenAIEnvironment(t)
 	const rawMessage = `"Missing scopes: api.management.write.\n\u0022synthetic-secret\u0022"`
 	const message = "Missing scopes: api.management.write.\n\"synthetic-secret\""
 	for _, tc := range []struct {
-		name, raw, message, rawMessage, code string
+		name, body, message, rawMessage, code string
 	}{
-		{"string", rawMessage, message, rawMessage, ""},
-		{"empty string", `""`, "", `""`, ""},
-		{"object", `{"message":` + rawMessage + `,"code":"forbidden"}`, message, rawMessage, "forbidden"},
-		{"invalid escape", `"synthetic-secret\q"`, "", "", ""},
-		{"unexpected", `["synthetic-secret"]`, "", "", ""},
+		{"string", `{"error":` + rawMessage + `}`, message, rawMessage, ""},
+		{"empty string", `{"error":""}`, "", `""`, ""},
+		{"object", `{"error":{"message":` + rawMessage + `,"code":"forbidden"}}`, message, rawMessage, "forbidden"},
+		{"invalid escape", `{"error":"synthetic-secret\q"}`, "", "", ""},
+		{"truncated", `{"error":"synthetic-secret"`, "", "", ""},
+		{"truncated object", `{"error":{"message":"synthetic-secret"}`, "", "", ""},
+		{"trailing data", `{"error":"synthetic-secret"}garbage`, "", "", ""},
+		{"unexpected", `{"error":["synthetic-secret"]}`, "", "", ""},
+		{"number", `{"error":123}`, "", "", ""},
+		{"boolean", `{"error":true}`, "", "", ""},
+		{"null", `{"error":null}`, "", "", ""},
+		{"missing", `{"detail":"synthetic-secret"}`, "", "", ""},
+		{"non-JSON", `<html>synthetic-secret</html>`, "", "", ""},
+		{"empty body", "", "", "", ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			body := `{"error":` + tc.raw + `}`
 			server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 				w.Header().Set("Content-Type", "application/json")
 				w.WriteHeader(http.StatusForbidden)
-				_, _ = io.WriteString(w, body)
+				if _, err := io.WriteString(w, tc.body); err != nil {
+					t.Error(err)
+				}
 			}))
 			defer server.Close()
 			client := openai.NewClient(option.WithAPIKey("test"), option.WithBaseURL(server.URL), option.WithHTTPClient(server.Client()))
@@ -83,10 +100,10 @@ func TestAPIErrorResponseShapes(t *testing.T) {
 				apiErr.JSON.Message.Valid() != (tc.rawMessage != "") {
 				t.Fatal("incorrect error fields or message metadata")
 			}
-			if tc.rawMessage != "" && apiErr.RawJSON() != tc.raw {
+			if tc.rawMessage != "" && `{"error":`+apiErr.RawJSON()+`}` != tc.body {
 				t.Fatal("lost the original error JSON")
 			}
-			if !bytes.HasSuffix(apiErr.DumpResponse(true), []byte(body)) {
+			if !bytes.HasSuffix(apiErr.DumpResponse(true), []byte(tc.body)) {
 				t.Fatal("lost the response body")
 			}
 			if err.Error() != "OpenAI API error: 403 Forbidden" {
