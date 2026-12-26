@@ -1,6 +1,8 @@
 package apierror
 
 import (
+	"bytes"
+	"encoding/json"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -34,7 +36,19 @@ type Error struct {
 
 // Returns the unmodified JSON received from the API
 func (r Error) RawJSON() string { return r.JSON.raw }
+
 func (r *Error) UnmarshalJSON(data []byte) error {
+	// Some endpoints return the message itself as the error value.
+	if raw := bytes.TrimSpace(data); r != nil && len(raw) > 0 && raw[0] == '"' {
+		var message string
+		if err := json.Unmarshal(raw, &message); err != nil {
+			return err
+		}
+		*r = Error{Message: message, StatusCode: r.StatusCode, Request: r.Request, Response: r.Response}
+		r.JSON.raw = string(raw)
+		r.JSON.Message = respjson.NewField(r.JSON.raw)
+		return nil
+	}
 	return apijson.UnmarshalRoot(data, r)
 }
 

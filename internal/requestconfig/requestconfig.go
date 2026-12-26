@@ -719,7 +719,6 @@ func (cfg *RequestConfig) execute(observation *callObservation) (err error) {
 		(cfg.CustomHTTPDoer != nil || pool == nil || pool.MaxConnsPerHost > 0)
 	handler := cfg.newHTTPHandler(&rejected, observation)
 	var pending *http.Response
-	var pendingIncomplete bool
 	var cancel context.CancelFunc
 	var rejectedWait bool
 	for retryCount := 0; retryCount <= cfg.MaxRetries; retryCount += 1 {
@@ -867,7 +866,7 @@ func (cfg *RequestConfig) execute(observation *callObservation) (err error) {
 					data = nil
 				}
 				res.Body = io.NopCloser(bytes.NewReader(data))
-				pending, pendingIncomplete = res, readErr != nil || oversized
+				pending = res
 				if !retryAt.IsZero() {
 					delay = max(0, time.Until(retryAt))
 				}
@@ -876,7 +875,7 @@ func (cfg *RequestConfig) execute(observation *callObservation) (err error) {
 				// the transport omits the cancellable request.
 				_ = res.Body.Close()
 				res.Body = http.NoBody
-				pending, pendingIncomplete = res, true
+				pending = res
 			}
 			if cfg.onRetry != nil && parent.Err() == nil && time.Now().Add(delay).Before(deadline) {
 				observation.notifyRetry(cfg, reason, source, delay)
@@ -902,7 +901,7 @@ func (cfg *RequestConfig) execute(observation *callObservation) (err error) {
 			// A context-free body cannot be read safely. Keep only the response
 			// metadata if credentials fail before the next dispatch.
 			res.Body = http.NoBody
-			pending, pendingIncomplete = res, true
+			pending = res
 		}
 
 		if cancel != nil {
@@ -967,16 +966,15 @@ func (cfg *RequestConfig) execute(observation *callObservation) (err error) {
 		// utilities can conveniently dump the response without issue.
 		res.Body = io.NopCloser(bytes.NewBuffer(contents))
 
-		// Load the contents into the error format if it is provided.
+		// Error details are best effort. An unexpected shape must not replace
+		// the HTTP status and response with a JSON decoding error.
 		aerr := apierror.Error{Request: cfg.Request, Response: res, StatusCode: res.StatusCode}
-		if (readErr != nil || res == pending && pendingIncomplete) && !gjson.ValidBytes(contents) {
+		// A complete error field can be a prefix of a truncated response.
+		if !json.Valid(contents) {
 			return &aerr
 		}
 		unwrapped := gjson.GetBytes(contents, "error").Raw
-		err = aerr.UnmarshalJSON([]byte(unwrapped))
-		if err != nil {
-			return err
-		}
+		_ = aerr.UnmarshalJSON([]byte(unwrapped))
 		return &aerr
 	}
 
