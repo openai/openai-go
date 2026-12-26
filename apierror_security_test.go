@@ -9,6 +9,7 @@ import (
 	"log"
 	"log/slog"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"os/exec"
 	"strings"
@@ -46,6 +47,53 @@ func sensitiveAPIError(t *testing.T) error {
 		t.Fatalf("expected API error, got %T", err)
 	}
 	return err
+}
+
+func TestAPIErrorResponseShapes(t *testing.T) {
+	clearOpenAIEnvironment(t)
+	const rawMessage = `"Missing scopes: api.management.write.\n\u0022synthetic-secret\u0022"`
+	const message = "Missing scopes: api.management.write.\n\"synthetic-secret\""
+	for _, tc := range []struct {
+		name, raw, message, rawMessage, code string
+	}{
+		{"string", rawMessage, message, rawMessage, ""},
+		{"empty string", `""`, "", `""`, ""},
+		{"object", `{"message":` + rawMessage + `,"code":"forbidden"}`, message, rawMessage, "forbidden"},
+		{"invalid escape", `"synthetic-secret\q"`, "", "", ""},
+		{"unexpected", `["synthetic-secret"]`, "", "", ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			body := `{"error":` + tc.raw + `}`
+			server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusForbidden)
+				_, _ = io.WriteString(w, body)
+			}))
+			defer server.Close()
+			client := openai.NewClient(option.WithAPIKey("test"), option.WithBaseURL(server.URL), option.WithHTTPClient(server.Client()))
+			err := client.Post(t.Context(), "organization/projects/proj_test/service_accounts", nil, nil)
+			var apiErr *openai.Error
+			if !errors.As(err, &apiErr) {
+				t.Fatalf("expected typed API error, got %T", err)
+			}
+			if apiErr.StatusCode != http.StatusForbidden || apiErr.Request == nil || apiErr.Response == nil {
+				t.Fatal("missing HTTP error metadata")
+			}
+			if apiErr.Message != tc.message || apiErr.Code != tc.code || apiErr.JSON.Message.Raw() != tc.rawMessage ||
+				apiErr.JSON.Message.Valid() != (tc.rawMessage != "") {
+				t.Fatal("incorrect error fields or message metadata")
+			}
+			if tc.rawMessage != "" && apiErr.RawJSON() != tc.raw {
+				t.Fatal("lost the original error JSON")
+			}
+			if !bytes.HasSuffix(apiErr.DumpResponse(true), []byte(body)) {
+				t.Fatal("lost the response body")
+			}
+			if err.Error() != "OpenAI API error: 403 Forbidden" {
+				t.Fatal("expected a status-only diagnostic")
+			}
+		})
+	}
 }
 
 func TestAPIErrorImplicitDiagnostics(t *testing.T) {

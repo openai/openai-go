@@ -922,6 +922,11 @@ When the API returns a non-success status code, we return an error with type
 `*http.Response` values of the request, as well as the JSON of the error body
 (much like other response objects in the SDK).
 
+When the API returns an `error` string, `Error.Message` contains the decoded
+string and `Error.RawJSON()` retains the original quoted JSON. For an error
+object, `Error.Message` comes from its `message` field. If the SDK cannot decode
+the error details, the HTTP status and response remain available.
+
 `Error.Error()` returns only the HTTP status code and its standard description.
 Routine formatting, wrapping, and logging of `*openai.Error` omit request URLs
 and provider response data. Use `StatusCode` and `errors.As` for programmatic

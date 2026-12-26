@@ -967,16 +967,14 @@ func (cfg *RequestConfig) execute(observation *callObservation) (err error) {
 		// utilities can conveniently dump the response without issue.
 		res.Body = io.NopCloser(bytes.NewBuffer(contents))
 
-		// Load the contents into the error format if it is provided.
+		// Error details are best effort. An unexpected shape must not replace
+		// the HTTP status and response with a JSON decoding error.
 		aerr := apierror.Error{Request: cfg.Request, Response: res, StatusCode: res.StatusCode}
 		if (readErr != nil || res == pending && pendingIncomplete) && !gjson.ValidBytes(contents) {
 			return &aerr
 		}
 		unwrapped := gjson.GetBytes(contents, "error").Raw
-		err = aerr.UnmarshalJSON([]byte(unwrapped))
-		if err != nil {
-			return err
-		}
+		_ = aerr.UnmarshalJSON([]byte(unwrapped))
 		return &aerr
 	}
 
