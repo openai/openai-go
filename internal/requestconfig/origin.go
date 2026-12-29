@@ -36,10 +36,35 @@ func validateRelativeRequestReference(value string) error {
 // port. It is internal API shared by the generic request pipeline and provider
 // authentication middleware.
 func SameOrigin(left, right *url.URL) bool {
-	if left == nil || right == nil || !strings.EqualFold(left.Scheme, right.Scheme) || !strings.EqualFold(left.Hostname(), right.Hostname()) {
+	if left == nil || right == nil || !strings.EqualFold(left.Scheme, right.Scheme) || !SameOriginHost(left.Hostname(), right.Hostname()) {
 		return false
 	}
 	return effectivePort(left) == effectivePort(right)
+}
+
+// SameOriginHost folds only ASCII letters. Unicode case folding can equate
+// names with different DNS lookups or HTTP authorities. IPv6 zone identifiers
+// name local interfaces and must match exactly.
+func SameOriginHost(a, b string) bool {
+	if a == "" || len(a) != len(b) {
+		return false
+	}
+	for i := 0; i < len(a); i++ {
+		if a[i] == '%' {
+			return a[i:] == b[i:]
+		}
+		if lowerASCII(a[i]) != lowerASCII(b[i]) {
+			return false
+		}
+	}
+	return true
+}
+
+func lowerASCII(c byte) byte {
+	if 'A' <= c && c <= 'Z' {
+		return c + ('a' - 'A')
+	}
+	return c
 }
 
 // RequestHasOrigin reports whether a client request retains the URL origin and

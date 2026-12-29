@@ -704,3 +704,58 @@ func TestClientPreservesRelativeAndGeneratedPaths(t *testing.T) {
 		}
 	}
 }
+
+func TestClientRedirectHostnames(t *testing.T) {
+	clearOriginTestEnvironment(t)
+	for _, provider := range originTestClientFactories() {
+		t.Run(provider.name, func(t *testing.T) {
+			for _, tt := range []struct {
+				name, base, target string
+				status             int
+				allow              bool
+			}{
+				{"DNS case and default port", "Example.test", "example.test:443", 307, true},
+				{"international label with ASCII case", "Bücher.example", "bücher.example", 308, true},
+				{"different HTTP authority", "BÜCHER.example", "bücher.example", 308, false},
+				{"distinct HTTP authorities with one lookup name", "s.example", "ſ.example", 307, false},
+				{"distinct international labels", "σ.example", "ς.example", 307, false},
+				{"different label on permanent redirect", "ς.example", "Σ.example", 308, false},
+				{"distinct interfaces", "[fe80::1%25en0]", "[fe80::1%25EN0]", 307, false},
+				{"different lookup name", "i.example", "İ.example", 307, false},
+				{"invalid IDN", "example.test", "bad\u200dname.example", 307, false},
+				{"alternate dot spelling", "user.example", "user。example", 307, false},
+			} {
+				t.Run(tt.name, func(t *testing.T) {
+					calls := 0
+					hc := originTestHTTPClient(originTestRoundTripper(func(req *http.Request) (*http.Response, error) {
+						calls++
+						if req.Body != nil {
+							_ = req.Body.Close()
+						}
+						resp := &http.Response{Request: req, Header: make(http.Header), Body: http.NoBody, StatusCode: http.StatusOK}
+						if req.Method != http.MethodPost || req.Header.Get("X-Fixture") != "marker" {
+							t.Error("expected POST with fixture header")
+						}
+						if calls == 1 {
+							resp.StatusCode = tt.status
+							resp.Header.Set("Location", "https://"+tt.target+"/next")
+						}
+						return resp, nil
+					}))
+					client, err := provider.newClient("https://"+tt.base, hc)
+					if err != nil {
+						t.Fatal(err)
+					}
+					err = client.Post(t.Context(), "responses", map[string]string{"input": "fixture"}, nil, option.WithHeader("X-Fixture", "marker"))
+					if tt.allow {
+						if err != nil || calls != 2 {
+							t.Fatalf("same-origin redirect: calls = %d, err = %v", calls, err)
+						}
+					} else if calls != 1 || err == nil || !strings.Contains(err.Error(), provider.redirectError()) {
+						t.Fatalf("expected origin rejection after one transport call, got %d calls, err = %v", calls, err)
+					}
+				})
+			}
+		})
+	}
+}
