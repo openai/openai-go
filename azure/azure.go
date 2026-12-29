@@ -518,11 +518,12 @@ func validateAzureCredentialTransport(req *http.Request) error {
 	}
 
 	destination := azureCredentialOriginFromURL(req.URL)
+	sameHost := requestconfig.SameOriginHost(origin.host, destination.host)
 	if destination.scheme != "https" {
 		// Unsafe mode may redirect between local development servers, but it
 		// must never expand a remote credential origin to a loopback target.
 		if azureCredentialOriginIsLoopback(origin) && azureCredentialHTTPAllowed(req) {
-			if origin.host == destination.host {
+			if sameHost {
 				return nil
 			}
 			return requestconfig.WithNoRetryError(&azureCredentialOriginError{})
@@ -530,12 +531,12 @@ func validateAzureCredentialTransport(req *http.Request) error {
 		return requestconfig.WithNoRetryError(&azureCredentialTransportError{})
 	}
 
-	if destination == origin {
+	if sameHost && origin.scheme == destination.scheme && origin.port == destination.port {
 		return nil
 	}
 	// An explicitly unsafe loopback HTTP origin may upgrade to a loopback TLS
 	// server without weakening the origin rules for ordinary HTTPS endpoints.
-	if origin.scheme == "http" && origin.host == destination.host && azureCredentialUnsafeHTTPConfigured(req) &&
+	if origin.scheme == "http" && sameHost && azureCredentialUnsafeHTTPConfigured(req) &&
 		azureCredentialOriginIsLoopback(origin) && azureCredentialOriginIsLoopback(destination) {
 		return nil
 	}
@@ -544,7 +545,7 @@ func validateAzureCredentialTransport(req *http.Request) error {
 
 func azureCredentialOriginFromURL(u *url.URL) azureCredentialOrigin {
 	scheme := strings.ToLower(u.Scheme)
-	host := strings.ToLower(u.Hostname())
+	host := u.Hostname()
 	if ip := net.ParseIP(host); ip != nil {
 		host = ip.String()
 	}
@@ -561,7 +562,7 @@ func azureCredentialOriginFromURL(u *url.URL) azureCredentialOrigin {
 }
 
 func azureCredentialOriginIsLoopback(origin azureCredentialOrigin) bool {
-	if origin.host == "localhost" {
+	if requestconfig.SameOriginHost(origin.host, "localhost") {
 		return true
 	}
 	ip := net.ParseIP(origin.host)
