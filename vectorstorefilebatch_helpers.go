@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io"
 	"path/filepath"
+	"slices"
 	"sync"
 
 	"github.com/openai/openai-go/v4/option"
@@ -105,6 +106,8 @@ func uploadVectorStoreFileBatchAndPoll(r *VectorStoreFileBatchService, ctx conte
 		return nil, err
 	}
 
+	// Reserve space for the uploads without overwriting the caller's next batch.
+	fileIDs = slices.Grow(slices.Clip(fileIDs), len(files))
 	for id := range uploadedFileIDs {
 		fileIDs = append(fileIDs, id)
 	}
