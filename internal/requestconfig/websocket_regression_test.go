@@ -218,8 +218,7 @@ func TestWebSocketTimeoutCancelsLegacyTransport(t *testing.T) {
 				}
 			case <-time.After(2 * time.Second):
 				tr.once.Do(func() { close(tr.canceled) })
-				<-done
-				t.Fatal("handshake timeout did not cancel legacy transport")
+				t.Fatalf("handshake timeout did not cancel legacy transport, dial returned %v after cleanup", <-done)
 			}
 		})
 	}

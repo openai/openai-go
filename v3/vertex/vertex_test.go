@@ -366,9 +366,8 @@ func TestGoogleCredentialsRefreshQuotaAndDeadline(t *testing.T) {
 		writeTestResponse(t, w, fmt.Sprintf(`{"access_token":"fake-%d","token_type":"Bearer","expires_in":%d}`, n, expiry))
 	}))
 	defer authServer.Close()
-	creds, err := credentials.DetectDefault(&credentials.DetectOptions{
+	creds, err := credentials.NewCredentialsFromJSON(credentials.AuthorizedUser, []byte(`{"type":"authorized_user","client_id":"fake-id","client_secret":"fake-secret","refresh_token":"fake-refresh","quota_project_id":"fake-billing"}`), &credentials.DetectOptions{
 		Scopes:              []string{"https://www.googleapis.com/auth/cloud-platform"},
-		CredentialsJSON:     []byte(`{"type":"authorized_user","client_id":"fake-id","client_secret":"fake-secret","refresh_token":"fake-refresh","quota_project_id":"fake-billing"}`),
 		TokenURL:            authServer.URL,
 		DisableAsyncRefresh: true,
 	})
@@ -422,10 +421,9 @@ func TestGoogleCredentialsRefreshQuotaAndDeadline(t *testing.T) {
 	}))
 	defer blocker.Close()
 	defer close(unblock)
-	slow, err := credentials.DetectDefault(&credentials.DetectOptions{
-		Scopes:          []string{"https://www.googleapis.com/auth/cloud-platform"},
-		CredentialsJSON: []byte(`{"type":"authorized_user","client_id":"fake","client_secret":"fake","refresh_token":"fake"}`),
-		TokenURL:        blocker.URL, DisableAsyncRefresh: true,
+	slow, err := credentials.NewCredentialsFromJSON(credentials.AuthorizedUser, []byte(`{"type":"authorized_user","client_id":"fake","client_secret":"fake","refresh_token":"fake"}`), &credentials.DetectOptions{
+		Scopes:   []string{"https://www.googleapis.com/auth/cloud-platform"},
+		TokenURL: blocker.URL, DisableAsyncRefresh: true,
 	})
 	if err != nil {
 		t.Fatal(err)
