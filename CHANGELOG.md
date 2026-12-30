@@ -1,5 +1,26 @@
 # Changelog
 
+## [4.17.0](https://github.com/openai/openai-go/compare/v4.16.1...v4.17.0) (2026-12-29)
+
+
+### Features
+
+* **api:** add Live audio output gain controls ([#1462](https://github.com/openai/openai-go/issues/1462)) ([3300ba5](https://github.com/openai/openai-go/commit/3300ba5d054f6dab3fd856746756fb85c34a3e77))
+
+
+### Bug Fixes
+
+* distinguish API timeouts from authentication retries ([#1466](https://github.com/openai/openai-go/issues/1466)) ([36717a1](https://github.com/openai/openai-go/commit/36717a1b00d8a3d9f820e4ac1d96d2b90d6d6963))
+* Harden redirect origin checks in the standard and Azure clients. Hostname comparisons ignore ASCII case and require IPv6 zone identifiers to match exactly. ([#1486](https://github.com/openai/openai-go/issues/1486)) ([71e293c](https://github.com/openai/openai-go/commit/71e293c5586d0795f7007dddbf339e4565099f08))
+* return typed API errors for string messages ([#1471](https://github.com/openai/openai-go/issues/1471)) ([f4030bf](https://github.com/openai/openai-go/commit/f4030bfd287ada9c5c198f46992e99a8b162f75c))
+
+
+### Documentation
+
+* Document how to send the `OpenAI-Safety-Identifier` header when creating a Realtime client secret. ([#1464](https://github.com/openai/openai-go/pull/1464)) ([6a45fa4](https://github.com/openai/openai-go/commit/6a45fa427ca2556cdb2b895e206ce4505a9268ef))
+* Correct `last_id` in the List Models response example to match the final model on the page. ([#1469](https://github.com/openai/openai-go/pull/1469)) ([fbb0962](https://github.com/openai/openai-go/commit/fbb09626fdf79628982a22f1c71f837703b34077))
+* **api:** update model list pagination documentation ([#1472](https://github.com/openai/openai-go/issues/1472)) ([36dd009](https://github.com/openai/openai-go/commit/36dd009932145c08117fae82661ae777d6e5bd9f))
+
 ## [4.16.1](https://github.com/openai/openai-go/compare/v4.16.0...v4.16.1) (2026-12-23)
 
 
