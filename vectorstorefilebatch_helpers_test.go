@@ -761,3 +761,77 @@ func TestVectorStoreFileBatchHelperPreservesFileMetadataAndRetries(t *testing.T)
 type vectorBatchNamedReader struct{ io.Reader }
 
 func (vectorBatchNamedReader) Name() string { return filepath.Join("synthetic", "report.txt") }
+
+type receiptBody struct {
+	io.ReadCloser
+	once       sync.Once
+	beforeRead func()
+}
+
+func (r *receiptBody) Read(p []byte) (int, error) {
+	r.once.Do(r.beforeRead)
+	return r.ReadCloser.Read(p)
+}
+
+func TestVectorStoreFileBatchUploadErrorKeepsFailingResponse(t *testing.T) {
+	for _, scope := range []string{"call", "service"} {
+		for _, status := range []int{http.StatusOK, http.StatusRequestEntityTooLarge} {
+			t.Run(scope+"/"+http.StatusText(status), func(t *testing.T) {
+				synctest.Test(t, func(t *testing.T) {
+					checkCapturedUploadError(t, scope, status)
+				})
+			})
+		}
+	}
+}
+
+func checkCapturedUploadError(t *testing.T, scope string, status int) {
+	t.Helper()
+	readingA, readingB := make(chan struct{}), make(chan struct{})
+	service := vectorBatchService(func(req *http.Request) (*http.Response, error) {
+		text, err := readVectorBatchUpload(req)
+		if err != nil {
+			return nil, err
+		}
+		// Let B return while A is decoding. Both response pointers have
+		// been assigned before A returns its error.
+		if text == "B" {
+			<-readingA
+			res := vectorBatchResponse(req, vectorBatchResponseBody("upload"))
+			res.Header.Set("X-Request-ID", "B")
+			res.Body = &receiptBody{ReadCloser: res.Body, beforeRead: func() { close(readingB) }}
+			return res, nil
+		}
+		body := `{"error":{"message":"File too large","type":"invalid_request_error"}}`
+		if status == http.StatusOK {
+			body = "{" // A decoder error has no API error response to fall back on.
+		}
+		res := vectorBatchResponse(req, body)
+		res.StatusCode = status
+		res.Header.Set("X-Request-ID", "A")
+		res.Body = &receiptBody{ReadCloser: res.Body, beforeRead: func() { close(readingA); <-readingB }}
+		return res, nil
+	})
+	var raw *http.Response
+	opts := []option.RequestOption{option.WithResponseInto(&raw)}
+	if scope == "service" {
+		service.Options = append(service.Options, opts...)
+		opts = nil
+	}
+	files := []openai.FileNewParams{vectorBatchUpload("A"), vectorBatchUpload("B")}
+	batch, err := service.UploadAndPoll(t.Context(), "vs_test", files, nil, 1, opts...)
+	if batch != nil || err == nil {
+		t.Fatal("expected the original upload failure and no batch")
+	}
+	if raw == nil || raw.StatusCode != status || raw.Header.Get("X-Request-ID") != "A" {
+		t.Fatalf("expected the response for A with status %d", status)
+	}
+	var apiErr *openai.Error
+	if status == http.StatusOK {
+		if errors.As(err, &apiErr) {
+			t.Fatal("expected a decoder error")
+		}
+	} else if !errors.As(err, &apiErr) || raw != apiErr.Response {
+		t.Fatal("saved response and API error do not match")
+	}
+}

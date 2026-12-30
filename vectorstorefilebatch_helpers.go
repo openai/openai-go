@@ -4,9 +4,12 @@ import (
 	"context"
 	"errors"
 	"io"
+	"net/http"
 	"path/filepath"
+	"slices"
 	"sync"
 
+	"github.com/openai/openai-go/v4/internal/requestconfig"
 	"github.com/openai/openai-go/v4/option"
 )
 
@@ -23,7 +26,9 @@ func (r *VectorStoreFileBatchService) NewAndPoll(ctx context.Context, vectorStor
 //
 // Pass 0 for pollIntervalMs to enable default polling interval.
 //
-// By default, if any file upload fails then an exception will be eagerly raised.
+// If an upload fails, the helper returns its error and cancels sibling uploads.
+// For parallel uploads, [option.WithResponseInto] is updated after the workers
+// finish. On upload error it receives that upload's response when available.
 func (r *VectorStoreFileBatchService) UploadAndPoll(ctx context.Context, vectorStoreID string, files []FileNewParams, fileIDs []string, pollIntervalMs int, opts ...option.RequestOption) (*VectorStoreFileBatch, error) {
 	return uploadVectorStoreFileBatchAndPoll(r, ctx, vectorStoreID, files, fileIDs, pollIntervalMs, opts...)
 }
@@ -59,6 +64,11 @@ func uploadVectorStoreFileBatchAndPoll(r *VectorStoreFileBatchService, ctx conte
 	filesService := NewFileService(r.Options...)
 
 	uploadedFileIDs := make(chan string, len(files))
+	type uploadResponse struct {
+		target **http.Response
+		reply  *http.Response
+	}
+	var failed, last uploadResponse
 	var firstError error
 	var failureOnce sync.Once
 	wg := sync.WaitGroup{}
@@ -66,10 +76,23 @@ func uploadVectorStoreFileBatchAndPoll(r *VectorStoreFileBatchService, ctx conte
 	// Bound active uploads, including multipart bodies buffered for retries.
 	var next int
 	var mu sync.Mutex
-	for range min(maxConcurrency, len(files)) {
+	workerCount := min(maxConcurrency, len(files))
+	for range workerCount {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
+			var local uploadResponse
+			uploadOpts := opts
+			if workerCount > 1 {
+				// Concurrent requests must not write to the caller's shared pointer.
+				uploadOpts = append(slices.Clone(opts), requestconfig.RequestOptionFunc(func(cfg *requestconfig.RequestConfig) error {
+					if cfg.ResponseInto != nil {
+						local.target = cfg.ResponseInto
+						cfg.ResponseInto = &local.reply
+					}
+					return nil
+				}))
+			}
 			for {
 				mu.Lock()
 				if next == len(files) || uploadCtx.Err() != nil {
@@ -82,13 +105,20 @@ func uploadVectorStoreFileBatchAndPoll(r *VectorStoreFileBatchService, ctx conte
 				if file.File != nil {
 					file.File = vectorBatchReader{uploadCtx, file.File}
 				}
-				fileObj, err := filesService.New(uploadCtx, file, opts...)
+				local = uploadResponse{}
+				fileObj, err := filesService.New(uploadCtx, file, uploadOpts...)
 				if err != nil {
 					failureOnce.Do(func() {
 						firstError = err
+						failed = local
 						cancel()
 					})
 					return
+				}
+				if local.target != nil {
+					mu.Lock()
+					last = local
+					mu.Unlock()
 				}
 				uploadedFileIDs <- fileObj.ID
 			}
@@ -99,7 +129,13 @@ func uploadVectorStoreFileBatchAndPoll(r *VectorStoreFileBatchService, ctx conte
 	close(uploadedFileIDs)
 
 	if firstError != nil {
+		if failed.target != nil {
+			*failed.target = failed.reply
+		}
 		return nil, firstError
+	}
+	if last.target != nil {
+		*last.target = last.reply
 	}
 	if err := ctx.Err(); err != nil {
 		return nil, err
