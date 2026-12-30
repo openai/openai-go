@@ -3,7 +3,7 @@ module github.com/openai/openai-go/v3/vertex
 go 1.26.0
 
 require (
-	cloud.google.com/go/auth v0.24.6
+	cloud.google.com/go/auth v0.24.8
 	github.com/openai/openai-go/v3 v3.111.0
 )
 
@@ -16,5 +16,5 @@ require (
 	github.com/tidwall/match v1.1.1 // indirect
 	github.com/tidwall/pretty v1.3.0 // indirect
 	github.com/tidwall/sjson v1.2.5 // indirect
-	golang.org/x/sys v0.50.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
 )
